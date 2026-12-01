@@ -82,5 +82,8 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   `setImmediate`): bare, as a worker (`self`) and as a page (`window`). In each, every fixture input
   and every export must answer as in Node.js (the browser half of R-2.2.2). The bundle may import
   only `@schemd/core` and its own files: Vite would otherwise swap a Node.js module for an empty one,
-  or inline a package that is only installed for the repository's tools. It replaces the one-line CI
-  import of `dist/index.js`.
+  or inline a package that is only installed for the repository's tools. That check compares file
+  paths, which Vite spells with forward slashes and Windows with backslashes, so both are compared in
+  forward slashes, and CI runs the smoke test and the broken builds that must fail it on Linux, macOS
+  and Windows under Node.js 24 and 26, not only in Verify. It replaces the one-line CI import of
+  `dist/index.js`.
