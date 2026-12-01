@@ -37,6 +37,12 @@ jobs:
       - run: bun run build
       - name: Check the installed tarball in Node, Bun, and TypeScript
         run: node scripts/check-package.mjs
+      # The smoke test compares file paths, which Windows spells with backslashes, so it and the
+      # broken builds that must fail it run on every operating system, not only in Verify.
+      - name: Smoke-test the built package
+        run: node scripts/smoke.mjs
+      - name: Fail the smoke test for each broken build
+        run: bun run test -- smoke-infrastructure
 
   verify:
     needs: consumer

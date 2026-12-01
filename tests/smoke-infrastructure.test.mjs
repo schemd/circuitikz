@@ -88,7 +88,8 @@ describe('smoke infrastructure', () => {
 		{ name: 'a module that reads process at load', files: { 'dist/nested/deep.js': 'export const home = process.env.HOME;', 'dist/index.js': `import './nested/deep.js';${entry(`return ${pending};`)}` }, error: 'process is not defined' },
 		{ name: 'Buffer used only for a rejection fixture', files: convert(`if(t==='LIMIT')Buffer.byteLength(t);return ${pending};`), error: 'Buffer is not defined' },
 		{ name: 'Buffer used only in connectivityOf', files: { 'dist/index.js': entry(`return ${pending};`, { connectivityOf: topology.connectivityOf.replace('=>{', '=>{Buffer.from("x");') }) }, error: 'Buffer is not defined' },
-		{ name: 'process read only in canonical', files: { 'dist/index.js': entry(`return ${pending};`, { canonical: topology.canonical.replace('(nets)=>', '(nets)=>process.env.HOME&&') }) }, error: 'process is not defined' },
+		// process.pid is set on every platform; Windows has no HOME, and the stand-in must answer in Node.js.
+		{ name: 'process read only in canonical', files: { 'dist/index.js': entry(`return ${pending};`, { canonical: topology.canonical.replace('(nets)=>', '(nets)=>process.pid&&') }) }, error: 'process is not defined' },
 		{ name: 'a converter that touches the DOM on a page', files: convert(`if(typeof window!=='undefined')document.title;return ${pending};`), error: 'document is not defined' },
 		{ name: 'a converter that answers differently without process', files: convert(`return typeof process==='undefined'?{...${pending},sourceMap:[1]}:${pending};`), error: 'in a bare context answers differently from Node.js' },
 		{ name: 'a converter that answers differently in a worker', files: convert(`return typeof self!=='undefined'&&typeof window==='undefined'?{...${pending},sourceMap:[1]}:${pending};`), error: 'in a worker answers differently from Node.js' },
@@ -100,6 +101,11 @@ describe('smoke infrastructure', () => {
 		{ name: 'a module that imports a builtin subpath', files: { 'dist/nested/deep.js': "import {readFile} from 'fs/promises';export const r=readFile;", 'dist/index.js': `import './nested/deep.js';${entry(`return ${pending};`)}` }, error: 'imports the Node.js module fs/promises' },
 		{ name: 'an import of a package the repository only has for its tools', files: { 'dist/index.js': `import {build} from 'vite';${entry(`build;return ${pending};`)}` }, error: 'imports vite, which is not a dependency of the package' },
 		{ name: 'an import of a core subpath', files: { 'dist/index.js': `import '@schemd/core/parser';${entry(`return ${pending};`)}` }, error: 'imports @schemd/core/parser, which is not a dependency' },
+		// The importer is compared with dist as a path, which Windows and Vite spell with different slashes.
+		{ name: 'a nested module that imports a tool package', files: { 'dist/nested/deep.js': "import {build} from 'vite';export const b=build;", 'dist/index.js': `import './nested/deep.js';${entry(`return ${pending};`)}` }, error: 'deep.js imports vite, which is not a dependency of the package' },
+		// A package that is not installed never reaches the bundle: Node.js already fails to load the module.
+		{ name: 'an import of a package that is not installed', files: { 'dist/index.js': `import 'left-pad';${entry(`return ${pending};`)}` }, error: "Cannot find package 'left-pad'" },
+		{ name: 'an import of another scoped package', files: { 'dist/nested/deep.js': "import '@vitest/coverage-v8';export {};", 'dist/index.js': `import './nested/deep.js';${entry(`return ${pending};`)}` }, error: 'imports @vitest/coverage-v8, which is not a dependency' },
 		// The runtime itself.
 		{ name: 'Node.js 22', files: {}, node: versions("node:'22.11.0'"), error: 'Node.js 22.11.0 is not supported' },
 		{ name: 'Bun standing in for Node.js', files: {}, node: versions("bun:'1.4.4'"), error: 'Run the smoke test with Node.js, not Bun.' }
@@ -114,6 +120,7 @@ describe('smoke infrastructure', () => {
 		{ name: 'a declaration file in src, which tsc does not emit', files: { 'src/ambient.d.ts': 'declare const x: 1;' } },
 		{ name: 'a module only the entry imports, bundled into one script', files: { 'dist/nested/deep.js': 'export const message = "m";', 'dist/index.js': `import {message} from './nested/deep.js';${entry(`return message==='m'?${pending}:null;`)}` } },
 		{ name: 'an import of @schemd/core', files: { 'dist/index.js': `import {parseSchematicFence} from '@schemd/core';${entry(`parseSchematicFence;return ${pending};`)}` } },
+		{ name: 'a nested module that imports @schemd/core and a sibling', files: { 'dist/nested/other.js': 'export const o = 1;', 'dist/nested/other.d.ts': 'export {};', 'src/nested/other.ts': '', 'dist/nested/deep.js': "import {parseSchematicFence} from '@schemd/core';import {o} from './other.js';export const d=[parseSchematicFence,o];", 'dist/index.js': `import './nested/deep.js';${entry(`return ${pending};`)}` } },
 		// Core's renderer builds a TextEncoder when it loads, as every browser and worker can (M2 bundles it).
 		{ name: 'Web globals every host has', files: convert(`new TextEncoder().encode(t);new URL('https://example.com');structuredClone({});queueMicrotask(()=>{});return ${pending};`) },
 		{ name: 'a converter that returns a null-prototype result', files: convert(`return Object.assign(Object.create(null),${pending});`) },
@@ -130,5 +137,15 @@ describe('smoke infrastructure', () => {
 		expect(manifest.scripts['release:check']).toContain('bun run test:smoke');
 		const workflow = await readFile(join(repository, '.github/workflows/ci.yml'), 'utf8');
 		expect(workflow).toContain('run: bun run test:smoke');
+	});
+
+	it('runs, with these cases, on every operating system of the consumer matrix', async () => {
+		// The import check compares paths, and only Windows spells them with backslashes: review on #18.
+		const workflow = await readFile(join(repository, '.github/workflows/ci.yml'), 'utf8');
+		const consumer = workflow.slice(workflow.indexOf('  consumer:'), workflow.indexOf('  verify:'));
+		expect(consumer).toContain('os: [ubuntu-latest, macos-latest, windows-latest]');
+		expect(consumer).toContain('run: node scripts/smoke.mjs');
+		expect(consumer).toContain('run: bun run test -- smoke-infrastructure');
+		expect(consumer.indexOf('run: bun run build')).toBeLessThan(consumer.indexOf('run: node scripts/smoke.mjs'));
 	});
 });

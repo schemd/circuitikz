@@ -101,14 +101,16 @@ assert.ok(typeof node.missing === 'string' && node.missing.includes(expected[0][
    Node.js did. Vite would only warn and swap an import of a Node.js module for an empty one, and
    would inline any package the repository happens to have installed, so dist may import only
    @schemd/core and its own files. */
-const dist = fileURLToPath(new URL('dist/', root));
+// Vite names an importer with forward slashes on every platform, and Windows names dist with backslashes.
+const slashes = (path) => path.replaceAll('\\', '/');
+const dist = slashes(fileURLToPath(new URL('dist/', root)));
 const bundled = await build({
 	configFile: false, logLevel: 'silent',
 	plugins: [{
 		name: 'refuse-host-modules', enforce: 'pre',
 		resolveId(id, importer) {
 			if (id.startsWith('node:') || builtinModules.includes(id)) throw new Error(`${importer ?? 'dist'} imports the Node.js module ${id}, which a browser or worker does not have.`);
-			if (importer?.startsWith(dist) && !/^[./\0]/.test(id) && id !== '@schemd/core') throw new Error(`${importer} imports ${id}, which is not a dependency of the package.`);
+			if (importer !== undefined && slashes(importer).startsWith(dist) && !/^[./\0]/.test(id) && id !== '@schemd/core') throw new Error(`${importer} imports ${id}, which is not a dependency of the package.`);
 		}
 	}],
 	build: { write: false, target: 'es2022', minify: false, lib: { entry: fileURLToPath(new URL('dist/index.js', root)), formats: ['iife'], name: 'Circuitikz' } }
