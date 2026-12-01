@@ -43,7 +43,7 @@ const edges = (circuit: Circuit) => circuit.connections.map(({ from, to, color }
 const OVERLAP = 'Segments overlap along their length; separate them or join them at explicit endpoints.';
 const DEAD_END = 'A wire with an unconnected end is not supported; use the documented CircuiTikZ subset instead.';
 const ORPHAN = 'A wire connected to nothing is not supported; use the documented CircuiTikZ subset instead.';
-const EMPTY = 'A circuit without components or junctions is not supported; use the documented CircuiTikZ subset instead.';
+const EMPTY = 'A circuit without components is not supported; use the documented CircuiTikZ subset instead.';
 const interior = (x: number, y: number) =>
 	`Endpoint (${x},${y}) lies inside another segment (hundredths of a TikZ unit), which makes no connection; split that segment at the point or move the endpoint.`;
 const geometry = (from: string, to: string, reason: string) =>
@@ -238,20 +238,59 @@ describe('junctions (R-5.1.4)', () => {
 });
 
 describe('wires that schemd cannot draw (R-5.1.5, R-5.1.6)', () => {
+	// Two wire loops sharing (0,0), which has four edge ends; and two points joined by three wire paths.
+	const FIGURE_8 = '\\draw (0,0) -- (2,0) -- (2,2) -- (0,2) -- cycle;\\draw (0,0) -- (-2,0) -- (-2,-2) -- (0,-2) -- cycle;';
+	const THETA = '\\draw (0,0) -- (4,0);\\draw (0,0) -- (0,2) -- (4,2) -- (4,0);\\draw (0,0) -- (0,-2) -- (4,-2) -- (4,0);';
 	it.each([
 		['a stub off a terminal', '\\draw (0,0) to[R] (2,0) -- (3,0);', [DEAD_END]],
 		['a stub off a junction', '\\draw (0,0) to[R] (2,0) to[C] (4,0);\\draw (2,0) -- (2,1);\\draw (2,0) to[L] (2,-2);', [DEAD_END]],
 		['a stub with a corner', '\\draw (0,0) to[R] (2,0) -- (2,1) -- (3,1);', [DEAD_END]],
 		['a lone wire', '\\draw (0,0) -- (2,0);', [EMPTY, ORPHAN]],
 		['a lone wire beside a part', '\\draw (0,0) to[R] (2,0);\\draw (4,0) -- (6,0);', [ORPHAN]],
-		['a lone wire loop beside a part', '\\draw (0,0) to[R] (2,0);\\draw (4,0) -- (6,0) -- (6,2) -- cycle;', [ORPHAN, ORPHAN]],
-		['a lone wire star', '\\draw (0,0) -- (1,0) (0,0) -- (0,1) (0,0) -- (-1,0);', [DEAD_END, DEAD_END, DEAD_END]]
+		// A net of wires is one failure, however many wires it has.
+		['a lone wire loop beside a part', '\\draw (0,0) to[R] (2,0);\\draw (4,0) -- (6,0) -- (6,2) -- cycle;', [ORPHAN]],
+		['two lone wires beside a part', '\\draw (0,0) to[R] (2,0);\\draw (4,0) -- (6,0);\\draw (4,2) -- (6,2);', [ORPHAN, ORPHAN]],
+		// Junctions anchor nothing: a net of wires and junctions alone reaches no terminal (review on #20).
+		['a lone wire star', '\\draw (0,0) -- (1,0) (0,0) -- (0,1) (0,0) -- (-1,0);', [EMPTY, ORPHAN]],
+		['a wire figure-8', FIGURE_8, [EMPTY, ORPHAN]],
+		['a wire figure-8 beside a part', `\\draw (5,0) to[R] (7,0);${FIGURE_8}`, [ORPHAN]],
+		['a wire theta', THETA, [EMPTY, ORPHAN]],
+		['a wire theta beside a part', `\\draw (6,0) to[R] (8,0);${THETA}`, [ORPHAN]],
+		['a wire star beside a part, whose stubs are not reported again', '\\draw (5,0) to[R] (7,0);\\draw (0,0) -- (1,0) (0,0) -- (0,1) (0,0) -- (-1,0);', [ORPHAN]],
+		['a figure-8 and a theta beside a part', `\\draw (10,0) to[R] (12,0);${FIGURE_8}${THETA.replaceAll('(0,', '(20,').replaceAll('(4,', '(24,')}`, [ORPHAN, ORPHAN]],
+		// In source order: the stub is a net that reaches R1, the figure-8 a net that reaches nothing.
+		['a stub off a terminal beside a wire figure-8', `\\draw (5,0) to[R] (7,0) -- (8,0);${FIGURE_8}`, [DEAD_END, ORPHAN]]
 	])('rejects %s', (_, body, expected) => {
 		expect(messages(body)).toEqual(expected);
 	});
 
 	it('reports the dead end at the wire that ends, not at the part', () => {
 		expect(graphOf(wrap('\\draw (0,0) to[R] (2,0) -- (3,0);')).diagnostics[0]).toMatchObject({ line: 2, column: 25, endColumn: 27 });
+	});
+
+	it('reports a net of wires at the first wire the TeX draws in it', () => {
+		const { diagnostics } = graphOf(wrap(`\\draw (5,0) to[R] (7,0);\n${FIGURE_8}`));
+		expect(diagnostics).toEqual([{ code: 'unsupported', severity: 'error', message: ORPHAN, line: 3, column: 13, endColumn: 15 }]);
+		// Drawn in two statements, the net is still reported where its first wire is.
+		const apart = graphOf(wrap('\\draw (5,0) to[R] (7,0);\n\\draw (0,2) -- (2,2);\n\\draw (0,0) -- (2,0) -- (2,2);'));
+		expect(apart.diagnostics.map((d) => [d.message, d.line, d.column])).toEqual([[ORPHAN, 3, 13]]);
+	});
+
+	it('still builds the junctions of a net of wires, which the refusal does not depend on', () => {
+		const { circuit } = graphOf(wrap(FIGURE_8));
+		expect(circuit!.junctions.map((j) => j.id)).toEqual(['J1']);
+		expect(circuit!.parts).toEqual([]);
+		expect(circuit!.expected).toEqual([]);
+	});
+
+	it.each([
+		['a figure-8 through a terminal', '\\draw (0,0) to[R] (2,0) -- (4,0) -- (4,2) -- (2,2) -- (2,0) -- (2,-2) -- (4,-2) -- (4,-4) -- (2,-4);\\draw (2,-2) -- (2,-4);', ['J1', 'J2'], [['R1.in'], ['R1.out']]],
+		['a theta between two parts', '\\draw (-2,0) to[R] (0,0) -- (4,0) to[C] (6,0);\\draw (0,0) -- (0,2) -- (4,2) -- (4,0);\\draw (0,0) -- (0,-2) -- (4,-2) -- (4,0);', ['J1', 'J2'], [['C1.in', 'R1.out'], ['C1.out'], ['R1.in']]],
+		['wires between two junctions that reach a part further on', '\\draw (0,0) to[R] (2,0) -- (4,0) -- (6,0) to[C] (8,0);\\draw (4,0) -- (4,2) -- (6,2) -- (6,0);\\draw (4,0) to[L] (4,-2);\\draw (6,0) to[L] (6,-2);', ['J1', 'J2'], [['C1.in', 'L1.in', 'L2.in', 'R1.out'], ['C1.out'], ['L1.out'], ['L2.out'], ['R1.in']]]
+	])('accepts %s, whose net reaches a component terminal', (_, body, junctions, nets) => {
+		const c = accepted(body);
+		expect(c.junctions.map((j) => j.id)).toEqual(junctions);
+		expect(c.expected).toEqual(nets);
 	});
 
 	it('keeps two wire loops through a part, whose dropped edge leaves no dead end', () => {
@@ -396,6 +435,66 @@ describe('segment directions (R-2.5.3)', () => {
 
 	it('counts a direction and its reverse once, and parallel lines once', () => {
 		expect(messages('\\draw (0,0) to[R] (2,0) -- (2,2) to[C] (0,2) -- (0,0);\\draw (4,0) to[L] (6,0) -- (6,2) to[R] (4,2) -- (4,0);').filter((m) => m.includes('directions'))).toEqual([]);
+	});
+});
+
+describe('a ceiling stops the graph (R-2.5.3)', () => {
+	const span = { start: 0, end: 1, line: 1, column: 1, endColumn: 2 };
+	const wire = (x1: number, y1: number, x2: number, y2: number): Segment => ({ from: { x: x1, y: y1 }, to: { x: x2, y: y2 }, fromSpan: span, toSpan: span, span, spec: undefined });
+	/** n wires with n distinct slopes (k, 1), each on its own row so that none touches another. */
+	const slopes = (n: number) => Array.from({ length: n }, (_, k) => wire(0, k * 300, (k + 1) * 100, k * 300 + 100));
+	/** n vertices of three edge ends each. */
+	const tees = (n: number) => Array.from({ length: n }, (_, k) => [wire(k * 200, 0, k * 200 - 10, 0), wire(k * 200, 0, k * 200 + 10, 0), wire(k * 200, 0, k * 200, 10)]).flat();
+	const far = SCHEMATIC_LIMITS.maximumBound;
+	// Each input also has a lone wire and no component, which the graph reports last: never after a ceiling.
+	const noise = [wire(0, -900, 50, -900)];
+
+	it.each([
+		['directions', [...noise, ...slopes(LIMITS.directions)], 'The wire directions limit is 64; draw the wires horizontally or vertically.'],
+		['junctions', [...noise, ...tees(LIMITS.junctions + 1)], 'The junctions limit is 512; split the circuit across several documents.'],
+		['canvas extent', [...noise, wire(0, 0, far, 0)], `The canvas extent limit is ${(far - 2 * MARGIN) / 100}; draw the circuit within that many TikZ units across and down.`]
+	])('past the %s ceiling there is no circuit, and the limit is the only diagnostic', (_, segments, message) => {
+		const d = new Diagnostics(false);
+		expect(buildCircuit(segments, span, d)).toBeUndefined();
+		expect(d.items.map((item) => [item.code, item.message])).toEqual([['limit', message]]);
+	});
+
+	it.each([
+		['directions', [...noise, ...slopes(LIMITS.directions - 1)]],
+		['junctions', [...noise, ...tees(LIMITS.junctions)]],
+		['canvas extent', [...noise, wire(0, 0, far - 2 * MARGIN, 0)]]
+	])('at the %s ceiling the rest of the graph is still checked', (_, segments) => {
+		// The noise is horizontal, which is one of the directions counted.
+		const d = new Diagnostics(false);
+		expect(buildCircuit(segments, span, d)).toBeDefined();
+		expect(d.items.map((item) => item.code)).not.toContain('limit');
+		expect(d.items.map((item) => item.message)).toEqual(expect.arrayContaining([EMPTY, ORPHAN]));
+	});
+
+	it('answers wires alone in 65 directions with the limit, not also with a circuit without components', () => {
+		// The review's case: no part, no junction, every wire apart from the others.
+		const body = Array.from({ length: LIMITS.directions + 1 }, (_, k) => `\\draw (0,${k * 3}) -- (${k + 1},${k * 3 + 1});`).join('\n');
+		const result = convertCircuitikz(wrap(body));
+		expect(result.diagnostics.map((d) => [d.code, d.message, d.line])).toEqual([['limit', 'The wire directions limit is 64; draw the wires horizontally or vertically.', LIMITS.directions + 2]]);
+		// One direction fewer, and the same wires are what they are: a circuit without components.
+		const under = convertCircuitikz(wrap(body.split('\n').slice(0, -1).join('\n')));
+		expect(under.diagnostics.map((d) => d.message)).toEqual([EMPTY, ...Array.from({ length: LIMITS.directions }, () => ORPHAN)]);
+	});
+
+	it('keeps what was found before the ceiling', () => {
+		// A diagonal part is refused as its segment is read, before any ceiling is reached.
+		const found = messages(`\\draw (0,0) to[R] (1,1);\n\\draw${Array.from({ length: LIMITS.directions }, (_, k) => ` (0,5) -- (${k + 2},6)`).join('')};`);
+		expect(found).toEqual([geometry('(0,0)', '(100,100)', 'is diagonal'), 'The wire directions limit is 64; draw the wires horizontally or vertically.']);
+		// Overlaps are swept before junctions are counted, and after the directions are.
+		const overlapping = [wire(0, -500, 300, -500), wire(100, -500, 400, -500)];
+		for (const [segments, expected] of [
+			[[...overlapping, ...tees(LIMITS.junctions + 1)], [OVERLAP, 'The junctions limit is 512; split the circuit across several documents.']],
+			[[...overlapping, ...slopes(LIMITS.directions)], ['The wire directions limit is 64; draw the wires horizontally or vertically.']]
+		] as const) {
+			const d = new Diagnostics(false);
+			expect(buildCircuit(segments, span, d)).toBeUndefined();
+			expect(d.items.map((item) => item.message)).toEqual(expected);
+		}
 	});
 });
 
@@ -544,11 +643,13 @@ describe('a brute-force model of the graph on random circuits', () => {
 			const [x, y] = v.split(',').map((n) => Number(n) / 100);
 			return solid.some((s) => s.line === `x${x}` && s.low < y! && y! < s.high || s.line === `y${y}` && s.low < x! && x! < s.high);
 		});
-		const anchored = new Set([...terminals.keys(), ...junctions.map((v) => net.get(v)!)]);
+		// A net is what its wires join; it is anchored only by a component terminal, never by a junction.
+		const anchored = new Set(terminals.keys());
+		const wired = new Set(real.filter(wire).map((s) => net.get(key(s.from))!));
 		// Ambiguous geometry already explains the ends it leaves apart, so they are not reported again.
-		const orphan = !overlap && !inside && real.some((s) => wire(s) && !anchored.has(net.get(key(s.from))!));
+		const orphans = overlap || inside ? 0 : [...wired].filter((id) => !anchored.has(id)).length;
 		const deadEnd = !overlap && !inside && real.some((s) => wire(s) && [s.from, s.to].some((p) => degree.get(key(p)) === 1 && anchored.has(net.get(key(p))!)));
-		return { expected: canonical([...terminals.values()]), junctions, overlap, inside, orphan, deadEnd, empty: terminals.size === 0 && junctions.length === 0 };
+		return { expected: canonical([...terminals.values()]), junctions, overlap, inside, orphans, deadEnd, empty: terminals.size === 0 };
 	}
 
 	it('agrees with the model on 3000 seeded circuits, and accepts enough of them to mean something', () => {
@@ -564,7 +665,8 @@ describe('a brute-force model of the graph on random circuits', () => {
 			expect(circuit!.junctions.map((j) => { const v = circuit!.vertices[j.vertex]!; return `${v.x},${v.y}`; }), label).toEqual(m.junctions);
 			expect(found.includes(OVERLAP), label).toBe(m.overlap);
 			expect(found.some((x) => x.startsWith('Endpoint (')), label).toBe(m.inside);
-			expect(found.includes(ORPHAN), label).toBe(m.orphan);
+			// One report per net of wires that reaches no terminal.
+			expect(found.filter((x) => x === ORPHAN).length, label).toBe(m.orphans);
 			expect(found.includes(DEAD_END), label).toBe(m.deadEnd);
 			expect(found.includes(EMPTY), label).toBe(m.empty);
 			if (diagnostics.length > 0) continue;

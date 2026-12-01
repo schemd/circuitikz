@@ -768,34 +768,6 @@ const mutants = [
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `a circuit of junctions alone is not empty`,
-		file: 'src/graph.ts',
-		from: `if (parts.length + junctions.length === 0)`,
-		to: `if (parts.length === 0)`,
-		tests: ['tests/graph.test.ts']
-	},
-	{
-		name: `a wire on no anchor is refused`,
-		file: 'src/graph.ts',
-		from: `if (edge.wire && !hasAnchor.has(`,
-		to: `if (false && !hasAnchor.has(`,
-		tests: ['tests/graph.test.ts']
-	},
-	{
-		name: `a dropped cycle edge leaves no dead end`,
-		file: 'src/graph.ts',
-		from: `wire !== undefined && vertices[at]!.degree === 1 && !ambiguous)`,
-		to: `wire !== undefined && !ambiguous)`,
-		tests: ['tests/graph.test.ts']
-	},
-	{
-		name: `ambiguous geometry hides the stubs it leaves`,
-		file: 'src/graph.ts',
-		from: `vertices[at]!.degree === 1 && !ambiguous)`,
-		to: `vertices[at]!.degree === 1)`,
-		tests: ['tests/graph.test.ts']
-	},
-	{
 		name: `ambiguous geometry hides the orphans it leaves`,
 		file: 'src/graph.ts',
 		from: `if (!ambiguous) for (const edge of links)`,
@@ -975,6 +947,78 @@ const mutants = [
 		file: 'src/limits.ts',
 		from: `directions: 64,`,
 		to: `directions: 63,`,
+		tests: ['tests/graph.test.ts']
+	},
+	{
+		name: `a circuit of junctions alone has no component`,
+		file: 'src/graph.ts',
+		from: `if (parts.length === 0) unsupported(`,
+		to: `if (parts.length + junctions.length === 0) unsupported(`,
+		tests: ['tests/graph.test.ts']
+	},
+	{
+		name: `a net of wires that reaches no terminal is refused`,
+		file: 'src/graph.ts',
+		from: `if (!expected.has(net) && !orphans.has(net))`,
+		to: `if (false)`,
+		tests: ['tests/graph.test.ts']
+	},
+	{
+		name: `a junction anchors no net of wires`,
+		file: 'src/graph.ts',
+		from: `if (!expected.has(net) && !orphans.has(net))`,
+		to: `if (!expected.has(net) && !junctions.some((j) => nets.find(j.vertex) === net) && !orphans.has(net))`,
+		tests: ['tests/graph.test.ts']
+	},
+	{
+		name: `a net of wires is reported once`,
+		file: 'src/graph.ts',
+		from: `if (!expected.has(net) && !orphans.has(net))`,
+		to: `if (!expected.has(net))`,
+		tests: ['tests/graph.test.ts']
+	},
+	{
+		name: `only wires make a net of wires`,
+		file: 'src/graph.ts',
+		from: `		if (!edge.wire) continue;
+`,
+		to: ``,
+		tests: ['tests/graph.test.ts']
+	},
+	{
+		name: `a dropped cycle edge leaves no dead end`,
+		file: 'src/graph.ts',
+		from: `wire !== undefined && vertices[at]!.degree === 1 && !ambiguous && expected.has(nets.find(at)))`,
+		to: `wire !== undefined && !ambiguous && expected.has(nets.find(at)))`,
+		tests: ['tests/graph.test.ts']
+	},
+	{
+		name: `ambiguous geometry hides the stubs it leaves`,
+		file: 'src/graph.ts',
+		from: `vertices[at]!.degree === 1 && !ambiguous && expected.has(nets.find(at)))`,
+		to: `vertices[at]!.degree === 1 && expected.has(nets.find(at)))`,
+		tests: ['tests/graph.test.ts']
+	},
+	{
+		name: `a net of wires alone reports no stubs`,
+		file: 'src/graph.ts',
+		from: `&& !ambiguous && expected.has(nets.find(at)))`,
+		to: `&& !ambiguous)`,
+		tests: ['tests/graph.test.ts']
+	},
+	{
+		name: `the directions ceiling ends the graph`,
+		file: 'src/graph.ts',
+		from: `	if (ambiguous === undefined) return undefined;
+`,
+		to: ``,
+		tests: ['tests/graph.test.ts']
+	},
+	{
+		name: `the directions ceiling is not ambiguous geometry`,
+		file: 'src/graph.ts',
+		from: `'draw the wires horizontally or vertically', segment.span); return undefined; }`,
+		to: `'draw the wires horizontally or vertically', segment.span); return true; }`,
 		tests: ['tests/graph.test.ts']
 	}
 ];

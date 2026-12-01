@@ -27,8 +27,9 @@ interface Interval { readonly low: number; readonly high: number; readonly span:
 /** Group collinear segments by primitive integer direction and offset, then
  * sweep intervals. Crossings never create vertices or electrical connections,
  * and an endpoint strictly inside another segment (a T without a shared vertex) is an error.
- * Offsets are exact: the canvas check bounds every coordinate and direction first. */
-function checkOverlaps(segments: readonly Segment[], vertices: readonly Vertex[], minX: number, minY: number, diagnostics: Diagnostics): boolean {
+ * Offsets are exact: the canvas check bounds every coordinate and direction first.
+ * Answers whether the geometry is ambiguous, or undefined once the directions ceiling stops the check. */
+function checkOverlaps(segments: readonly Segment[], vertices: readonly Vertex[], minX: number, minY: number, diagnostics: Diagnostics): boolean | undefined {
 	const lines = new Map<string, { dx: number; dy: number; offsets: Map<number, Interval[]> }>();
 	for (const segment of segments) {
 		let dx = segment.to.x - segment.from.x, dy = segment.to.y - segment.from.y;
@@ -40,7 +41,7 @@ function checkOverlaps(segments: readonly Segment[], vertices: readonly Vertex[]
 		let line = lines.get(`${dx},${dy}`);
 		if (line === undefined) {
 			// Each direction costs a lookup per vertex below, so their number has a ceiling (R-2.5.3).
-			if (lines.size === LIMITS.directions) { limit(diagnostics, 'wire directions', LIMITS.directions, 'draw the wires horizontally or vertically', segment.span); return true; }
+			if (lines.size === LIMITS.directions) { limit(diagnostics, 'wire directions', LIMITS.directions, 'draw the wires horizontally or vertically', segment.span); return undefined; }
 			line = { dx, dy, offsets: new Map() }; lines.set(`${dx},${dy}`, line);
 		}
 		const offset = dx * (segment.from.y - minY) - dy * (segment.from.x - minX);
@@ -130,6 +131,8 @@ export function buildCircuit(segments: readonly Segment[], span: Span, diagnosti
 	}
 	// Ambiguous geometry leaves ends apart that the author drew together: its stubs and orphans are not reported again.
 	const ambiguous = checkOverlaps(segments, vertices, minX, minY, diagnostics);
+	// Like the canvas and the junctions, the directions ceiling ends the graph: nothing is reported after a limit.
+	if (ambiguous === undefined) return undefined;
 	const junctions: Junction[] = [];
 	const anchors = new Map<number, Anchor>();
 	for (const [id, v] of vertices.entries()) {
@@ -139,7 +142,7 @@ export function buildCircuit(segments: readonly Segment[], span: Span, diagnosti
 		junctions.push({ id: name, vertex: id, span: v.span });
 		anchors.set(id, { terminal: `${name}.node`, color: 'slate', order: -1, start: false, span: v.span });
 	}
-	if (parts.length + junctions.length === 0) unsupported(diagnostics, 'A circuit without components or junctions', span);
+	if (parts.length === 0) unsupported(diagnostics, 'A circuit without components', span);
 	const expected = new Map<number, string[]>();
 	let extra = vertices.length;
 	for (const [index, part] of partAt) {
@@ -155,8 +158,15 @@ export function buildCircuit(segments: readonly Segment[], span: Span, diagnosti
 	}
 	const adjacency: number[][] = Array.from({ length: extra }, () => []);
 	links.forEach((edge, index) => { adjacency[edge.from]!.push(index); adjacency[edge.to]!.push(index); });
-	const hasAnchor = new Set([...expected.keys(), ...junctions.map((j) => nets.find(j.vertex))]);
-	if (!ambiguous) for (const edge of links) if (edge.wire && !hasAnchor.has(nets.find(edge.from))) unsupported(diagnostics, 'A wire connected to nothing', edge.span);
+	// R-5.1.6: a net of wires must reach a component terminal. A junction anchors nothing: a net of wires and
+	// junctions alone has no terminal for the oracle to compare, and schemd would draw at most its dots.
+	// The wire links are in source order, so each such net is reported once, at the first wire drawn in it.
+	const orphans = new Set<number>();
+	if (!ambiguous) for (const edge of links) {
+		if (!edge.wire) continue;
+		const net = nets.find(edge.from);
+		if (!expected.has(net) && !orphans.has(net)) { orphans.add(net); unsupported(diagnostics, 'A wire connected to nothing', edge.span); }
+	}
 	const connections: Connection[] = [];
 	const visited = new Set<number>();
 	for (const [origin, anchor] of anchors) {
@@ -178,8 +188,8 @@ export function buildCircuit(segments: readonly Segment[], span: Span, diagnosti
 			if (other === undefined) {
 				const wire = chain.filter((item) => item.edge.wire).at(-1);
 				// Degree counts every edge end, so a forest leaf left by a dropped cycle edge is not a dead end.
-				// Every walk starts at an anchor, so this net has one: an orphan wire is never reached here.
-				if (wire !== undefined && vertices[at]!.degree === 1 && !ambiguous) unsupported(diagnostics, 'A wire with an unconnected end', wire.edge.span);
+				// A net that reaches no terminal is refused whole, above: its stubs are not reported again.
+				if (wire !== undefined && vertices[at]!.degree === 1 && !ambiguous && expected.has(nets.find(at))) unsupported(diagnostics, 'A wire with an unconnected end', wire.edge.span);
 				continue;
 			}
 			const wires = chain.filter((item) => item.edge.wire);
