@@ -22,8 +22,26 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   errors, excess decimal precision and resource limits. After a malformed statement it carries on at
   the next `;`. It resolves named coordinates, `+`/`++` and `cycle` as TikZ does, and reports an
   undefined or duplicate name, `cycle` after a `to[...]`, and a relative point that overflows. A name
-  built on a point that already failed doesn't repeat that error where it is used. It doesn't convert yet: input with no problem gets one `unsupported` error saying so.
+  built on a point that already failed doesn't repeat that error where it is used.
   Options are `title`, `strict` (presentation warnings become errors) and `maxSourceLength`.
+- Conversion. `convertCircuitikz` now returns `ok` with the schemd `source`, its `fence` and a
+  `sourceMap` for a circuit of resistors, capacitors, inductors, `battery1` and wires. Before it
+  does, `@schemd/core` must accept the document (`diagnoseSchematic`), compile it, and build from it
+  exactly the nets the TeX describes (R-6.3). A warning about a presentation key stays beside the
+  document; with `strict` it is an error and there is no document.
+- `geometry` errors for a circuit that is correct but too tight for schemd, which draws one TikZ unit
+  as 100 of its own with parts larger than CircuiTikZ's (R-6.5). `@schemd/core` is the judge, not a
+  rule in the converter. There are three messages, each at the part's `to[...]` or at the coordinate
+  of a junction, naming the other part by its line and column: two things drawn over each other,
+  with the overlap in TikZ units and its direction; no room to route the wires around two things;
+  and a label that reaches past the margin, with how far. Core reports one refusal per document, so
+  these come one at a time.
+- The `internal` error. Whatever else core says about a converted document, anything it throws, and
+  any difference between its nets and the TeX's replaces the document with one `internal` error at
+  `\begin{circuitikz}` that carries core's words and asks for a report. A refusal of core's reads as
+  a crowded circuit only when its wording is one of the six R-6.5 lists, the parts it names are ones
+  the circuit declares, and, for an overlap, the TeX draws the two less than 0.84 units apart, or,
+  for a label, the part itself sits inside the margins. No input is known to produce one.
 - The circuit graph (R-4.4, R-4.5, R-5.1, R-5.2), built after the coordinates resolve with no error.
   Each `to[...]` resolves to one kind (the R-4.4.1 aliases of resistor, capacitor, inductor and
   `battery1`; `short` is a wire) and at most one label. A second kind or label key, an unknown key,
@@ -46,9 +64,8 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   zero-length wire makes no vertex, so it moves no bound. It also computes, for the emitter to come,
   the nets, the junctions at every vertex of three or more edge ends, and one connection per edge of
   the contracted wire forest, running the way the pen first drew it.
-- The emitter (R-5.3, R-3.5), which writes the schemd document of a circuit the graph accepts. It is
-  not called by `convertCircuitikz` yet: that waits for the oracle (R-6.3), so a circuit with no
-  problem still gets the one `unsupported` error. One TikZ unit is 100 schemd units, y is flipped, and
+- The emitter (R-5.3, R-3.5), which writes the schemd document of a circuit the graph accepts.
+  One TikZ unit is 100 schemd units, y is flipped, and
   the drawing sits 80 units inside its fence. A part sits at its segment's midpoint, floored after the
   flip, and points from its start terminal to its end terminal; `battery1` starts at its positive
   plate. A part with no label is declared with none (R-4.5.4, `@schemd/core` 1.2.0 or later). Parts
@@ -62,15 +79,16 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   [schemd/core#7](https://github.com/schemd/core/issues/7), a divider with two junctions, every
   coordinate form on one path, a wire that returns to its part's start, a ring with one part in each
   direction, and parts whose midpoints fall on a half unit. Each expected document is checked against
-  `@schemd/core`: no diagnostics, routed on the first pass, and wired as the TeX describes. The
-  emitter must write each one byte for byte from the graph of its input, with the fence in
-  `meta.json`. Their parts with no label are now declared with none (R-4.5.4).
+  `@schemd/core`: no diagnostics, routed on the first pass, and wired as the TeX describes.
+  `convertCircuitikz` must return each one byte for byte for its input, with the fence in `meta.json`
+  (R-7.2.2), and the connectivity each case declares by hand must be the one the graph computes from
+  the TeX. Their parts with no label are now declared with none (R-4.5.4).
 
 ### Verified
 
 - 100% coverage on all four axes, every mutant killed, a source-policy test, a packaging test,
-  64 rejection fixtures that pin each diagnostic's full message and position, and the 5 KiB M1 size
-  budget.
+  69 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
+  budget: 9,135 B gzip with the emitter and the oracle in.
 - A fuzz contract (`bun run test:fuzz:contract`, run in CI and by `release:check`): 20,000 seeded
   inputs per run, each converted twice in an isolated worker with a 2-second deadline that starts once
   the worker has loaded. Every result must have exactly its five fields, keep its diagnostics and
@@ -101,12 +119,28 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   expects). The only circuits core refuses there have two parts drawn across each other or a label
   wider than the margin beside its part, and the test tells each apart by core's own measure of the
   declarations. Five such shapes that the graph accepts and core refuses are pinned with a roomier
-  twin that core draws; nothing stops them until the oracle is wired in.
+  twin that core draws.
+- The oracle is checked from both sides. From the TeX: each of core's six refusals for lack of room
+  has a smallest circuit that reaches it, with the full message and span counted by hand, and the
+  first size at which core draws the same circuit converts (a corner at 1.19 units, a part on a
+  junction at 1.28, two parts end to end at 0.85, a label of 22 letters on a vertical part). From the
+  document: 30 emissions corrupted on purpose (a port, a part or a line core does not know, a
+  connection moved, a part moved onto another or into a margin, a fence without its margins, a part
+  or junction under another name) each give `internal`, with core's own words or with the difference
+  in the nets, including the ones core words exactly as it words a crowded circuit. On 2,000 seeded
+  random circuits no answer is `internal`, and every `ok` answer is the emitter's document, accepted
+  by core and wired as the graph expects.
+- The properties of R-8.4, on the same seeded circuits and on cases written by hand: moving every
+  coordinate by the same integer offset changes nothing in the answer; reordering `\draw` statements
+  keeps the nets, with each part named by where it is drawn, since its number follows the order;
+  reversing a path of wires keeps them; and `invert` swaps the two terminals of its part and of
+  nothing else, for `battery1` and for the kinds with no polarity alike.
 - A smoke test of the built package (`bun run test:smoke`, which builds first; run in CI and by
   `release:check`, R-8.6.2). It runs under Node.js 24+ only, not Bun. Every `src` module, nested ones
   included, must have non-empty built code and declarations, and every built module must load. The
   entry must export exactly the public API, and its declarations must name every export and public
-  type. In Node.js the built converter answers a supported circuit with the pending diagnostic, and
+  type. In Node.js the built converter converts the example of the issue to the corpus document, its
+  fence and its six source-map entries, and
   the topology helpers are checked against connectivity worked out by the script itself, never by
   another helper. The entry is then bundled as one script and run in fresh V8 contexts with the Web
   globals every host shares and none of Node.js's own (`process`, `Buffer`, `require`, `global`,

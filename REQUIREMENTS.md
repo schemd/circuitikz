@@ -130,8 +130,8 @@ is the package's only conversion entry point.
 - `compileSchematic(source, fence)` does not throw;
 - the connectivity of the compiled netlist equals the connectivity of the TeX (R-6).
 
-The converter checks all three before returning (R-6.3). A failure is an `internal` diagnostic, never
-an `ok` result.
+The converter checks all three before returning (R-6.3). A failure is an `internal` diagnostic, or
+the `geometry` error of R-6.5, never an `ok` result.
 
 **R-3.4** `diagnostics` lists **every** problem the converter can find in one call, errors and
 warnings, sorted by `(line, column)` with ties kept in phase order. A document with five unsupported
@@ -411,13 +411,46 @@ port inventory: every port of a non-junction part that is on no net becomes a ne
 This changes the M0 behaviour of an exported function and needs a `Changed` entry (#2 §1).
 
 **R-6.3** Before returning an `ok` result, the converter runs `diagnoseSchematic` and compiles the
-document, then compares the two connectivities with `connectivityDifference`. Any diagnostic, throw
-or difference turns the result into a single `internal` error. Its message carries what core said
-or the difference, and asks the reader to report it with the input. It points at the
-`\begin{circuitikz}` line.
+document, then compares the two connectivities with `connectivityDifference`. Any diagnostic that
+R-6.5 does not translate, any throw and any difference turns the result into a single `internal`
+error. Its message carries what core said or the difference, and asks the reader to report it with
+the input. It points at the `\begin{circuitikz}` line.
 
 **R-6.4** An `internal` diagnostic is always a bug. Each one found becomes a fixture before it is
 fixed.
+
+**R-6.5** **`@schemd/core` is the judge of whether a circuit has room** (#21). The graph accepts a
+circuit by its topology. Core may still refuse the document, because schemd draws parts larger than
+CircuiTikZ does at R-5.3.1's scale: two parts close together overlap, a wire has no room to leave a
+terminal, or a label reaches beyond the bounds. That is the author's to fix, so it is a `geometry`
+error at the TeX, not an `internal` one. Exactly these six wordings of core's are translated:
+
+| Core says | Diagnostic, at the first thing core names |
+| --- | --- |
+| `X overlaps Y by N unit(s) horizontally\|vertically` | drawn over Y, by N/100 TikZ units in that direction |
+| `X.p sits against Y: the wire leaving it would run straight through Y` | no room to route the wires around X and Y |
+| `X.p sits against Y.q, which nothing is wired to` | the same |
+| `No orthogonal route from X.p to Y.q clears every component and earlier trace` | the same |
+| `X.p and Y.q sit too close to route apart as separate nets` | the same |
+| `X geometry exceeds the declared WxH bounds: extends N …` | X's label reaches N/100 TikZ units past the margin |
+
+A part is addressed at its `to[...]` and a junction at its coordinate, and the other one is named by
+its line and column, never by its schemd ID (R-7.1.2). Presentation warnings stay beside the error
+(R-3.4). Core reports one refusal per document, so the converter reports one.
+
+A wording alone is not enough, because a bug in the emitter can make core say the same words. Each
+is translated only when:
+- every part or junction it names is one the circuit declares;
+- for an overlap, the TeX draws the two less than 0.84 units apart on both axes, measured between
+  the midpoint of a part and the point of a junction. Two things further apart than the shortest
+  part is long (R-4.4.4) do not overlap unless one was emitted in the wrong place;
+- for a label, the part's own anchor in the emitted document is inside the margins of R-5.3.1 on
+  both axes, so that it is the label that reaches out and not the part.
+
+Everything else stays `internal`: any other diagnostic of core's, router and crossing limits
+included, and a wording above that fails its condition. Each wording and each condition has a
+mutant (R-8.2.3) and a test from both sides: a TeX circuit that reaches it, and a corrupted emission
+that must not pass for one.
 
 ---
 
@@ -608,14 +641,12 @@ Each milestone closes when its acceptance list is green on `main`.
   (R-7.2.3)
 - [ ] Resource limits (R-2.5.3)
 - [ ] Fuzz contract in CI (R-8.3); pathological inputs (R-8.3.4)
-- [ ] `convertCircuitikz` exported. Until M2 it returns the diagnostics and, for input with none, a
-  single `unsupported` error saying conversion is not implemented yet. This line is removed by M2.
 
 ### M2 — Conversion, two-terminal passives and `battery1`
 
 - [ ] Circuit graph, nets, junctions, pen direction (R-5.1, R-5.2)
 - [ ] Emission (R-5.3) for the M2 rows of R-4.4.1, labels (R-4.5), presentation warnings (R-5.4)
-- [ ] The oracle wired in (R-6)
+- [ ] The oracle wired in (R-6), with core's refusals for lack of room reported at the TeX (R-6.5)
 - [ ] R-7.2.2 enforced; both existing fixtures pass byte-exact
 - [ ] Property tests (R-8.4); smoke test of the issue example from `dist` (R-8.6.2)
 

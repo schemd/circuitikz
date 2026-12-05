@@ -3,12 +3,12 @@
 Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
 [schemd](https://schemd.johnowolabiidogun.dev) source, preserving circuit topology.
 
-> **Status: M0, scaffold.** There is no converter yet. What exists are the contract
-> ([REQUIREMENTS.md](./REQUIREMENTS.md)), the public types, the topology oracle the converter will be
-> checked against, the conformance corpus, and every quality gate. The milestones are in
-> [REQUIREMENTS.md §10](./REQUIREMENTS.md#10-milestones). Nothing is published to npm before 0.1.0.
+> **Status: M2.** The converter handles resistors, capacitors, inductors, `battery1` and wires. The
+> rest of the initial subset (the other batteries, diodes, switches, ground) comes with M3. The
+> contract is [REQUIREMENTS.md](./REQUIREMENTS.md), and the milestones are in
+> [§10](./REQUIREMENTS.md#10-milestones). Nothing is published to npm before 0.1.0.
 
-## What it will do
+## What it does
 
 ```tex
 \begin{circuitikz}
@@ -40,7 +40,7 @@ Anything outside the subset is rejected with a diagnostic at the TeX line and co
 approximated, and nothing is dropped without a diagnostic. Before it returns, every successful
 conversion is compiled by `@schemd/core`, and its netlist is checked against the TeX's connectivity.
 
-## API (planned for M1 and M2; types already in `src/types.ts`)
+## API
 
 ```ts
 import { convertCircuitikz } from '@schemd/circuitikz';
@@ -54,17 +54,35 @@ if (result.ok) {
 }
 ```
 
-Available now: the parser and the topology oracle. `convertCircuitikz` reads the TeX and reports every
-problem it finds, but it does not convert yet. For input with no problem, it returns a single
-`unsupported` error saying so. Named coordinates, `+`/`++` and `cycle` are resolved as TikZ resolves
-them, so an undefined or duplicate name, `cycle` after a `to[...]`, and a relative point that
-overflows are reported too. Each `to[...]` is then read as a part and its label, and the circuit graph is
-built, so a diagonal or too-short part, overlapping segments, an endpoint inside another segment, a
-wire stub and a wire connected to nothing are reported before any schemd source exists.
+A result is `ok` with the schemd `source`, its `fence` and a `sourceMap`, or it is not `ok` and
+has none of the three: there is no partial output. `diagnostics` lists every problem found, each at
+its line and column in the TeX, with what to write instead.
+
+Named coordinates, `+`/`++` and `cycle` are resolved as TikZ resolves them, so an undefined or
+duplicate name, `cycle` after a `to[...]`, and a relative point that overflows are reported. Each
+`to[...]` is read as a part and its label, and the circuit graph is built, so a diagonal or too-short
+part, overlapping segments, an endpoint inside another segment, a wire stub and a wire connected to
+nothing are reported before any schemd source exists.
+
+schemd draws one TikZ unit as 100 of its own, and its parts are larger than CircuiTikZ draws them at
+that scale. A circuit can therefore be correct and still too tight: two one-unit parts that meet at a
+corner overlap, a part that ends on a junction leaves its wire no room, and a long label reaches past
+the margin. `@schemd/core` decides that, not the converter. When core refuses the document for lack
+of room, the result is a `geometry` error at the part in the TeX, naming the other part by its line
+and column and saying how far to move them apart:
+
+```text
+2:25 schemd draws this over what is at line 2, column 13: they overlap by 0.1 TikZ units
+horizontally; move the two at least that much further apart.
+```
+
+for `\draw (0,0) to[R] (1,0) to[C] (1,1);`. Anything else core says about a converted document, and
+any difference between its nets and the TeX's, is an `internal` error: a bug in the converter, never
+a problem in the TeX, and worth reporting with the input.
 
 | Export | What it does |
 | --- | --- |
-| `convertCircuitikz(tex, options?)` | Parse one `circuitikz` environment and return its diagnostics; `ok` is always `false` until M2 |
+| `convertCircuitikz(tex, options?)` | Convert one `circuitikz` environment: the schemd `source`, its `fence` and a `sourceMap`, or the diagnostics that say what to change in the TeX |
 | `connectivityOf(netlist)` | Canonical connectivity of a schemd netlist: sorted nets of `ID.port`, with junctions left out and each unconnected terminal as a net of its own |
 | `connectivityDifference(expected, actual)` | The first difference between two connectivities, as a sentence, or `undefined` |
 | `canonical(nets)` | Sort and deduplicate a connectivity by code unit |
