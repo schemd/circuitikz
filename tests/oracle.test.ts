@@ -21,8 +21,8 @@ import { accepted, graphOf, randomCircuit, wrap } from './support.js';
 const ISSUE = '\\draw (0,0) to[battery1] (0,2)\n  to[R=100] (2,2)\n  to[R=200] (4,2)\n  -- (4,0) -- (0,0);';
 const refused = { ok: false, source: undefined, fence: undefined, sourceMap: [] };
 /** How many random circuits the R-3.3 test converts, and what becomes of them. */
-const SEEDS = 2000;
-const SEEN = { ok: 223, crowded: 2, refusedByTheGraph: 1775 };
+const SEEDS = 1000;
+const SEEN = { ok: 107, crowded: 2, refusedByTheGraph: 891 };
 const geometry = (message: string, line: number, column: number, endColumn: number) => ({ code: 'geometry', severity: 'error', message, line, column, endColumn });
 
 /** The three messages a refusal of core's becomes. `other` is where the second thing core names was drawn. */

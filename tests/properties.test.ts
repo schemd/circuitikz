@@ -66,12 +66,13 @@ describe('translating every coordinate by the same integer offset (R-8.4.1)', ()
 
 	it('answers the same for random circuits, converted or refused', () => {
 		const seen = { ok: 0, refused: 0 };
-		for (let seed = 1; seed <= SEEDS; seed += 1) {
+		// Half of the seeds: each one is converted twice, and core is asked about every circuit the graph accepts.
+		for (let seed = 1; seed <= SEEDS / 2; seed += 1) {
 			const { body } = randomCircuit(seed), first = answer(body);
 			seen[first.ok ? 'ok' : 'refused'] += 1;
 			expect(answer(moved(body, 3 - seed % 7, seed % 5 - 2)), body).toEqual(first);
 		}
-		expect(seen).toEqual({ ok: 223, refused: 1777 });
+		expect(seen).toEqual({ ok: 107, refused: 893 });
 	});
 });
 

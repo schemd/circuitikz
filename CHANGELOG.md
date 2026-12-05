@@ -127,7 +127,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   document: 30 emissions corrupted on purpose (a port, a part or a line core does not know, a
   connection moved, a part moved onto another or into a margin, a fence without its margins, a part
   or junction under another name) each give `internal`, with core's own words or with the difference
-  in the nets, including the ones core words exactly as it words a crowded circuit. On 2,000 seeded
+  in the nets, including the ones core words exactly as it words a crowded circuit. On 1,000 seeded
   random circuits no answer is `internal`, and every `ok` answer is the emitter's document, accepted
   by core and wired as the graph expects.
 - The properties of R-8.4, on the same seeded circuits and on cases written by hand: moving every
