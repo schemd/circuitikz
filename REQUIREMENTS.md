@@ -43,7 +43,8 @@ These hold for every commit on `main`.
 ### 2.1 Dependencies
 
 **R-2.1.1** `package.json` has no `dependencies`, `optionalDependencies` or `bundleDependencies`.
-`@schemd/core` is the single `peerDependency`, with the same range as its `devDependency`.
+`@schemd/core` is the single `peerDependency`, with the same range as its `devDependency`: `^1.4.0`,
+the first release that measures the sheet from the drawing (R-5.3.1).
 *Enforced by `tests/packaging.test.ts`.*
 
 **R-2.1.2** `src` imports `@schemd/core` only through its package entry (`from '@schemd/core'`),
@@ -94,9 +95,12 @@ are written (R-5.3.4). No float is ever formatted.
 `TypeError` for exactly two programming errors in the host: a non-string first argument, and invalid
 options (R-3.6).
 
-**R-2.5.2** Running time is linear in input length, up to logarithmic factors. The lexer is
+**R-2.5.2** The converter's own pass runs in time linear in input length, up to logarithmic
+factors: lexing, parsing, resolving coordinates, building the graph and emitting. The lexer is
 hand-written and scans each character a bounded number of times. No regular expression runs over
-unbounded input. *Proved by the fuzz contract (R-8.3) and the pathological inputs in R-8.3.4.*
+unbounded input. The bound does not cover the time `@schemd/core` takes when the oracle asks it to
+route the document (R-6.3). That time is core's, and the ceilings of R-2.5.3 bound what it is asked
+to route. *Proved by the fuzz contract (R-8.3) and the pathological inputs in R-8.3.4.*
 
 **R-2.5.3** Every resource has a ceiling with a diagnostic (`limit`), checked before the work it
 bounds: source length, statements, path elements per statement, components, junctions, distinct
@@ -131,7 +135,10 @@ is the package's only conversion entry point.
 - the connectivity of the compiled netlist equals the connectivity of the TeX (R-6).
 
 The converter checks all three before returning (R-6.3). A failure is an `internal` diagnostic, or
-the `geometry` error of R-6.5, never an `ok` result.
+the error of R-6.5, never an `ok` result.
+
+`fence` is `{ bounds: 'auto', title }`. It states no size: `@schemd/core` measures the sheet from the
+drawing (R-5.3.1). A host that needs the size reads it from `compileSchematic(source, fence).sheet`.
 
 **R-3.4** `diagnostics` lists **every** problem the converter can find in one call, errors and
 warnings, sorted by `(line, column)` with ties kept in phase order. A document with five unsupported
@@ -299,7 +306,7 @@ character, `{`/`}` grouping included, is an `unsupported` error naming the chara
 
 **R-4.5.4** A part with no label is emitted with no label, so only its designator is drawn (#2 §2).
 `@schemd/core` has accepted such a declaration since 1.2.0
-([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.3.1`. A junction
+([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.4.0`. A junction
 is also emitted without a label.
 
 ---
@@ -362,9 +369,10 @@ path order.
 ### 5.3 Emission
 
 **R-5.3.1** **Scale.** One TikZ unit is 100 schemd units. The y-axis is flipped: TikZ's y grows
-upward and schemd's grows downward. The drawing is translated so that its leftmost and topmost
-points sit 80 units from the canvas edge. The fence bounds are the extent plus 80 units on each side.
-These constants live in one module. Changing them is a contract change.
+upward and schemd's grows downward. The drawing is translated so that its leftmost point is at
+x = 80 and its topmost at y = 80. The fence states no size: its bounds are `'auto'`, and
+`@schemd/core` measures the sheet from the drawing, labels included. These constants live in one
+module. Changing them is a contract change.
 
 **R-5.3.2** **Placement.** A component sits at its segment's midpoint, oriented along the segment
 from its start terminal to its end terminal. A junction sits at its vertex.
@@ -421,34 +429,43 @@ fixed.
 
 **R-6.5** **`@schemd/core` is the judge of whether a circuit has room** (#21). The graph accepts a
 circuit by its topology. Core may still refuse the document, because schemd draws parts larger than
-CircuiTikZ does at R-5.3.1's scale: two parts close together overlap, a wire has no room to leave a
-terminal, or a label reaches beyond the bounds. That is the author's to fix, so it is a `geometry`
-error at the TeX, not an `internal` one. Exactly these six wordings of core's are translated:
+CircuiTikZ does at R-5.3.1's scale: two parts close together overlap, or a wire has no room to leave
+a terminal. That is the author's to fix, so it is a `geometry` error at the TeX, not an `internal`
+one. A sheet also has a largest size, which the labels of a drawing count towards. Exactly these six
+wordings of core's are translated:
 
-| Core says | Diagnostic, at the first thing core names |
+| Core says | Diagnostic |
 | --- | --- |
 | `X overlaps Y by N unit(s) horizontally\|vertically` | drawn over Y, by N/100 TikZ units in that direction |
 | `X.p sits against Y: the wire leaving it would run straight through Y` | no room to route the wires around X and Y |
 | `X.p sits against Y.q, which nothing is wired to` | the same |
 | `No orthogonal route from X.p to Y.q clears every component and earlier trace` | the same |
 | `X.p and Y.q sit too close to route apart as separate nets` | the same |
-| `X geometry exceeds the declared WxH bounds: extends N …` | X's label reaches N/100 TikZ units past the margin |
+| `The drawing spans WxH, which is more than the … units a sheet may measure on a side` | `limit`, at `\begin{circuitikz}`: the sheet size, 10485.76 TikZ units, which the circuit and its labels must fit in |
 
-A part is addressed at its `to[...]` and a junction at its coordinate, and the other one is named by
-its line and column, never by its schemd ID (R-7.1.2). Presentation warnings stay beside the error
-(R-3.4). Core reports one refusal per document, so the converter reports one.
+The first five are `geometry` errors at the first thing core names. A part is addressed at its
+`to[...]` and a junction at its coordinate, and the other one is named by its line and column, never
+by its schemd ID (R-7.1.2). Presentation warnings stay beside the error (R-3.4). Core reports one
+refusal per document, so the converter reports one.
+
+A label is drawn at any length, because the sheet is measured from the drawing. Two things follow.
+The graph's canvas ceiling bounds the coordinates (10484.16 TikZ units across or down), and a part at
+each end of such a drawing reaches further out with its label, which is the sixth row. A label of
+well over a hundred letters can lie across the way of a wire, which core words as the fourth row; the
+message for those rows therefore also says to shorten a long label.
 
 A wording alone is not enough, because a bug in the emitter can make core say the same words. Each
 is translated only when:
 - every part or junction it names is one the circuit declares;
 - for an overlap, the TeX draws the two less than 0.84 units apart on both axes, measured between
   the midpoint of a part and the point of a junction. Two things further apart than the shortest
-  part is long (R-4.4.4) do not overlap unless one was emitted in the wrong place;
-- for a label, the part's own anchor in the emitted document is inside the margins of R-5.3.1 on
-  both axes, so that it is the label that reaches out and not the part.
+  part is long (R-4.4.4) do not overlap unless one was emitted in the wrong place.
+
+The sixth wording names no part, so it has neither condition.
 
 Everything else stays `internal`: any other diagnostic of core's, router and crossing limits
-included, and a wording above that fails its condition. Each wording and each condition has a
+included, a wording above that fails its condition, and whatever core says of a fence that states a
+size, which the emitter never writes. Each wording and each condition has a
 mutant (R-8.2.3) and a test from both sides: a TeX circuit that reaches it, and a corrupted emission
 that must not pass for one.
 

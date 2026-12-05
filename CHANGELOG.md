@@ -8,6 +8,8 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 ### Changed
 
+- The peer range of `@schemd/core` is `^1.4.0`, up from `^1.3.1`. The fence of a conversion states
+  no size (`bounds: 'auto'`), which 1.4.0 is the first release to accept.
 - `connectivityOf` now lists a terminal that no connection reaches as a net of its own (R-6.2).
   `@schemd/core` builds its nets from connections only, so until now an open terminal was missing
   from the result and two circuits that differed only in what they left open compared equal. A
@@ -28,20 +30,23 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   `sourceMap` for a circuit of resistors, capacitors, inductors, `battery1` and wires. Before it
   does, `@schemd/core` must accept the document (`diagnoseSchematic`), compile it, and build from it
   exactly the nets the TeX describes (R-6.3). A warning about a presentation key stays beside the
-  document; with `strict` it is an error and there is no document.
+  document; with `strict` it is an error and there is no document. The `fence` is
+  `{ bounds: 'auto', title }`: core measures the sheet from the drawing, so a label is drawn at any
+  length, and `compileSchematic(source, fence).sheet` is the size a host can read.
 - `geometry` errors for a circuit that is correct but too tight for schemd, which draws one TikZ unit
   as 100 of its own with parts larger than CircuiTikZ's (R-6.5). `@schemd/core` is the judge, not a
-  rule in the converter. There are three messages, each at the part's `to[...]` or at the coordinate
+  rule in the converter. There are two messages, each at the part's `to[...]` or at the coordinate
   of a junction, naming the other part by its line and column: two things drawn over each other,
-  with the overlap in TikZ units and its direction; no room to route the wires around two things;
-  and a label that reaches past the margin, with how far. Core reports one refusal per document, so
+  with the overlap in TikZ units and its direction; and no room to route the wires around two
+  things. A circuit whose drawing and labels are larger than a sheet may be, 10485.76 TikZ units on
+  a side, is a `limit` error at `\begin{circuitikz}`. Core reports one refusal per document, so
   these come one at a time.
 - The `internal` error. Whatever else core says about a converted document, anything it throws, and
   any difference between its nets and the TeX's replaces the document with one `internal` error at
   `\begin{circuitikz}` that carries core's words and asks for a report. A refusal of core's reads as
   a crowded circuit only when its wording is one of the six R-6.5 lists, the parts it names are ones
-  the circuit declares, and, for an overlap, the TeX draws the two less than 0.84 units apart, or,
-  for a label, the part itself sits inside the margins. No input is known to produce one.
+  the circuit declares, and, for an overlap, the TeX draws the two less than 0.84 units apart. No
+  input is known to produce one.
 - The circuit graph (R-4.4, R-4.5, R-5.1, R-5.2), built after the coordinates resolve with no error.
   Each `to[...]` resolves to one kind (the R-4.4.1 aliases of resistor, capacitor, inductor and
   `battery1`; `short` is a wire) and at most one label. A second kind or label key, an unknown key,
@@ -66,7 +71,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   the contracted wire forest, running the way the pen first drew it.
 - The emitter (R-5.3, R-3.5), which writes the schemd document of a circuit the graph accepts.
   One TikZ unit is 100 schemd units, y is flipped, and
-  the drawing sits 80 units inside its fence. A part sits at its segment's midpoint, floored after the
+  the drawing starts 80 units in on each axis. A part sits at its segment's midpoint, floored after the
   flip, and points from its start terminal to its end terminal; `battery1` starts at its positive
   plate. A part with no label is declared with none (R-4.5.4, `@schemd/core` 1.2.0 or later). Parts
   come in order of first appearance, then junctions, a blank line, and the connections, each `[ortho]`
@@ -88,7 +93,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 - 100% coverage on all four axes, every mutant killed, a source-policy test, a packaging test,
   69 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
-  budget: 9,135 B gzip with the emitter and the oracle in.
+  budget: 9,017 B gzip with the emitter and the oracle in.
 - A fuzz contract (`bun run test:fuzz:contract`, run in CI and by `release:check`): 20,000 seeded
   inputs per run, each converted twice in an isolated worker with a 2-second deadline that starts once
   the worker has loaded. Every result must have exactly its five fields, keep its diagnostics and
@@ -116,20 +121,21 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   points at; and against core's verdict on every one of 3,000 seeded random circuits that the graph
   accepts, labelled by turns with nothing, text, math and long text (no diagnostic, each part where
   the TeX puts it with its label and its terminals the right way round, and the nets the graph
-  expects). The only circuits core refuses there have two parts drawn across each other or a label
-  wider than the margin beside its part, and the test tells each apart by core's own measure of the
-  declarations. Five such shapes that the graph accepts and core refuses are pinned with a roomier
-  twin that core draws.
+  expects). The only circuits core refuses there have two parts drawn across each other, which the
+  test tells apart by core's own measure of the declarations, and the sheet core measures holds
+  every declaration with its texts. Four shapes that the graph accepts and core refuses are pinned
+  with a roomier twin that core draws.
 - The oracle is checked from both sides. From the TeX: each of core's six refusals for lack of room
   has a smallest circuit that reaches it, with the full message and span counted by hand, and the
   first size at which core draws the same circuit converts (a corner at 1.19 units, a part on a
-  junction at 1.28, two parts end to end at 0.85, a label of 22 letters on a vertical part). From the
-  document: 30 emissions corrupted on purpose (a port, a part or a line core does not know, a
-  connection moved, a part moved onto another or into a margin, a fence without its margins, a part
-  or junction under another name) each give `internal`, with core's own words or with the difference
-  in the nets, including the ones core words exactly as it words a crowded circuit. On 1,000 seeded
-  random circuits no answer is `internal`, and every `ok` answer is the emitter's document, accepted
-  by core and wired as the graph expects.
+  junction at 1.28, two parts end to end at 0.85, and, on a drawing as wide as the canvas, a label
+  of 15 letters at each end or of 26 at one). Labels of 23 to 500 letters convert, and one of 127
+  that leaves a wire no way is refused at its part. From the document: 23 emissions corrupted on
+  purpose (a port, a part or a line core does not know, a connection moved, a part moved onto
+  another, a fence that states a size, a part or junction under another name) each give `internal`,
+  with core's own words or with the difference in the nets, including the ones core words exactly as
+  it words a crowded circuit. On 1,000 seeded random circuits no answer is `internal`, and every
+  `ok` answer is the emitter's document, accepted by core and wired as the graph expects.
 - The properties of R-8.4, on the same seeded circuits and on cases written by hand: moving every
   coordinate by the same integer offset changes nothing in the answer; reordering `\draw` statements
   keeps the nets, with each part named by where it is drawn, since its number follows the order;

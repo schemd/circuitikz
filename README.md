@@ -66,8 +66,8 @@ nothing are reported before any schemd source exists.
 
 schemd draws one TikZ unit as 100 of its own, and its parts are larger than CircuiTikZ draws them at
 that scale. A circuit can therefore be correct and still too tight: two one-unit parts that meet at a
-corner overlap, a part that ends on a junction leaves its wire no room, and a long label reaches past
-the margin. `@schemd/core` decides that, not the converter. When core refuses the document for lack
+corner overlap, and a part that ends on a junction leaves its wire no room. `@schemd/core` decides
+that, not the converter. When core refuses the document for lack
 of room, the result is a `geometry` error at the part in the TeX, naming the other part by its line
 and column and saying how far to move them apart:
 
@@ -87,7 +87,7 @@ a problem in the TeX, and worth reporting with the input.
 | `connectivityDifference(expected, actual)` | The first difference between two connectivities, as a sentence, or `undefined` |
 | `canonical(nets)` | Sort and deduplicate a connectivity by code unit |
 
-`@schemd/core` is a **peer** dependency. The package has no runtime dependencies of its own.
+`@schemd/core` 1.4.0 or later is a **peer** dependency. The package has no runtime dependencies of its own.
 
 ## Contributing
 
