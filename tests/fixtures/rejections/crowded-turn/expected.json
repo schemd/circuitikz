@@ -1,0 +1,10 @@
+[
+  {
+    "code": "geometry",
+    "message": "schemd has no room to route the wires around this and what is at line 2, column 27; move the two further apart or lengthen the segments next to them.",
+    "line": 2,
+    "column": 13,
+    "endColumn": 18,
+    "severity": "error"
+  }
+]

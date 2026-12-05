@@ -489,7 +489,7 @@ describe('what core makes of every random circuit the graph accepts (R-3.3, ahea
 			const found = diagnoseSchematic(output.source, output.fence);
 			// Two things core refuses on this roomy grid, each told apart here by core's own measure of every declaration:
 			// two parts drawn across each other, which CircuiTikZ draws on top of each other too, and a label too wide
-			// for the 80 units between its part and the edge of the fence. Nothing stops either until the oracle is wired in.
+			// for the 80 units between its part and the edge of the fence. The emitter writes both; the oracle refuses them (R-6.5).
 			const measures = output.source.split('\n').filter((line) => DECLARATION.test(line)).map((line) => measure(line, TITLE));
 			const overlap = measures.some(({ body: a }, i) => measures.some(({ body: b }, j) => i < j && a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY));
 			const outside = measures.some(({ extent }) => extent.minX < 0 || extent.minY < 0 || extent.maxX > output.fence.bounds.width || extent.maxY > output.fence.bounds.height);
@@ -532,12 +532,13 @@ describe('what core makes of every random circuit the graph accepts (R-3.3, ahea
 	});
 });
 
-describe('what the graph accepts and core refuses, until the oracle is wired in (R-6.3)', () => {
+describe('what the graph accepts and core refuses, for the oracle to report (R-6.5)', () => {
 	const verdict = (body: string) => { const output = emitted(body); return diagnoseSchematic(output.source, output.fence).map((d) => d.code); };
 	const tap = (n: number) => `\\draw (0,0) to[battery1] (0,${2 * n}) -- (2,${2 * n}) to[R] (2,${n}) to[R] (2,0) -- (0,0);\\draw (2,${n}) -- (3,${n}) to[C] (3,0) -- (2,0);`;
 
-	// Each is valid by R-4.4.4 and R-4.5, and too tight for schemd at 100 units to the TikZ unit. The oracle will turn
-	// each into a diagnostic; today the emitter writes a document core will not draw. The roomier twin is drawn.
+	// Each is valid by R-4.4.4 and R-4.5, and too tight for schemd at 100 units to the TikZ unit. The emitter writes a
+	// document core will not draw, and the oracle turns core's refusal into a diagnostic at the TeX
+	// (tests/oracle.test.ts). The roomier twin is drawn.
 	it.each([
 		['two parts drawn across each other', '\\draw (0,0) to[R] (2,0);\\draw (1,-1) to[C] (1,1);', 'geometry', '\\draw (0,0) to[R] (2,0);\\draw (1,-3) to[C] (1,-1);'],
 		['two 1-unit parts meeting at a corner', '\\draw (0,0) to[R] (1,0) to[C] (1,1);', 'geometry', '\\draw (0,0) to[R] (2,0) to[C] (2,2);'],

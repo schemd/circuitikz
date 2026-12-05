@@ -1,0 +1,10 @@
+[
+  {
+    "code": "geometry",
+    "message": "The label reaches 0.13 TikZ units past the margin schemd leaves around the circuit; shorten it, or draw this part that much further from the edge of the circuit.",
+    "line": 2,
+    "column": 13,
+    "endColumn": 53,
+    "severity": "error"
+  }
+]

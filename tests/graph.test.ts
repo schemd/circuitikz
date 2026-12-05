@@ -81,17 +81,17 @@ describe('convert runs every input through the graph', () => {
 		['\\draw (0,0) to[R] (1,1);', geometry('(0,0)', '(100,100)', 'is diagonal')],
 		['\\draw (0,0) -- (2,0);\\draw (1,0) -- (3,0);', OVERLAP],
 		['\\draw (0,0) -- (2,0);', EMPTY]
-	])('reports what the graph finds in %s, without the pending diagnostic', (body, message) => {
+	])('reports what the graph finds in %s, and nothing after it', (body, message) => {
 		const result = convertCircuitikz(wrap(body));
 		expect(result.ok).toBe(false);
 		expect(result.diagnostics.map((d) => d.message)).toContain(message);
-		expect(result.diagnostics.map((d) => d.message)).not.toContain('Conversion is not implemented yet; this milestone validates the supported input syntax only.');
+		// The oracle is asked only about a circuit the graph accepted.
+		expect(result.diagnostics.map((d) => d.code)).not.toContain('internal');
 	});
 
-	it('gives a circuit the graph accepts the pending diagnostic, and only that', () => {
+	it('converts a circuit the graph accepts, with no diagnostic', () => {
 		for (const body of ['\\draw (0,0) to[R] (2,0);', '\\draw (0,0) to[R] (2,0) -- (2,2) to[C] (0,2) -- (0,0);']) {
-			expect(convertCircuitikz(wrap(body)).diagnostics).toEqual([{ code: 'unsupported', severity: 'error',
-				message: 'Conversion is not implemented yet; this milestone validates the supported input syntax only.', line: 1, column: 1, endColumn: 7 }]);
+			expect(convertCircuitikz(wrap(body))).toMatchObject({ ok: true, diagnostics: [] });
 		}
 	});
 
@@ -103,9 +103,10 @@ describe('convert runs every input through the graph', () => {
 
 	it('still builds the graph after a presentation warning, and stops when strict makes it an error', () => {
 		const input = wrap('\\draw[thick] (0,0) to[R] (2,0);');
+		expect(convertCircuitikz(input)).toMatchObject({ ok: true, source: 'resistor:R1 at (180, 80) #amber\n' });
 		expect(convertCircuitikz(input).diagnostics.map((d) => [d.severity, d.message])).toEqual([
-			['error', 'Conversion is not implemented yet; this milestone validates the supported input syntax only.'],
 			['warning', 'Presentation option thick was ignored; schemd draws its own style.']]);
+		expect(convertCircuitikz(input, { strict: true })).toMatchObject({ ok: false, source: undefined });
 		expect(convertCircuitikz(input, { strict: true }).diagnostics.map((d) => d.severity)).toEqual(['error']);
 	});
 });

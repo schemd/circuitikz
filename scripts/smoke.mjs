@@ -85,11 +85,15 @@ function exercise(api, { inputs, netlist, connectivity }) {
 const node = structuredClone(exercise(converter, data));
 const byCodeUnit = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const expected = meta.connectivity.map((net) => [...net].sort(byCodeUnit)).sort((a, b) => byCodeUnit(a.join('\n'), b.join('\n')));
-// Until M2 a supported circuit gets the pending diagnostic over the environment; from M2 on, it converts (R-8.6.2).
+// The issue example converts (R-8.6.2): the corpus document byte for byte, in the corpus fence. Its three
+// parts are mapped to their to[...], and its three connections to the operation that made each (R-3.5).
+const fence = parseSchematicFence(meta.fence);
 assert.deepEqual(Object.fromEntries(node.conversions)['conformance/series-battery'], {
-	ok: false, source: undefined, fence: undefined, sourceMap: [],
-	diagnostics: [{ code: 'unsupported', message: 'Conversion is not implemented yet; this milestone validates the supported input syntax only.', line: 1, column: 1, endColumn: 7, severity: 'error' }]
-}, 'The built converter does not answer a supported circuit as the source does.');
+	ok: true, source: await fixture('expected.schemd'), fence: { bounds: { ...fence.bounds }, title: fence.title },
+	sourceMap: [[1, 2, 13, 25], [2, 3, 3, 12], [3, 4, 3, 12], [5, 3, 3, 12], [6, 4, 3, 12], [7, 5, 3, 5]]
+		.map(([schemdLine, line, column, endColumn]) => ({ schemdLine, line, column, endColumn })),
+	diagnostics: []
+}, 'The built converter does not convert the issue example as the source does.');
 assert.deepEqual(node.connectivity, expected, 'The built connectivityOf does not read core\'s netlist as the TeX wires it.');
 assert.deepEqual(node.canonical, expected, 'The built canonical does not sort, deduplicate and drop empty nets.');
 assert.equal(node.same, undefined, 'The built connectivityDifference finds a difference within one circuit.');

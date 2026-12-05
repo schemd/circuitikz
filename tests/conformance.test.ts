@@ -2,8 +2,7 @@
 import { buildNetlist, compileSchematic, diagnoseSchematic, parseSchematicFence } from '@schemd/core';
 import { describe, expect, it } from 'vitest';
 
-import { connectivityDifference, connectivityOf } from '../src/index';
-import { emit } from '../src/emitter.js';
+import { connectivityDifference, connectivityOf, convertCircuitikz } from '../src/index';
 import { graphOf } from './support.js';
 
 /**
@@ -17,10 +16,10 @@ import { graphOf } from './support.js';
  *
  * The suite checks the corpus itself: every expected document must be one
  * `@schemd/core` accepts, routes on its first pass, and wires as the TeX does.
- * It also checks the emitter against it: the graph of `input.tex`, emitted,
- * must equal `expected.schemd` byte for byte, with the fence in `meta.json`.
- * Once the oracle is wired in, the same assertion goes through
- * `convertCircuitikz` — see REQUIREMENTS.md §7.2.
+ * It also checks the converter against it (R-7.2.2): `convertCircuitikz(input.tex)`
+ * must be `ok` and equal `expected.schemd` byte for byte, with the fence in
+ * `meta.json`. The connectivity in `meta.json` is written by hand, and must be
+ * the one the graph computes from the TeX before any schemd text exists (R-6.1).
  */
 
 interface Meta {
@@ -80,12 +79,18 @@ describe('conformance corpus', () => {
 			expect(connectivityDifference(meta.connectivity, actual)).toBeUndefined();
 		});
 
-		it('is what the emitter writes for the graph of its input, byte for byte, in the same fence', () => {
-			const { circuit, diagnostics } = graphOf(input);
-			expect(diagnostics).toEqual([]);
-			const output = emit(circuit!, fence.title!);
-			expect(output.source).toBe(expected);
-			expect(output.fence).toEqual(fence);
+		it('is what convertCircuitikz returns for its input, byte for byte, in the same fence (R-7.2.2)', () => {
+			const result = convertCircuitikz(input, { title: fence.title! });
+			expect(result.diagnostics).toEqual([]);
+			expect(result.ok).toBe(true);
+			expect(result.source).toBe(expected);
+			expect(result.fence).toEqual(fence);
+			// One mapping for each line that is not blank (R-3.5).
+			expect(result.sourceMap.map((mapping) => mapping.schemdLine)).toEqual(expected.split('\n').flatMap((line, index) => line === '' ? [] : [index + 1]));
+		});
+
+		it('declares the connectivity the graph computes from the TeX alone (R-6.1)', () => {
+			expect(connectivityDifference(meta.connectivity, graphOf(input).circuit!.expected)).toBeUndefined();
 		});
 	});
 });

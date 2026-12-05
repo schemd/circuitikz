@@ -14,7 +14,6 @@ import { parse } from '../src/parser.js';
  * time and in every combination the requirements rule on.
  */
 
-const PENDING = 'Conversion is not implemented yet; this milestone validates the supported input syntax only.';
 const wrap = (keys: string, env = '') => `\\begin{circuitikz}${env}\n\\draw (0,0) to[${keys}] (2,0);\n\\end{circuitikz}`;
 
 /** The part one to[...] resolves to, with every diagnostic its keys raised. */
@@ -170,13 +169,13 @@ describe('label text (R-4.5.1 to R-4.5.3)', () => {
 
 	it.each(printable.filter((c) => !STRUCTURE.has(c)))('text label a%sb is kept or refused by the R-4.5.3 list', (c) => {
 		const result = convertCircuitikz(wrap(`R=a${c}b`));
-		if (TEXT.has(c)) expect(result.diagnostics.map((d) => d.message)).toEqual([PENDING]);
+		if (TEXT.has(c)) expect([result.ok, result.diagnostics]).toEqual([true, []]);
 		else expect(result.diagnostics.map((d) => d.message)).toEqual([unsupported(`Label character ${c}`)]);
 	});
 
 	it.each(printable.filter((c) => !STRUCTURE.has(c) || c === ',' || c === ']'))('math label $a%sb$ adds only _ and ^ to the text list', (c) => {
 		const result = convertCircuitikz(wrap(`R=$a${c}b$`));
-		if (TEXT.has(c) || '_^'.includes(c)) expect(result.diagnostics.map((d) => d.message)).toEqual([PENDING]);
+		if (TEXT.has(c) || '_^'.includes(c)) expect([result.ok, result.diagnostics]).toEqual([true, []]);
 		else expect(result.diagnostics.map((d) => d.message)).toEqual([unsupported(`Label character ${c}`)]);
 	});
 

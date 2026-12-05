@@ -1,10 +1,12 @@
 import { resolveCoordinates } from './coordinates.js';
-import { Diagnostics, limit, pending, unsupported } from './diagnostics.js';
+import { Diagnostics, limit, unsupported } from './diagnostics.js';
+import { emit } from './emitter.js';
 import { partOf, presentationKey } from './components.js';
 import { buildCircuit } from './graph.js';
 import { scan } from './lexer.js';
 import { optionsOf } from './options.js';
 import { parse } from './parser.js';
+import { verify } from './verify.js';
 import type { Key, ResolvedSegment } from './ast.js';
 import type { Segment } from './circuit.js';
 import type { CircuitikzConversion, ConvertCircuitikzOptions } from './types.js';
@@ -32,9 +34,9 @@ export function segmentsOf(resolved: readonly ResolvedSegment[], source: string,
 }
 
 /**
- * Validate the CircuiTikZ syntax and build the circuit graph without emitting partial Schemd source.
- * Until the oracle is wired in (R-6.3), an input with no error receives the documented pending diagnostic.
- * Invalid host arguments throw TypeError; malformed TeX is reported in diagnostics.
+ * Convert one circuitikz environment to schemd source. The result is `ok` only once `@schemd/core` has
+ * accepted the document and built from it the nets the TeX describes (R-6.3); otherwise there is no source at all.
+ * Invalid host arguments throw TypeError; every problem in the TeX is reported in diagnostics.
  */
 export function convertCircuitikz(source: string, options?: ConvertCircuitikzOptions): CircuitikzConversion {
 	if (typeof source !== 'string') throw new TypeError('source must be a string containing one circuitikz environment.');
@@ -49,9 +51,14 @@ export function convertCircuitikz(source: string, options?: ConvertCircuitikzOpt
 			if (tree !== undefined) {
 				const fixBatteries = tree.keys.some((key) => key.name === 'fixbatteries' && key.value === undefined);
 				const segments = segmentsOf(resolveCoordinates(tree, diagnostics), source, fixBatteries, diagnostics);
+				const failed = (): boolean => diagnostics.items.some((item) => item.severity === 'error');
 				// The graph is built only from a path that resolved and parsed cleanly, so its findings are never cascades.
-				if (!diagnostics.items.some((item) => item.severity === 'error')) buildCircuit(segments, tree.span, diagnostics);
-				if (!diagnostics.items.some((item) => item.severity === 'error')) pending(diagnostics, tree.span);
+				const circuit = failed() ? undefined : buildCircuit(segments, tree.span, diagnostics);
+				if (circuit !== undefined && !failed()) {
+					const output = emit(circuit, settings.title);
+					verify(circuit, output, diagnostics, tree.span);
+					if (!failed()) return { ok: true, ...output, diagnostics: diagnostics.sorted() };
+				}
 			}
 		}
 	}

@@ -12,7 +12,8 @@ import type { SchematicFence } from '@schemd/core';
  *
  * - `syntax`: the input does not parse as the supported grammar.
  * - `unsupported`: valid CircuiTikZ that this converter does not convert.
- * - `geometry`: a construct the converter cannot place, such as a diagonal component.
+ * - `geometry`: a construct the converter cannot place, such as a diagonal component,
+ *   or parts drawn too close together for schemd to draw them and route their wires.
  * - `reference`: a named coordinate used before, or without, its definition.
  * - `limit`: input beyond a configured bound.
  * - `internal`: the converter produced schemd that `@schemd/core` rejected, or

@@ -72,6 +72,23 @@ export function interior(d: Diagnostics, point: string, span: Span): void {
 	geometry(d, `Endpoint ${point} lies inside another segment (hundredths of a TikZ unit), which makes no connection; split that segment at the point or move the endpoint.`, span);
 }
 
-export function pending(d: Diagnostics, span: Span): void {
-	d.add('unsupported', 'Conversion is not implemented yet; this milestone validates the supported input syntax only.', span);
+/** Where the other thing a message is about was drawn. The diagnostic's own span is the first. */
+const where = (span: Span): string => `line ${span.line}, column ${span.column}`;
+
+/** `amount` and the amount in `wideLabel` are in hundredths of a TikZ unit, as core gives them. */
+export function overlapping(d: Diagnostics, other: Span, amount: number, axis: string, span: Span): void {
+	geometry(d, `schemd draws this over what is at ${where(other)}: they overlap by ${amount / 100} TikZ units ${axis}; move the two at least that much further apart.`, span);
+}
+
+export function crowded(d: Diagnostics, other: Span, span: Span): void {
+	geometry(d, `schemd has no room to route the wires around this and what is at ${where(other)}; move the two further apart or lengthen the segments next to them.`, span);
+}
+
+export function wideLabel(d: Diagnostics, amount: number, span: Span): void {
+	geometry(d, `The label reaches ${amount / 100} TikZ units past the margin schemd leaves around the circuit; shorten it, or draw this part that much further from the edge of the circuit.`, span);
+}
+
+/** `detail` is what core said or threw, or the difference between the nets (R-6.3). */
+export function internal(d: Diagnostics, detail: string, span: Span): void {
+	d.add('internal', `Converter bug, not a problem in the TeX: ${detail} Please report it with this input.`, span);
 }

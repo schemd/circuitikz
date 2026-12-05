@@ -1,0 +1,10 @@
+[
+  {
+    "code": "geometry",
+    "message": "schemd draws this over what is at line 2, column 13: they overlap by 0.1 TikZ units horizontally; move the two at least that much further apart.",
+    "line": 2,
+    "column": 25,
+    "endColumn": 30,
+    "severity": "error"
+  }
+]
