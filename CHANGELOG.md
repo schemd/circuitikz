@@ -6,6 +6,14 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 ## [0.0.0] - Unreleased
 
+### Changed
+
+- `connectivityOf` now lists a terminal that no connection reaches as a net of its own (R-6.2).
+  `@schemd/core` builds its nets from connections only, so until now an open terminal was missing
+  from the result and two circuits that differed only in what they left open compared equal. A
+  junction is still left out. A host that compared `connectivityOf` with its own list has to add the
+  open terminals to that list.
+
 ### Added
 
 - The contract, `REQUIREMENTS.md`, and the public types in `src/types.ts`.

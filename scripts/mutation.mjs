@@ -502,6 +502,27 @@ const mutants = [
 		tests: ['tests/topology.test.ts']
 	},
 	{
+		name: 'a port that no connection reaches is a net of its own',
+		file: 'src/topology.ts',
+		from: 'nets.push([`${node.id}.${port}`])',
+		to: 'nets.push([])',
+		tests: ['tests/topology.test.ts']
+	},
+	{
+		name: 'a port already on a net is not a second net',
+		file: 'src/topology.ts',
+		from: 'if (!reached.has(`${node.id}.${port}`))',
+		to: 'if (true)',
+		tests: ['tests/topology.test.ts']
+	},
+	{
+		name: 'a junction is never a net of its own',
+		file: 'src/topology.ts',
+		from: 'if (!junctions.has(node.id)) for',
+		to: 'if (true) for',
+		tests: ['tests/topology.test.ts']
+	},
+	{
 		name: `a second component kind is refused`,
 		file: 'src/components.ts',
 		from: `if (definition !== undefined) syntax(`,

@@ -14,14 +14,18 @@ import type { SchematicNetlist } from '@schemd/core';
 
 import type { CircuitConnectivity } from './types.js';
 
-/** Canonical connectivity of a schemd netlist, junctions left out. */
+/** Canonical connectivity of a schemd netlist, junctions left out. A port that no connection reaches is a net of its own (R-6.2). */
 export function connectivityOf(netlist: SchematicNetlist): CircuitConnectivity {
 	const junctions = new Set(netlist.nodes.filter((node) => node.kind === 'junction').map((node) => node.id));
-	return canonical(
-		netlist.nets.map((net) =>
-			net.terminals.filter((terminal) => !junctions.has(terminal.componentId)).map((terminal) => `${terminal.componentId}.${terminal.port}`)
-		)
+	const nets = netlist.nets.map((net) =>
+		net.terminals.filter((terminal) => !junctions.has(terminal.componentId)).map((terminal) => `${terminal.componentId}.${terminal.port}`)
 	);
+	// core builds nets from connections only, so the ports it leaves out come from each node's own list.
+	const reached = new Set(nets.flat());
+	for (const node of netlist.nodes) {
+		if (!junctions.has(node.id)) for (const port of node.ports) if (!reached.has(`${node.id}.${port}`)) nets.push([`${node.id}.${port}`]);
+	}
+	return canonical(nets);
 }
 
 /**

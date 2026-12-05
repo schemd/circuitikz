@@ -65,7 +65,7 @@ wire stub and a wire connected to nothing are reported before any schemd source 
 | Export | What it does |
 | --- | --- |
 | `convertCircuitikz(tex, options?)` | Parse one `circuitikz` environment and return its diagnostics; `ok` is always `false` until M2 |
-| `connectivityOf(netlist)` | Canonical connectivity of a schemd netlist: sorted nets of `ID.port`, with junctions left out |
+| `connectivityOf(netlist)` | Canonical connectivity of a schemd netlist: sorted nets of `ID.port`, with junctions left out and each unconnected terminal as a net of its own |
 | `connectivityDifference(expected, actual)` | The first difference between two connectivities, as a sentence, or `undefined` |
 | `canonical(nets)` | Sort and deduplicate a connectivity by code unit |
 
