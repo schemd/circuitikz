@@ -61,7 +61,7 @@ describe('translating every coordinate by the same integer offset (R-8.4.1)', ()
 
 	it('moves what it is asked to', () => {
 		expect(moved('\\draw (0.84,-1) to[R] (0,-1);', 3, -2)).toBe('\\draw (3.84,-3) to[R] (3,-3);');
-		expect(answer(ISSUE)).toMatchObject({ ok: true, fence: { bounds: { width: 560, height: 360 } }, codes: [] });
+		expect(answer(ISSUE)).toMatchObject({ ok: true, fence: { bounds: 'auto' }, codes: [] });
 	});
 
 	it('answers the same for random circuits, converted or refused', () => {

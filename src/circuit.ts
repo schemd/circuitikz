@@ -13,5 +13,5 @@ export interface Circuit {
 	readonly junctions: readonly Junction[];
 	readonly connections: readonly Connection[];
 	readonly expected: CircuitConnectivity;
-	readonly bounds: { readonly minX: number; readonly maxY: number; readonly width: number; readonly height: number };
+	readonly bounds: { readonly minX: number; readonly maxY: number };
 }

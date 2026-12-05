@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { SCHEMATIC_LIMITS, parseSchematicFence } from '@schemd/core';
+import { SCHEMATIC_LIMITS } from '@schemd/core';
 import { describe, expect, it } from 'vitest';
 
 import { convertCircuitikz, canonical } from '../src/index.js';
@@ -64,9 +64,7 @@ describe('the conformance corpus, read back from the graph', () => {
 			expect(edges(circuit!)).toEqual(lines.filter((line) => line.includes(' -> ')).map((line) => line.replace(' [ortho]', '')));
 		});
 
-		it('measures the fence the document was drawn in, and places junctions in it', () => {
-			const { width, height } = circuit!.bounds;
-			expect({ width, height }).toEqual(parseSchematicFence(meta.fence)!.bounds);
+		it('places junctions where the document declares them', () => {
 			for (const junction of circuit!.junctions) {
 				const v = circuit!.vertices[junction.vertex]!;
 				const m = declared.find((d) => d[2] === junction.id)!;
@@ -395,7 +393,7 @@ describe('the canvas (core SCHEMATIC_LIMITS.maximumBound)', () => {
 
 	it('measures from the drawing, not from the origin', () => {
 		const c = accepted('\\draw (-50,-50) to[R] (-48,-50);');
-		expect(c.bounds).toEqual({ minX: -5000, maxY: -5000, width: 200 + 2 * MARGIN, height: 2 * MARGIN });
+		expect(c.bounds).toEqual({ minX: -5000, maxY: -5000 });
 	});
 });
 
@@ -526,7 +524,7 @@ describe('connections (R-5.2)', () => {
 
 describe('metamorphic properties', () => {
 	const shape = (dx: number, dy: number) => `\\draw (${dx},${dy}) to[R=100] (${dx + 2},${dy}) -- (${dx + 2},${dy + 2}) to[C] (${dx},${dy + 2}) -- (${dx},${dy});\\draw (${dx + 2},${dy}) -- (${dx + 4},${dy}) to[L] (${dx + 4},${dy + 2}) -- (${dx + 2},${dy + 2});`;
-	const view = (c: Circuit) => ({ expected: c.expected, connections: edges(c), junctions: c.junctions.map((j) => j.id), bounds: [c.bounds.width, c.bounds.height] });
+	const view = (c: Circuit) => ({ expected: c.expected, connections: edges(c), junctions: c.junctions.map((j) => j.id) });
 
 	it.each([[-10, 7], [3, -4], [0.5, 0.25], [-0.01, 0.01], [400, -400]])('translating by (%s, %s) changes nothing but the origin', (dx, dy) => {
 		expect(view(accepted(shape(dx, dy)))).toEqual(view(accepted(shape(0, 0))));

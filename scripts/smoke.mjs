@@ -89,7 +89,7 @@ const expected = meta.connectivity.map((net) => [...net].sort(byCodeUnit)).sort(
 // parts are mapped to their to[...], and its three connections to the operation that made each (R-3.5).
 const fence = parseSchematicFence(meta.fence);
 assert.deepEqual(Object.fromEntries(node.conversions)['conformance/series-battery'], {
-	ok: true, source: await fixture('expected.schemd'), fence: { bounds: { ...fence.bounds }, title: fence.title },
+	ok: true, source: await fixture('expected.schemd'), fence: { bounds: fence.bounds, title: fence.title },
 	sourceMap: [[1, 2, 13, 25], [2, 3, 3, 12], [3, 4, 3, 12], [5, 3, 3, 12], [6, 4, 3, 12], [7, 5, 3, 5]]
 		.map(([schemdLine, line, column, endColumn]) => ({ schemdLine, line, column, endColumn })),
 	diagnostics: []

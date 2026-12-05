@@ -1281,17 +1281,17 @@ const mutants = [
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `the fence is as wide and as tall as the drawing`,
+		name: `the fence leaves the sheet for core to measure`,
 		file: 'src/emitter.ts',
-		from: `width: circuit.bounds.width, height: circuit.bounds.height`,
-		to: `width: circuit.bounds.height, height: circuit.bounds.width`,
+		from: `fence: { bounds: 'auto', title }`,
+		to: `fence: { title }`,
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
 		name: `the fence carries the title`,
 		file: 'src/emitter.ts',
-		from: `height: circuit.bounds.height }, title }`,
-		to: `height: circuit.bounds.height }, title: 'Converted CircuiTikZ circuit' }`,
+		from: `fence: { bounds: 'auto', title }`,
+		to: `fence: { bounds: 'auto', title: 'Converted CircuiTikZ circuit' }`,
 		tests: ['tests/emitter.test.ts']
 	},
 	{
@@ -1386,11 +1386,25 @@ const mutants = [
 		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a label that reaches beyond the bounds is the author\'s to fix',
+		name: 'a drawing larger than a sheet is the author\'s to fix',
 		file: 'src/verify.ts',
-		from: 'bounds: extends (\\d+) )/',
-		to: 'bounds: extend (\\d+) )/',
+		from: '|(drawing) spans ',
+		to: '|(drawing) span ',
 		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a drawing larger than a sheet names no part',
+		file: 'src/verify.ts',
+		from: 'if (known?.[6]) return limit(',
+		to: 'if (first && known?.[6]) return limit(',
+		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a fence that states a size and is too small is a bug, not a crowded circuit',
+		file: 'src/verify.ts',
+		from: '|(drawing) spans \\d+x\\d+, which is more than )/',
+		to: '|(drawing|geometry) (?:spans \\d+x\\d+, which is more than|exceeds the declared) )/',
+		tests: ['tests/oracle.test.ts']
 	},
 	{
 		name: 'a refusal about a part the circuit never declared is a bug',
@@ -1442,48 +1456,6 @@ const mutants = [
 		tests: ['tests/oracle.test.ts']
 	},
 	{
-		name: 'a part one unit into the left margin is a bug, whatever its label',
-		file: 'src/verify.ts',
-		from: '+at[1]! >= MARGIN',
-		to: '+at[1]! >= MARGIN - 1',
-		tests: ['tests/oracle.test.ts']
-	},
-	{
-		name: 'a part one unit into the right margin is a bug, whatever its label',
-		file: 'src/verify.ts',
-		from: '+at[1]! <= output.fence.bounds.width - MARGIN',
-		to: '+at[1]! <= output.fence.bounds.width - MARGIN + 1',
-		tests: ['tests/oracle.test.ts']
-	},
-	{
-		name: 'a part one unit into the top margin is a bug, whatever its label',
-		file: 'src/verify.ts',
-		from: '+at[2]! >= MARGIN',
-		to: '+at[2]! >= MARGIN - 1',
-		tests: ['tests/oracle.test.ts']
-	},
-	{
-		name: 'a part one unit into the bottom margin is a bug, whatever its label',
-		file: 'src/verify.ts',
-		from: '+at[2]! <= output.fence.bounds.height - MARGIN',
-		to: '+at[2]! <= output.fence.bounds.height - MARGIN + 1',
-		tests: ['tests/oracle.test.ts']
-	},
-	{
-		name: 'the margin is checked on the line of the part core names',
-		file: 'src/verify.ts',
-		from: 'output.source.split(\'\\n\')[refusal.line! - 1]!',
-		to: 'output.source.split(\'\\n\')[0]!',
-		tests: ['tests/oracle.test.ts']
-	},
-	{
-		name: 'a label refusal about a part the circuit never declared is a bug',
-		file: 'src/verify.ts',
-		from: 'const at = first && known![6] &&',
-		to: 'const at = known![6] &&',
-		tests: ['tests/oracle.test.ts']
-	},
-	{
 		name: 'an overlap is reported at the part core names first, about the other',
 		file: 'src/verify.ts',
 		from: 'return overlapping(d, second.span, +known![3]!, known![4]!, first.span);',
@@ -1505,10 +1477,10 @@ const mutants = [
 		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a label\'s overflow is given in TikZ units, a hundred to each of schemd\'s',
-		file: 'src/diagnostics.ts',
-		from: 'The label reaches ${amount / 100} TikZ units',
-		to: 'The label reaches ${amount} TikZ units',
+		name: 'the size of a sheet is given in TikZ units, a hundred to each of schemd\'s',
+		file: 'src/verify.ts',
+		from: 'SCHEMATIC_LIMITS.maximumBound / SCALE, \'draw the circuit and its labels',
+		to: 'SCHEMATIC_LIMITS.maximumBound, \'draw the circuit and its labels',
 		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
 	},
 	{

@@ -386,7 +386,7 @@ describe('public M1 API', () => {
 	});
 	it('returns the whole document or none of it (R-3.2)', () => {
 		expect(convertCircuitikz(wrap('\\draw (0,0) to[R] (2,0);'))).toEqual({
-			ok: true, source: 'resistor:R1 at (180, 80) #amber\n', fence: { bounds: { width: 360, height: 160 }, title: 'Converted CircuiTikZ circuit' },
+			ok: true, source: 'resistor:R1 at (180, 80) #amber\n', fence: { bounds: 'auto', title: 'Converted CircuiTikZ circuit' },
 			sourceMap: [{ schemdLine: 1, line: 2, column: 13, endColumn: 18 }], diagnostics: []
 		});
 		// The first part is fine, and nothing of it is returned.

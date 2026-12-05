@@ -1,7 +1,7 @@
 [
   {
     "code": "geometry",
-    "message": "schemd has no room to route the wires around this and what is at line 3, column 16; move the two further apart or lengthen the segments next to them.",
+    "message": "schemd has no room to route the wires around this and what is at line 3, column 16; move the two further apart, lengthen the segments next to them, or shorten a long label beside them.",
     "line": 2,
     "column": 13,
     "endColumn": 18,

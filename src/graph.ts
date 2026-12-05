@@ -209,5 +209,5 @@ export function buildCircuit(segments: readonly Segment[], span: Span, diagnosti
 		}
 	}
 	connections.sort((a, b) => a.order - b.order);
-	return { vertices, parts, junctions, connections, expected: canonical([...expected.values()]), bounds: { minX, maxY, width, height } };
+	return { vertices, parts, junctions, connections, expected: canonical([...expected.values()]), bounds: { minX, maxY } };
 }

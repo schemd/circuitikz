@@ -5,10 +5,10 @@ import { MARGIN } from './limits.js';
 import type { CircuitikzMapping } from './types.js';
 
 /** What the emitter writes: the document, its fence, and one mapping for each non-blank line (R-3.5).
- * The bounds are always two numbers. Core's own fence type stops promising that in 1.4.0, where they may be `'auto'` or absent. */
+ * The fence states no size: its bounds are `'auto'`, and core measures the sheet from the drawing (R-5.3.1). */
 export interface Emission {
 	readonly source: string;
-	readonly fence: SchematicFence & { readonly bounds: { readonly width: number; readonly height: number } };
+	readonly fence: SchematicFence;
 	readonly sourceMap: readonly CircuitikzMapping[];
 }
 
@@ -50,5 +50,5 @@ export function emit(circuit: Circuit, title: string): Emission {
 	}
 	if (circuit.connections.length > 0) lines.push('');
 	for (const connection of circuit.connections) add(`${connection.from} -> ${connection.to} #${connection.color} [ortho]`, connection.span);
-	return { source: `${lines.join('\n')}\n`, fence: { bounds: { width: circuit.bounds.width, height: circuit.bounds.height }, title }, sourceMap };
+	return { source: `${lines.join('\n')}\n`, fence: { bounds: 'auto', title }, sourceMap };
 }

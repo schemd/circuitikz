@@ -1,18 +1,18 @@
-import { buildNetlist, compileSchematic, diagnoseSchematic } from '@schemd/core';
+import { buildNetlist, compileSchematic, diagnoseSchematic, SCHEMATIC_LIMITS } from '@schemd/core';
 import type { Span } from './ast.js';
 import type { Circuit, Junction, Part } from './circuit.js';
-import { crowded, internal, overlapping, wideLabel } from './diagnostics.js';
+import { crowded, internal, limit, overlapping } from './diagnostics.js';
 import type { Diagnostics } from './diagnostics.js';
 import type { Emission } from './emitter.js';
-import { MARGIN } from './limits.js';
+import { SCALE } from './limits.js';
 import { connectivityDifference, connectivityOf } from './topology.js';
 
 /**
- * The refusals of core's that a correct but crowded circuit reaches (R-6.5), by their wording:
+ * The refusals of core's that a correct circuit reaches for lack of room (R-6.5), by their wording:
  * an overlap (the two names, the amount, the axis), four ways a wire has no room (the two names),
- * and a part that reaches beyond the bounds (its name and how far). Core gives them no finer code than their family.
+ * and a drawing larger than a sheet may be. Core gives them no finer code than their family.
  */
-const CROWDED = /^(?:No orthogonal route from )?(\w+)(?:\.\w+)? (?:overlaps (\w+) by (\d+) units? (\w+); move |(?:sits against|to|and) (\w+)(?:: the wire leaving it|\.\w+, which nothing is wired to|\.\w+ clears every component|\.\w+ sit too close to route apart)|geometry exceeds the declared \d+x\d+ bounds: extends (\d+) )/;
+const CROWDED = /^(?:No orthogonal route from )?(\w+)(?:\.\w+)? (?:overlaps (\w+) by (\d+) units? (\w+); move |(?:sits against|to|and) (\w+)(?:: the wire leaving it|\.\w+, which nothing is wired to|\.\w+ clears every component|\.\w+ sit too close to route apart)|(drawing) spans \d+x\d+, which is more than )/;
 
 /**
  * The oracle (R-6.3): core must accept the emitted document and build from it the nets the TeX describes.
@@ -31,16 +31,12 @@ export function verify(circuit: Circuit, output: Emission, d: Diagnostics, begin
 		else {
 			problem = refusal.message;
 			const known = CROWDED.exec(problem), first = drawn(known?.[1]), second = drawn(known?.[2] ?? known?.[5]);
+			// The graph bounds the drawing (R-2.5.3). Core measures the sheet with the labels, which may reach further.
+			if (known?.[6]) return limit(d, 'sheet size', SCHEMATIC_LIMITS.maximumBound / SCALE, 'draw the circuit and its labels within that many TikZ units across and down', begin);
 			if (first && second && known![5]) return crowded(d, second.span, first.span);
 			// Two things overlap only when the TeX draws them less than 0.84 units apart, the length of the shortest part (R-4.4.4).
 			if (first && second && Math.abs(twice(first, 'x') - twice(second, 'x')) < 168 && Math.abs(twice(first, 'y') - twice(second, 'y')) < 168) {
 				return overlapping(d, second.span, +known![3]!, known![4]!, first.span);
-			}
-			// A label may reach beyond the bounds. The part it belongs to may not be in the margin: the emitter put it there.
-			// Core names the line of the part's declaration, and no label holds a #, so this is where the emitter wrote it.
-			const at = first && known![6] && / at \((\d+), (\d+)\) #/.exec(output.source.split('\n')[refusal.line! - 1]!);
-			if (at && +at[1]! >= MARGIN && +at[1]! <= output.fence.bounds.width - MARGIN && +at[2]! >= MARGIN && +at[2]! <= output.fence.bounds.height - MARGIN) {
-				return wideLabel(d, +known![6]!, first.span);
 			}
 		}
 	} catch (error) {

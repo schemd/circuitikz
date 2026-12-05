@@ -26,9 +26,11 @@ const SEEN = { ok: 107, crowded: 2, refusedByTheGraph: 891 };
 const geometry = (message: string, line: number, column: number, endColumn: number) => ({ code: 'geometry', severity: 'error', message, line, column, endColumn });
 
 /** The three messages a refusal of core's becomes. `other` is where the second thing core names was drawn. */
+const SHEET = { code: 'limit', severity: 'error', message: 'The sheet size limit is 10485.76; draw the circuit and its labels within that many TikZ units across and down.', line: 1, column: 1, endColumn: 7 };
+/** A label of 34 letters, digits and spaces. */
+const LONG = 'electrolytic capacitor 470 uF 25 V';
 const over = (by: number, axis: string, other: string) => `schemd draws this over what is at ${other}: they overlap by ${by} TikZ units ${axis}; move the two at least that much further apart.`;
-const room = (other: string) => `schemd has no room to route the wires around this and what is at ${other}; move the two further apart or lengthen the segments next to them.`;
-const label = (by: number) => `The label reaches ${by} TikZ units past the margin schemd leaves around the circuit; shorten it, or draw this part that much further from the edge of the circuit.`;
+const room = (other: string) => `schemd has no room to route the wires around this and what is at ${other}; move the two further apart, lengthen the segments next to them, or shorten a long label beside them.`;
 
 /** A battery and two resistors in a ring, with a capacitor hanging from a junction n units along the second branch. */
 const tap = (n: number) => `\\draw (0,0) to[battery1] (0,${2 * n}) -- (2,${2 * n}) to[R] (2,${n}) to[R] (2,0) -- (0,0);\n\\draw (2,${n}) -- (3,${n}) to[C] (3,0) -- (2,0);`;
@@ -44,7 +46,7 @@ describe('an ok result (R-3.3, R-6.3)', () => {
 			'B1.negative -> R1.in #blue [ortho]\n' +
 			'R1.out -> R2.in #amber [ortho]\n' +
 			'R2.out -> B1.positive #amber [ortho]\n');
-		expect(result.fence).toEqual({ bounds: { width: 560, height: 360 }, title: 'Converted CircuiTikZ circuit' });
+		expect(result.fence).toEqual({ bounds: 'auto', title: 'Converted CircuiTikZ circuit' });
 		// The parts are at their to[...], on lines 2 to 4 of the TeX.
 		expect(result.sourceMap.slice(0, 3)).toEqual([
 			{ schemdLine: 1, line: 2, column: 13, endColumn: 25 },
@@ -55,7 +57,7 @@ describe('an ok result (R-3.3, R-6.3)', () => {
 	});
 
 	it('writes the title it is given on the fence', () => {
-		expect(convertCircuitikz(wrap(ISSUE), { title: 'Series circuit' }).fence).toEqual({ bounds: { width: 560, height: 360 }, title: 'Series circuit' });
+		expect(convertCircuitikz(wrap(ISSUE), { title: 'Series circuit' }).fence).toEqual({ bounds: 'auto', title: 'Series circuit' });
 	});
 
 	it.each([
@@ -86,7 +88,7 @@ describe('an ok result (R-3.3, R-6.3)', () => {
 			if (!result.ok) {
 				expect(result, source).toMatchObject(refused);
 				// A circuit the graph accepts is refused only for lack of room, and that is one geometry error.
-				if (result.diagnostics.every((d) => /^schemd |^The label reaches /.test(d.message))) {
+				if (result.diagnostics.every((d) => /^schemd /.test(d.message))) {
 					expect(result.diagnostics, source).toHaveLength(1);
 					seen.crowded += 1;
 				} else seen.refusedByTheGraph += 1;
@@ -128,28 +130,46 @@ describe('a circuit core has no room for (R-6.5)', () => {
 		// R1.out sits against L1.in, which nothing is wired to: the wire leaving R1 is 0.12 units long, and L1 starts where it ends
 		['an unwired terminal 0.04 units from a wired one', '\\draw (0,0) to[R] (1,0) -- (1,2) to[C] (3,2);\n\\draw (1.04,0) to[L] (1.88,0);', geometry(room('line 3, column 16'), 2, 13, 18)],
 		// R1.in and C1.out sit too close to route apart as separate nets
-		['two terminals of different nets that nearly touch', '\\draw (0,0.9) to[R,invert] (0,1.8) -- (2,1.8) to[R] (2,3);\n\\draw (1,2) to[C] (0,2) to[R] (-1.2,2);', geometry(room('line 3, column 13'), 2, 15, 27)],
-		// R1 geometry exceeds the declared 160x360 bounds: extends 58 left of x=0 …, and extends 58 past x=160 …
-		['a label wider than the whole drawing', `\\draw (0,0) to[R=${A40}] (0,2);`, geometry(label(0.58), 2, 13, 59)],
-		// … extends 58 past x=360 …
-		['a long label on the right edge', `\\draw (0,0) to[C] (2,0) to[R=${A40}] (2,2);`, geometry(label(0.58), 2, 25, 71)],
-		// … extends 58 left of x=0 …
-		['a long label on the left edge', `\\draw (0,0) to[R=${A40}] (0,2) to[C] (2,2);`, geometry(label(0.58), 2, 13, 59)],
-		// … extends 26 left of x=0 …, and extends 26 past x=360 …
-		['a long label on a horizontal part', `\\draw (0,0) to[R=${'a'.repeat(60)}] (2,0);`, geometry(label(0.26), 2, 13, 79)],
-		// … extends 1 left of x=0 …: 22 letters fit
-		['a label one letter too long', `\\draw (0,0) to[R=${'a'.repeat(23)}] (0,2);`, geometry(label(0.01), 2, 13, 42)]
+		['two terminals of different nets that nearly touch', '\\draw (0,0.9) to[R,invert] (0,1.8) -- (2,1.8) to[R] (2,3);\n\\draw (1,2) to[C] (0,2) to[R] (-1.2,2);', geometry(room('line 3, column 13'), 2, 15, 27)]
 	])('refuses %s with one geometry error at the TeX', (_, body, diagnostic) => {
 		expect(convertCircuitikz(wrap(body))).toEqual({ ...refused, diagnostics: [diagnostic] });
 	});
 
+	// 10484.16 units is the widest drawing the graph accepts (R-2.5.3), and a sheet may measure 10485.76: 1.6 units more.
+	// A part at each end reaches past the drawing, by 0.42 units with no label and further with one. The counts are
+	// core's: the last label it draws and the first it refuses.
+	const wide = (first: string, last: string) => `\\draw (0,0) to[C${first}] (0,2) -- (10484.16,2)\n  to[C${last}] (10484.16,0);`;
+	const a = (n: number) => `=${'a'.repeat(n)}`;
+	it.each([
+		// The drawing spans 1048652x182, which is more than the 1,048,576 units a sheet may measure on a side
+		['a long label at each end', wide(`=${LONG}`, `=${LONG}`)],
+		// The drawing spans 1048580x182
+		['a label of 16 letters at each end', wide(a(16), a(16))],
+		// The drawing spans 1048577x182: one schemd unit too many
+		['a label of 27 letters at one end', wide(a(27), '')],
+		['a label of 27 letters at the other end', wide('', a(27))]
+	])('refuses a circuit as wide as the canvas with %s, with one limit error at the environment', (_, body) => {
+		expect(convertCircuitikz(wrap(body))).toEqual({ ...refused, diagnostics: [SHEET] });
+	});
+
+	it.each([
+		['no label', wide('', '')],
+		['a long label at one end', wide(`=${LONG}`, '')],
+		['a label of 15 letters at each end', wide(a(15), a(15))],
+		['a label of 26 letters at one end', wide(a(26), '')],
+		// One unit less across, and the label that was one schemd unit too many fits.
+		['a label of 27 letters at one end, a hundredth narrower', wide(a(27), '').replaceAll('10484.16', '10484.15')]
+	])('converts a circuit as wide as the canvas with %s', (_, body) => {
+		expect(convertCircuitikz(wrap(body))).toMatchObject({ ok: true, diagnostics: [] });
+	});
+
 	it('says in full what to change, for each of the three messages (R-7.1.3)', () => {
+		expect(convertCircuitikz(wrap(wide(`=${LONG}`, `=${LONG}`))).diagnostics[0]?.message)
+			.toBe('The sheet size limit is 10485.76; draw the circuit and its labels within that many TikZ units across and down.');
 		expect(convertCircuitikz(wrap('\\draw (0,0) to[R] (1,0) to[C] (1,1);')).diagnostics[0]?.message)
 			.toBe('schemd draws this over what is at line 2, column 13: they overlap by 0.1 TikZ units horizontally; move the two at least that much further apart.');
 		expect(convertCircuitikz(wrap(tap(1))).diagnostics[0]?.message)
-			.toBe('schemd has no room to route the wires around this and what is at line 2, column 47; move the two further apart or lengthen the segments next to them.');
-		expect(convertCircuitikz(wrap(`\\draw (0,0) to[R=${A40}] (0,2);`)).diagnostics[0]?.message)
-			.toBe('The label reaches 0.58 TikZ units past the margin schemd leaves around the circuit; shorten it, or draw this part that much further from the edge of the circuit.');
+			.toBe('schemd has no room to route the wires around this and what is at line 2, column 47; move the two further apart, lengthen the segments next to them, or shorten a long label beside them.');
 	});
 
 	it.each([
@@ -157,9 +177,22 @@ describe('a circuit core has no room for (R-6.5)', () => {
 		['a junction 1.28 units along a branch', tap(1.28)],
 		['two parts 0.85 units long end to end', '\\draw (0,0) to[R] (0,0.85) to[C] (0,1.7);'],
 		['an unwired terminal 0.05 units from a wired one', '\\draw (0,0) to[R] (1,0) -- (1,2) to[C] (3,2);\n\\draw (1.05,0) to[L] (1.89,0);'],
-		['a label of 22 letters', `\\draw (0,0) to[R=${'a'.repeat(22)}] (0,2);`]
 	])('converts %s, the first size core draws', (_, body) => {
 		expect(convertCircuitikz(wrap(body))).toMatchObject({ ok: true, diagnostics: [] });
+	});
+
+	// A fence that stated the drawing's size left 80 units around it, and core refused a label that reached further.
+	// The sheet is now core's to measure, so a label is drawn at any length.
+	it.each([
+		['a label wider than the whole drawing', `\\draw (0,0) to[R=${A40}] (0,2);`],
+		['a long label on the right edge', `\\draw (0,0) to[C] (2,0) to[R=${A40}] (2,2);`],
+		['a long label on the left edge', `\\draw (0,0) to[R=${A40}] (0,2) to[C] (2,2);`],
+		['a long label on a horizontal part', `\\draw (0,0) to[R=${'a'.repeat(60)}] (2,0);`],
+		['a label of 23 letters, one more than the margin held', `\\draw (0,0) to[R=${'a'.repeat(23)}] (0,2);`],
+		['a label of 500 letters', `\\draw (0,0) to[R=${'a'.repeat(500)}] (0,2);`],
+		['a long label on every part of the issue example', ISSUE.replace('battery1', `battery1=${A40}`).replace('R=100', `R=${A40}`).replace('R=200', `R=${A40}`)]
+	])('converts %s', (_, body) => {
+		expect(convertCircuitikz(wrap(body))).toMatchObject({ ok: true, diagnostics: [], fence: { bounds: 'auto' } });
 	});
 
 	it('keeps a presentation warning beside the refusal (R-3.4)', () => {
@@ -173,8 +206,20 @@ describe('a circuit core has no room for (R-6.5)', () => {
 		expect(convertCircuitikz(wrap('\\draw[thick] (0,0) to[R] (1,0) to[C] (1,1);'), { strict: true }).diagnostics.map((d) => [d.code, d.severity])).toEqual([['unsupported', 'error']]);
 	});
 
+	// A label is drawn at any length, but one long enough lies across the way of a wire: core's "No orthogonal route".
+	// 126 letters are the most core routes this wire past, and the parts are as far apart as the author likes.
+	const under = (n: number, height = 2) => `\\draw (0,0) to[R] (2,0) -- (2,${height})\n  to[R=${'a'.repeat(n)}] (0,${height});`;
+	it('refuses a wire that a long label leaves no way for, and says the label may be why', () => {
+		expect(convertCircuitikz(wrap(under(126)))).toMatchObject({ ok: true, diagnostics: [] });
+		for (const body of [under(127), under(127, 50)]) expect(convertCircuitikz(wrap(body))).toEqual({ ...refused, diagnostics: [geometry(room('line 3, column 3'), 2, 13, 18)] });
+	});
+
 	it('reports the one refusal core finds first', () => {
-		// The label is too long as well, but core stops at the overlap.
+		// Two corners that are too tight, ten units apart. Core stops at the first.
+		expect(convertCircuitikz(wrap('\\draw (0,0) to[R] (1,0) to[C] (1,1);\n\\draw (10,0) to[R] (11,0) to[C] (11,1);')).diagnostics).toEqual([geometry(over(0.1, 'horizontally', 'line 2, column 13'), 2, 25, 30)]);
+		// A corner that is too tight, and a part with no room beside a junction, which is what core says of the second alone.
+		expect(convertCircuitikz(wrap(`\\draw (10,0) to[R] (11,0) to[C] (11,1);\n${tap(1)}`)).diagnostics).toEqual([geometry(over(0.1, 'horizontally', 'line 2, column 14'), 2, 27, 32)]);
+		// The label is long as well, which is no longer anything to report.
 		expect(convertCircuitikz(wrap(`\\draw (0,0) to[R=${A40}] (0,1) to[C] (1,1);`)).diagnostics).toEqual([geometry(over(0.1, 'horizontally', 'line 2, column 13'), 2, 66, 71)]);
 	});
 });
@@ -193,6 +238,7 @@ describe('an internal diagnostic (R-6.3, R-6.4)', () => {
 		return d.items;
 	}
 	const text = (change: (source: string) => string) => (output: Emission) => ({ ...output, source: change(output.source) });
+	const sized = (width: number, height: number) => (output: Emission) => ({ ...output, fence: { ...output.fence, bounds: { width, height } } });
 	/** Core's own first words about a document, so that these tests do not pin wording that is core's to change. */
 	const said = (body: string, corrupt: (output: Emission) => unknown) => {
 		const { source, fence } = corrupt(emit(accepted(body), 'T')) as Emission;
@@ -225,18 +271,13 @@ describe('an internal diagnostic (R-6.3, R-6.4)', () => {
 		['a part declared twice', ISSUE, text((s) => s.replace('resistor:R2', 'resistor:R1')), /R1/],
 		['a line that is not schemd', ISSUE, text((s) => `${s}nonsense\n`), /./],
 		['an empty document', ISSUE, text(() => ''), /./],
-		['a coordinate above the fence', ISSUE, text((s) => s.replace('at (180, 80)', 'at (180, -80)')), /^R1 is outside the declared/],
-		// Core's words for these are the ones it uses for a long label, but the part itself is in the margin.
-		['a part in the top margin', ISSUE, text((s) => s.replace('at (180, 80)', 'at (180, 10)')), /^R1 geometry exceeds the declared .* above y=0/],
-		['a part in the left margin', ISSUE, text((s) => s.replace('at (80, 180)', 'at (10, 180)')), /^B1 geometry exceeds the declared .* left of x=0/],
-		['a part in the right margin', ISSUE, text((s) => s.replace('at (380, 80)', 'at (545, 80)')), /^R2 geometry exceeds the declared .* past x=560/],
-		['a part in the bottom margin', ISSUE, text((s) => s.replace('at (80, 180)', 'at (80, 340)')), /^B1 geometry exceeds the declared .* past y=360/],
-		['a long label on a part one unit into the left margin', `\\draw (0,0) to[R=${A40}] (0,2);`, text((s) => s.replace('at (80, 180)', 'at (79, 180)')), /^R1 geometry exceeds the declared/],
-		['a long label on a part one unit into the right margin', `\\draw (0,0) to[R=${A40}] (0,2);`, text((s) => s.replace('at (80, 180)', 'at (81, 180)')), /^R1 geometry exceeds the declared/],
-		['a long label on a part one unit into the top margin', `\\draw (0,0) to[R=${'a'.repeat(60)}] (2,0);`, text((s) => s.replace('at (180, 80)', 'at (180, 79)')), /^R1 geometry exceeds the declared/],
-		['a long label on a part one unit into the bottom margin', `\\draw (0,0) to[R=${'a'.repeat(60)}] (2,0);`, text((s) => s.replace('at (180, 80)', 'at (180, 81)')), /^R1 geometry exceeds the declared/],
-		['a long label on a part under another name', `\\draw (0,0) to[R=${A40}] (0,2);`, text((s) => s.replaceAll('R1', 'R9')), /^R9 geometry exceeds the declared/],
-		['a fence without its margins', ISSUE, (output: Emission) => ({ ...output, fence: { ...output.fence, bounds: { width: 400, height: 200 } } }), /^B1 geometry exceeds the declared 400x200/],
+		// A fence that states a size, which the emitter does not write. Core's words for a label that reaches past it are
+		// no refusal the converter knows: with the sheet left for core to measure, only a converter bug can bring them.
+		['a fence that states the size of the drawing, and a long label', `\\draw (0,0) to[R=${A40}] (0,2);`, sized(160, 360), /^R1 geometry exceeds the declared 160x360 bounds: extends 58 left of x=0/],
+		['a fence that states the size of the drawing, and a label one letter too long', `\\draw (0,0) to[R=${'a'.repeat(23)}] (0,2);`, sized(160, 360), /^R1 geometry exceeds the declared 160x360 bounds: extends 1 left of x=0/],
+		['a fence that states a size smaller than the drawing', ISSUE, sized(400, 200), /^B1 geometry exceeds the declared 400x200/],
+		['a fence that states a size, and a coordinate above it', ISSUE, (output: Emission) => sized(560, 360)(text((s) => s.replace('at (180, 80)', 'at (180, -80)'))(output)), /^R1 is outside the declared/],
+		['a fence that states a size, and a part in its top margin', ISSUE, (output: Emission) => sized(560, 360)(text((s) => s.replace('at (180, 80)', 'at (180, 10)'))(output)), /^R1 geometry exceeds the declared .* above y=0/],
 		// Core's words are the ones it uses for two crowded parts, but it names a part the emitter was never asked for.
 		['a part under another name', CORNER, text((s) => s.replaceAll('R1', 'R9')), /^C1 overlaps R9 by 10 units/],
 		// Core's words for a wire with no room, about a junction and then a part the emitter was never asked for.
@@ -248,8 +289,6 @@ describe('an internal diagnostic (R-6.3, R-6.4)', () => {
 		// 0.84 units apart in the TeX, where two parts cannot overlap: the emission moves one a hundredth towards the other.
 		['a part moved a hundredth onto the one it touches', '\\draw (0,0) to[R] (0.84,0) to[C] (1.68,0);', text((s) => s.replace('at (206, 80)', 'at (205, 80)')), /^C1 overlaps R1 by 1 unit horizontally/],
 		['a part moved a hundredth onto the one above it', '\\draw (0,0) to[R] (0,0.84) to[C] (0,1.68);', text((s) => s.replace('at (80, 122)', 'at (80, 123)')), /^R1 overlaps C1 by 1 unit vertically|^C1 overlaps R1 by 1 unit vertically/],
-		// The long label is on the second part declared, and it is that part's line the oracle must read.
-		['a long label on the second part, one unit into the right margin', `\\draw (0,0) to[C] (2,0) to[R=${A40}] (2,2);`, text((s) => s.replace('at (280, 180)', 'at (281, 180)')), /^R1 geometry exceeds the declared/],
 		['a junction moved onto a part', tap(1.28), text((s) => s.replace(/junction:J1 at \(\d+, \d+\)/, 'junction:J1 at (80, 208)')), /^J1 overlaps B1 by|^B1 overlaps J1 by/],
 		// A refusal of the routing family that is none of the three the converter knows.
 		['a straight line drawn through a part', '\\draw (0,0) to[R] (2,0) to[C] (4,0) to[L] (6,0);', text((s) => `${s}R1.in -> L1.out #amber [line]\n`), /^Line route intersects/]

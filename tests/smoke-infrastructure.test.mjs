@@ -11,7 +11,7 @@ const repository = fileURLToPath(new URL('..', import.meta.url));
 // What the converter answers for the series fixture, as an expression. The stand-in answers it for every input.
 const converted = JSON.stringify({
 	ok: true, source: readFileSync(join(repository, 'tests/fixtures/conformance/series-battery/expected.schemd'), 'utf8'),
-	fence: { bounds: { width: 560, height: 360 }, title: 'Converted CircuiTikZ circuit' },
+	fence: { bounds: 'auto', title: 'Converted CircuiTikZ circuit' },
 	sourceMap: [[1, 2, 13, 25], [2, 3, 3, 12], [3, 4, 3, 12], [5, 3, 3, 12], [6, 4, 3, 12], [7, 5, 3, 5]].map(([schemdLine, line, column, endColumn]) => ({ schemdLine, line, column, endColumn })),
 	diagnostics: []
 });
@@ -82,7 +82,7 @@ describe('smoke infrastructure', () => {
 		{ name: 'a converter that throws', files: convert('throw new Error("convert broke");'), error: 'convert broke' },
 		{ name: 'a converter that refuses the issue example', files: convert(`return ${refused};`), error: 'does not convert the issue example as the source does' },
 		{ name: 'a converter that writes another document', files: convert(`return {...${converted},source:'resistor:R1 at (180, 80) #amber\\n'};`), error: 'does not convert the issue example as the source does' },
-		{ name: 'a converter that writes another fence', files: convert(`return {...${converted},fence:{bounds:{width:561,height:360},title:'Converted CircuiTikZ circuit'}};`), error: 'does not convert the issue example as the source does' },
+		{ name: 'a converter that states a size on the fence', files: convert(`return {...${converted},fence:{bounds:{width:560,height:360},title:'Converted CircuiTikZ circuit'}};`), error: 'does not convert the issue example as the source does' },
 		{ name: 'a converter that maps a line elsewhere', files: convert(`const r=${converted};r.sourceMap[5].column=4;return r;`), error: 'does not convert the issue example as the source does' },
 		{ name: 'a converter that adds a diagnostic', files: convert(`return {...${converted},diagnostics:[{code:'unsupported',message:'w',line:1,column:1,endColumn:7,severity:'warning'}]};`), error: 'does not convert the issue example as the source does' },
 		{ name: 'an answer that leaves out its source key', files: convert(`const {source,...rest}=${converted};return rest;`), error: 'does not convert the issue example as the source does' },

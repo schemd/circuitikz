@@ -28,10 +28,7 @@ const declarations = (source: string) => source.split('\n').map((line) => DECLAR
 function scale(points: readonly (readonly [number, number])[]) {
 	const xs = points.map(([x]) => Math.round(x * 100)), ys = points.map(([, y]) => Math.round(y * 100));
 	const minX = Math.min(...xs), maxY = Math.max(...ys);
-	return {
-		at: ([x, y]: readonly [number, number]) => ({ x: Math.round(x * 100) - minX + 80, y: maxY - Math.round(y * 100) + 80 }),
-		bounds: { width: Math.max(...xs) - minX + 160, height: maxY - Math.min(...ys) + 160 }
-	};
+	return { at: ([x, y]: readonly [number, number]) => ({ x: Math.round(x * 100) - minX + 80, y: maxY - Math.round(y * 100) + 80 }) };
 }
 
 describe('the layout of the document (R-5.3.6)', () => {
@@ -112,9 +109,9 @@ describe('the layout of the document (R-5.3.6)', () => {
 
 	it('writes a circuit at the component ceiling and the junction ceiling at once (R-2.5.3)', () => {
 		// 512 capacitors hang from a rail of wires closed into a ring, so each of the 512 points of the rail is a junction.
-		// Core is not asked about this one: it draws it, but routing its 1,023 connections takes core 1.3.1 seconds.
+		// Core is not asked about this one: it draws it, but routing its 1,023 connections is the slowest job these ceilings give it.
 		const rail = `\\draw (1,0)${Array.from({ length: 511 }, (_, i) => ` -- (${i + 2},0)`).join('')} -- (512,1) -- (1,1) -- (1,0);`;
-		const { source, fence, sourceMap } = emitted(rail + Array.from({ length: 512 }, (_, i) => `\\draw (${i + 1},0) to[C] (${i + 1},-2);`).join(''));
+		const { source, sourceMap } = emitted(rail + Array.from({ length: 512 }, (_, i) => `\\draw (${i + 1},0) to[C] (${i + 1},-2);`).join(''));
 		expect(declarations(source).map((d) => [d.id, d.x, d.y])).toEqual([
 			...Array.from({ length: 512 }, (_, i) => [`C${i + 1}`, 100 * i + 80, 280]),
 			...Array.from({ length: 512 }, (_, i) => [`J${i + 1}`, 100 * i + 80, 180])
@@ -122,7 +119,6 @@ describe('the layout of the document (R-5.3.6)', () => {
 		// 511 wires along the rail and 512 drops. The way back closes a ring, which adds no connection (R-5.1.5).
 		expect(source.split('\n').filter((line) => line.includes(' -> '))).toHaveLength(1023);
 		expect(sourceMap).toHaveLength(1024 + 1023);
-		expect(fence.bounds).toEqual({ width: 51_260, height: 460 });
 	});
 
 	it('writes a path of as many parts as the component ceiling allows, and core finds no fault in it (R-2.5.3)', () => {
@@ -130,7 +126,6 @@ describe('the layout of the document (R-5.3.6)', () => {
 		const { source, fence } = emitted(`\\draw (0,0)${Array.from({ length: 512 }, (_, i) => ` to[R] (${(1.2 * (i + 1)).toFixed(2)},0)`).join('')};`);
 		expect(declarations(source).map((d) => [d.id, d.x, d.y])).toEqual(Array.from({ length: 512 }, (_, i) => [`R${i + 1}`, 120 * i + 140, 80]));
 		expect(source.split('\n').filter((line) => line.includes(' -> '))).toEqual(Array.from({ length: 511 }, (_, i) => `R${i + 1}.out -> R${i + 2}.in #amber [ortho]`));
-		expect(fence.bounds).toEqual({ width: 61_600, height: 160 });
 		expect(diagnoseSchematic(source, fence)).toEqual([]);
 	});
 
@@ -256,17 +251,29 @@ describe('orientation, from the ports core gives the emitted part (R-5.3.2, R-4.
 
 describe('scale, translation and the fence (R-5.3.1)', () => {
 	it.each([
-		['\\draw (0,0) to[R] (2,0);', 360, 160],
-		['\\draw (0,0) to[R] (0,2);', 160, 360],
-		['\\draw (-3,-1) to[R] (-1,-1) -- (-1,4) to[C] (-3,4) -- (-3,-1);', 360, 660],
-		['\\draw (0.5,0.25) to[R] (2.75,0.25);', 385, 160],
-		['\\draw (0,0) to[R] (10484.16,0);', 1048576, 160]
-	])('measures %s as %sx%s: the extent plus 80 on each side', (body, width, height) => {
-		expect(emitted(body).fence).toEqual({ bounds: { width, height }, title: TITLE });
+		'\\draw (0,0) to[R] (2,0);',
+		'\\draw (0,0) to[R] (0,2);',
+		'\\draw (-3,-1) to[R] (-1,-1) -- (-1,4) to[C] (-3,4) -- (-3,-1);',
+		'\\draw (0.5,0.25) to[R] (2.75,0.25);',
+		'\\draw (0,0) to[R] (10484.16,0);'
+	])('states no size for %s: core measures the sheet from the drawing', (body) => {
+		expect(emitted(body).fence).toEqual({ bounds: 'auto', title: TITLE });
+	});
+
+	it('gets from core a sheet that grows with a label, to both sides of the part it is centred on', () => {
+		const sheet = (label: string) => { const { source, fence } = emitted(`\\draw (0,0) to[R${label}] (0,2);`); return compileSchematic(source, fence).sheet; };
+		const [bare, short, long] = [sheet(''), sheet(`=${'a'.repeat(22)}`), sheet(`=${'a'.repeat(40)}`)];
+		expect([bare.width < short.width, short.width < long.width]).toEqual([true, true]);
+		expect([short.x < bare.x, long.x < short.x]).toEqual([true, true]);
+		// The label reaches left of x = 0, where a fence that stated its size ended.
+		expect(long.x).toBeLessThan(0);
+		expect(long.x + long.width).toBeGreaterThan(160);
+		// It is beside the part, not above or below it.
+		expect([long.y, long.height]).toEqual([bare.y, bare.height]);
 	});
 
 	it('passes the title through and adds no other field', () => {
-		expect(emit(accepted('\\draw (0,0) to[R] (2,0);'), 'Ohm\'s "law" & more')).toMatchObject({ fence: { bounds: { width: 360, height: 160 }, title: 'Ohm\'s "law" & more' } });
+		expect(emit(accepted('\\draw (0,0) to[R] (2,0);'), 'Ohm\'s "law" & more')).toMatchObject({ fence: { bounds: 'auto', title: 'Ohm\'s "law" & more' } });
 		expect(Object.keys(emitted('\\draw (0,0) to[R] (2,0);')).sort()).toEqual(['fence', 'source', 'sourceMap']);
 	});
 
@@ -276,20 +283,18 @@ describe('scale, translation and the fence (R-5.3.1)', () => {
 		expect(declarations(emitted(body).source).find((d) => d.kind === 'junction')).toMatchObject({ x: 80, y: 80 });
 	});
 
-	// What sits on each edge of the drawing, and where the margin puts everything the document declares. Worked out by hand.
+	// What sits on each edge of the drawing, and where the translation puts everything the document declares. Worked out by hand.
 	it.each([
-		['a junction on the left edge', '\\draw (0,2) to[R] (0,4);\\draw (0,2) to[C] (0,0);\\draw (0,2) to[L] (2,2);', [360, 560], { R1: [80, 180], C1: [80, 380], L1: [180, 280], J1: [80, 280] }],
-		['a junction on the top edge', '\\draw (0,0) to[R] (2,0);\\draw (2,0) to[C] (4,0);\\draw (2,0) to[L] (2,-2);', [560, 360], { R1: [180, 80], C1: [380, 80], L1: [280, 180], J1: [280, 80] }],
-		['a junction on the right edge', '\\draw (2,2) to[R] (2,4);\\draw (2,2) to[C] (2,0);\\draw (0,2) to[L] (2,2);', [360, 560], { R1: [280, 180], C1: [280, 380], L1: [180, 280], J1: [280, 280] }],
-		['a junction on the bottom edge', '\\draw (0,0) to[R] (2,0);\\draw (2,0) to[C] (4,0);\\draw (2,0) to[L] (2,2);', [560, 360], { R1: [180, 280], C1: [380, 280], L1: [280, 180], J1: [280, 280] }],
+		['a junction on the left edge', '\\draw (0,2) to[R] (0,4);\\draw (0,2) to[C] (0,0);\\draw (0,2) to[L] (2,2);', { R1: [80, 180], C1: [80, 380], L1: [180, 280], J1: [80, 280] }],
+		['a junction on the top edge', '\\draw (0,0) to[R] (2,0);\\draw (2,0) to[C] (4,0);\\draw (2,0) to[L] (2,-2);', { R1: [180, 80], C1: [380, 80], L1: [280, 180], J1: [280, 80] }],
+		['a junction on the right edge', '\\draw (2,2) to[R] (2,4);\\draw (2,2) to[C] (2,0);\\draw (0,2) to[L] (2,2);', { R1: [280, 180], C1: [280, 380], L1: [180, 280], J1: [280, 280] }],
+		['a junction on the bottom edge', '\\draw (0,0) to[R] (2,0);\\draw (2,0) to[C] (4,0);\\draw (2,0) to[L] (2,2);', { R1: [180, 280], C1: [380, 280], L1: [280, 180], J1: [280, 280] }],
 		// A slanted wire lets a junction sit in a corner: three ends meet at (4,0), the rightmost and lowest point.
-		['a junction in the bottom right corner', '\\draw (2,0) to[R] (4,0);\\draw (4,0) to[C] (4,2);\\draw (4,0) -- (3,1) to[L] (1,1);', [460, 360], { R1: [280, 280], C1: [380, 180], L1: [180, 180], J1: [380, 280] }],
+		['a junction in the bottom right corner', '\\draw (2,0) to[R] (4,0);\\draw (4,0) to[C] (4,2);\\draw (4,0) -- (3,1) to[L] (1,1);', { R1: [280, 280], C1: [380, 180], L1: [180, 180], J1: [380, 280] }],
 		// The right and bottom edges hold only corners of a wire, which the document does not declare.
-		['only the corners of a wire on two edges', '\\draw (1,0) to[R] (3,0) -- (4,0) -- (4,-3) -- (0,-3) -- (0,-2) to[C] (0,-1);', [560, 460], { R1: [280, 80], C1: [80, 230] }]
-	])('with %s, puts each declaration where the margin leaves it', (_, body, [width, height], positions) => {
-		const { source, fence } = emitted(body);
-		expect(fence.bounds).toEqual({ width, height });
-		expect(Object.fromEntries(declarations(source).map((d) => [d.id, [d.x, d.y]]))).toEqual(positions);
+		['only the corners of a wire on two edges', '\\draw (1,0) to[R] (3,0) -- (4,0) -- (4,-3) -- (0,-3) -- (0,-2) to[C] (0,-1);', { R1: [280, 80], C1: [80, 230] }]
+	])('with %s, puts each declaration 80 units in from the left and the top of the drawing', (_, body, positions) => {
+		expect(Object.fromEntries(declarations(emitted(body).source).map((d) => [d.id, [d.x, d.y]]))).toEqual(positions);
 	});
 
 	it('flips y: what TikZ draws higher has the smaller schemd y', () => {
@@ -334,10 +339,8 @@ describe('positions (R-5.3.2, R-5.3.4)', () => {
 		'\\draw (-9000.55,9000.25) to[R] (-8998.5,9000.25) -- (-8998.5,8990.01) to[C] (-9000.55,8990.01) -- (-9000.55,9000.25);',
 		'\\draw (0,0) to[R] (0.85,0) -- (0.85,-1.11) to[C] (0,-1.11) -- (0,0);'
 	])('writes every number of %s as a plain non-negative integer', (body) => {
-		const { source, fence } = emitted(body);
 		// Every number, with any sign, fraction or exponent it has: IDs such as R1 hold plain digits too.
-		expect(source.match(/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)!.filter((token) => !/^\d+$/.test(token))).toEqual([]);
-		expect(Number.isSafeInteger(fence.bounds.width) && Number.isSafeInteger(fence.bounds.height)).toBe(true);
+		expect(emitted(body).source.match(/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)!.filter((token) => !/^\d+$/.test(token))).toEqual([]);
 	});
 });
 
@@ -429,7 +432,7 @@ describe('the source map (R-3.5)', () => {
 
 describe('what core makes of every random circuit the graph accepts (R-3.3, ahead of the oracle)', () => {
 	const KINDS: Record<string, [string, string, string, string]> = { R: ['resistor', 'R', 'in', 'out'], C: ['capacitor', 'C', 'in', 'out'], L: ['inductor', 'L', 'in', 'out'], battery1: ['source', 'B', 'positive', 'negative'] };
-	// What each part is labelled with, by turns: nothing, short text, math, and letters enough to overflow a margin.
+	// What each part is labelled with, by turns: nothing, short text, math, and letters enough to reach well past the drawing.
 	const LABELS: [string, string][] = [['', ''], ['', ''], ['100', '100'], ['$R_1$', 'R_1'], ['a b', 'a b'], ['a'.repeat(12), 'a'.repeat(12)], ['a'.repeat(24), 'a'.repeat(24)], ['a'.repeat(48), 'a'.repeat(48)]];
 	const AWAY = 2000;
 
@@ -442,7 +445,7 @@ describe('what core makes of every random circuit the graph accepts (R-3.3, ahea
 	}
 
 	it('finds no diagnostic, the parts where the TeX puts them, their terminals the right way round, and the nets the graph expects', () => {
-		let clean = 0, crossed = 0, overflowing = 0;
+		let clean = 0, crossed = 0;
 		const mapped = { parts: 0, junctions: 0, wires: 0, touching: 0 };
 		for (let seed = 1; seed <= 3000; seed += 1) {
 			const { body: bare, steps } = randomCircuit(seed);
@@ -459,7 +462,7 @@ describe('what core makes of every random circuit the graph accepts (R-3.3, ahea
 			const output = emit(circuit, TITLE);
 			// What the TeX says, worked out from the steps alone: a zero-length wire is no point of the drawing.
 			const drawn = steps.filter((s) => !((s.kind === '--' || s.kind === 'short') && s.from[0] === s.to[0] && s.from[1] === s.to[1]));
-			const { at, bounds } = scale(drawn.flatMap((s) => [s.from, s.to]));
+			const { at } = scale(drawn.flatMap((s) => [s.from, s.to]));
 
 			// The source map, from the text of the TeX alone (R-3.5): the nth part is the nth component operation, a
 			// junction is the first coordinate written at its point, and a connection is an operation of some path.
@@ -487,22 +490,24 @@ describe('what core makes of every random circuit the graph accepts (R-3.3, ahea
 			}
 
 			const found = diagnoseSchematic(output.source, output.fence);
-			// Two things core refuses on this roomy grid, each told apart here by core's own measure of every declaration:
-			// two parts drawn across each other, which CircuiTikZ draws on top of each other too, and a label too wide
-			// for the 80 units between its part and the edge of the fence. The emitter writes both; the oracle refuses them (R-6.5).
+			// One thing core refuses on this roomy grid, told apart here by core's own measure of every declaration: two
+			// parts drawn across each other, which CircuiTikZ draws on top of each other too. The emitter writes them; the
+			// oracle refuses them (R-6.5). A label of any length is drawn, because core measures the sheet from the drawing.
 			const measures = output.source.split('\n').filter((line) => DECLARATION.test(line)).map((line) => measure(line, TITLE));
 			const overlap = measures.some(({ body: a }, i) => measures.some(({ body: b }, j) => i < j && a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY));
-			const outside = measures.some(({ extent }) => extent.minX < 0 || extent.minY < 0 || extent.maxX > output.fence.bounds.width || extent.maxY > output.fence.bounds.height);
-			if (overlap || outside) {
-				if (overlap) crossed += 1; else overflowing += 1;
+			if (overlap) {
+				crossed += 1;
 				expect(found.map((d) => d.code), label).toEqual(['geometry']);
-				expect(found[0]!.message, label).toMatch(overlap ? / overlaps / : / exceeds the declared /);
+				expect(found[0]!.message, label).toMatch(/ overlaps /);
 				continue;
 			}
 			clean += 1;
 			expect(found, label).toEqual([]);
-			const document = compileSchematic(output.source, output.fence).document;
-			expect(output.fence.bounds, label).toEqual(bounds);
+			const { document, sheet } = compileSchematic(output.source, output.fence);
+			// The sheet core measured holds every declaration with its texts, a label of 48 letters included.
+			for (const { extent } of measures) {
+				expect(extent.minX >= sheet.x && extent.minY >= sheet.y && extent.maxX <= sheet.x + sheet.width && extent.maxY <= sheet.y + sheet.height, label).toBe(true);
+			}
 			const counts = new Map<string, number>();
 			const parts = drawn.filter((s) => s.kind !== '--' && s.kind !== 'short').map((s, index) => {
 				const [kind, prefix, first, last] = KINDS[s.kind.replace('!', '')]!;
@@ -523,9 +528,8 @@ describe('what core makes of every random circuit the graph accepts (R-3.3, ahea
 			for (const part of parts) for (const port of [part.start, part.end]) if (!reached.has(`${part.id}.${port}`)) nets.push([`${part.id}.${port}`]);
 			expect(canonical(nets), label).toEqual(circuit.expected);
 		}
-		expect(clean).toBeGreaterThan(250);
-		expect(crossed).toBeGreaterThan(0);
-		expect(overflowing).toBeGreaterThan(0);
+		// Of the 364 circuits the graph accepts, core refuses the two with a part drawn across another.
+		expect({ clean, crossed }).toEqual({ clean: 362, crossed: 2 });
 		// How much of the source map the loop above read, so that it cannot pass by reading nothing: every part, every
 		// junction, and every connection, made by a wire or by two things that touch.
 		expect(mapped).toEqual({ parts: 789, junctions: 11, wires: 94, touching: 277 });
@@ -543,8 +547,7 @@ describe('what the graph accepts and core refuses, for the oracle to report (R-6
 		['two parts drawn across each other', '\\draw (0,0) to[R] (2,0);\\draw (1,-1) to[C] (1,1);', 'geometry', '\\draw (0,0) to[R] (2,0);\\draw (1,-3) to[C] (1,-1);'],
 		['two 1-unit parts meeting at a corner', '\\draw (0,0) to[R] (1,0) to[C] (1,1);', 'geometry', '\\draw (0,0) to[R] (2,0) to[C] (2,2);'],
 		['a 1-unit part ending on a junction', tap(1), 'routing', tap(2)],
-		['two parts of the shortest length end to end', '\\draw (0,0) to[R] (0.84,0) to[C] (1.68,0);', 'routing', '\\draw (0,0) to[R] (1,0) to[C] (2,0);'],
-		['a label wider than the margin beside its part', `\\draw (0,0) to[R=${'a'.repeat(40)}] (0,2);`, 'geometry', `\\draw (0,0) to[R=${'a'.repeat(10)}] (0,2);`]
+		['two parts of the shortest length end to end', '\\draw (0,0) to[R] (0.84,0) to[C] (1.68,0);', 'routing', '\\draw (0,0) to[R] (1,0) to[C] (2,0);']
 	])('%s', (_, body, code, roomier) => {
 		expect(verdict(body)).toEqual([code]);
 		expect(verdict(roomier)).toEqual([]);
@@ -566,7 +569,9 @@ describe('what the graph accepts and core refuses, for the oracle to report (R-6
 		for (const [n, code] of lengths) expect(verdict(shape(n)), `${units(n)} units`).toEqual(code === undefined ? [] : [code]);
 	});
 
-	// A label is centred on its part, so one on a part that stands on the edge has 80 units on either side of it.
+	// A label is centred on its part, and the emitter puts the drawing 80 units in. Each count is the longest label that
+	// stayed inside a fence stating the drawing's size, which core refused from the next letter on. Core now measures
+	// the sheet, so it draws that one, and one of 200 letters.
 	it.each<[string, (n: number) => string, number]>([
 		['lowercase letters on a part that stands upright', (n) => `\\draw (0,0) to[R=${'a'.repeat(n)}] (0,2);`, 22],
 		['digits on a part that stands upright', (n) => `\\draw (0,0) to[R=${'0'.repeat(n)}] (0,2);`, 22],
@@ -574,8 +579,7 @@ describe('what the graph accepts and core refuses, for the oracle to report (R-6
 		['capitals on a part that stands upright', (n) => `\\draw (0,0) to[R=${'W'.repeat(n)}] (0,2);`, 13],
 		['lowercase letters on a part 2 units long', (n) => `\\draw (0,0) to[R=${'a'.repeat(n)}] (2,0);`, 52],
 		['lowercase letters on the shortest part', (n) => `\\draw (0,0) to[R=${'a'.repeat(n)}] (0.84,0);`, 35]
-	])('%s fit the margin up to an exact count', (_, shape, fits) => {
-		expect(verdict(shape(fits))).toEqual([]);
-		expect(verdict(shape(fits + 1))).toEqual(['geometry']);
+	])('%s are drawn however many they are', (_, shape, fits) => {
+		for (const n of [fits, fits + 1, 200]) expect(verdict(shape(n)), `${n} of them`).toEqual([]);
 	});
 });
