@@ -1,0 +1,7 @@
+resistor:R1 at (180, 80) #amber
+inductor:L1 at (281, 180) #purple [orientation=down]
+capacitor:C1 at (180, 281) #cyan [orientation=left]
+
+R1.out -> L1.in #amber [ortho]
+L1.out -> C1.in #purple [ortho]
+C1.out -> R1.in #cyan [ortho]

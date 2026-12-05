@@ -1020,6 +1020,265 @@ const mutants = [
 		from: `'draw the wires horizontally or vertically', segment.span); return undefined; }`,
 		to: `'draw the wires horizontally or vertically', segment.span); return true; }`,
 		tests: ['tests/graph.test.ts']
+	},
+	{
+		name: `a half-unit midpoint is floored across`,
+		file: 'src/emitter.ts',
+		from: `x: Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN`,
+		to: `x: Math.ceil((a.x - minX + b.x - minX) / 2) + MARGIN`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a half-unit midpoint is floored down the page`,
+		file: 'src/emitter.ts',
+		from: `y: Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN`,
+		to: `y: Math.ceil((maxY - a.y + maxY - b.y) / 2) + MARGIN`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `the midpoint is floored after the y flip, not before`,
+		file: 'src/emitter.ts',
+		from: `y: Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN`,
+		to: `y: maxY - Math.floor((a.y + b.y) / 2) + MARGIN`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a part is measured from the left edge of the drawing`,
+		file: 'src/emitter.ts',
+		from: `x: Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN`,
+		to: `x: Math.floor((a.x + b.x) / 2) + MARGIN`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `a part is 80 units inside the canvas`,
+		file: 'src/emitter.ts',
+		from: `x: Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN`,
+		to: `x: Math.floor((a.x - minX + b.x - minX) / 2)`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a part is 80 units below the top of the canvas`,
+		file: 'src/emitter.ts',
+		from: `y: Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN`,
+		to: `y: Math.floor((maxY - a.y + maxY - b.y) / 2)`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a part that starts at its other port is turned round`,
+		file: 'src/emitter.ts',
+		from: `const turn = part.first === part.spec.canonical ? 1 : -1;`,
+		to: `const turn = 1;`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a part drawn leftward points left`,
+		file: 'src/emitter.ts',
+		from: `dx > 0 ? 'right' : dx < 0 ? 'left' :`,
+		to: `dx > 0 ? 'right' : dx < 0 ? 'right' :`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a part drawn rightward points right`,
+		file: 'src/emitter.ts',
+		from: `dx > 0 ? 'right' : dx < 0 ? 'left' :`,
+		to: `dx > 0 ? 'left' : dx < 0 ? 'left' :`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a part drawn toward smaller y points down the page`,
+		file: 'src/emitter.ts',
+		from: `dy < 0 ? 'down' : 'up'`,
+		to: `dy < 0 ? 'up' : 'down'`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `the default orientation is not written`,
+		file: 'src/emitter.ts',
+		from: `orientation === 'right' ? '' : \`orientation=\${orientation}\``,
+		to: `\`orientation=\${orientation}\``,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a part with no label is declared with none`,
+		file: 'src/emitter.ts',
+		from: `label === undefined ? '' : \` "\${label}"\``,
+		to: `\` "\${label ?? part.id}"\``,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a label is declared in quotes`,
+		file: 'src/emitter.ts',
+		from: `label === undefined ? '' : \` "\${label}"\``,
+		to: `label === undefined ? '' : \` \${label}\``,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a battery says its type`,
+		file: 'src/emitter.ts',
+		from: `variant === '' ? '' : \`type=\${variant}\``,
+		to: `''`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a part with no option has no brackets`,
+		file: 'src/emitter.ts',
+		from: `options.length === 0 ? '' : \` [\${options.join(' ')}]\``,
+		to: `\` [\${options.join(' ')}]\``,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a junction is measured from the left edge of the drawing`,
+		file: 'src/emitter.ts',
+		from: `vertex.x - circuit.bounds.minX + MARGIN`,
+		to: `vertex.x + MARGIN`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `a junction is flipped with the drawing`,
+		file: 'src/emitter.ts',
+		from: `circuit.bounds.maxY - vertex.y + MARGIN`,
+		to: `vertex.y + MARGIN`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a junction is 80 units from the left edge of the canvas`,
+		file: 'src/emitter.ts',
+		from: `vertex.x - circuit.bounds.minX + MARGIN`,
+		to: `vertex.x - circuit.bounds.minX`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a junction is 80 units below the top of the canvas`,
+		file: 'src/emitter.ts',
+		from: `circuit.bounds.maxY - vertex.y + MARGIN`,
+		to: `circuit.bounds.maxY - vertex.y`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a junction is slate`,
+		file: 'src/emitter.ts',
+		from: `#slate\`, junction.span`,
+		to: `#amber\`, junction.span`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a junction is mapped to its coordinate`,
+		file: 'src/emitter.ts',
+		from: `#slate\`, junction.span`,
+		to: `#slate\`, circuit.parts[0]!.span`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `a part is mapped to its to[...]`,
+		file: 'src/emitter.ts',
+		from: `, part.span);`,
+		to: `, circuit.connections[0]?.span ?? part.span);`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `a connection is mapped to the operation that made it`,
+		file: 'src/emitter.ts',
+		from: `[ortho]\`, connection.span)`,
+		to: `[ortho]\`, circuit.parts[0]!.span)`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `a blank line separates declarations from connections`,
+		file: 'src/emitter.ts',
+		from: `if (circuit.connections.length > 0) lines.push('');`,
+		to: ``,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `no blank line follows declarations that nothing connects`,
+		file: 'src/emitter.ts',
+		from: `if (circuit.connections.length > 0) lines.push('');`,
+		to: `lines.push('');`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `the source map counts the blank line`,
+		file: 'src/emitter.ts',
+		from: `schemdLine: lines.length,`,
+		to: `schemdLine: sourceMap.length + 1,`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `a mapping gives the line of its TeX`,
+		file: 'src/emitter.ts',
+		from: `line: span.line,`,
+		to: `line: 1,`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `a mapping starts at the column where its TeX starts`,
+		file: 'src/emitter.ts',
+		from: `column: span.column,`,
+		to: `column: span.endColumn,`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `a mapping starts at a column of its line, not at an offset in the document`,
+		file: 'src/emitter.ts',
+		from: `column: span.column,`,
+		to: `column: span.start + 1,`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `a mapping ends at the column where its TeX ends`,
+		file: 'src/emitter.ts',
+		from: `endColumn: span.endColumn`,
+		to: `endColumn: span.column`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `a mapping ends at a column of its line, not at an offset in the document`,
+		file: 'src/emitter.ts',
+		from: `endColumn: span.endColumn`,
+		to: `endColumn: span.end + 1`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `every connection is orthogonal`,
+		file: 'src/emitter.ts',
+		from: ` #\${connection.color} [ortho]\``,
+		to: ` #\${connection.color}\``,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a connection keeps the colour the graph gave it`,
+		file: 'src/emitter.ts',
+		from: ` #\${connection.color} [ortho]\``,
+		to: ` #slate [ortho]\``,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `the document ends in one newline`,
+		file: 'src/emitter.ts',
+		from: `source: \`\${lines.join('\\n')}\\n\``,
+		to: `source: lines.join('\\n')`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `the fence is as wide and as tall as the drawing`,
+		file: 'src/emitter.ts',
+		from: `width: circuit.bounds.width, height: circuit.bounds.height`,
+		to: `width: circuit.bounds.height, height: circuit.bounds.width`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `the fence carries the title`,
+		file: 'src/emitter.ts',
+		from: `height: circuit.bounds.height }, title }`,
+		to: `height: circuit.bounds.height }, title: 'Converted CircuiTikZ circuit' }`,
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `the margin is 80 schemd units`,
+		file: 'src/limits.ts',
+		from: `export const MARGIN = 80;`,
+		to: `export const MARGIN = 81;`,
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	}
 ];
 

@@ -1,0 +1,19 @@
+{
+  "origin": "REQUIREMENTS.md R-5.3.4",
+  "fence": "schemd bounds=\"361x361\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "Each part spans 2.01 units, so its midpoint falls on a half schemd unit and is floored after the y flip. L1 runs from y=0 down to y=-2.01: flipped, its ends are 0 and 201, and floor(100.5) + 80 is 180. Flooring before the flip would give 181. The x midpoints of R1 and C1 floor to 100 + 80 = 180.",
+  "connectivity": [
+    [
+      "R1.out",
+      "L1.in"
+    ],
+    [
+      "L1.out",
+      "C1.in"
+    ],
+    [
+      "C1.out",
+      "R1.in"
+    ]
+  ]
+}

@@ -297,10 +297,10 @@ converter never passes through a sequence that schemd would print literally.
 **R-4.5.3** Text-mode labels may contain letters, digits, spaces and `. , - + / ( ) : '`. Any other
 character, `{`/`}` grouping included, is an `unsupported` error naming the character.
 
-**R-4.5.4** A part with no label is labelled with its schemd ID (R-5.3.3), so the ID is drawn twice.
-Once `@schemd/core` 1.2.0 is published with optional labels
-([schemd/core#9](https://github.com/schemd/core/pull/9)), the peer range moves to `^1.2.0` and a part
-with no label is emitted with no label, so only its designator is drawn (#2 §2).
+**R-4.5.4** A part with no label is emitted with no label, so only its designator is drawn (#2 §2).
+`@schemd/core` has accepted such a declaration since 1.2.0
+([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.3.1`. A junction
+is also emitted without a label.
 
 ---
 

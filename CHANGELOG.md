@@ -38,13 +38,25 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   zero-length wire makes no vertex, so it moves no bound. It also computes, for the emitter to come,
   the nets, the junctions at every vertex of three or more edge ends, and one connection per edge of
   the contracted wire forest, running the way the pen first drew it.
+- The emitter (R-5.3, R-3.5), which writes the schemd document of a circuit the graph accepts. It is
+  not called by `convertCircuitikz` yet: that waits for the oracle (R-6.3), so a circuit with no
+  problem still gets the one `unsupported` error. One TikZ unit is 100 schemd units, y is flipped, and
+  the drawing sits 80 units inside its fence. A part sits at its segment's midpoint, floored after the
+  flip, and points from its start terminal to its end terminal; `battery1` starts at its positive
+  plate. A part with no label is declared with none (R-4.5.4, `@schemd/core` 1.2.0 or later). Parts
+  come in order of first appearance, then junctions, a blank line, and the connections, each `[ortho]`
+  and in the colour of the part it leaves. The source map has one entry for each non-blank line: a
+  part at its `to[...]`, a junction at the coordinate where its segments meet, a connection at the
+  path operation that made it.
 - The topology oracle: `connectivityOf`, `connectivityDifference` and `canonical` compare a schemd
   netlist with the connectivity a CircuiTikZ circuit describes, with junctions left out.
-- The conformance corpus. It has four cases: the series circuit from
+- The conformance corpus. It has six cases: the series circuit from
   [schemd/core#7](https://github.com/schemd/core/issues/7), a divider with two junctions, every
-  coordinate form on one path, and a wire that returns to its part's start. Each
-  expected document is checked against `@schemd/core` 1.1: no diagnostics, routed on the first pass,
-  and wired as the TeX describes.
+  coordinate form on one path, a wire that returns to its part's start, a ring with one part in each
+  direction, and parts whose midpoints fall on a half unit. Each expected document is checked against
+  `@schemd/core`: no diagnostics, routed on the first pass, and wired as the TeX describes. The
+  emitter must write each one byte for byte from the graph of its input, with the fence in
+  `meta.json`. Their parts with no label are now declared with none (R-4.5.4).
 
 ### Verified
 
@@ -71,6 +83,17 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   each net), and by boundary matrices: every pair of label keys and of kinds, invert × fixbatteries,
   every printable ASCII character in text and math labels, each overlap relation on four line
   directions, 0.83 and 0.84 units in each direction, and the canvas limit and one hundredth past it.
+- The emitter is checked without the oracle: against the six conformance documents, byte for byte;
+  against where `@schemd/core` puts each port of what was emitted, for every kind in each of the four
+  directions with and without `invert` and `fixbatteries`; against half-unit midpoints worked out by
+  hand in both axes; against the labels core reads back; against the TeX text each source-map entry
+  points at; and against core's verdict on every one of 3,000 seeded random circuits that the graph
+  accepts, labelled by turns with nothing, text, math and long text (no diagnostic, each part where
+  the TeX puts it with its label and its terminals the right way round, and the nets the graph
+  expects). The only circuits core refuses there have two parts drawn across each other or a label
+  wider than the margin beside its part, and the test tells each apart by core's own measure of the
+  declarations. Five such shapes that the graph accepts and core refuses are pinned with a roomier
+  twin that core draws; nothing stops them until the oracle is wired in.
 - A smoke test of the built package (`bun run test:smoke`, which builds first; run in CI and by
   `release:check`, R-8.6.2). It runs under Node.js 24+ only, not Bun. Every `src` module, nested ones
   included, must have non-empty built code and declarations, and every built module must load. The

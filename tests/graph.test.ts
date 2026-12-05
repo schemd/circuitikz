@@ -3,15 +3,12 @@ import { SCHEMATIC_LIMITS, parseSchematicFence } from '@schemd/core';
 import { describe, expect, it } from 'vitest';
 
 import { convertCircuitikz, canonical } from '../src/index.js';
-import { segmentsOf } from '../src/convert.js';
-import { resolveCoordinates } from '../src/coordinates.js';
 import { Diagnostics } from '../src/diagnostics.js';
 import { buildCircuit } from '../src/graph.js';
-import { scan } from '../src/lexer.js';
 import { LIMITS, MARGIN } from '../src/limits.js';
-import { parse } from '../src/parser.js';
 import type { Circuit, Segment } from '../src/circuit.js';
-import type { CircuitikzDiagnostic } from '../src/types.js';
+import { accepted, graphOf, randomCircuit, wrap } from './support.js';
+import type { Step } from './support.js';
 
 /**
  * The circuit graph (R-5.1, R-5.2), checked without the emitter: against the
@@ -20,23 +17,6 @@ import type { CircuitikzDiagnostic } from '../src/types.js';
  * every boundary the requirements name.
  */
 
-const wrap = (body: string, env = '') => `\\begin{circuitikz}${env}\n${body}\n\\end{circuitikz}`;
-
-/** The same front end convert runs, stopping at the graph. */
-function graphOf(source: string): { circuit: Circuit | undefined; diagnostics: CircuitikzDiagnostic[] } {
-	const d = new Diagnostics(false);
-	const tree = parse(scan(source, d), d);
-	expect(tree, source).toBeDefined();
-	const fix = tree!.keys.some((key) => key.name === 'fixbatteries' && key.value === undefined);
-	const segments = segmentsOf(resolveCoordinates(tree!, d), source, fix, d);
-	expect(d.sorted(), source).toEqual([]);
-	return { circuit: buildCircuit(segments, tree!.span, d), diagnostics: d.sorted() };
-}
-const accepted = (body: string, env = '') => {
-	const { circuit, diagnostics } = graphOf(wrap(body, env));
-	expect(diagnostics, body).toEqual([]);
-	return circuit!;
-};
 const messages = (body: string) => graphOf(wrap(body)).diagnostics.map((d) => d.message);
 const edges = (circuit: Circuit) => circuit.connections.map(({ from, to, color }) => `${from} -> ${to} #${color}`);
 
@@ -57,14 +37,14 @@ describe('the conformance corpus, read back from the graph', () => {
 	const cases = [...inputs.keys()].sort();
 
 	it('finds every case', () => {
-		expect(cases).toEqual(['coordinate-forms', 'cycle-return', 'divider-junctions', 'series-battery']);
+		expect(cases).toEqual(['coordinate-forms', 'cycle-return', 'divider-junctions', 'half-unit-midpoints', 'ring-four-directions', 'series-battery']);
 	});
 
 	describe.each(cases)('%s', (name) => {
 		const { circuit, diagnostics } = graphOf(inputs.get(name) as string);
 		const lines = (outputs.get(name) as string).trimEnd().split('\n');
 		const meta = metas.get(name) as { fence: string; connectivity: string[][] };
-		const declared = lines.map((line) => /^(\w+):(\w+) "([^"]*)" at \((\d+), (\d+)\)/.exec(line)).filter((m) => m !== null);
+		const declared = lines.map((line) => /^(\w+):(\w+)(?: "([^"]*)")? at \((\d+), (\d+)\)/.exec(line)).filter((m) => m !== null);
 
 		it('builds without a diagnostic', () => expect(diagnostics).toEqual([]));
 
@@ -74,7 +54,8 @@ describe('the conformance corpus, read back from the graph', () => {
 
 		it('numbers the parts and junctions the document declares, in order', () => {
 			const kinds = { source: 'source', resistor: 'resistor', capacitor: 'capacitor', inductor: 'inductor' } as Record<string, string>;
-			expect(circuit!.parts.map((p) => [kinds[p.spec.kind], p.id, p.spec.label ?? p.id]))
+			// A part with no label is declared with none (R-4.5.4).
+			expect(circuit!.parts.map((p) => [kinds[p.spec.kind], p.id, p.spec.label]))
 				.toEqual(declared.filter((m) => m[1] !== 'junction').map((m) => [m[1], m[2], m[3]]));
 			expect(circuit!.junctions.map((j) => j.id)).toEqual(declared.filter((m) => m[1] === 'junction').map((m) => m[2]));
 		});
@@ -570,34 +551,7 @@ describe('metamorphic properties', () => {
 });
 
 describe('a brute-force model of the graph on random circuits', () => {
-	/** mulberry32: a small seeded generator, so a failure names its case. */
-	const random = (seed: number) => () => {
-		seed = seed + 0x6d2b79f5 | 0;
-		let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-		t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-		return ((t ^ t >>> 14) >>> 0) / 4294967296;
-	};
-	type Step = { from: [number, number]; to: [number, number]; kind: string };
 	const PORTS: Record<string, [string, string, string]> = { R: ['R', 'in', 'out'], C: ['C', 'in', 'out'], L: ['L', 'in', 'out'], battery1: ['B', 'positive', 'negative'] };
-
-	function circuitFor(seed: number): { body: string; steps: Step[] } {
-		const next = random(seed), pick = <T>(items: readonly T[]) => items[Math.floor(next() * items.length)]!;
-		const steps: Step[] = [], statements: string[] = [];
-		for (let s = 0, n = 1 + Math.floor(next() * 4); s < n; s += 1) {
-			let at: [number, number] = [pick([0, 2, 4]), pick([0, 2, 4])];
-			let text = `\\draw (${at[0]},${at[1]})`;
-			for (let e = 0, m = 1 + Math.floor(next() * 4); e < m; e += 1) {
-				const kind = pick(['--', '--', 'R', 'C', 'L', 'battery1', 'short']);
-				const axis = next() < 0.5 ? 0 : 1, length = pick([-4, -2, 2, 4, ...(kind === '--' ? [0] : [])]);
-				const to: [number, number] = axis === 0 ? [at[0] + length, at[1]] : [at[0], at[1] + length];
-				text += `${kind === '--' ? ' --' : ` to[${kind}${next() < 0.2 && kind !== 'short' ? ',invert' : ''}]`} (${to[0]},${to[1]})`;
-				steps.push({ from: at, to, kind: text.endsWith(`invert] (${to[0]},${to[1]})`) ? `${kind}!` : kind });
-				at = to;
-			}
-			statements.push(`${text};`);
-		}
-		return { body: statements.join('\n'), steps };
-	}
 
 	/** Everything the requirements say about the graph, computed the obvious, quadratic way. */
 	function model(steps: readonly Step[]) {
@@ -655,7 +609,7 @@ describe('a brute-force model of the graph on random circuits', () => {
 	it('agrees with the model on 3000 seeded circuits, and accepts enough of them to mean something', () => {
 		let clean = 0;
 		for (let seed = 1; seed <= 3000; seed += 1) {
-			const { body, steps } = circuitFor(seed);
+			const { body, steps } = randomCircuit(seed);
 			const { circuit, diagnostics } = graphOf(wrap(body));
 			const found = diagnostics.map((d) => d.message);
 			const m = model(steps);

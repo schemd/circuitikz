@@ -1,0 +1,9 @@
+source:B1 at (80, 180) #blue [type=battery orientation=down]
+resistor:R1 at (180, 80) #amber
+capacitor:C1 at (280, 180) #cyan [orientation=down]
+inductor:L1 at (180, 280) #purple [orientation=left]
+
+B1.positive -> L1.out #blue [ortho]
+B1.negative -> R1.in #blue [ortho]
+R1.out -> C1.in #amber [ortho]
+C1.out -> L1.in #cyan [ortho]

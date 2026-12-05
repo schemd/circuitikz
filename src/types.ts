@@ -67,7 +67,7 @@ export interface CircuitikzConversion {
 	readonly fence: SchematicFence | undefined;
 	/** Every problem found, errors and warnings, in source order. */
 	readonly diagnostics: readonly CircuitikzDiagnostic[];
-	/** One entry per emitted declaration line; empty whenever `ok` is false. */
+	/** One entry for each non-blank line of `source`, connections included, in order; empty whenever `ok` is false. */
 	readonly sourceMap: readonly CircuitikzMapping[];
 }
 

@@ -33,7 +33,7 @@ export function segmentsOf(resolved: readonly ResolvedSegment[], source: string,
 
 /**
  * Validate the CircuiTikZ syntax and build the circuit graph without emitting partial Schemd source.
- * Until the emitter lands, an input with no error receives the documented pending diagnostic.
+ * Until the oracle is wired in (R-6.3), an input with no error receives the documented pending diagnostic.
  * Invalid host arguments throw TypeError; malformed TeX is reported in diagnostics.
  */
 export function convertCircuitikz(source: string, options?: ConvertCircuitikzOptions): CircuitikzConversion {

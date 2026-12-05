@@ -1,0 +1,23 @@
+{
+  "origin": "REQUIREMENTS.md R-5.3.2, R-5.2.2",
+  "fence": "schemd bounds=\"360x360\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "One part in each direction around a ring: up, right, down, left. A part is oriented from its start terminal to its end terminal, and schemd's y grows downward, so the capacitor drawn downward in TikZ is orientation=down. battery1 starts at its positive plate, which is core's right-hand port, so the battery drawn upward is orientation=down, as in series-battery. The path ends where it began: B1.positive and L1.out meet directly there, and connect in path order, B1.positive first.",
+  "connectivity": [
+    [
+      "B1.positive",
+      "L1.out"
+    ],
+    [
+      "B1.negative",
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "C1.in"
+    ],
+    [
+      "C1.out",
+      "L1.in"
+    ]
+  ]
+}
