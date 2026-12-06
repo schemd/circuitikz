@@ -27,8 +27,8 @@ const BUDGETS = [
 		   table, label transcription and circuit graph (nets, junctions, overlap and
 		   dead-end checks, connections) measured 7904 B gzip / 7102 B brotli, +3199 B
 		   gzip. The emitter and the verification oracle must fit in what is left.
-		   They do, by 199 B: wired into convertCircuitikz they measured 9017 B gzip /
-		   8132 B brotli, +1113 B gzip. */
+		   They do, by 202 B: wired into convertCircuitikz, with core asked once, they
+		   measure 9014 B gzip / 8127 B brotli, +1110 B gzip. */
 		maxGzipBytes: 9 * 1024,
 		maxBrotliBytes: 9 * 1024
 	}

@@ -134,8 +134,9 @@ is the package's only conversion entry point.
 - `compileSchematic(source, fence)` does not throw;
 - the connectivity of the compiled netlist equals the connectivity of the TeX (R-6).
 
-The converter checks all three before returning (R-6.3). A failure is an `internal` diagnostic, or
-the error of R-6.5, never an `ok` result.
+The converter checks the second and the third before returning (R-6.3). The first follows from the
+second: `compileSchematic` refuses a document, by throwing, for whatever `diagnoseSchematic` would
+list. A failure is an `internal` diagnostic, or the error of R-6.5, never an `ok` result.
 
 `fence` is `{ bounds: 'auto', title }`. It states no size: `@schemd/core` measures the sheet from the
 drawing (R-5.3.1). A host that needs the size reads it from `compileSchematic(source, fence).sheet`.
@@ -418,11 +419,12 @@ schemd text exists. It uses the same canonical form as `connectivityOf`.
 port inventory: every port of a non-junction part that is on no net becomes a net of its own (R-5.1.3).
 This changes the M0 behaviour of an exported function and needs a `Changed` entry (#2 §1).
 
-**R-6.3** Before returning an `ok` result, the converter runs `diagnoseSchematic` and compiles the
-document, then compares the two connectivities with `connectivityDifference`. Any diagnostic that
-R-6.5 does not translate, any throw and any difference turns the result into a single `internal`
-error. Its message carries what core said or the difference, and asks the reader to report it with
-the input. It points at the `\begin{circuitikz}` line.
+**R-6.3** Before returning an `ok` result, the converter compiles the document with
+`compileSchematic`, once, and compares the two connectivities with `connectivityDifference`. Core
+refuses a document by throwing a `SchematicSyntaxError`. Any refusal that R-6.5 does not translate,
+any other throw and any difference turns the result into a single `internal` error. Its message
+carries what core threw or the difference, and asks the reader to report it with the input. It
+points at the `\begin{circuitikz}` line.
 
 **R-6.4** An `internal` diagnostic is always a bug. Each one found becomes a fixture before it is
 fixed.
@@ -445,8 +447,11 @@ wordings of core's are translated:
 
 The first five are `geometry` errors at the first thing core names. A part is addressed at its
 `to[...]` and a junction at its coordinate, and the other one is named by its line and column, never
-by its schemd ID (R-7.1.2). Presentation warnings stay beside the error (R-3.4). Core reports one
-refusal per document, so the converter reports one.
+by its schemd ID (R-7.1.2). Presentation warnings stay beside the error (R-3.4). Core throws the
+first refusal it finds, so the converter reports one.
+
+Core throws these words behind the name of its error and, when it has one, the line of the document
+(`SchematicSyntaxError: Line N: …`). Only a text that begins so is read as a refusal.
 
 A label is drawn at any length, because the sheet is measured from the drawing. Two things follow.
 The graph's canvas ceiling bounds the coordinates (10484.16 TikZ units across or down), and a part at
@@ -463,7 +468,7 @@ is translated only when:
 
 The sixth wording names no part, so it has neither condition.
 
-Everything else stays `internal`: any other diagnostic of core's, router and crossing limits
+Everything else stays `internal`: any other refusal of core's, router and crossing limits
 included, a wording above that fails its condition, and whatever core says of a fence that states a
 size, which the emitter never writes. Each wording and each condition has a
 mutant (R-8.2.3) and a test from both sides: a TeX circuit that reaches it, and a corrupted emission
@@ -651,21 +656,21 @@ Each milestone closes when its acceptance list is green on `main`.
 
 ### M1 — Lexer and parser, diagnostics only
 
-- [ ] Hand-written lexer with exact spans (R-2.5.2, R-4.1.3, R-4.1.4)
-- [ ] Parser for R-4.1 to R-4.3, building a syntax tree with spans; R-4.2.3 recovery
-- [ ] Exact decimal parsing (R-4.3.1)
-- [ ] Every `unsupported`, `syntax`, `reference` and `limit` diagnostic, with rejection fixtures
+- [x] Hand-written lexer with exact spans (R-2.5.2, R-4.1.3, R-4.1.4)
+- [x] Parser for R-4.1 to R-4.3, building a syntax tree with spans; R-4.2.3 recovery
+- [x] Exact decimal parsing (R-4.3.1)
+- [x] Every `unsupported`, `syntax`, `reference` and `limit` diagnostic, with rejection fixtures
   (R-7.2.3)
-- [ ] Resource limits (R-2.5.3)
-- [ ] Fuzz contract in CI (R-8.3); pathological inputs (R-8.3.4)
+- [x] Resource limits (R-2.5.3)
+- [x] Fuzz contract in CI (R-8.3); pathological inputs (R-8.3.4)
 
 ### M2 — Conversion, two-terminal passives and `battery1`
 
-- [ ] Circuit graph, nets, junctions, pen direction (R-5.1, R-5.2)
-- [ ] Emission (R-5.3) for the M2 rows of R-4.4.1, labels (R-4.5), presentation warnings (R-5.4)
-- [ ] The oracle wired in (R-6), with core's refusals for lack of room reported at the TeX (R-6.5)
-- [ ] R-7.2.2 enforced; both existing fixtures pass byte-exact
-- [ ] Property tests (R-8.4); smoke test of the issue example from `dist` (R-8.6.2)
+- [x] Circuit graph, nets, junctions, pen direction (R-5.1, R-5.2)
+- [x] Emission (R-5.3) for the M2 rows of R-4.4.1, labels (R-4.5), presentation warnings (R-5.4)
+- [x] The oracle wired in (R-6), with core's refusals for lack of room reported at the TeX (R-6.5)
+- [x] R-7.2.2 enforced; both existing fixtures pass byte-exact
+- [x] Property tests (R-8.4); smoke test of the issue example from `dist` (R-8.6.2)
 
 ### M3 — The rest of the initial subset
 
