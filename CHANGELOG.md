@@ -28,7 +28,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   Options are `title`, `strict` (presentation warnings become errors) and `maxSourceLength`.
 - Conversion. `convertCircuitikz` now returns `ok` with the schemd `source`, its `fence` and a
   `sourceMap` for a circuit of resistors, capacitors, inductors, `battery1` and wires. Before it
-  does, `@schemd/core` must accept the document (`diagnoseSchematic`), compile it, and build from it
+  does, `@schemd/core` must compile the document (`compileSchematic`, asked once) and build from it
   exactly the nets the TeX describes (R-6.3). A warning about a presentation key stays beside the
   document; with `strict` it is an error and there is no document. The `fence` is
   `{ bounds: 'auto', title }`: core measures the sheet from the drawing, so a label is drawn at any
@@ -41,9 +41,9 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   things. A circuit whose drawing and labels are larger than a sheet may be, 10485.76 TikZ units on
   a side, is a `limit` error at `\begin{circuitikz}`. Core reports one refusal per document, so
   these come one at a time.
-- The `internal` error. Whatever else core says about a converted document, anything it throws, and
-  any difference between its nets and the TeX's replaces the document with one `internal` error at
-  `\begin{circuitikz}` that carries core's words and asks for a report. A refusal of core's reads as
+- The `internal` error. Whatever else core throws when it compiles a converted document, and any
+  difference between its nets and the TeX's, replaces the document with one `internal` error at
+  `\begin{circuitikz}` that carries what core threw and asks for a report. A refusal of core's reads as
   a crowded circuit only when its wording is one of the six R-6.5 lists, the parts it names are ones
   the circuit declares, and, for an overlap, the TeX draws the two less than 0.84 units apart. No
   input is known to produce one.
@@ -93,7 +93,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 - 100% coverage on all four axes, every mutant killed, a source-policy test, a packaging test,
   69 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
-  budget: 9,017 B gzip with the emitter and the oracle in.
+  budget: 9,014 B gzip with the emitter and the oracle in.
 - A fuzz contract (`bun run test:fuzz:contract`, run in CI and by `release:check`): 20,000 seeded
   inputs per run, each converted twice in an isolated worker with a 2-second deadline that starts once
   the worker has loaded. Every result must have exactly its five fields, keep its diagnostics and
@@ -136,6 +136,11 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   with core's own words or with the difference in the nets, including the ones core words exactly as
   it words a crowded circuit. On 1,000 seeded random circuits no answer is `internal`, and every
   `ok` answer is the emitter's document, accepted by core and wired as the graph expects.
+- The oracle asks core once. A core that counts what it is asked is compiled from once for a circuit
+  that converts and for one core has no room for, never asked to diagnose, and not asked at all when
+  the graph or `strict` has already refused the circuit. A refusal is read only from the error core
+  throws for a document: the same words in an error of another kind, in a plain text, inside a
+  longer sentence or about a part the circuit does not have each give `internal`.
 - The properties of R-8.4, on the same seeded circuits and on cases written by hand: moving every
   coordinate by the same integer offset changes nothing in the answer; reordering `\draw` statements
   keeps the nets, with each part named by where it is drawn, since its number follows the order;
