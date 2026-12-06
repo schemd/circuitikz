@@ -136,11 +136,12 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   with core's own words or with the difference in the nets, including the ones core words exactly as
   it words a crowded circuit. On 1,000 seeded random circuits no answer is `internal`, and every
   `ok` answer is the emitter's document, accepted by core and wired as the graph expects.
-- The oracle asks core once. A core that counts what it is asked is compiled from once for a circuit
-  that converts and for one core has no room for, never asked to diagnose, and not asked at all when
-  the graph or `strict` has already refused the circuit. A refusal is read only from the error core
-  throws for a document: the same words in an error of another kind, in a plain text, inside a
-  longer sentence or about a part the circuit does not have each give `internal`.
+- The oracle asks core once. A core that counts every function it is asked for compiles once and
+  gives one netlist for a circuit that converts, compiles once for a circuit it has no room for, and
+  is asked nothing when the graph or `strict` has already refused the circuit. A refusal is read
+  only from the error core throws for a document: the same words in an error of another kind, in a
+  plain text, inside a longer sentence or about a part the circuit does not have each give
+  `internal`.
 - The properties of R-8.4, on the same seeded circuits and on cases written by hand: moving every
   coordinate by the same integer offset changes nothing in the answer; reordering `\draw` statements
   keeps the nets, with each part named by where it is drawn, since its number follows the order;

@@ -1309,6 +1309,13 @@ const mutants = [
 		tests: ['tests/oracle.test.ts', 'tests/oracle-internal.test.ts']
 	},
 	{
+		name: 'core is asked to compile a document once',
+		file: 'src/verify.ts',
+		from: 'problem = connectivityDifference(',
+		to: 'compileSchematic(output.source, output.fence); problem = connectivityDifference(',
+		tests: ['tests/oracle-internal.test.ts']
+	},
+	{
 		name: 'what core throws is never dropped',
 		file: 'src/verify.ts',
 		from: 'problem = String(error);',

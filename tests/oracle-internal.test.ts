@@ -5,24 +5,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
  *
  * No input is known to reach an internal diagnostic: the fuzz contract fails on the first it finds, and
  * each one found becomes a fixture before it is fixed (R-6.4). So the path from `convertCircuitikz` is
- * tested here with a core that misbehaves on purpose, and that counts what it is asked. This is the only
+ * tested here with a core that misbehaves on purpose, and that counts every function it is asked for. This is the only
  * file that replaces a dependency; every other test runs the real `@schemd/core`, and
  * `tests/oracle.test.ts` gives the oracle real documents that are wrong.
  */
-const core = vi.hoisted(() => ({ compile: undefined as (() => unknown) | undefined, asked: { diagnose: 0, compile: 0 } }));
+const core = vi.hoisted(() => ({ compile: undefined as (() => unknown) | undefined, asked: {} as Record<string, number> }));
 vi.mock('@schemd/core', async (original) => {
 	const real = await original<typeof import('@schemd/core')>();
-	return {
-		...real,
-		diagnoseSchematic: (...given: Parameters<typeof real.diagnoseSchematic>) => {
-			core.asked.diagnose += 1;
-			return real.diagnoseSchematic(...given);
-		},
-		compileSchematic: (...given: Parameters<typeof real.compileSchematic>) => {
-			core.asked.compile += 1;
-			return core.compile === undefined ? real.compileSchematic(...given) : core.compile();
-		}
-	};
+	// Every function core exports is counted by its name. Its error class stays itself: it is thrown, never called.
+	return Object.fromEntries(Object.entries(real).map(([name, value]) => [name, typeof value !== 'function' || name === 'SchematicSyntaxError' ? value : (...given: unknown[]) => {
+		core.asked[name] = (core.asked[name] ?? 0) + 1;
+		return name === 'compileSchematic' && core.compile !== undefined ? core.compile() : (value as (...all: unknown[]) => unknown)(...given);
+	}]));
 });
 
 const { SchematicSyntaxError } = await vi.importActual<typeof import('@schemd/core')>('@schemd/core');
@@ -39,27 +33,36 @@ const internal = (detail: string) => ({ code: 'internal', severity: 'error', lin
 
 afterEach(() => {
 	core.compile = undefined;
-	core.asked = { diagnose: 0, compile: 0 };
+	core.asked = {};
 });
 
 describe('what convertCircuitikz asks of core (R-6.3)', () => {
 	it.each([
-		['a circuit that converts', INPUT, undefined, { diagnose: 0, compile: 1 }],
-		['a circuit that converts, with strict', CORNER, { strict: true }, { diagnose: 0, compile: 1 }],
-		['a circuit core has no room for', wrap('\\draw (0,0) to[R] (1,0) to[C] (1,1);'), undefined, { diagnose: 0, compile: 1 }],
-		['a circuit as wide as a sheet may be', wrap(`\\draw (0,0) to[C=${'a'.repeat(16)}] (0,2) -- (10484.16,2) to[C=${'a'.repeat(16)}] (10484.16,0);`), undefined, { diagnose: 0, compile: 1 }],
-		['a circuit the graph refuses', wrap('\\draw (0,0) to[R] (1,1);'), undefined, { diagnose: 0, compile: 0 }],
-		['a document that is not a circuit', 'no circuit here', undefined, { diagnose: 0, compile: 0 }],
-		['a presentation key that strict makes an error', INPUT, { strict: true }, { diagnose: 0, compile: 0 }]
-	] as const)('is to compile the document once and nothing else: %s', (_, input, options, asked) => {
+		['a circuit that converts', INPUT, undefined, { compileSchematic: 1, buildNetlist: 1 }],
+		['a circuit that converts, with strict', CORNER, { strict: true }, { compileSchematic: 1, buildNetlist: 1 }],
+		['a circuit core has no room for', wrap('\\draw (0,0) to[R] (1,0) to[C] (1,1);'), undefined, { compileSchematic: 1 }],
+		['a circuit as wide as a sheet may be', wrap(`\\draw (0,0) to[C=${'a'.repeat(16)}] (0,2) -- (10484.16,2) to[C=${'a'.repeat(16)}] (10484.16,0);`), undefined, { compileSchematic: 1 }],
+		['a circuit the graph refuses', wrap('\\draw (0,0) to[R] (1,1);'), undefined, {}],
+		['a document that is not a circuit', 'no circuit here', undefined, {}],
+		['a presentation key that strict makes an error', INPUT, { strict: true }, {}]
+	] as const)('is to compile the document once, to read its netlist if there is one, and nothing else: %s', (_, input, options, asked) => {
 		convertCircuitikz(input, options);
 		expect(core.asked).toEqual(asked);
 	});
 
-	it('is the same question each time the same input is converted', () => {
+	it('is asked again, and answers the same, each time the same input is converted', () => {
 		const first = convertCircuitikz(CORNER), second = convertCircuitikz(CORNER);
 		expect(second).toEqual(first);
-		expect(core.asked).toEqual({ diagnose: 0, compile: 2 });
+		expect(core.asked).toEqual({ compileSchematic: 2, buildNetlist: 2 });
+	});
+
+	it('would show any other question: the stand-in counts every function core exports', async () => {
+		const standIn = await import('@schemd/core');
+		const source = 'resistor:R1 at (180, 80) #amber\n', fence = { bounds: 'auto', title: 'T' } as const;
+		expect(standIn.diagnoseSchematic(source, fence)).toEqual([]);
+		standIn.buildNetlist(standIn.parseSchematic(source, fence));
+		expect(core.asked).toEqual({ diagnoseSchematic: 1, parseSchematic: 1, buildNetlist: 1 });
+		expect(new standIn.SchematicSyntaxError('x')).toBeInstanceOf(SchematicSyntaxError);
 	});
 });
 
@@ -108,9 +111,10 @@ describe('an internal diagnostic from convertCircuitikz', () => {
 	});
 
 	it('replaces the document when core refuses it in words the converter has no answer for, and points at \\begin{circuitikz}', () => {
-		core.compile = () => { throw new SchematicSyntaxError('Wire crossings are too close to render distinct bridge arcs.', 3, undefined, 'routing'); };
+		// The line core gives counts the schemd document, and is quoted as given. The diagnostic is at the TeX.
+		core.compile = () => { throw new SchematicSyntaxError('Wire crossings are too close to render distinct bridge arcs.', 7, undefined, 'routing'); };
 		expect(convertCircuitikz(INPUT)).toEqual({ ...refused, diagnostics: [
-			{ ...internal('SchematicSyntaxError: Line 3: Wire crossings are too close to render distinct bridge arcs.'), ...AT_BEGIN },
+			{ ...internal('SchematicSyntaxError: Line 7: Wire crossings are too close to render distinct bridge arcs.'), ...AT_BEGIN },
 			WARNING
 		] });
 	});
