@@ -1493,7 +1493,7 @@ const mutants = [
 	{
 		name: 'an overlap is given in TikZ units, a hundred to each of schemd\'s',
 		file: 'src/diagnostics.ts',
-		from: 'they overlap by ${amount / 100} TikZ units',
+		from: 'they overlap by ${amount / SCALE} TikZ units',
 		to: 'they overlap by ${amount} TikZ units',
 		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
 	},
