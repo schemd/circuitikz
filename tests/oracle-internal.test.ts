@@ -40,16 +40,18 @@ afterEach(() => {
 
 describe('what convertCircuitikz asks of core (R-6.3)', () => {
 	it.each([
-		['a circuit that converts', INPUT, undefined, { compileSchematic: 1, buildNetlist: 1 }],
-		['a circuit that converts, with strict', CORNER, { strict: true }, { compileSchematic: 1, buildNetlist: 1 }],
-		['a circuit core has no room for', wrap('\\draw (0,0) to[R] (1,0) to[C] (1,1);'), undefined, { compileSchematic: 1 }],
-		['a circuit as wide as a sheet may be', wrap(`\\draw (0,0) to[C=${'a'.repeat(16)}] (0,2) -- (10484.16,2) to[C=${'a'.repeat(16)}] (10484.16,0);`), undefined, { compileSchematic: 1 }],
-		['a circuit the graph refuses', wrap('\\draw (0,0) to[R] (1,1);'), undefined, {}],
-		['a document that is not a circuit', 'no circuit here', undefined, {}],
-		['a presentation key that strict makes an error', INPUT, { strict: true }, {}]
-	] as const)('is to compile the document once, to read its netlist if there is one, and nothing else: %s', (_, input, options, asked) => {
-		convertCircuitikz(input, options);
+		['a circuit that converts', INPUT, undefined, { compileSchematic: 1, buildNetlist: 1 }, { ok: true, codes: ['unsupported'] }],
+		['a circuit that converts, with strict', CORNER, { strict: true }, { compileSchematic: 1, buildNetlist: 1 }, { ok: true, codes: [] }],
+		['a circuit core has no room for', wrap('\\draw (0,0) to[R] (1,0) to[C] (1,1);'), undefined, { compileSchematic: 1 }, { ok: false, codes: ['geometry'] }],
+		['a circuit as wide as a sheet may be', wrap(`\\draw (0,0) to[C=${'a'.repeat(16)}] (0,2) -- (10484.16,2) to[C=${'a'.repeat(16)}] (10484.16,0);`), undefined, { compileSchematic: 1 }, { ok: false, codes: ['limit'] }],
+		['a circuit the graph refuses', wrap('\\draw (0,0) to[R] (1,1);'), undefined, {}, { ok: false, codes: ['geometry'] }],
+		['a document that is not a circuit', 'no circuit here', undefined, {}, { ok: false, codes: ['unsupported'] }],
+		['a presentation key that strict makes an error', INPUT, { strict: true }, {}, { ok: false, codes: ['unsupported'] }]
+	] as const)('is to compile the document once, to read its netlist if there is one, and nothing else: %s', (_, input, options, asked, answer) => {
+		// The answer is pinned beside the count: a row counts the path its name says, and no other that asks as often.
+		const result = convertCircuitikz(input, options);
 		expect(core.asked).toEqual(asked);
+		expect({ ok: result.ok, codes: result.diagnostics.map(({ code }) => code) }).toEqual(answer);
 	});
 
 	it('is asked again, and answers the same, each time the same input is converted', () => {
@@ -81,7 +83,8 @@ describe('a refusal core throws (R-6.5)', () => {
 		['with the line and the columns', () => new SchematicSyntaxError(OVERLAP, 2, { column: 1, endColumn: 12 }, 'geometry')],
 		['with no line', () => new SchematicSyntaxError(OVERLAP)],
 		['with a line of several digits', () => new SchematicSyntaxError(OVERLAP, 1024, undefined, 'geometry')],
-		['under another code', () => new SchematicSyntaxError(OVERLAP, 2, undefined, 'routing')]
+		// Core gives an overlap the code of its family, geometry. The code is not read: the wording is finer (R-6.5).
+		['under a code core does not give it', () => new SchematicSyntaxError(OVERLAP, 2, undefined, 'routing')]
 	])('is read from the error core throws for a document, %s', (_, thrown) => {
 		core.compile = () => { throw thrown(); };
 		expect(convertCircuitikz(CORNER)).toEqual({ ...refused, diagnostics: [AT_THE_CAPACITOR] });
