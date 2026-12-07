@@ -314,10 +314,10 @@ describe('an internal diagnostic (R-6.3, R-6.4)', () => {
 
 	it('is given when core throws something that is no refusal of a document, with what it threw', () => {
 		expect(verdict(ISSUE, (output) => ({ ...output, source: 42 }))).toEqual(internal('SchematicSyntaxError: Schematic source must be a string.'));
-		// What the engine says of a fence that is not there is the engine's to word.
+		// A fence that is not there: core 1.5.0 leaves it to the engine, which throws a TypeError. Which error, and its words, are core's to change.
 		expect(verdict(ISSUE, (output) => ({ ...output, fence: undefined }))).toEqual([{
 			code: 'internal', severity: 'error', line: 1, column: 1, endColumn: 7,
-			message: expect.stringMatching(/^Converter bug, not a problem in the TeX: TypeError: .+ Please report it with this input\.$/)
+			message: expect.stringMatching(/^Converter bug, not a problem in the TeX: \w*Error: .+ Please report it with this input\.$/)
 		}]);
 	});
 });
