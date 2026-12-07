@@ -9,13 +9,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
  * file that replaces a dependency; every other test runs the real `@schemd/core`, and
  * `tests/oracle.test.ts` gives the oracle real documents that are wrong.
  */
-const core = vi.hoisted(() => ({ compile: undefined as (() => unknown) | undefined, asked: {} as Record<string, number> }));
+const core = vi.hoisted(() => ({ compile: undefined as (() => unknown) | undefined, netlist: undefined as (() => unknown) | undefined, asked: {} as Record<string, number> }));
 vi.mock('@schemd/core', async (original) => {
 	const real = await original<typeof import('@schemd/core')>();
 	// Every function core exports is counted by its name. Its error class stays itself: it is thrown, never called.
 	return Object.fromEntries(Object.entries(real).map(([name, value]) => [name, typeof value !== 'function' || name === 'SchematicSyntaxError' ? value : (...given: unknown[]) => {
 		core.asked[name] = (core.asked[name] ?? 0) + 1;
-		return name === 'compileSchematic' && core.compile !== undefined ? core.compile() : (value as (...all: unknown[]) => unknown)(...given);
+		const instead = name === 'compileSchematic' ? core.compile : name === 'buildNetlist' ? core.netlist : undefined;
+		return instead === undefined ? (value as (...all: unknown[]) => unknown)(...given) : instead();
 	}]));
 });
 
@@ -33,6 +34,7 @@ const internal = (detail: string) => ({ code: 'internal', severity: 'error', lin
 
 afterEach(() => {
 	core.compile = undefined;
+	core.netlist = undefined;
 	core.asked = {};
 });
 
@@ -91,6 +93,12 @@ describe('a refusal core throws (R-6.5)', () => {
 		['core\'s error inside another', () => new Error(`SchematicSyntaxError: Line 2: ${OVERLAP}`), `Error: SchematicSyntaxError: Line 2: ${OVERLAP}`],
 		['the words alone, thrown as text', () => OVERLAP, OVERLAP],
 		['the words after a line, thrown as text', () => `Line 2: ${OVERLAP}`, `Line 2: ${OVERLAP}`],
+		['the name of core\'s error, a line and the words, thrown as text', () => `SchematicSyntaxError: Line 2: ${OVERLAP}`, `SchematicSyntaxError: Line 2: ${OVERLAP}`],
+		['an error of another kind that takes the name of core\'s', () => Object.assign(new Error(`Line 2: ${OVERLAP}`), { name: 'SchematicSyntaxError' }), `SchematicSyntaxError: Line 2: ${OVERLAP}`],
+		['an error of another kind with the name, the line, the code and the words of core\'s', () => Object.assign(new Error(`Line 2: ${OVERLAP}`), { name: 'SchematicSyntaxError', line: 2, code: 'geometry' }), `SchematicSyntaxError: Line 2: ${OVERLAP}`],
+		['an object that prints as core\'s error does', () => ({ toString: () => `SchematicSyntaxError: Line 2: ${OVERLAP}` }), `SchematicSyntaxError: Line 2: ${OVERLAP}`],
+		['core\'s error with no line, and a line written in its words', () => new SchematicSyntaxError(`Line 2: ${OVERLAP}`), `SchematicSyntaxError: Line 2: ${OVERLAP}`],
+		['core\'s error with a line, and a second line written in its words', () => new SchematicSyntaxError(`Line 2: ${OVERLAP}`, 2), `SchematicSyntaxError: Line 2: Line 2: ${OVERLAP}`],
 		['the words inside a longer sentence', () => new SchematicSyntaxError(`Refused: ${OVERLAP}`, 2), `SchematicSyntaxError: Line 2: Refused: ${OVERLAP}`],
 		['the words about a part the circuit does not have', () => new SchematicSyntaxError(OVERLAP.replaceAll('C1', 'C9'), 2), `SchematicSyntaxError: Line 2: ${OVERLAP.replaceAll('C1', 'C9')}`],
 		['nothing', () => undefined, 'undefined'],
@@ -100,6 +108,12 @@ describe('a refusal core throws (R-6.5)', () => {
 	])('is not read from %s, which is a bug', (_, thrown, detail) => {
 		core.compile = () => { throw thrown(); };
 		expect(convertCircuitikz(CORNER)).toEqual({ ...refused, diagnostics: [internal(detail)] });
+	});
+
+	it('is not read from what is thrown once the document has compiled, which is a bug', () => {
+		core.netlist = () => { throw new SchematicSyntaxError(OVERLAP, 2, undefined, 'geometry'); };
+		expect(convertCircuitikz(CORNER)).toEqual({ ...refused, diagnostics: [internal(`SchematicSyntaxError: Line 2: ${OVERLAP}`)] });
+		expect(core.asked).toEqual({ compileSchematic: 1, buildNetlist: 1 });
 	});
 });
 

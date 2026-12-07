@@ -1323,31 +1323,52 @@ const mutants = [
 		tests: ['tests/oracle.test.ts', 'tests/oracle-internal.test.ts']
 	},
 	{
-		name: 'a refusal is read only from the error core throws for a document',
+		name: 'a refusal is read only from an error of core\'s own class',
 		file: 'src/verify.ts',
-		from: '/^SchematicSyntaxError: (?:Line',
-		to: '/^\\w+: (?:Line',
+		from: 'error instanceof SchematicSyntaxError',
+		to: 'error instanceof Error',
 		tests: ['tests/oracle-internal.test.ts']
 	},
 	{
-		name: 'the name of core\'s error comes first',
+		name: 'an error that only bears the name of core\'s is not core\'s',
 		file: 'src/verify.ts',
-		from: '/^SchematicSyntaxError: (?:Line',
-		to: '/SchematicSyntaxError: (?:Line',
+		from: 'error instanceof SchematicSyntaxError',
+		to: 'error?.name === \'SchematicSyntaxError\'',
+		tests: ['tests/oracle-internal.test.ts']
+	},
+	{
+		name: 'a refusal is read only from what compiling the document throws',
+		file: 'src/verify.ts',
+		from: '!compiled && error instanceof',
+		to: 'error instanceof',
+		tests: ['tests/oracle-internal.test.ts']
+	},
+	{
+		name: 'a refusal begins the message of the error',
+		file: 'src/verify.ts',
+		from: 'const CROWDED = /^(?:No',
+		to: 'const CROWDED = /(?:No',
 		tests: ['tests/oracle-internal.test.ts']
 	},
 	{
 		name: 'a refusal comes behind the line of the document',
 		file: 'src/verify.ts',
-		from: 'SchematicSyntaxError: (?:Line \\d+: )?(?:No',
-		to: 'SchematicSyntaxError: (?:No',
+		from: 'error.line === undefined ? 0 : `Line ${error.line}: `.length',
+		to: '0',
 		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: 'a refusal may come with no line',
 		file: 'src/verify.ts',
-		from: 'SchematicSyntaxError: (?:Line \\d+: )?(?:No',
-		to: 'SchematicSyntaxError: Line \\d+: (?:No',
+		from: 'error.line === undefined ? 0 : `Line',
+		to: '`Line',
+		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a line written in the words of an error is not the line it has',
+		file: 'src/verify.ts',
+		from: 'error.message.slice(error.line === undefined ? 0 : `Line ${error.line}: `.length)',
+		to: 'error.message.replace(/^Line \\d+: /, \'\')',
 		tests: ['tests/oracle-internal.test.ts']
 	},
 	{

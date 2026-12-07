@@ -423,8 +423,9 @@ This changes the M0 behaviour of an exported function and needs a `Changed` entr
 `compileSchematic`, once, and compares the two connectivities with `connectivityDifference`. Core
 refuses a document by throwing a `SchematicSyntaxError`. Any refusal that R-6.5 does not translate,
 any other throw and any difference turns the result into a single `internal` error. Its message
-carries what core threw or the difference, and asks the reader to report it with the input. It
-points at the `\begin{circuitikz}` line.
+carries the difference, or what core threw as it prints (`SchematicSyntaxError: Line N: …`, where
+the line counts the schemd document), and asks the reader to report it with the input. It points at
+the `\begin{circuitikz}` line.
 
 **R-6.4** An `internal` diagnostic is always a bug. Each one found becomes a fixture before it is
 fixed.
@@ -450,8 +451,10 @@ The first five are `geometry` errors at the first thing core names. A part is ad
 by its schemd ID (R-7.1.2). Presentation warnings stay beside the error (R-3.4). Core throws the
 first refusal it finds, so the converter reports one.
 
-Core throws these words behind the name of its error and, when it has one, the line of the document
-(`SchematicSyntaxError: Line N: …`). Only a text that begins so is read as a refusal.
+Core throws a refusal as a `SchematicSyntaxError`, whose message is the sentence, behind `Line N: `
+when the error has a line. Only an error of that class, thrown while `compileSchematic` compiles the
+document, is read as a refusal, and one of the six wordings must begin its sentence. Whatever is
+thrown once the document has compiled is `internal` (R-6.3).
 
 A label is drawn at any length, because the sheet is measured from the drawing. Two things follow.
 The graph's canvas ceiling bounds the coordinates (10484.16 TikZ units across or down), and a part at
