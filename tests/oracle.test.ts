@@ -301,9 +301,10 @@ describe('an internal diagnostic (R-6.3, R-6.4)', () => {
 		['a straight line drawn through a part', '\\draw (0,0) to[R] (2,0) to[C] (4,0) to[L] (6,0);', text((s) => `${s}R1.in -> L1.out #amber [line]\n`), /^Line route intersects/]
 	])('is given for %s, with what core said', (_, body, corrupt, shape) => {
 		// The row is about these words of core's and no others.
-		expect(said(body, corrupt)).toMatch(THROWN);
-		expect(said(body, corrupt).replace(THROWN, '')).toMatch(shape);
-		expect(verdict(body, corrupt)).toEqual(internal(said(body, corrupt)));
+		const thrown = said(body, corrupt);
+		expect(thrown).toMatch(THROWN);
+		expect(thrown.replace(THROWN, '')).toMatch(shape);
+		expect(verdict(body, corrupt)).toEqual(internal(thrown));
 	});
 
 	it('is given with the name of core\'s error and the line of the document, as core throws them', () => {
