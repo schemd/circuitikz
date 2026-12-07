@@ -659,21 +659,21 @@ Each milestone closes when its acceptance list is green on `main`.
 
 ### M1 — Lexer and parser, diagnostics only
 
-- [x] Hand-written lexer with exact spans (R-2.5.2, R-4.1.3, R-4.1.4)
-- [x] Parser for R-4.1 to R-4.3, building a syntax tree with spans; R-4.2.3 recovery
-- [x] Exact decimal parsing (R-4.3.1)
-- [x] Every `unsupported`, `syntax`, `reference` and `limit` diagnostic, with rejection fixtures
+- [ ] Hand-written lexer with exact spans (R-2.5.2, R-4.1.3, R-4.1.4)
+- [ ] Parser for R-4.1 to R-4.3, building a syntax tree with spans; R-4.2.3 recovery
+- [ ] Exact decimal parsing (R-4.3.1)
+- [ ] Every `unsupported`, `syntax`, `reference` and `limit` diagnostic, with rejection fixtures
   (R-7.2.3)
-- [x] Resource limits (R-2.5.3)
-- [x] Fuzz contract in CI (R-8.3); pathological inputs (R-8.3.4)
+- [ ] Resource limits (R-2.5.3)
+- [ ] Fuzz contract in CI (R-8.3); pathological inputs (R-8.3.4)
 
 ### M2 — Conversion, two-terminal passives and `battery1`
 
-- [x] Circuit graph, nets, junctions, pen direction (R-5.1, R-5.2)
-- [x] Emission (R-5.3) for the M2 rows of R-4.4.1, labels (R-4.5), presentation warnings (R-5.4)
-- [x] The oracle wired in (R-6), with core's refusals for lack of room reported at the TeX (R-6.5)
-- [x] R-7.2.2 enforced; both existing fixtures pass byte-exact
-- [x] Property tests (R-8.4); smoke test of the issue example from `dist` (R-8.6.2)
+- [ ] Circuit graph, nets, junctions, pen direction (R-5.1, R-5.2)
+- [ ] Emission (R-5.3) for the M2 rows of R-4.4.1, labels (R-4.5), presentation warnings (R-5.4)
+- [ ] The oracle wired in (R-6), with core's refusals for lack of room reported at the TeX (R-6.5)
+- [ ] R-7.2.2 enforced; both existing fixtures pass byte-exact
+- [ ] Property tests (R-8.4); smoke test of the issue example from `dist` (R-8.6.2)
 
 ### M3 — The rest of the initial subset
 
