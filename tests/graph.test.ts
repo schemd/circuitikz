@@ -37,7 +37,7 @@ describe('the conformance corpus, read back from the graph', () => {
 	const cases = [...inputs.keys()].sort();
 
 	it('finds every case', () => {
-		expect(cases).toEqual(['coordinate-forms', 'cycle-return', 'divider-junctions', 'half-unit-midpoints', 'ring-four-directions', 'series-battery']);
+		expect(cases).toEqual(['coordinate-forms', 'cycle-return', 'diode-four-directions', 'diode-invert', 'divider-junctions', 'half-unit-midpoints', 'led-resistor', 'ring-four-directions', 'series-battery', 'zener-regulator']);
 	});
 
 	describe.each(cases)('%s', (name) => {
@@ -53,7 +53,7 @@ describe('the conformance corpus, read back from the graph', () => {
 		});
 
 		it('numbers the parts and junctions the document declares, in order', () => {
-			const kinds = { source: 'source', resistor: 'resistor', capacitor: 'capacitor', inductor: 'inductor' } as Record<string, string>;
+			const kinds = { source: 'source', resistor: 'resistor', capacitor: 'capacitor', inductor: 'inductor', diode: 'diode' } as Record<string, string>;
 			// A part with no label is declared with none (R-4.5.4).
 			expect(circuit!.parts.map((p) => [kinds[p.spec.kind], p.id, p.spec.label]))
 				.toEqual(declared.filter((m) => m[1] !== 'junction').map((m) => [m[1], m[2], m[3]]));
@@ -348,7 +348,7 @@ describe('overlaps and endpoints inside a segment (R-5.1.7, R-5.1.8)', () => {
 });
 
 describe('component segments (R-4.4.4)', () => {
-	const kinds = ['R', 'C', 'L', 'battery1'];
+	const kinds = ['R', 'C', 'L', 'battery1', 'D', 'zD', 'leD'];
 	it.each(kinds.flatMap((k) => [['(0,0)', '(0.84,0)'], ['(0.84,0)', '(0,0)'], ['(0,0)', '(0,0.84)'], ['(0,0.84)', '(0,0)']].map(([a, b]) => [k, a!, b!])))(
 		'accepts %s at exactly 0.84 units from %s to %s', (kind, a, b) => {
 			expect(accepted(`\\draw ${a} to[${kind}] ${b};`).parts).toHaveLength(1);

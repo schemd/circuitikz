@@ -36,7 +36,10 @@ const ALIASES: [string, string, string, string, string, string][] = [
 	['L', 'inductor', 'L', 'purple', 'in', 'out'], ['inductor', 'inductor', 'L', 'purple', 'in', 'out'],
 	['american inductor', 'inductor', 'L', 'purple', 'in', 'out'], ['cute inductor', 'inductor', 'L', 'purple', 'in', 'out'],
 	['european inductor', 'inductor', 'L', 'purple', 'in', 'out'],
-	['battery1', 'source', 'B', 'blue', 'positive', 'negative']
+	['battery1', 'source', 'B', 'blue', 'positive', 'negative'],
+	['D', 'diode', 'D', 'rose', 'anode', 'cathode'], ['diode', 'diode', 'D', 'rose', 'anode', 'cathode'],
+	['empty diode', 'diode', 'D', 'rose', 'anode', 'cathode'], ['full diode', 'diode', 'D', 'rose', 'anode', 'cathode'],
+	['zD', 'diode', 'D', 'rose', 'anode', 'cathode'], ['leD', 'diode', 'D', 'rose', 'anode', 'cathode']
 ];
 const LABEL_KEYS = ['NAME', 'l', 'l_', 'l^', 'a', 'a_', 'a^'];
 
@@ -51,12 +54,18 @@ describe('component kinds (R-4.4.1)', () => {
 		expect(specOf(`l=100,${alias}`).spec?.label).toBe('100');
 	});
 
-	it('gives battery1 the variant core draws it with', () => {
-		expect(specOf('battery1').spec).toMatchObject({ variant: 'battery', canonical: 'negative' });
-		expect(specOf('R').spec).toMatchObject({ variant: '', canonical: 'in' });
+	it.each([
+		['battery1', 'battery', 'negative'], ['R', '', 'in'],
+		['D', '', 'anode'], ['diode', '', 'anode'], ['empty diode', '', 'anode'], ['full diode', '', 'anode'], ['zD', 'zener', 'anode'], ['leD', 'led', 'anode']
+	])('gives %s the variant %j core draws it with, from its %s port', (kind, variant, canonical) => {
+		expect(specOf(kind).spec).toMatchObject({ variant, canonical });
 	});
 
-	it.each([['V'], ['I'], ['D'], ['battery'], ['battery2'], ['r'], ['Resistor'], ['generic'], ['open']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
+	// Every other diode CircuiTikZ draws stays out, its long name and its filled, empty or stroked short one alike (R-4.4.1).
+	it.each([['V'], ['I'], ['battery'], ['battery2'], ['r'], ['Resistor'], ['generic'], ['open'],
+		['d'], ['Diode'], ['zd'], ['ZD'], ['LED'], ['led'], ['Zener diode'], ['stroke diode'], ['empty Zener diode'], ['full led'],
+		['D*'], ['Do'], ['D-'], ['zD*'], ['zDo'], ['leD*'], ['leDo'], ['zzD'], ['sD'], ['tD'], ['pD'], ['lasD'], ['VC'], ['tvsD'], ['shD'], ['biD'],
+		['Schottky diode'], ['photodiode'], ['varcap'], ['Ty'], ['Tr']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
 		// Sorted by column: the to[ comes before the key inside it.
 		expect(messages(kind)).toEqual([expected('one supported component kind in to[...]'), unsupported(`Option ${kind}`)]);
 	});
@@ -66,7 +75,7 @@ describe('component kinds (R-4.4.1)', () => {
 		expect(messages('l=x,invert')).toEqual([expected('one supported component kind in to[...]')]);
 	});
 
-	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'short'];
+	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'D', 'empty diode', 'zD', 'leD', 'short'];
 	it.each(kinds.flatMap((a) => kinds.map((b) => [a, b])))('refuses two kinds, %s then %s, at the second', (a, b) => {
 		const { diagnostics } = specOf(`${a},${b}`);
 		expect(diagnostics).toEqual([expect.objectContaining({ code: 'syntax', message: expected('exactly one component kind in to[...]'), column: 16 + a.length + 1 })]);
@@ -107,7 +116,12 @@ describe('invert and fixbatteries (R-4.4.3)', () => {
 		['R', '[fixbatteries]', 'in', 'out'], ['R,invert', '[fixbatteries]', 'out', 'in'],
 		['battery1', '', 'positive', 'negative'], ['battery1,invert', '', 'negative', 'positive'], ['battery1,invert,invert', '', 'negative', 'positive'],
 		['battery1', '[fixbatteries]', 'negative', 'positive'], ['battery1,invert', '[fixbatteries]', 'positive', 'negative'],
-		['battery1,invert,invert', '[fixbatteries]', 'positive', 'negative'], ['battery1', '[fixbatteries,thick]', 'negative', 'positive']
+		['battery1,invert,invert', '[fixbatteries]', 'positive', 'negative'], ['battery1', '[fixbatteries,thick]', 'negative', 'positive'],
+		// fixbatteries turns batteries round, and nothing else.
+		...['D', 'diode', 'empty diode', 'full diode', 'zD', 'leD'].flatMap((kind) => [
+			[kind, '', 'anode', 'cathode'], [`${kind},invert`, '', 'cathode', 'anode'], [`invert,${kind}`, '', 'cathode', 'anode'],
+			[`${kind},invert,invert`, '', 'cathode', 'anode'], [kind, '[fixbatteries]', 'anode', 'cathode'], [`${kind},invert`, '[fixbatteries]', 'cathode', 'anode']
+		])
 	])('%s in %s starts at %s and ends at %s', (keys, env, start, end) => {
 		const { spec } = specOf(keys, env);
 		expect(spec!.inverted ? [spec!.last, spec!.first] : [spec!.first, spec!.last]).toEqual([start, end]);

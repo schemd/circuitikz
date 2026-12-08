@@ -81,14 +81,23 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   path operation that made it.
 - The topology oracle: `connectivityOf`, `connectivityDifference` and `canonical` compare a schemd
   netlist with the connectivity a CircuiTikZ circuit describes, with junctions left out.
-- The conformance corpus. It has six cases: the series circuit from
+- The conformance corpus. It has ten cases: the series circuit from
   [schemd/core#7](https://github.com/schemd/core/issues/7), a divider with two junctions, every
   coordinate form on one path, a wire that returns to its part's start, a ring with one part in each
-  direction, and parts whose midpoints fall on a half unit. Each expected document is checked against
-  `@schemd/core`: no diagnostics, routed on the first pass, and wired as the TeX describes.
-  `convertCircuitikz` must return each one byte for byte for its input, with the fence in `meta.json`
-  (R-7.2.2), and the connectivity each case declares by hand must be the one the graph computes from
-  the TeX. Their parts with no label are now declared with none (R-4.5.4).
+  direction, parts whose midpoints fall on a half unit, the four names of the plain diode around a
+  ring, `invert` on each diode row, a Zener regulator, and an LED with its resistor. Each expected
+  document is checked against `@schemd/core`: no diagnostics, routed on the first pass, and wired as
+  the TeX describes. `convertCircuitikz` must return each one byte for byte for its input, with the
+  fence in `meta.json` (R-7.2.2), and the connectivity each case declares by hand must be the one the
+  graph computes from the TeX. Their parts with no label are now declared with none (R-4.5.4).
+- Diodes (R-4.4.1). `D`, `diode`, `empty diode` and `full diode` become a schemd `diode`, `zD` one
+  with `type=zener` and `leD` one with `type=led`. Each starts at its anode, where CircuiTikZ draws
+  the base of its triangle, and ends at its cathode, at the bar; `invert` swaps the two, and
+  `fixbatteries` leaves them alone. A diode and the wires that leave it are `#rose` (R-5.3.5).
+  `@schemd/core` has no `rose` token: it draws `#rose` in the host's `--schematic-color-rose`, or in
+  the current colour when the page sets none. Every other diode CircuiTikZ draws, its long names
+  (`Zener diode`, `led`) and its filled, empty or stroked short ones (`D*`, `zDo`, `D-`) stay
+  unsupported.
 
 ### Verified
 

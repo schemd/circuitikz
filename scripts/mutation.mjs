@@ -628,6 +628,48 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
+		name: `a diode is rose`,
+		file: 'src/components.ts',
+		from: `color: 'rose'`,
+		to: `color: 'amber'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a diode starts at its anode`,
+		file: 'src/components.ts',
+		from: `first: 'anode', last: 'cathode'`,
+		to: `first: 'cathode', last: 'anode'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `core draws a diode from its anode`,
+		file: 'src/components.ts',
+		from: `canonical: 'anode' }`,
+		to: `canonical: 'cathode' }`,
+		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `every name of the plain diode is a diode`,
+		file: 'src/components.ts',
+		from: `'empty diode', 'full diode'`,
+		to: `'empty diode'`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `zD is a Zener diode`,
+		file: 'src/components.ts',
+		from: `variant: 'zener'`,
+		to: `variant: ''`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `leD is an LED`,
+		file: 'src/components.ts',
+		from: `variant: 'led'`,
+		to: `variant: 'zener'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
 		name: `{$...$} is math too`,
 		file: 'src/labels.ts',
 		from: `if (parts[0]?.value === '{'`,

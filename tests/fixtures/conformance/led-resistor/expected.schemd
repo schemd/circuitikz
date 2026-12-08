@@ -1,0 +1,7 @@
+source:B1 at (80, 180) #blue [type=battery orientation=up]
+resistor:R1 "330" at (180, 80) #amber
+diode:D1 at (280, 180) #rose [type=led orientation=down]
+
+B1.positive -> R1.in #blue [ortho]
+R1.out -> D1.anode #amber [ortho]
+D1.cathode -> B1.negative #rose [ortho]
