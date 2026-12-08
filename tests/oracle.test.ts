@@ -239,11 +239,18 @@ describe('an internal diagnostic (R-6.3, R-6.4)', () => {
 	}
 	const text = (change: (source: string) => string) => (output: Emission) => ({ ...output, source: change(output.source) });
 	const sized = (width: number, height: number) => (output: Emission) => ({ ...output, fence: { ...output.fence, bounds: { width, height } } });
-	/** Core's own first words about a document, so that these tests do not pin wording that is core's to change. */
+	/** What core throws when it is asked to compile a document, so that these tests do not pin wording that is core's to change. */
 	const said = (body: string, corrupt: (output: Emission) => unknown) => {
 		const { source, fence } = corrupt(emit(accepted(body), 'T')) as Emission;
-		return diagnoseSchematic(source, fence)[0]!.message;
+		try {
+			compileSchematic(source, fence);
+		} catch (error) {
+			return String(error);
+		}
+		return 'core compiled it';
 	};
+	/** Core throws its words behind the name of its error and, when it has one, the line of the document. */
+	const THROWN = /^SchematicSyntaxError: (?:Line \d+: )?/;
 
 	it('is not given to an emission left as the emitter wrote it', () => {
 		for (const body of [ISSUE, CHAIN, tap(1.28)]) expect(verdict(body)).toEqual([]);
@@ -294,11 +301,23 @@ describe('an internal diagnostic (R-6.3, R-6.4)', () => {
 		['a straight line drawn through a part', '\\draw (0,0) to[R] (2,0) to[C] (4,0) to[L] (6,0);', text((s) => `${s}R1.in -> L1.out #amber [line]\n`), /^Line route intersects/]
 	])('is given for %s, with what core said', (_, body, corrupt, shape) => {
 		// The row is about these words of core's and no others.
-		expect(said(body, corrupt)).toMatch(shape);
-		expect(verdict(body, corrupt)).toEqual(internal(said(body, corrupt)));
+		const thrown = said(body, corrupt);
+		expect(thrown).toMatch(THROWN);
+		expect(thrown.replace(THROWN, '')).toMatch(shape);
+		expect(verdict(body, corrupt)).toEqual(internal(thrown));
 	});
 
-	it('is given when core throws, with what it threw', () => {
-		expect(verdict(ISSUE, (output) => ({ ...output, fence: undefined }))).toEqual(internal('SchematicSyntaxError: Parser options must be an object.'));
+	it('is given with the name of core\'s error and the line of the document, as core throws them', () => {
+		expect(verdict(ISSUE, text((s) => s.replace('R1.in', 'R1.input')))).toEqual(internal('SchematicSyntaxError: Line 5: Port R1.input is invalid for resistor.'));
+		expect(verdict(ISSUE, text(() => ''))).toEqual(internal('SchematicSyntaxError: A schematic must declare at least one component.'));
+	});
+
+	it('is given when core throws something that is no refusal of a document, with what it threw', () => {
+		expect(verdict(ISSUE, (output) => ({ ...output, source: 42 }))).toEqual(internal('SchematicSyntaxError: Schematic source must be a string.'));
+		// A fence that is not there: core 1.5.0 leaves it to the engine, which throws a TypeError. Which error, and its words, are core's to change.
+		expect(verdict(ISSUE, (output) => ({ ...output, fence: undefined }))).toEqual([{
+			code: 'internal', severity: 'error', line: 1, column: 1, endColumn: 7,
+			message: expect.stringMatching(/^Converter bug, not a problem in the TeX: \w*Error: .+ Please report it with this input\.$/)
+		}]);
 	});
 });

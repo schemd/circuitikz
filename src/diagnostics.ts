@@ -1,4 +1,5 @@
 import type { Span } from './ast.js';
+import { SCALE } from './limits.js';
 import type { CircuitikzDiagnostic, CircuitikzDiagnosticCode } from './types.js';
 
 /** Central diagnostic sink; stable sorting preserves phase order at ties. */
@@ -77,7 +78,7 @@ const where = (span: Span): string => `line ${span.line}, column ${span.column}`
 
 /** `amount` is in hundredths of a TikZ unit, as core gives it. */
 export function overlapping(d: Diagnostics, other: Span, amount: number, axis: string, span: Span): void {
-	geometry(d, `schemd draws this over what is at ${where(other)}: they overlap by ${amount / 100} TikZ units ${axis}; move the two at least that much further apart.`, span);
+	geometry(d, `schemd draws this over what is at ${where(other)}: they overlap by ${amount / SCALE} TikZ units ${axis}; move the two at least that much further apart.`, span);
 }
 
 export function crowded(d: Diagnostics, other: Span, span: Span): void {
