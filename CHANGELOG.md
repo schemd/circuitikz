@@ -167,3 +167,10 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   forward slashes, and CI runs the smoke test and the broken builds that must fail it on Linux, macOS
   and Windows under Node.js 24 and 26, not only in Verify. It replaces the one-line CI import of
   `dist/index.js`.
+- The oldest `@schemd/core` of the peer range is tested, not only the newest. The lock holds the
+  newest, and a CI job, *Oldest core of the peer range*, installs the oldest over it without saving
+  it. The version is read from the range in `package.json` (`node scripts/oldest-core.mjs`), so it
+  moves with the range, and the job stops unless that version is the one installed. It then runs the
+  type-check, the tests, the fuzz contract and the smoke test on that core, and `Verify` fails with
+  it. With the range at `^1.3.1` the type-check and 261 tests fail on 1.3.1, so the floor of
+  `^1.4.0` is the one the converter needs.

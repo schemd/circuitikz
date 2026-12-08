@@ -119,3 +119,14 @@ temporary consumer, imports every public entry under Node and Bun, and compiles 
 consumer. CI runs this on Linux, macOS, and Windows under Node 24 and 26. The required `Verify`
 job waits for every consumer case. Release tags must point to a commit already on `main`.
 Publishing consumes the verified tarball; prereleases use npm's `next` tag.
+
+`bun.lock` holds the newest `@schemd/core` of the peer range, so every gate runs on that one. The
+*Oldest core of the peer range* job installs the oldest the range allows over the lock, checks that it
+is the one installed, and runs the type-check, the tests, the fuzz contract and the smoke test on it.
+`Verify` waits for it too. To do the same locally:
+
+```sh
+bun add --no-save "@schemd/core@$(node scripts/oldest-core.mjs)"
+node scripts/oldest-core.mjs --installed && bun run check && bun run test
+bun install   # puts the core of the lock back
+```
