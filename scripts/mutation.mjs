@@ -1304,23 +1304,72 @@ const mutants = [
 	{
 		name: 'the oracle compares the nets core builds with the ones the TeX describes',
 		file: 'src/verify.ts',
-		from: 'if (refusal === undefined) problem = connectivityDifference(',
-		to: 'if (refusal === undefined) problem = undefined && connectivityDifference(',
+		from: 'problem = connectivityDifference(',
+		to: 'problem = void connectivityDifference(',
 		tests: ['tests/oracle.test.ts', 'tests/oracle-internal.test.ts']
 	},
 	{
-		name: 'a refusal of core\'s is never dropped',
+		name: 'core is asked to compile a document once',
 		file: 'src/verify.ts',
-		from: 'problem = refusal.message;',
-		to: 'problem = undefined;',
-		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
+		from: 'problem = connectivityDifference(',
+		to: 'compileSchematic(output.source, output.fence); problem = connectivityDifference(',
+		tests: ['tests/oracle-internal.test.ts']
 	},
 	{
-		name: 'what core throws is an internal diagnostic',
+		name: 'what core throws is never dropped',
 		file: 'src/verify.ts',
 		from: 'problem = String(error);',
 		to: 'problem = undefined;',
 		tests: ['tests/oracle.test.ts', 'tests/oracle-internal.test.ts']
+	},
+	{
+		name: 'a refusal is read only from an error of core\'s own class',
+		file: 'src/verify.ts',
+		from: 'error instanceof SchematicSyntaxError',
+		to: 'error instanceof Error',
+		tests: ['tests/oracle-internal.test.ts']
+	},
+	{
+		name: 'an error that only bears the name of core\'s is not core\'s',
+		file: 'src/verify.ts',
+		from: 'error instanceof SchematicSyntaxError',
+		to: 'error?.name === \'SchematicSyntaxError\'',
+		tests: ['tests/oracle-internal.test.ts']
+	},
+	{
+		name: 'a refusal is read only from what compiling the document throws',
+		file: 'src/verify.ts',
+		from: '!compiled && error instanceof',
+		to: 'error instanceof',
+		tests: ['tests/oracle-internal.test.ts']
+	},
+	{
+		name: 'a refusal begins the message of the error',
+		file: 'src/verify.ts',
+		from: 'const CROWDED = /^(?:No',
+		to: 'const CROWDED = /(?:No',
+		tests: ['tests/oracle-internal.test.ts']
+	},
+	{
+		name: 'a refusal comes behind the line of the document',
+		file: 'src/verify.ts',
+		from: 'error.line === undefined ? 0 : `Line ${error.line}: `.length',
+		to: '0',
+		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a refusal may come with no line',
+		file: 'src/verify.ts',
+		from: 'error.line === undefined ? 0 : `Line',
+		to: '`Line',
+		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a line written in the words of an error is not the line it has',
+		file: 'src/verify.ts',
+		from: 'error.message.slice(error.line === undefined ? 0 : `Line ${error.line}: `.length)',
+		to: 'error.message.replace(/^Line \\d+: /, \'\')',
+		tests: ['tests/oracle-internal.test.ts']
 	},
 	{
 		name: 'an internal diagnostic points at \\begin{circuitikz}',
@@ -1472,7 +1521,7 @@ const mutants = [
 	{
 		name: 'an overlap is given in TikZ units, a hundred to each of schemd\'s',
 		file: 'src/diagnostics.ts',
-		from: 'they overlap by ${amount / 100} TikZ units',
+		from: 'they overlap by ${amount / SCALE} TikZ units',
 		to: 'they overlap by ${amount} TikZ units',
 		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
 	},
