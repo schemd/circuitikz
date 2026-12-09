@@ -67,7 +67,7 @@
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.0.1", "", {}, "sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw=="],
 
-    "@schemd/core": ["@schemd/core@1.5.1", "", {}, "sha512-Vaj72pg/l0mHvRf1F8fSo6Gqmp19Omdi2mg/K6LePEWtBauvbSdxO9ZtMAM/Nvsa9WPwN5m8OnEO73qTmu7X6w=="],
+    "@schemd/core": ["@schemd/core@1.6.1", "", {}, "sha512-FEvk8g7dKQv876l6ELqYmJwm+/Oqzvno2FfFKcJ1VRok9vmFdX5su81mdHHTDadHBMZqq0M6CvOW2kApVxDD1w=="],
 
     "@types/chai": ["@types/chai@5.2.3", "", { "dependencies": { "@types/deep-eql": "*", "assertion-error": "^2.0.1" } }, "sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA=="],
 
