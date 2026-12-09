@@ -211,7 +211,7 @@ describe('orientation, from the ports core gives the emitted part (R-5.3.2, R-4.
 		const body = `\\draw (${from[0]},${from[1]}) to[${kind}${invert ? ',invert' : ''}] (${to[0]},${to[1]});`;
 		const [component] = compiled(body, fix ? '[fixbatteries]' : '').components;
 		// R-4.4.3 and R-4.4.2, stated here: which terminal is at the start of the segment.
-		const start = kind === 'battery1' ? (invert !== fix ? 'negative' : 'positive') : kind.endsWith('D') ? (invert ? 'cathode' : 'anode') : invert ? 'out' : 'in';
+		const start = kind === 'battery1' ? (invert !== fix ? 'negative' : 'positive') : ['D', 'zD', 'leD'].includes(kind) ? (invert ? 'cathode' : 'anode') : invert ? 'out' : 'in';
 		const end = { in: 'out', out: 'in', positive: 'negative', negative: 'positive', anode: 'cathode', cathode: 'anode' }[start]!;
 		const a = resolvePortPoint(component!, start), b = resolvePortPoint(component!, end);
 		const { at } = scale([from, to]), A = at(from), B = at(to);

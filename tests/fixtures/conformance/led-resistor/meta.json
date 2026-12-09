@@ -1,5 +1,5 @@
 {
-  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex: shapes fulldiode, emptydiode, emptyzdiode and emptylediode, whose triangle has its base at the left of the shape and its point and bar at the right; tex/pgfcircpath.tex: the shape is rotated to point from the start of the path to its end; REQUIREMENTS.md R-4.4.1",
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex: shape emptylediode, which leD draws, whose triangle has its base at the left of the shape and its point and bar at the right (\\pgf@circ@basicdiodeshape); the diode style is empty unless set (diode/empty, the default); tex/pgfcircpath.tex: the shape is rotated to point from the start of the path to its end; REQUIREMENTS.md R-4.4.1",
   "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
   "note": "An LED with its series resistor. The battery is inverted, so its positive plate is at (0,2), and the LED, drawn down from (2,2), has its anode there, on the positive side: it conducts. The corner (2,0) is dropped, and the wire back to (0,0) joins D1.cathode to B1.negative.",
   "connectivity": [

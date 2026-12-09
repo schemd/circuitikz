@@ -649,10 +649,31 @@ const mutants = [
 		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `every name of the plain diode is a diode`,
+		name: `D is a plain diode`,
 		file: 'src/components.ts',
-		from: `'empty diode', 'full diode'`,
-		to: `'empty diode'`,
+		from: `['D', 'diode', 'empty diode', 'full diode']`,
+		to: `['diode', 'empty diode', 'full diode']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `diode is a plain diode`,
+		file: 'src/components.ts',
+		from: `['D', 'diode', 'empty diode', 'full diode']`,
+		to: `['D', 'empty diode', 'full diode']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `empty diode is a plain diode`,
+		file: 'src/components.ts',
+		from: `['D', 'diode', 'empty diode', 'full diode']`,
+		to: `['D', 'diode', 'full diode']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `full diode is a plain diode`,
+		file: 'src/components.ts',
+		from: `['D', 'diode', 'empty diode', 'full diode']`,
+		to: `['D', 'diode', 'empty diode']`,
 		tests: ['tests/components.test.ts']
 	},
 	{
