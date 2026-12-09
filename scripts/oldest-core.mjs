@@ -10,7 +10,7 @@
  *
  * The version is read from package.json, so it moves with the range. The check exits non-zero
  * unless that version is the one in node_modules, so the second run cannot pass on the core of the
- * lock because the install did nothing. `bun install` puts the core of the lock back.
+ * lock because the install did nothing. `bun ci` puts the core of the lock back.
  */
 import { readFile } from 'node:fs/promises';
 
@@ -32,9 +32,12 @@ if (oldest === undefined) {
 
 if (args.length === 0) console.log(oldest);
 else {
-	const version = (await read('node_modules/@schemd/core/package.json').catch(() => null))?.version;
+	let problem;
+	const version = await read('node_modules/@schemd/core/package.json').then((json) => json?.version, (error) => {
+		problem = error.code === 'ENOENT' ? 'is not installed' : 'has a package.json that cannot be read';
+	});
 	if (version !== oldest) {
-		console.error(`@schemd/core ${version === undefined ? 'is not' : `${version} is`} installed; the oldest the peer range ${range} allows is ${oldest}.`);
+		console.error(`@schemd/core ${problem ?? (version === undefined ? 'has no version in its package.json' : `${version} is installed`)}; the oldest the peer range ${range} allows is ${oldest}.`);
 		process.exit(1);
 	}
 	console.log(`@schemd/core ${oldest} is installed, the oldest the peer range ${range} allows.`);

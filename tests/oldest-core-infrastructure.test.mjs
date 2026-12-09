@@ -109,7 +109,7 @@ describe('the check that the oldest core is the one installed', () => {
 	// The run on the oldest core means nothing on any other: each of these must stop the job.
 	it.each([
 		['the core of the lock', '1.5.0'],
-		['the newest core of the range', '1.5.1'],
+		['a later minor of the range', '1.5.1'],
 		['the next patch', '1.4.1'],
 		['a core older than the range', '1.3.1'],
 		['a prerelease of the oldest', '1.4.0-beta.1'],
@@ -124,16 +124,18 @@ describe('the check that the oldest core is the one installed', () => {
 			.toEqual({ status: 1, stdout: '', stderr: `@schemd/core ${version} is installed; the oldest the peer range ^1.4.0 allows is 1.4.0.\n` });
 	});
 
+	// Each says what is wrong with the core in node_modules, so a broken install is not reported as a missing one.
 	it.each([
-		['no core installed', undefined],
-		['a core whose package.json has no version', '{"name":"@schemd/core"}'],
-		['a core whose package.json is empty', ''],
-		['a core whose package.json is not JSON', 'version: 1.4.0'],
-		['a core whose package.json is a list', '["1.4.0"]'],
-		['a core whose package.json is null', 'null']
-	])('fails with %s', async (_, installed) => {
+		['no core installed', undefined, 'is not installed'],
+		['a core whose package.json is empty', '', 'has a package.json that cannot be read'],
+		['a core whose package.json is not JSON', 'version: 1.4.0', 'has a package.json that cannot be read'],
+		['a core whose package.json is cut short', '{"version":"1.4.0"', 'has a package.json that cannot be read'],
+		['a core whose package.json has no version', '{"name":"@schemd/core"}', 'has no version in its package.json'],
+		['a core whose package.json is a list', '["1.4.0"]', 'has no version in its package.json'],
+		['a core whose package.json is null', 'null', 'has no version in its package.json']
+	])('fails with %s', async (_, installed, problem) => {
 		expect(await oldest({ installed, args: ['--installed'] }))
-			.toEqual({ status: 1, stdout: '', stderr: '@schemd/core is not installed; the oldest the peer range ^1.4.0 allows is 1.4.0.\n' });
+			.toEqual({ status: 1, stdout: '', stderr: `@schemd/core ${problem}; the oldest the peer range ^1.4.0 allows is 1.4.0.\n` });
 	});
 
 	it('fails with a version that is the number the oldest reads as', async () => {

@@ -8,7 +8,7 @@ request is measured against it. This file covers how to work within it.
 You need Node 24 or newer and Bun.
 
 ```sh
-bun install
+bun install             # or bun ci, to install exactly what bun.lock holds
 bun run release:check   # what CI runs; it should pass on a fresh clone
 ```
 
@@ -128,5 +128,5 @@ is the one installed, and runs the type-check, the tests, the fuzz contract and 
 ```sh
 bun add --no-save "@schemd/core@$(node scripts/oldest-core.mjs)"
 node scripts/oldest-core.mjs --installed && bun run check && bun run test
-bun install   # puts the core of the lock back
+bun ci        # puts the core of the lock back
 ```
