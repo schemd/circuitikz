@@ -103,9 +103,11 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 - Open switches (R-4.4.1). `nos` and `ospst` become a schemd `switch` with `type=spst`. Each starts
   at its `in` terminal, where CircuiTikZ pivots the lever, and ends at its `out` terminal; `invert`
   swaps the two, and `fixbatteries` leaves them alone. A switch and the wires that leave it are
-  `#emerald` (R-5.3.5). The arrow `ospst` draws to mark an opening switch is not kept. `ncs` and
-  `cspst` stay unsupported until `@schemd/core` draws a closed switch, and so does every other switch
-  CircuiTikZ draws and every long switch name (`switch`, `spst`, `normal open switch`).
+  `#emerald` (R-5.3.5). The arrow `ospst` draws to mark an opening switch is not kept. `ncs`, which
+  CircuiTikZ draws closed, stays unsupported until `@schemd/core` draws a closed switch. `cspst`,
+  drawn with the same open lever as `ospst` and an arrow towards closure, is outside the current
+  R-4.4.1 table, and so is every other switch CircuiTikZ draws and every long switch name (`switch`,
+  `spst`, `normal open switch`).
 
 ### Verified
 
