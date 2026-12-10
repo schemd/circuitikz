@@ -183,7 +183,8 @@ describe('invert (R-8.4.4)', () => {
 		['R', 'R2', 'in', 'out', 'C1'],
 		['C', 'C1', 'in', 'out', 'C2'],
 		['L', 'L1', 'in', 'out', 'C1'],
-		...['D', 'diode', 'empty diode', 'full diode', 'zD', 'leD'].map((kind) => [kind, 'D1', 'anode', 'cathode', 'C1'])
+		...['D', 'diode', 'empty diode', 'full diode', 'zD', 'leD'].map((kind) => [kind, 'D1', 'anode', 'cathode', 'C1']),
+		...['nos', 'ospst'].map((kind) => [kind, 'S1', 'in', 'out', 'C1'])
 	])('swaps the two terminals of to[%s], and of nothing else', (kind, id, first, last, capacitor) => {
 		const nets = (keys: string) => {
 			const result = convertCircuitikz(wrap(`\\draw (0,0) to[R] (2,0) to[${keys}] (2,2) to[C] (0,2);`));

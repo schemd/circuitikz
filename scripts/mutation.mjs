@@ -691,6 +691,55 @@ const mutants = [
 		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
+		name: `a switch is emerald`,
+		file: 'src/components.ts',
+		from: `color: 'emerald'`,
+		to: `color: 'amber'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a switch is numbered with S`,
+		file: 'src/components.ts',
+		from: `prefix: 'S'`,
+		to: `prefix: 'R'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a switch starts at in`,
+		file: 'src/components.ts',
+		from: `first: 'in', last: 'out', canonical: 'in', variant: 'spst'`,
+		to: `first: 'out', last: 'in', canonical: 'in', variant: 'spst'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `core draws a switch from in`,
+		file: 'src/components.ts',
+		from: `canonical: 'in', variant: 'spst'`,
+		to: `canonical: 'out', variant: 'spst'`,
+		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a switch is a schemd spst`,
+		file: 'src/components.ts',
+		from: `variant: 'spst'`,
+		to: `variant: ''`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `nos is an open switch`,
+		file: 'src/components.ts',
+		from: `['nos', 'ospst']`,
+		to: `['ospst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `ospst is an open switch`,
+		file: 'src/components.ts',
+		from: `['nos', 'ospst']`,
+		to: `['nos']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
 		name: `{$...$} is math too`,
 		file: 'src/labels.ts',
 		from: `if (parts[0]?.value === '{'`,

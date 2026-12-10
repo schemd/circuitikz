@@ -39,7 +39,8 @@ const ALIASES: [string, string, string, string, string, string][] = [
 	['battery1', 'source', 'B', 'blue', 'positive', 'negative'],
 	['D', 'diode', 'D', 'rose', 'anode', 'cathode'], ['diode', 'diode', 'D', 'rose', 'anode', 'cathode'],
 	['empty diode', 'diode', 'D', 'rose', 'anode', 'cathode'], ['full diode', 'diode', 'D', 'rose', 'anode', 'cathode'],
-	['zD', 'diode', 'D', 'rose', 'anode', 'cathode'], ['leD', 'diode', 'D', 'rose', 'anode', 'cathode']
+	['zD', 'diode', 'D', 'rose', 'anode', 'cathode'], ['leD', 'diode', 'D', 'rose', 'anode', 'cathode'],
+	['nos', 'switch', 'S', 'emerald', 'in', 'out'], ['ospst', 'switch', 'S', 'emerald', 'in', 'out']
 ];
 const LABEL_KEYS = ['NAME', 'l', 'l_', 'l^', 'a', 'a_', 'a^'];
 
@@ -56,7 +57,8 @@ describe('component kinds (R-4.4.1)', () => {
 
 	it.each([
 		['battery1', 'battery', 'negative'], ['R', '', 'in'],
-		['D', '', 'anode'], ['diode', '', 'anode'], ['empty diode', '', 'anode'], ['full diode', '', 'anode'], ['zD', 'zener', 'anode'], ['leD', 'led', 'anode']
+		['D', '', 'anode'], ['diode', '', 'anode'], ['empty diode', '', 'anode'], ['full diode', '', 'anode'], ['zD', 'zener', 'anode'], ['leD', 'led', 'anode'],
+		['nos', 'spst', 'in'], ['ospst', 'spst', 'in']
 	])('gives %s the variant %j core draws it with, from its %s port', (kind, variant, canonical) => {
 		expect(specOf(kind).spec).toMatchObject({ variant, canonical });
 	});
@@ -65,7 +67,10 @@ describe('component kinds (R-4.4.1)', () => {
 	it.each([['V'], ['I'], ['battery'], ['battery2'], ['r'], ['Resistor'], ['generic'], ['open'],
 		['d'], ['Diode'], ['zd'], ['ZD'], ['LED'], ['led'], ['Zener diode'], ['stroke diode'], ['empty Zener diode'], ['full led'],
 		['D*'], ['Do'], ['D-'], ['zD*'], ['zDo'], ['leD*'], ['leDo'], ['zzD'], ['sD'], ['tD'], ['pD'], ['lasD'], ['VC'], ['tvsD'], ['shD'], ['biD'],
-		['Schottky diode'], ['photodiode'], ['varcap'], ['Ty'], ['Tr']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
+		['Schottky diode'], ['photodiode'], ['varcap'], ['Ty'], ['Tr'],
+		// A closed switch until core draws one (#2 §4), and every other switch name, long or short.
+		['ncs'], ['cspst'], ['NOS'], ['Nos'], ['OSPST'], ['spst'], ['switch'], ['closing switch'], ['opening switch'], ['normal open switch'], ['normal closed switch'],
+		['onos'], ['cnos'], ['oncs'], ['cncs'], ['spdt'], ['toggle switch'], ['push button'], ['nopb'], ['ncpb'], ['ncib'], ['noib'], ['cute open switch'], ['cosw'], ['ccsw'], ['nos*'], ['ospst-']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
 		// Sorted by column: the to[ comes before the key inside it.
 		expect(messages(kind)).toEqual([expected('one supported component kind in to[...]'), unsupported(`Option ${kind}`)]);
 	});
@@ -75,7 +80,7 @@ describe('component kinds (R-4.4.1)', () => {
 		expect(messages('l=x,invert')).toEqual([expected('one supported component kind in to[...]')]);
 	});
 
-	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'D', 'empty diode', 'zD', 'leD', 'short'];
+	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'D', 'empty diode', 'zD', 'leD', 'nos', 'ospst', 'short'];
 	it.each(kinds.flatMap((a) => kinds.map((b) => [a, b])))('refuses two kinds, %s then %s, at the second', (a, b) => {
 		const { diagnostics } = specOf(`${a},${b}`);
 		expect(diagnostics).toEqual([expect.objectContaining({ code: 'syntax', message: expected('exactly one component kind in to[...]'), column: 16 + a.length + 1 })]);
@@ -117,10 +122,14 @@ describe('invert and fixbatteries (R-4.4.3)', () => {
 		['battery1', '', 'positive', 'negative'], ['battery1,invert', '', 'negative', 'positive'], ['battery1,invert,invert', '', 'negative', 'positive'],
 		['battery1', '[fixbatteries]', 'negative', 'positive'], ['battery1,invert', '[fixbatteries]', 'positive', 'negative'],
 		['battery1,invert,invert', '[fixbatteries]', 'positive', 'negative'], ['battery1', '[fixbatteries,thick]', 'negative', 'positive'],
-		// fixbatteries turns batteries round, and nothing else.
+		// fixbatteries turns batteries round, and nothing else: not a diode, not a switch.
 		...['D', 'diode', 'empty diode', 'full diode', 'zD', 'leD'].flatMap((kind) => [
 			[kind, '', 'anode', 'cathode'], [`${kind},invert`, '', 'cathode', 'anode'], [`invert,${kind}`, '', 'cathode', 'anode'],
 			[`${kind},invert,invert`, '', 'cathode', 'anode'], [kind, '[fixbatteries]', 'anode', 'cathode'], [`${kind},invert`, '[fixbatteries]', 'cathode', 'anode']
+		]),
+		...['nos', 'ospst'].flatMap((kind) => [
+			[kind, '', 'in', 'out'], [`${kind},invert`, '', 'out', 'in'], [`invert,${kind}`, '', 'out', 'in'],
+			[`${kind},invert,invert`, '', 'out', 'in'], [kind, '[fixbatteries]', 'in', 'out'], [`${kind},invert`, '[fixbatteries]', 'out', 'in']
 		])
 	])('%s in %s starts at %s and ends at %s', (keys, env, start, end) => {
 		const { spec } = specOf(keys, env);

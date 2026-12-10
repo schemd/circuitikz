@@ -1,0 +1,23 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex: shape nos, which nos draws, whose lever pivots at the left of the shape, at the start of the path, and rises towards its right end without reaching it (\\pgfpathmoveto at \\pgf@circ@res@left); tex/pgfcircpath.tex: the shape is rotated to point from the start of the path to its end; REQUIREMENTS.md R-4.4.1",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "A battery that charges a capacitor through a switch and a resistor. The battery is inverted, so its positive plate is at (0,2), where the switch starts: S1.in is on the positive side. The corner (4,0) is dropped, and the wire back to (0,0) joins C1.out to B1.negative.",
+  "connectivity": [
+    [
+      "B1.positive",
+      "S1.in"
+    ],
+    [
+      "S1.out",
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "C1.in"
+    ],
+    [
+      "C1.out",
+      "B1.negative"
+    ]
+  ]
+}

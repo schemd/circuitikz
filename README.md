@@ -3,8 +3,8 @@
 Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
 [schemd](https://schemd.johnowolabiidogun.dev) source, preserving circuit topology.
 
-> **Status: M2.** The converter handles resistors, capacitors, inductors, `battery1`, diodes and
-> wires. The rest of the initial subset (the other batteries, switches, ground) comes with M3. The
+> **Status: M2.** The converter handles resistors, capacitors, inductors, `battery1`, diodes, open
+> switches and wires. The rest of the initial subset (the other batteries, ground) comes with M3. The
 > contract is [REQUIREMENTS.md](./REQUIREMENTS.md), and the milestones are in
 > [§10](./REQUIREMENTS.md#10-milestones). Nothing is published to npm before 0.1.0.
 
