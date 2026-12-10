@@ -30,9 +30,9 @@ const BUDGETS = [
 		   They do, by 173 B: wired into convertCircuitikz, with core asked once, they
 		   measure 9043 B gzip / 8155 B brotli, +1139 B gzip.
 		   M3's gzip budget from R-8.5.4, raised by the label commands eXeLearning
-		   writes (\mathrm, \ensuremath): 9198 B gzip / 8307 B brotli, +86 B gzip on
-		   the 9112 B before them. With the open switches of #31 they measure 9230 B,
-		   14 B over 9 KiB. */
+		   writes (\mathrm, \ensuremath), each refused without its argument:
+		   9241 B gzip / 8344 B brotli, +129 B gzip on the 9112 B before them. With
+		   the open switches of #31 they measure 9271 B, 55 B over 9 KiB. */
 		maxGzipBytes: 9.5 * 1024,
 		maxBrotliBytes: 9 * 1024
 	}

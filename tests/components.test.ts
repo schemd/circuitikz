@@ -234,8 +234,24 @@ describe('label text (R-4.5.1 to R-4.5.3)', () => {
 		expect(messages(keys)).toEqual(refused.map(unsupported));
 	});
 
-	it('refuses \\ensuremath without a braced argument in text', () => {
-		expect(messages('R=\\ensuremath\\Omega')).toEqual([unsupported('Label command \\ensuremath'), unsupported('Label command \\Omega')]);
+	it.each([
+		// Each reported at the command's own span (review of #32).
+		['$V\\ensuremath$', '\\ensuremath', 'a braced argument after \\ensuremath', []],
+		['$\\ensuremath$', '\\ensuremath', 'a braced argument after \\ensuremath', []],
+		['$V\\ensuremath\\Omega$', '\\ensuremath', 'a braced argument after \\ensuremath', []],
+		['\\ensuremath\\Omega', '\\ensuremath', 'a braced argument after \\ensuremath', [unsupported('Label command \\Omega')]],
+		['$I\\mathrm$', '\\mathrm', 'an argument after \\mathrm', []],
+		['$\\mathrm$', '\\mathrm', 'an argument after \\mathrm', []],
+		['${\\mathrm}F$', '\\mathrm', 'an argument after \\mathrm', []],
+		['\\ensuremath{\\mathrm}', '\\mathrm', 'an argument after \\mathrm', []]
+	])('refuses %s, a command missing its argument, at the command', (label, command, what, others) => {
+		const source = wrap(`R,l=${label}`), result = convertCircuitikz(source);
+		const column = source.split('\n')[1]!.indexOf(command) + 1;
+		expect(result.ok).toBe(false);
+		expect(result.diagnostics).toEqual([
+			{ code: 'syntax', severity: 'error', message: expected(what), line: 2, column, endColumn: column + command.length },
+			...others.map((message) => expect.objectContaining({ message }))
+		]);
 	});
 
 	it.each([['\\,'], ['\\;'], ['\\ ']])('refuses the math space %s outside math', (command) => {

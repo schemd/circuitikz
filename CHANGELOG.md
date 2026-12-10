@@ -17,7 +17,8 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   open terminals to that list.
 - Labels accept `\mathrm{…}` in math and `\ensuremath{…}` anywhere (R-4.5.2), which eXeLearning's
   label normalizer writes: `{$1\,\mathrm{k}\Omega$}`, `{$5\,\mathrm{V}$}`, `10 \ensuremath{\Omega}`.
-  Both were `unsupported` errors before. The commands inside still have to be in schemd's subset.
+  Both were `unsupported` errors before. The commands inside still have to be in schemd's subset, and
+  a `\mathrm` with no argument or an `\ensuremath` with no braced one is a `syntax` error.
 
 ### Added
 

@@ -33,9 +33,18 @@ export function labelOf(tokens: readonly Token[], source: string, diagnostics: D
 		if (token === opening) continue;
 		if (ensured && !(ensured += +(token.value === '{') - +(token.value === '}'))) { math = false; continue; }
 		if (token.kind === 'command') {
-			// Core draws every letter upright, so \mathrm adds nothing; in math, \ensuremath is a no-op. Both keep their group.
-			if (math && ['\\mathrm', '\\ensuremath'].includes(token.value)) continue;
-			if (token.value === '\\ensuremath' && parts[i + 1]?.value === '{') { math = true; ensured = 1; opening = parts[i + 1]; continue; }
+			// Core draws every letter upright, so \mathrm adds nothing; in math, \ensuremath is a no-op. Both keep their group
+			// and need an argument, as in TeX; \ensuremath a braced one, which a text label reads as math.
+			const next = parts[i + 1]?.value;
+			if (math && token.value === '\\mathrm') {
+				if (next === undefined || next === '}') { syntax(diagnostics, 'an argument after \\mathrm', token); refused = true; }
+				continue;
+			}
+			if (token.value === '\\ensuremath') {
+				if (next !== '{') { syntax(diagnostics, 'a braced argument after \\ensuremath', token); refused = true; }
+				else if (!math) { math = true; ensured = 1; opening = parts[i + 1]; }
+				continue;
+			}
 			if (math && ['\\,', '\\;', '\\ '].includes(token.value)) { output.push(' '); word = false; }
 			else if (math && COMMANDS.has(token.value.slice(1))) { output.push(token.value); word = true; }
 			else { unsupported(diagnostics, `Label command ${token.value}`, token); refused = true; }
