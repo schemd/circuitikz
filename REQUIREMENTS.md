@@ -299,8 +299,10 @@ gives the shortest length that fits.
 
 **R-4.5.2** `$…$` content converts to schemd's math-label subset. That covers subscripts and
 superscripts with or without braces, `\Omega`, `\mu`, the Greek letters schemd supports, `\,`,
-`\;` and `\ `. Any other control sequence in a label is an `unsupported` error naming it. The
-converter never passes through a sequence that schemd would print literally.
+`\;` and `\ `. `\mathrm` is dropped and its argument kept, since schemd draws every letter
+upright. `\ensuremath{…}` reads its argument as math, in a text label or in math. Both are written
+by eXeLearning's label normalizer. Any other control sequence in a label is an `unsupported` error
+naming it. The converter never passes through a sequence that schemd would print literally.
 
 **R-4.5.3** Text-mode labels may contain letters, digits, spaces and `. , - + / ( ) : '`. Any other
 character, `{`/`}` grouping included, is an `unsupported` error naming the character.

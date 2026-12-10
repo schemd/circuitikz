@@ -211,8 +211,31 @@ describe('label text (R-4.5.1 to R-4.5.3)', () => {
 		expect(messages(`R=\\${name}`)).toEqual([unsupported(`Label command \\${name}`)]);
 	});
 
-	it.each(['frac', 'mathrm', 'text', 'Alpha', 'ohm', 'SI', 'textbf', 'si'])('refuses \\%s, which core\'s math subset lacks', (name) => {
+	it.each(['frac', 'text', 'Alpha', 'ohm', 'SI', 'textbf', 'si'])('refuses \\%s, which core\'s math subset lacks', (name) => {
 		expect(messages(`R=$\\${name}$`)).toEqual([unsupported(`Label command \\${name}`)]);
+	});
+
+	// What eXeLearning's normalizer stores (exelearning/exelearning#2908): core 1.4.0
+	// prints \mathrm literally, so the converter drops it and keeps its group.
+	it.each([
+		['{$1\\,\\mathrm{k}\\Omega$}', '1 {k}\\Omega', '1 kΩ'], ['{$5\\,\\mathrm{V}$}', '5 {V}', '5 V'],
+		['{$10\\,\\mu\\mathrm{F}$}', '10 \\mu{F}', '10 μF'], ['$\\mu\\mathrm F$', '\\mu{}F', 'μF'], ['$\\mathrm {k}$', '{k}', 'k'],
+		['10 \\ensuremath{\\Omega}', '10 \\Omega', '10 Ω'], ['10\\ensuremath {\\Omega} x', '10\\Omega x', '10Ω x'],
+		['\\ensuremath{\\mu}F', '\\mu{}F', 'μF'], ['a\\ensuremath{x_{1} y}b', 'ax_{1}yb', 'ax1yb'], ['$10\\,\\ensuremath{\\Omega}$', '10 {\\Omega}', '10 Ω']
+	])('reads %s as %s, drawn %s', (text, label, drawn) => {
+		expect(specOf(`R=${text}`)).toEqual({ spec: expect.objectContaining({ label }), diagnostics: [] });
+		expect(parseMathLabel(label).map((x) => x.value).join('')).toBe(drawn);
+	});
+
+	it.each([
+		['R=\\mathrm{k}', ['Label command \\mathrm', 'Label character {', 'Label character }']],
+		['R=\\ensuremath{\\gamma}', ['Label command \\gamma']], ['R=\\ensuremath{\\mathrm{k}\\Omega}', []]
+	])('in text, %s raises %j', (keys, refused) => {
+		expect(messages(keys)).toEqual(refused.map(unsupported));
+	});
+
+	it('refuses \\ensuremath without a braced argument in text', () => {
+		expect(messages('R=\\ensuremath\\Omega')).toEqual([unsupported('Label command \\ensuremath'), unsupported('Label command \\Omega')]);
 	});
 
 	it.each([['\\,'], ['\\;'], ['\\ ']])('refuses the math space %s outside math', (command) => {

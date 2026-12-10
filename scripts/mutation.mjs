@@ -754,6 +754,62 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
+		name: `\\mathrm is dropped in math`,
+		file: 'src/labels.ts',
+		from: `['\\\\mathrm', '\\\\ensuremath'].includes(token.value)) continue;`,
+		to: `['\\\\ensuremath'].includes(token.value)) continue;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\ensuremath is a no-op in math`,
+		file: 'src/labels.ts',
+		from: `['\\\\mathrm', '\\\\ensuremath'].includes(token.value)) continue;`,
+		to: `['\\\\mathrm'].includes(token.value)) continue;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\ensuremath needs a braced argument`,
+		file: 'src/labels.ts',
+		from: `&& parts[i + 1]?.value === '{') {`,
+		to: `) {`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\ensuremath opens math`,
+		file: 'src/labels.ts',
+		from: `{ math = true; ensured = 1;`,
+		to: `{ ensured = 1;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\ensuremath ends at its closing brace`,
+		file: 'src/labels.ts',
+		from: `))) { math = false; continue; }`,
+		to: `))) { continue; }`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `braces nest inside \\ensuremath`,
+		file: 'src/labels.ts',
+		from: `+(token.value === '{') - +(token.value === '}')`,
+		to: `-(token.value === '}')`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `the brace that opens \\ensuremath is not drawn`,
+		file: 'src/labels.ts',
+		from: `if (token === opening) continue;`,
+		to: ``,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a blank ends a control word`,
+		file: 'src/labels.ts',
+		from: `if (space && !math) { word = false; output.push(' '); }`,
+		to: `if (space && !math) { output.push(' '); }`,
+		tests: ['tests/components.test.ts']
+	},
+	{
 		name: `a wire that closes a cycle adds no link`,
 		file: 'src/graph.ts',
 		from: `if (nets.join(from, to)) links.push(`,
@@ -931,8 +987,8 @@ const mutants = [
 	{
 		name: `TeX ignores blanks in math`,
 		file: 'src/labels.ts',
-		from: `if (space && !math) output.push(' ');`,
-		to: `if (space) output.push(' ');`,
+		from: `if (space && !math) {`,
+		to: `if (space) {`,
 		tests: ['tests/components.test.ts']
 	},
 	{

@@ -8,12 +8,14 @@ const COMMANDS = new Set(['alpha', 'beta', 'Delta', 'cdot', 'infty', 'lambda', '
 export function labelOf(tokens: readonly Token[], source: string, diagnostics: Diagnostics): string | undefined {
 	let parts = tokens;
 	if (parts[0]?.value === '{' && parts[1]?.value === '$' && parts.at(-2)?.value === '$' && parts.at(-1)?.value === '}') parts = parts.slice(1, -1);
-	const math = parts[0]?.value === '$' && parts.at(-1)?.value === '$' && parts.length > 1;
+	let math = parts[0]?.value === '$' && parts.at(-1)?.value === '$' && parts.length > 1;
 	if (math) parts = parts.slice(1, -1);
+	// Brace depth inside a text label's \ensuremath{...}, which reads as math; 0 outside it.
+	let ensured = 0, opening: Token | undefined;
 	const output: string[] = [];
 	let refused = false, word = false;
 	let previous: Token | undefined;
-	for (const token of parts) {
+	for (const [i, token] of parts.entries()) {
 		if (previous !== undefined) {
 			// TeX's reading rules: a run of blanks and line ends is one space, a line's
 			// leading blanks are skipped, and a comment takes its line end with it.
@@ -25,10 +27,15 @@ export function labelOf(tokens: readonly Token[], source: string, diagnostics: D
 				else if (!comment && !lineStart) space = true;
 			}
 			// TeX ignores blanks in math; core would draw them.
-			if (space && !math) output.push(' ');
+			if (space && !math) { word = false; output.push(' '); }
 		}
 		previous = token;
+		if (token === opening) continue;
+		if (ensured && !(ensured += +(token.value === '{') - +(token.value === '}'))) { math = false; continue; }
 		if (token.kind === 'command') {
+			// Core draws every letter upright, so \mathrm adds nothing; in math, \ensuremath is a no-op. Both keep their group.
+			if (math && ['\\mathrm', '\\ensuremath'].includes(token.value)) continue;
+			if (token.value === '\\ensuremath' && parts[i + 1]?.value === '{') { math = true; ensured = 1; opening = parts[i + 1]; continue; }
 			if (math && ['\\,', '\\;', '\\ '].includes(token.value)) { output.push(' '); word = false; }
 			else if (math && COMMANDS.has(token.value.slice(1))) { output.push(token.value); word = true; }
 			else { unsupported(diagnostics, `Label command ${token.value}`, token); refused = true; }

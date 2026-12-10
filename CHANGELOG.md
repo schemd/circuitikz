@@ -15,6 +15,9 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   from the result and two circuits that differed only in what they left open compared equal. A
   junction is still left out. A host that compared `connectivityOf` with its own list has to add the
   open terminals to that list.
+- Labels accept `\mathrm{…}` in math and `\ensuremath{…}` anywhere (R-4.5.2), which eXeLearning's
+  label normalizer writes: `{$1\,\mathrm{k}\Omega$}`, `{$5\,\mathrm{V}$}`, `10 \ensuremath{\Omega}`.
+  Both were `unsupported` errors before. The commands inside still have to be in schemd's subset.
 
 ### Added
 
