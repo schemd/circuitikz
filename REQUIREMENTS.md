@@ -276,7 +276,9 @@ first settle CircuiTikZ's voltage-direction conventions (`voltage dir`, `EFvolta
 CircuiTikZ's `fixbatteries` flag is set, which moves it to the end (circuitikz `tex/pgfcircbipoles.tex`,
 shape "Battery 1"). Inside the environment, the environment option `voltage dir` is what sets it
 (`tex/pgfcirc.defines.tex`): `RP` and `EF` set it, `old` and `noold` clear it, and of several the
-last one wins. Any other value, and `voltage dir` on a `\draw` or in a `to[...]`, is `unsupported`.
+last one wins. The value is read as TeX reads it, comments included (R-4.1.3), and must be one of those
+four words: any other value is `unsupported`, `{RP}` and `RP=EF` too, which CircuiTikZ reads as `RP`.
+So is `voltage dir` on a `\draw` or in a `to[...]`.
 The package options `RPvoltages` and `EFvoltages` set the flag in the preamble, which the converter
 never sees (R-4.1.1). `invert` swaps the plate again. Each choice has a fixture, and the tests pin
 each one with and without `invert`.

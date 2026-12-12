@@ -3,7 +3,7 @@ import { Diagnostics, limit, unsupported } from './diagnostics.js';
 import { emit } from './emitter.js';
 import { partOf, presentationKey } from './components.js';
 import { buildCircuit } from './graph.js';
-import { scan } from './lexer.js';
+import { scan, textOf } from './lexer.js';
 import { optionsOf } from './options.js';
 import { parse } from './parser.js';
 import { verify } from './verify.js';
@@ -12,9 +12,9 @@ import type { Segment } from './circuit.js';
 import type { CircuitikzConversion, ConvertCircuitikzOptions } from './types.js';
 
 /** CircuiTikZ's choices for voltage dir, pgfcirc.defines.tex: the first two set \ifpgf@circ@fixbatteries, the others clear it.
- * The value is one bare word, as pgfkeys matches a choice exactly. */
+ * The value is read as TeX reads it, so a comment inside it joins its two halves; the subset takes it as one bare word. */
 const DIRECTIONS = ['RP', 'EF', 'old', 'noold'];
-const direction = (key: Key): number => key.name === 'voltage dir' && key.value?.length === 1 ? DIRECTIONS.indexOf(key.value[0]!.value) : -1;
+const direction = (key: Key): number => key.name === 'voltage dir' && key.value !== undefined ? DIRECTIONS.indexOf(textOf(key.value)) : -1;
 
 /** Whether an environment's voltage dir turns batteries round (R-4.4.3). pgfkeys runs the keys in order, so the last one
  * wins; with none, the flag keeps CircuiTikZ's default, clear, as after old. */

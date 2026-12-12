@@ -616,15 +616,22 @@ const mutants = [
 	{
 		name: `voltage dir is read by its name`,
 		file: 'src/convert.ts',
-		from: `key.name === 'voltage dir' && key.value?.length === 1`,
-		to: `key.value?.length === 1`,
+		from: `key.name === 'voltage dir' && key.value !== undefined`,
+		to: `key.value !== undefined`,
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `voltage dir takes one bare word`,
+		name: `the whole value of voltage dir is the choice`,
 		file: 'src/convert.ts',
-		from: `key.name === 'voltage dir' && key.value?.length === 1`,
-		to: `key.name === 'voltage dir' && key.value !== undefined`,
+		from: `DIRECTIONS.indexOf(textOf(key.value))`,
+		to: `DIRECTIONS.indexOf(key.value[0]!.value)`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a comment joins the halves of a voltage dir value`,
+		file: 'src/convert.ts',
+		from: `DIRECTIONS.indexOf(textOf(key.value))`,
+		to: `DIRECTIONS.indexOf(key.value.map((token) => token.value).join(' '))`,
 		tests: ['tests/components.test.ts']
 	},
 	{

@@ -193,10 +193,24 @@ describe('voltage dir on the environment (R-4.1.2, R-4.4.3)', () => {
 			.toEqual([['unsupported', unsupported('Option fixbatteries'), 1, 20, 32]]);
 	});
 
+	// CircuiTikZ stops on each of these (tectonic): pgfkeys knows no such choice, or no key without a value.
 	it.each(['voltage dir', 'voltage dir=', 'voltage dir=rp', 'voltage dir=Rp', 'voltage dir=ef', 'voltage dir=OLD', 'voltage dir=XY',
-		'voltage dir={RP}', 'voltage dir=RP EF', 'voltage dir=RP=EF', 'voltage dir=$RP$'])('refuses [%s] at the key: CircuiTikZ knows only RP, EF, old and noold', (key) => {
+		'voltage dir=R P', 'voltage dir=RP EF', 'voltage dir=$RP$', 'voltage dir=R%\n\nP'])('refuses [%s] at the key, as CircuiTikZ refuses it', (key) => {
 		expect(refused(`\\begin{circuitikz}[${key}]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}`))
 			.toEqual([['unsupported', unsupported('Option voltage dir'), 1, 20, 31]]);
+	});
+
+	// CircuiTikZ reads each of these as RP: pgfkeys strips the braces, and splits only at the first =. They stay outside
+	// the subset, which takes the choice as one bare word.
+	it.each(['voltage dir={RP}', 'voltage dir={{RP}}', 'voltage dir=RP=EF'])('refuses [%s] at the key, outside the supported subset', (key) => {
+		expect(refused(`\\begin{circuitikz}[${key}]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}`))
+			.toEqual([['unsupported', unsupported('Option voltage dir'), 1, 20, 31]]);
+	});
+
+	// A comment joins the next line with no space, and the line end and leading blanks go with it (R-4.1.3), as in TeX:
+	// compiled with tectonic, voltage dir=R%⏎P sets the flag as RP does.
+	it.each([['R% a comment\nP', 'B1.positive'], ['E%\n   F', 'B1.positive'], ['no%\nold', 'B1.negative']])('reads [voltage dir=%j] across the comment: %s', (value, terminal) => {
+		expect(joined(`[voltage dir=${value}]`)).toBe(terminal);
 	});
 
 	it('reads voltage dir by its name: another key with the value RP is no voltage dir', () => {
