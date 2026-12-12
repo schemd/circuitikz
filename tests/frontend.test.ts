@@ -397,7 +397,7 @@ describe('public M1 API', () => {
 	});
 
 	it('warns only about explicitly documented presentation keys and escalates in strict mode', () => {
-		const source = '\\begin{circuitikz}[fixbatteries,color=red]\n\\draw[thick,thin,dashed,mirror,line width=1,-*,*-,*-*,-o,o-,o-o] (0,0);\n\\end{circuitikz}';
+		const source = '\\begin{circuitikz}[voltage dir=RP,color=red]\n\\draw[thick,thin,dashed,mirror,line width=1,-*,*-,*-*,-o,o-,o-o] (0,0);\n\\end{circuitikz}';
 		const result = convertCircuitikz(source);
 		expect(result.diagnostics.filter((d) => d.severity === 'warning').map((d) => d.message)).toEqual([
 			'Presentation option color was ignored; schemd draws its own style.',

@@ -579,14 +579,77 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `fixbatteries turns only batteries`,
+		name: `RP and EF turn batteries, old and noold do not`,
+		file: 'src/convert.ts',
+		from: `.at(-1) ?? 2) < 2;`,
+		to: `.at(-1) ?? 2) < 3;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `EF turns batteries as RP does`,
+		file: 'src/convert.ts',
+		from: `.at(-1) ?? 2) < 2;`,
+		to: `.at(-1) ?? 2) < 1;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `with no voltage dir, batteries are not turned`,
+		file: 'src/convert.ts',
+		from: `.at(-1) ?? 2) < 2;`,
+		to: `.at(-1) ?? 0) < 2;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `the last voltage dir wins`,
+		file: 'src/convert.ts',
+		from: `.filter((choice) => choice >= 0).at(-1)`,
+		to: `.filter((choice) => choice >= 0).at(0)`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a key that is not a voltage dir does not count as one`,
+		file: 'src/convert.ts',
+		from: `.filter((choice) => choice >= 0).at(-1)`,
+		to: `.at(-1)`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `voltage dir is read by its name`,
+		file: 'src/convert.ts',
+		from: `key.name === 'voltage dir' && key.value?.length === 1`,
+		to: `key.value?.length === 1`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `voltage dir takes one bare word`,
+		file: 'src/convert.ts',
+		from: `key.name === 'voltage dir' && key.value?.length === 1`,
+		to: `key.name === 'voltage dir' && key.value !== undefined`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `voltage dir is refused off the environment`,
+		file: 'src/convert.ts',
+		from: `if (environment && direction(key) >= 0) continue;`,
+		to: `if (direction(key) >= 0) continue;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `an unknown voltage dir choice is refused`,
+		file: 'src/convert.ts',
+		from: `if (environment && direction(key) >= 0) continue;`,
+		to: `if (environment && key.name === 'voltage dir') continue;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `voltage dir turns only batteries`,
 		file: 'src/components.ts',
 		from: `invert !== (definition.kind === 'source' && fixBatteries)`,
 		to: `invert !== fixBatteries`,
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `fixbatteries turns batteries`,
+		name: `voltage dir turns batteries`,
 		file: 'src/components.ts',
 		from: `invert !== (definition.kind === 'source' && fixBatteries)`,
 		to: `invert`,

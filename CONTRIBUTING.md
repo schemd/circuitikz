@@ -78,7 +78,7 @@ fixture regenerated without being read pins whatever the code happens to do.
 **Polarity is the easy thing to get wrong.** Before adding a component row, find the shape in the
 CircuiTikZ source (`tex/pgfcircbipoles.tex` and friends) and cite the file and shape in the pull
 request. `battery1`, for instance, draws its long plate at the start of its segment unless
-`fixbatteries` is set. A guess from a rendered picture is not a citation.
+`voltage dir=RP` or `EF` is set. A guess from a rendered picture is not a citation.
 
 ## Diagnostics
 

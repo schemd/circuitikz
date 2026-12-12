@@ -37,7 +37,7 @@ describe('the conformance corpus, read back from the graph', () => {
 	const cases = [...inputs.keys()].sort();
 
 	it('finds every case', () => {
-		expect(cases).toEqual(['coordinate-forms', 'cycle-return', 'diode-four-directions', 'diode-invert', 'divider-junctions', 'half-unit-midpoints', 'led-resistor', 'ring-four-directions', 'series-battery', 'switch-four-directions', 'switch-invert', 'switch-rc-charge', 'zener-regulator']);
+		expect(cases).toEqual(['battery-voltage-dir-ef', 'battery-voltage-dir-noold-invert', 'battery-voltage-dir-old', 'battery-voltage-dir-rp', 'coordinate-forms', 'cycle-return', 'diode-four-directions', 'diode-invert', 'divider-junctions', 'half-unit-midpoints', 'led-resistor', 'ring-four-directions', 'series-battery', 'switch-four-directions', 'switch-invert', 'switch-rc-charge', 'zener-regulator']);
 	});
 
 	describe.each(cases)('%s', (name) => {
@@ -518,7 +518,7 @@ describe('connections (R-5.2)', () => {
 	it('names terminals by the part\'s ports, swapped by invert', () => {
 		expect(edges(accepted('\\draw (0,0) to[R] (2,0) to[R,invert] (4,0);'))).toEqual(['R1.out -> R2.out #amber']);
 		expect(edges(accepted('\\draw (0,0) to[battery1] (2,0) to[R] (4,0);'))).toEqual(['B1.negative -> R1.in #blue']);
-		expect(edges(accepted('\\draw (0,0) to[battery1] (2,0) to[R] (4,0);', '[fixbatteries]'))).toEqual(['B1.positive -> R1.in #blue']);
+		expect(edges(accepted('\\draw (0,0) to[battery1] (2,0) to[R] (4,0);', '[voltage dir=RP]'))).toEqual(['B1.positive -> R1.in #blue']);
 	});
 });
 

@@ -11,10 +11,21 @@ import type { Key, ResolvedSegment } from './ast.js';
 import type { Segment } from './circuit.js';
 import type { CircuitikzConversion, ConvertCircuitikzOptions } from './types.js';
 
-/** Only keys explicitly listed in R-4.4.2 can be ignored with a warning. */
+/** CircuiTikZ's choices for voltage dir, pgfcirc.defines.tex: the first two set \ifpgf@circ@fixbatteries, the others clear it.
+ * The value is one bare word, as pgfkeys matches a choice exactly. */
+const DIRECTIONS = ['RP', 'EF', 'old', 'noold'];
+const direction = (key: Key): number => key.name === 'voltage dir' && key.value?.length === 1 ? DIRECTIONS.indexOf(key.value[0]!.value) : -1;
+
+/** Whether an environment's voltage dir turns batteries round (R-4.4.3). pgfkeys runs the keys in order, so the last one
+ * wins; with none, the flag keeps CircuiTikZ's default, clear, as after old. */
+export function fixesBatteries(keys: readonly Key[]): boolean {
+	return (keys.map(direction).filter((choice) => choice >= 0).at(-1) ?? 2) < 2;
+}
+
+/** Only keys explicitly listed in R-4.4.2 can be ignored with a warning; voltage dir is read on the environment only (R-4.1.2). */
 function keysOf(keys: readonly Key[], diagnostics: Diagnostics, environment: boolean): void {
 	for (const key of keys) {
-		if (environment && key.name === 'fixbatteries' && key.value === undefined) continue;
+		if (environment && direction(key) >= 0) continue;
 		if (!presentationKey(key, diagnostics)) unsupported(diagnostics, `Option ${key.name}`, key.span);
 	}
 }
@@ -49,8 +60,7 @@ export function convertCircuitikz(source: string, options?: ConvertCircuitikzOpt
 		if (diagnostics.items.length === 0) {
 			const tree = parse(tokens, diagnostics, (keys, environment) => keysOf(keys, diagnostics, environment));
 			if (tree !== undefined) {
-				const fixBatteries = tree.keys.some((key) => key.name === 'fixbatteries' && key.value === undefined);
-				const segments = segmentsOf(resolveCoordinates(tree, diagnostics), source, fixBatteries, diagnostics);
+				const segments = segmentsOf(resolveCoordinates(tree, diagnostics), source, fixesBatteries(tree.keys), diagnostics);
 				const failed = (): boolean => diagnostics.items.some((item) => item.severity === 'error');
 				// The graph is built only from a path that resolved and parsed cleanly, so its findings are never cascades.
 				const circuit = failed() ? undefined : buildCircuit(segments, tree.span, diagnostics);

@@ -19,6 +19,14 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   label normalizer writes: `{$1\,\mathrm{k}\Omega$}`, `{$5\,\mathrm{V}$}`, `10 \ensuremath{\Omega}`.
   Both were `unsupported` errors before. The commands inside still have to be in schemd's subset, and
   a `\mathrm` with no argument or an `\ensuremath` with no braced one is a `syntax` error.
+- Battery polarity follows CircuiTikZ's own key: `\begin{circuitikz}[voltage dir=RP]` or `[voltage
+  dir=EF]` puts `battery1`'s positive plate at the end of its segment, and `old` or `noold` leaves it
+  at the start; with several, the last one wins (R-4.4.3). `[fixbatteries]` is now an `unsupported`
+  error: CircuiTikZ has no such key and stops on it, so no document that compiles could contain it.
+  A host that passed `[fixbatteries]` writes `[voltage dir=RP]` instead, which draws the same
+  battery in CircuiTikZ and converts to the same schemd. `voltage dir` on a `\draw` or in a `to[...]`,
+  and any other value, are `unsupported`. The package options `RPvoltages` and `EFvoltages` are in
+  the preamble, which the converter does not see.
 
 ### Added
 
@@ -56,7 +64,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   Each `to[...]` resolves to one kind (the R-4.4.1 aliases of resistor, capacitor, inductor and
   `battery1`; `short` is a wire) and at most one label. A second kind or label key, an unknown key,
   a label or `invert` on `short`, or a valued `invert` is an error; repeated `invert` stays
-  inverted, and `fixbatteries` turns batteries only. Labels keep R-4.5.3's characters, with `_`,
+  inverted, and `voltage dir` turns batteries only. Labels keep R-4.5.3's characters, with `_`,
   `^`, braces, the core math commands and `\,` `\;` `\ ` in math only, and read whitespace as TeX
   does: a comment joins the next line with no space (checked against CircuiTikZ with tectonic), and
   blanks inside math are dropped, as TeX drops them. A control word followed by a letter gets `{}`
@@ -99,14 +107,14 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 - Diodes (R-4.4.1). `D`, `diode`, `empty diode` and `full diode` become a schemd `diode`, `zD` one
   with `type=zener` and `leD` one with `type=led`. Each starts at its anode, where CircuiTikZ draws
   the base of its triangle, and ends at its cathode, at the bar; `invert` swaps the two, and
-  `fixbatteries` leaves them alone. A diode and the wires that leave it are `#rose` (R-5.3.5).
+  `voltage dir` leaves them alone. A diode and the wires that leave it are `#rose` (R-5.3.5).
   `@schemd/core` has no `rose` token: it draws `#rose` in the host's `--schematic-color-rose`, or in
   the current colour when the page sets none. Every other diode CircuiTikZ draws, its long names
   (`Zener diode`, `led`) and its filled, empty or stroked short ones (`D*`, `zDo`, `D-`) stay
   unsupported.
 - Open switches (R-4.4.1). `nos` and `ospst` become a schemd `switch` with `type=spst`. Each starts
   at its `in` terminal, where CircuiTikZ pivots the lever, and ends at its `out` terminal; `invert`
-  swaps the two, and `fixbatteries` leaves them alone. A switch and the wires that leave it are
+  swaps the two, and `voltage dir` leaves them alone. A switch and the wires that leave it are
   `#emerald` (R-5.3.5). The arrow `ospst` draws to mark an opening switch is not kept. `ncs`, which
   CircuiTikZ draws closed, stays unsupported until `@schemd/core` draws a closed switch. `cspst`,
   drawn with the same open lever as `ospst` and an arrow towards closure, is outside the current
@@ -135,12 +143,12 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   junctions and their positions, the fence, and each connection's ends, direction and colour, read
   from the hand-written expected document), against a brute-force model on 3,000 seeded random
   circuits (nets, junctions and every graph diagnostic, plus a spanning forest of connections over
-  each net), and by boundary matrices: every pair of label keys and of kinds, invert × fixbatteries,
+  each net), and by boundary matrices: every pair of label keys and of kinds, invert × voltage dir,
   every printable ASCII character in text and math labels, each overlap relation on four line
   directions, 0.83 and 0.84 units in each direction, and the canvas limit and one hundredth past it.
 - The emitter is checked without the oracle: against the six conformance documents, byte for byte;
   against where `@schemd/core` puts each port of what was emitted, for every kind in each of the four
-  directions with and without `invert` and `fixbatteries`; against half-unit midpoints worked out by
+  directions with and without `invert` and `voltage dir=RP`; against half-unit midpoints worked out by
   hand in both axes; against the labels core reads back; against the TeX text each source-map entry
   points at; and against core's verdict on every one of 3,000 seeded random circuits that the graph
   accepts, labelled by turns with nothing, text, math and long text (no diagnostic, each part where
