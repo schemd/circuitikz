@@ -36,7 +36,11 @@ const ALIASES: [string, string, string, string, string, string][] = [
 	['L', 'inductor', 'L', 'purple', 'in', 'out'], ['inductor', 'inductor', 'L', 'purple', 'in', 'out'],
 	['american inductor', 'inductor', 'L', 'purple', 'in', 'out'], ['cute inductor', 'inductor', 'L', 'purple', 'in', 'out'],
 	['european inductor', 'inductor', 'L', 'purple', 'in', 'out'],
-	['battery1', 'source', 'B', 'blue', 'positive', 'negative']
+	['battery1', 'source', 'B', 'blue', 'positive', 'negative'],
+	['D', 'diode', 'D', 'rose', 'anode', 'cathode'], ['diode', 'diode', 'D', 'rose', 'anode', 'cathode'],
+	['empty diode', 'diode', 'D', 'rose', 'anode', 'cathode'], ['full diode', 'diode', 'D', 'rose', 'anode', 'cathode'],
+	['zD', 'diode', 'D', 'rose', 'anode', 'cathode'], ['leD', 'diode', 'D', 'rose', 'anode', 'cathode'],
+	['nos', 'switch', 'S', 'emerald', 'in', 'out'], ['ospst', 'switch', 'S', 'emerald', 'in', 'out']
 ];
 const LABEL_KEYS = ['NAME', 'l', 'l_', 'l^', 'a', 'a_', 'a^'];
 
@@ -51,12 +55,22 @@ describe('component kinds (R-4.4.1)', () => {
 		expect(specOf(`l=100,${alias}`).spec?.label).toBe('100');
 	});
 
-	it('gives battery1 the variant core draws it with', () => {
-		expect(specOf('battery1').spec).toMatchObject({ variant: 'battery', canonical: 'negative' });
-		expect(specOf('R').spec).toMatchObject({ variant: '', canonical: 'in' });
+	it.each([
+		['battery1', 'battery', 'negative'], ['R', '', 'in'],
+		['D', '', 'anode'], ['diode', '', 'anode'], ['empty diode', '', 'anode'], ['full diode', '', 'anode'], ['zD', 'zener', 'anode'], ['leD', 'led', 'anode'],
+		['nos', 'spst', 'in'], ['ospst', 'spst', 'in']
+	])('gives %s the variant %j core draws it with, from its %s port', (kind, variant, canonical) => {
+		expect(specOf(kind).spec).toMatchObject({ variant, canonical });
 	});
 
-	it.each([['V'], ['I'], ['D'], ['battery'], ['battery2'], ['r'], ['Resistor'], ['generic'], ['open']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
+	// Every other diode CircuiTikZ draws stays out, its long name and its filled, empty or stroked short one alike (R-4.4.1).
+	it.each([['V'], ['I'], ['battery'], ['battery2'], ['r'], ['Resistor'], ['generic'], ['open'],
+		['d'], ['Diode'], ['zd'], ['ZD'], ['LED'], ['led'], ['Zener diode'], ['stroke diode'], ['empty Zener diode'], ['full led'],
+		['D*'], ['Do'], ['D-'], ['zD*'], ['zDo'], ['leD*'], ['leDo'], ['zzD'], ['sD'], ['tD'], ['pD'], ['lasD'], ['VC'], ['tvsD'], ['shD'], ['biD'],
+		['Schottky diode'], ['photodiode'], ['varcap'], ['Ty'], ['Tr'],
+		// A closed switch until core draws one (#2 §4), and every other switch name, long or short.
+		['ncs'], ['cspst'], ['NOS'], ['Nos'], ['OSPST'], ['spst'], ['switch'], ['closing switch'], ['opening switch'], ['normal open switch'], ['normal closed switch'],
+		['onos'], ['cnos'], ['oncs'], ['cncs'], ['spdt'], ['toggle switch'], ['push button'], ['nopb'], ['ncpb'], ['ncib'], ['noib'], ['cute open switch'], ['cosw'], ['ccsw'], ['nos*'], ['ospst-']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
 		// Sorted by column: the to[ comes before the key inside it.
 		expect(messages(kind)).toEqual([expected('one supported component kind in to[...]'), unsupported(`Option ${kind}`)]);
 	});
@@ -66,7 +80,7 @@ describe('component kinds (R-4.4.1)', () => {
 		expect(messages('l=x,invert')).toEqual([expected('one supported component kind in to[...]')]);
 	});
 
-	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'short'];
+	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'D', 'empty diode', 'zD', 'leD', 'nos', 'ospst', 'short'];
 	it.each(kinds.flatMap((a) => kinds.map((b) => [a, b])))('refuses two kinds, %s then %s, at the second', (a, b) => {
 		const { diagnostics } = specOf(`${a},${b}`);
 		expect(diagnostics).toEqual([expect.objectContaining({ code: 'syntax', message: expected('exactly one component kind in to[...]'), column: 16 + a.length + 1 })]);
@@ -107,7 +121,16 @@ describe('invert and fixbatteries (R-4.4.3)', () => {
 		['R', '[fixbatteries]', 'in', 'out'], ['R,invert', '[fixbatteries]', 'out', 'in'],
 		['battery1', '', 'positive', 'negative'], ['battery1,invert', '', 'negative', 'positive'], ['battery1,invert,invert', '', 'negative', 'positive'],
 		['battery1', '[fixbatteries]', 'negative', 'positive'], ['battery1,invert', '[fixbatteries]', 'positive', 'negative'],
-		['battery1,invert,invert', '[fixbatteries]', 'positive', 'negative'], ['battery1', '[fixbatteries,thick]', 'negative', 'positive']
+		['battery1,invert,invert', '[fixbatteries]', 'positive', 'negative'], ['battery1', '[fixbatteries,thick]', 'negative', 'positive'],
+		// fixbatteries turns batteries round, and nothing else: not a diode, not a switch.
+		...['D', 'diode', 'empty diode', 'full diode', 'zD', 'leD'].flatMap((kind) => [
+			[kind, '', 'anode', 'cathode'], [`${kind},invert`, '', 'cathode', 'anode'], [`invert,${kind}`, '', 'cathode', 'anode'],
+			[`${kind},invert,invert`, '', 'cathode', 'anode'], [kind, '[fixbatteries]', 'anode', 'cathode'], [`${kind},invert`, '[fixbatteries]', 'cathode', 'anode']
+		]),
+		...['nos', 'ospst'].flatMap((kind) => [
+			[kind, '', 'in', 'out'], [`${kind},invert`, '', 'out', 'in'], [`invert,${kind}`, '', 'out', 'in'],
+			[`${kind},invert,invert`, '', 'out', 'in'], [kind, '[fixbatteries]', 'in', 'out'], [`${kind},invert`, '[fixbatteries]', 'out', 'in']
+		])
 	])('%s in %s starts at %s and ends at %s', (keys, env, start, end) => {
 		const { spec } = specOf(keys, env);
 		expect(spec!.inverted ? [spec!.last, spec!.first] : [spec!.first, spec!.last]).toEqual([start, end]);
@@ -197,8 +220,47 @@ describe('label text (R-4.5.1 to R-4.5.3)', () => {
 		expect(messages(`R=\\${name}`)).toEqual([unsupported(`Label command \\${name}`)]);
 	});
 
-	it.each(['frac', 'mathrm', 'text', 'Alpha', 'ohm', 'SI', 'textbf', 'si'])('refuses \\%s, which core\'s math subset lacks', (name) => {
+	it.each(['frac', 'text', 'Alpha', 'ohm', 'SI', 'textbf', 'si'])('refuses \\%s, which core\'s math subset lacks', (name) => {
 		expect(messages(`R=$\\${name}$`)).toEqual([unsupported(`Label command \\${name}`)]);
+	});
+
+	// What eXeLearning's normalizer stores (exelearning/exelearning#2908): core 1.4.0
+	// prints \mathrm literally, so the converter drops it and keeps its group.
+	it.each([
+		['{$1\\,\\mathrm{k}\\Omega$}', '1 {k}\\Omega', '1 kΩ'], ['{$5\\,\\mathrm{V}$}', '5 {V}', '5 V'],
+		['{$10\\,\\mu\\mathrm{F}$}', '10 \\mu{F}', '10 μF'], ['$\\mu\\mathrm F$', '\\mu{}F', 'μF'], ['$\\mathrm {k}$', '{k}', 'k'],
+		['10 \\ensuremath{\\Omega}', '10 \\Omega', '10 Ω'], ['10\\ensuremath {\\Omega} x', '10\\Omega x', '10Ω x'],
+		['\\ensuremath{\\mu}F', '\\mu{}F', 'μF'], ['a\\ensuremath{x_{1} y}b', 'ax_{1}yb', 'ax1yb'], ['$10\\,\\ensuremath{\\Omega}$', '10 {\\Omega}', '10 Ω']
+	])('reads %s as %s, drawn %s', (text, label, drawn) => {
+		expect(specOf(`R=${text}`)).toEqual({ spec: expect.objectContaining({ label }), diagnostics: [] });
+		expect(parseMathLabel(label).map((x) => x.value).join('')).toBe(drawn);
+	});
+
+	it.each([
+		['R=\\mathrm{k}', ['Label command \\mathrm', 'Label character {', 'Label character }']],
+		['R=\\ensuremath{\\gamma}', ['Label command \\gamma']], ['R=\\ensuremath{\\mathrm{k}\\Omega}', []]
+	])('in text, %s raises %j', (keys, refused) => {
+		expect(messages(keys)).toEqual(refused.map(unsupported));
+	});
+
+	it.each([
+		// Each reported at the command's own span (review of #32).
+		['$V\\ensuremath$', '\\ensuremath', 'a braced argument after \\ensuremath', []],
+		['$\\ensuremath$', '\\ensuremath', 'a braced argument after \\ensuremath', []],
+		['$V\\ensuremath\\Omega$', '\\ensuremath', 'a braced argument after \\ensuremath', []],
+		['\\ensuremath\\Omega', '\\ensuremath', 'a braced argument after \\ensuremath', [unsupported('Label command \\Omega')]],
+		['$I\\mathrm$', '\\mathrm', 'an argument after \\mathrm', []],
+		['$\\mathrm$', '\\mathrm', 'an argument after \\mathrm', []],
+		['${\\mathrm}F$', '\\mathrm', 'an argument after \\mathrm', []],
+		['\\ensuremath{\\mathrm}', '\\mathrm', 'an argument after \\mathrm', []]
+	])('refuses %s, a command missing its argument, at the command', (label, command, what, others) => {
+		const source = wrap(`R,l=${label}`), result = convertCircuitikz(source);
+		const column = source.split('\n')[1]!.indexOf(command) + 1;
+		expect(result.ok).toBe(false);
+		expect(result.diagnostics).toEqual([
+			{ code: 'syntax', severity: 'error', message: expected(what), line: 2, column, endColumn: column + command.length },
+			...others.map((message) => expect.objectContaining({ message }))
+		]);
 	});
 
 	it.each([['\\,'], ['\\;'], ['\\ ']])('refuses the math space %s outside math', (command) => {

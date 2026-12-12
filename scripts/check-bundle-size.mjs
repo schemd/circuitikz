@@ -28,8 +28,12 @@ const BUDGETS = [
 		   dead-end checks, connections) measured 7904 B gzip / 7102 B brotli, +3199 B
 		   gzip. The emitter and the verification oracle must fit in what is left.
 		   They do, by 173 B: wired into convertCircuitikz, with core asked once, they
-		   measure 9043 B gzip / 8155 B brotli, +1139 B gzip. */
-		maxGzipBytes: 9 * 1024,
+		   measure 9043 B gzip / 8155 B brotli, +1139 B gzip.
+		   M3's gzip budget from R-8.5.4, raised by the label commands eXeLearning
+		   writes (\mathrm, \ensuremath), each refused without its argument:
+		   9241 B gzip / 8344 B brotli, +129 B gzip on the 9112 B before them. With
+		   the open switches of #31 they measure 9271 B, 55 B over 9 KiB. */
+		maxGzipBytes: 9.5 * 1024,
 		maxBrotliBytes: 9 * 1024
 	}
 ];

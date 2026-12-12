@@ -1,0 +1,14 @@
+source:B1 at (80, 230) #blue [type=battery orientation=up]
+resistor:R1 "R_s" at (230, 80) #amber
+diode:D1 at (380, 230) #rose [type=zener orientation=up]
+resistor:R2 "R_L" at (580, 230) #amber [orientation=down]
+junction:J1 at (380, 80) #slate
+junction:J2 at (380, 380) #slate
+
+B1.positive -> R1.in #blue [ortho]
+R1.out -> J1.node #amber [ortho]
+J1.node -> D1.cathode #slate [ortho]
+D1.anode -> J2.node #rose [ortho]
+J2.node -> B1.negative #slate [ortho]
+J1.node -> R2.in #slate [ortho]
+R2.out -> J2.node #amber [ortho]

@@ -13,14 +13,24 @@ export interface Definition {
 }
 export interface PartSpec extends Definition { readonly label: string | undefined; readonly inverted: boolean }
 
-/** CircuiTikZ pgfcircbipoles.tex: resistor/generic, capacitor, inductor and
- * Battery 1; pgfcircpath.tex's inverted xscale. Core ports, not glyph pixels,
- * determine terminal names. M3 extends this same table, never the parser. */
+/** CircuiTikZ draws a diode's triangle from the start of its path to its end,
+ * with the bar at the end (pgfcircbipoles.tex, \pgf@circ@basicdiodeshape), and
+ * core draws one from its anode to its cathode. */
+const DIODE = { kind: 'diode', prefix: 'D', color: 'rose', first: 'anode', last: 'cathode', canonical: 'anode' } as const;
+
+/** CircuiTikZ pgfcircbipoles.tex: resistor/generic, capacitor, inductor,
+ * Battery 1, the diodes and the open switches, whose lever pivots at the start
+ * of the path (shapes nos and ospst); pgfcircpath.tex's inverted xscale. Core ports, not
+ * glyph pixels, determine terminal names. M3 extends this same table, never the parser. */
 const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] = [
 	[['R', 'resistor', 'american resistor', 'european resistor'], { kind: 'resistor', prefix: 'R', color: 'amber', first: 'in', last: 'out', canonical: 'in', variant: '' }],
 	[['C', 'capacitor'], { kind: 'capacitor', prefix: 'C', color: 'cyan', first: 'in', last: 'out', canonical: 'in', variant: '' }],
 	[['L', 'inductor', 'american inductor', 'cute inductor', 'european inductor'], { kind: 'inductor', prefix: 'L', color: 'purple', first: 'in', last: 'out', canonical: 'in', variant: '' }],
 	[['battery1'], { kind: 'source', prefix: 'B', color: 'blue', first: 'positive', last: 'negative', canonical: 'negative', variant: 'battery' }],
+	[['D', 'diode', 'empty diode', 'full diode'], { ...DIODE, variant: '' }],
+	[['zD'], { ...DIODE, variant: 'zener' }],
+	[['leD'], { ...DIODE, variant: 'led' }],
+	[['nos', 'ospst'], { kind: 'switch', prefix: 'S', color: 'emerald', first: 'in', last: 'out', canonical: 'in', variant: 'spst' }],
 	[['short'], { kind: 'wire', prefix: '', color: '', first: '', last: '', canonical: '', variant: '' }]
 ];
 

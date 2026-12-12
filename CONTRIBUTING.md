@@ -127,6 +127,7 @@ is the one installed, and runs the type-check, the tests, the fuzz contract and 
 
 ```sh
 bun add --no-save "@schemd/core@$(node scripts/oldest-core.mjs)"
-node scripts/oldest-core.mjs --installed && bun run check && bun run test
+node scripts/oldest-core.mjs --installed && bun run check && bun run test &&
+  bun run test:fuzz:contract && bun run test:smoke
 bun ci        # puts the core of the lock back
 ```

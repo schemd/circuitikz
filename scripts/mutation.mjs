@@ -628,6 +628,118 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
+		name: `a diode is rose`,
+		file: 'src/components.ts',
+		from: `color: 'rose'`,
+		to: `color: 'amber'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a diode starts at its anode`,
+		file: 'src/components.ts',
+		from: `first: 'anode', last: 'cathode'`,
+		to: `first: 'cathode', last: 'anode'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `core draws a diode from its anode`,
+		file: 'src/components.ts',
+		from: `canonical: 'anode' }`,
+		to: `canonical: 'cathode' }`,
+		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `D is a plain diode`,
+		file: 'src/components.ts',
+		from: `['D', 'diode', 'empty diode', 'full diode']`,
+		to: `['diode', 'empty diode', 'full diode']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `diode is a plain diode`,
+		file: 'src/components.ts',
+		from: `['D', 'diode', 'empty diode', 'full diode']`,
+		to: `['D', 'empty diode', 'full diode']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `empty diode is a plain diode`,
+		file: 'src/components.ts',
+		from: `['D', 'diode', 'empty diode', 'full diode']`,
+		to: `['D', 'diode', 'full diode']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `full diode is a plain diode`,
+		file: 'src/components.ts',
+		from: `['D', 'diode', 'empty diode', 'full diode']`,
+		to: `['D', 'diode', 'empty diode']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `zD is a Zener diode`,
+		file: 'src/components.ts',
+		from: `variant: 'zener'`,
+		to: `variant: ''`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `leD is an LED`,
+		file: 'src/components.ts',
+		from: `variant: 'led'`,
+		to: `variant: 'zener'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a switch is emerald`,
+		file: 'src/components.ts',
+		from: `color: 'emerald'`,
+		to: `color: 'amber'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a switch is numbered with S`,
+		file: 'src/components.ts',
+		from: `prefix: 'S'`,
+		to: `prefix: 'R'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a switch starts at in`,
+		file: 'src/components.ts',
+		from: `first: 'in', last: 'out', canonical: 'in', variant: 'spst'`,
+		to: `first: 'out', last: 'in', canonical: 'in', variant: 'spst'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `core draws a switch from in`,
+		file: 'src/components.ts',
+		from: `canonical: 'in', variant: 'spst'`,
+		to: `canonical: 'out', variant: 'spst'`,
+		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a switch is a schemd spst`,
+		file: 'src/components.ts',
+		from: `variant: 'spst'`,
+		to: `variant: ''`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `nos is an open switch`,
+		file: 'src/components.ts',
+		from: `['nos', 'ospst']`,
+		to: `['ospst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `ospst is an open switch`,
+		file: 'src/components.ts',
+		from: `['nos', 'ospst']`,
+		to: `['nos']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
 		name: `{$...$} is math too`,
 		file: 'src/labels.ts',
 		from: `if (parts[0]?.value === '{'`,
@@ -688,6 +800,97 @@ const mutants = [
 		file: 'src/labels.ts',
 		from: `if (!refused) syntax(`,
 		to: `syntax(`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\mathrm is dropped in math`,
+		file: 'src/labels.ts',
+		from: `if (math && token.value === '\\\\mathrm') {`,
+		to: `if (false) {`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\mathrm needs an argument`,
+		file: 'src/labels.ts',
+		from: `if (next === undefined || next === '}')`,
+		to: `if (false)`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\mathrm at the end of a label has no argument`,
+		file: 'src/labels.ts',
+		from: `next === undefined || next`,
+		to: `next`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\mathrm before a closing brace has no argument`,
+		file: 'src/labels.ts',
+		from: `|| next === '}') {`,
+		to: `) {`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a missing \\mathrm argument is not also an empty label`,
+		file: 'src/labels.ts',
+		from: `'an argument after \\\\mathrm', token); refused = true;`,
+		to: `'an argument after \\\\mathrm', token);`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\ensuremath needs a braced argument`,
+		file: 'src/labels.ts',
+		from: `if (next !== '{') {`,
+		to: `if (false) {`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a missing \\ensuremath argument is not also an empty label`,
+		file: 'src/labels.ts',
+		from: `'a braced argument after \\\\ensuremath', token); refused = true;`,
+		to: `'a braced argument after \\\\ensuremath', token);`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\ensuremath is a no-op in math`,
+		file: 'src/labels.ts',
+		from: `else if (!math) {`,
+		to: `else {`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\ensuremath opens math`,
+		file: 'src/labels.ts',
+		from: `{ math = true; ensured = 1;`,
+		to: `{ ensured = 1;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\ensuremath ends at its closing brace`,
+		file: 'src/labels.ts',
+		from: `))) { math = false; continue; }`,
+		to: `))) { continue; }`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `braces nest inside \\ensuremath`,
+		file: 'src/labels.ts',
+		from: `+(token.value === '{') - +(token.value === '}')`,
+		to: `-(token.value === '}')`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `the brace that opens \\ensuremath is not drawn`,
+		file: 'src/labels.ts',
+		from: `if (token === opening) continue;`,
+		to: ``,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a blank ends a control word`,
+		file: 'src/labels.ts',
+		from: `if (space && !math) { word = false; output.push(' '); }`,
+		to: `if (space && !math) { output.push(' '); }`,
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -868,8 +1071,8 @@ const mutants = [
 	{
 		name: `TeX ignores blanks in math`,
 		file: 'src/labels.ts',
-		from: `if (space && !math) output.push(' ');`,
-		to: `if (space) output.push(' ');`,
+		from: `if (space && !math) {`,
+		to: `if (space) {`,
 		tests: ['tests/components.test.ts']
 	},
 	{

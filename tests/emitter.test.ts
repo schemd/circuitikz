@@ -203,7 +203,7 @@ describe('labels as core reads them back (R-4.5)', () => {
 
 describe('orientation, from the ports core gives the emitted part (R-5.3.2, R-4.4.3)', () => {
 	const directions: [string, number, number][] = [['right', 1, 0], ['left', -1, 0], ['up', 0, 1], ['down', 0, -1]];
-	const cases = ['R', 'C', 'L', 'battery1'].flatMap((kind) => directions.flatMap(([direction, dx, dy]) =>
+	const cases = ['R', 'C', 'L', 'battery1', 'D', 'zD', 'leD', 'nos', 'ospst'].flatMap((kind) => directions.flatMap(([direction, dx, dy]) =>
 		[false, true].flatMap((invert) => [false, true].map((fix) => ({ kind, direction, dx, dy, invert, fix })))));
 
 	it.each(cases)('$kind drawn $direction, invert $invert, fixbatteries $fix', ({ kind, dx, dy, invert, fix }) => {
@@ -211,8 +211,8 @@ describe('orientation, from the ports core gives the emitted part (R-5.3.2, R-4.
 		const body = `\\draw (${from[0]},${from[1]}) to[${kind}${invert ? ',invert' : ''}] (${to[0]},${to[1]});`;
 		const [component] = compiled(body, fix ? '[fixbatteries]' : '').components;
 		// R-4.4.3 and R-4.4.2, stated here: which terminal is at the start of the segment.
-		const start = kind === 'battery1' ? (invert !== fix ? 'negative' : 'positive') : invert ? 'out' : 'in';
-		const end = { in: 'out', out: 'in', positive: 'negative', negative: 'positive' }[start]!;
+		const start = kind === 'battery1' ? (invert !== fix ? 'negative' : 'positive') : ['D', 'zD', 'leD'].includes(kind) ? (invert ? 'cathode' : 'anode') : invert ? 'out' : 'in';
+		const end = { in: 'out', out: 'in', positive: 'negative', negative: 'positive', anode: 'cathode', cathode: 'anode' }[start]!;
 		const a = resolvePortPoint(component!, start), b = resolvePortPoint(component!, end);
 		const { at } = scale([from, to]), A = at(from), B = at(to);
 		// The start terminal is toward the start of the segment and the end terminal toward its end, on its line.

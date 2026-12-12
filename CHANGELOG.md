@@ -15,6 +15,10 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   from the result and two circuits that differed only in what they left open compared equal. A
   junction is still left out. A host that compared `connectivityOf` with its own list has to add the
   open terminals to that list.
+- Labels accept `\mathrm{…}` in math and `\ensuremath{…}` anywhere (R-4.5.2), which eXeLearning's
+  label normalizer writes: `{$1\,\mathrm{k}\Omega$}`, `{$5\,\mathrm{V}$}`, `10 \ensuremath{\Omega}`.
+  Both were `unsupported` errors before. The commands inside still have to be in schemd's subset, and
+  a `\mathrm` with no argument or an `\ensuremath` with no braced one is a `syntax` error.
 
 ### Added
 
@@ -81,14 +85,33 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   path operation that made it.
 - The topology oracle: `connectivityOf`, `connectivityDifference` and `canonical` compare a schemd
   netlist with the connectivity a CircuiTikZ circuit describes, with junctions left out.
-- The conformance corpus. It has six cases: the series circuit from
+- The conformance corpus. It has thirteen cases: the series circuit from
   [schemd/core#7](https://github.com/schemd/core/issues/7), a divider with two junctions, every
   coordinate form on one path, a wire that returns to its part's start, a ring with one part in each
-  direction, and parts whose midpoints fall on a half unit. Each expected document is checked against
-  `@schemd/core`: no diagnostics, routed on the first pass, and wired as the TeX describes.
-  `convertCircuitikz` must return each one byte for byte for its input, with the fence in `meta.json`
-  (R-7.2.2), and the connectivity each case declares by hand must be the one the graph computes from
-  the TeX. Their parts with no label are now declared with none (R-4.5.4).
+  direction, parts whose midpoints fall on a half unit, the four names of the plain diode around a
+  ring, `invert` on each diode row, a Zener regulator, an LED with its resistor, the two open switch
+  names around a ring, `invert` on both, and a battery that charges a capacitor through a switch.
+  Each expected document is checked against `@schemd/core`: no diagnostics, routed on the first
+  pass, and wired as the TeX describes. `convertCircuitikz` must return each one byte for byte for
+  its input, with the fence in `meta.json` (R-7.2.2), and the connectivity each case declares by
+  hand must be the one the graph computes from the TeX. Their parts with no label are now declared
+  with none (R-4.5.4).
+- Diodes (R-4.4.1). `D`, `diode`, `empty diode` and `full diode` become a schemd `diode`, `zD` one
+  with `type=zener` and `leD` one with `type=led`. Each starts at its anode, where CircuiTikZ draws
+  the base of its triangle, and ends at its cathode, at the bar; `invert` swaps the two, and
+  `fixbatteries` leaves them alone. A diode and the wires that leave it are `#rose` (R-5.3.5).
+  `@schemd/core` has no `rose` token: it draws `#rose` in the host's `--schematic-color-rose`, or in
+  the current colour when the page sets none. Every other diode CircuiTikZ draws, its long names
+  (`Zener diode`, `led`) and its filled, empty or stroked short ones (`D*`, `zDo`, `D-`) stay
+  unsupported.
+- Open switches (R-4.4.1). `nos` and `ospst` become a schemd `switch` with `type=spst`. Each starts
+  at its `in` terminal, where CircuiTikZ pivots the lever, and ends at its `out` terminal; `invert`
+  swaps the two, and `fixbatteries` leaves them alone. A switch and the wires that leave it are
+  `#emerald` (R-5.3.5). The arrow `ospst` draws to mark an opening switch is not kept. `ncs`, which
+  CircuiTikZ draws closed, stays unsupported until `@schemd/core` draws a closed switch. `cspst`,
+  drawn with the same open lever as `ospst` and an arrow towards closure, is outside the current
+  R-4.4.1 table, and so is every other switch CircuiTikZ draws and every long switch name (`switch`,
+  `spst`, `normal open switch`).
 
 ### Verified
 
