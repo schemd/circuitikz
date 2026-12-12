@@ -20,8 +20,8 @@ const DIODE = { kind: 'diode', prefix: 'D', color: 'rose', first: 'anode', last:
 
 /** CircuiTikZ pgfcircbipoles.tex: resistor/generic, capacitor, inductor,
  * Battery 1, the diodes and the switches drawn open, whose lever pivots at the start
- * of the path (shapes nos, ospst and cspst, which also draw `normal open switch`,
- * `opening switch`, and `closing switch`, `switch` and `spst`); pgfcircpath.tex's inverted xscale. Core ports, not
+ * of the path (shapes nos, ospst and cspst; `normal open switch` draws nos, `opening switch`
+ * ospst, and `closing switch`, `switch` and `spst` cspst); pgfcircpath.tex's inverted xscale. Core ports, not
  * glyph pixels, determine terminal names. M3 extends this same table, never the parser. */
 const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] = [
 	[['R', 'resistor', 'american resistor', 'european resistor'], { kind: 'resistor', prefix: 'R', color: 'amber', first: 'in', last: 'out', canonical: 'in', variant: '' }],

@@ -255,6 +255,11 @@ fixture pins it.
 | `short` | a wire | — | M2 |
 | `node[ground]{}` at a point | `ground` | `in` at the point | M3 |
 
+A row maps a CircuiTikZ shape to the schemd part with the same terminals, not to its exact glyph:
+`european resistor` becomes core's resistor. So the arrow `ospst` and `cspst` draw, towards opening or
+towards closure, is not kept and gives no diagnostic. It shows how the switch is worked, not what it
+connects (R-1.2), and core's `switch [type=spst]` draws none.
+
 Every other name, including `open`, `V`, `I`, `vsource`, `isource`, sources with a voltage
 direction, transistors and op-amps, is `unsupported`. A future milestone that adds a source MUST
 first settle CircuiTikZ's voltage-direction conventions (`voltage dir`, `EFvoltages`,

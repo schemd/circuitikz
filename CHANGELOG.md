@@ -85,12 +85,13 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   path operation that made it.
 - The topology oracle: `connectivityOf`, `connectivityDifference` and `canonical` compare a schemd
   netlist with the connectivity a CircuiTikZ circuit describes, with junctions left out.
-- The conformance corpus. It has thirteen cases: the series circuit from
+- The conformance corpus. It has fifteen cases: the series circuit from
   [schemd/core#7](https://github.com/schemd/core/issues/7), a divider with two junctions, every
   coordinate form on one path, a wire that returns to its part's start, a ring with one part in each
   direction, parts whose midpoints fall on a half unit, the four names of the plain diode around a
   ring, `invert` on each diode row, a Zener regulator, an LED with its resistor, the two open switch
-  names around a ring, `invert` on both, and a battery that charges a capacitor through a switch.
+  names around a ring, `invert` on both, `cspst` and the three names that draw it around a ring, the
+  long switch names with `invert`, and a battery that charges a capacitor through a switch.
   Each expected document is checked against `@schemd/core`: no diagnostics, routed on the first
   pass, and wired as the TeX describes. `convertCircuitikz` must return each one byte for byte for
   its input, with the fence in `meta.json` (R-7.2.2), and the connectivity each case declares by
@@ -105,19 +106,19 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   (`Zener diode`, `led`) and its filled, empty or stroked short ones (`D*`, `zDo`, `D-`) stay
   unsupported.
 - Switches drawn open (R-4.4.1). `nos`, `ospst` and `cspst` become a schemd `switch` with
-  `type=spst`, and so do the names CircuiTikZ gives the same shapes: `normal open switch`, `opening
-  switch`, and `closing switch`, `switch` and `spst`, which all draw `cspst`. Each starts at its `in`
+  `type=spst`, and so do the names CircuiTikZ draws those shapes for: `normal open switch` draws
+  `nos`, `opening switch` draws `ospst`, and `closing switch`, `switch` and `spst` draw `cspst`. Each starts at its `in`
   terminal, where CircuiTikZ pivots the lever, and ends at its `out` terminal; `invert` swaps the
   two, and `fixbatteries` leaves them alone. A switch and the wires that leave it are `#emerald`
   (R-5.3.5). The arrows `ospst` and `cspst` draw, towards opening and towards closure, are not kept:
-  core's switch has none. `ncs` and `normal closed switch`, which CircuiTikZ draws closed, stay
+  core's switch has none, and R-4.4.1 says so. `ncs` and `normal closed switch`, which CircuiTikZ draws closed, stay
   unsupported until `@schemd/core` draws a closed switch, and so does every other switch CircuiTikZ
   draws.
 
 ### Verified
 
 - 100% coverage on all four axes, every mutant killed, a source-policy test, a packaging test,
-  69 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
+  70 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
   budget: 9,043 B gzip with the emitter and the oracle in.
 - A fuzz contract (`bun run test:fuzz:contract`, run in CI and by `release:check`): 20,000 seeded
   inputs per run, each converted twice in an isolated worker with a 2-second deadline that starts once
