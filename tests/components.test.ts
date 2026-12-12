@@ -40,13 +40,22 @@ const ALIASES: [string, string, string, string, string, string][] = [
 	['D', 'diode', 'D', 'rose', 'anode', 'cathode'], ['diode', 'diode', 'D', 'rose', 'anode', 'cathode'],
 	['empty diode', 'diode', 'D', 'rose', 'anode', 'cathode'], ['full diode', 'diode', 'D', 'rose', 'anode', 'cathode'],
 	['zD', 'diode', 'D', 'rose', 'anode', 'cathode'], ['leD', 'diode', 'D', 'rose', 'anode', 'cathode'],
-	['nos', 'switch', 'S', 'emerald', 'in', 'out'], ['ospst', 'switch', 'S', 'emerald', 'in', 'out']
+	['nos', 'switch', 'S', 'emerald', 'in', 'out'], ['ospst', 'switch', 'S', 'emerald', 'in', 'out'],
+	// CircuiTikZ's long names for nos and ospst, and cspst with its aliases: the same open lever, pivoted at the start.
+	['normal open switch', 'switch', 'S', 'emerald', 'in', 'out'], ['opening switch', 'switch', 'S', 'emerald', 'in', 'out'],
+	['cspst', 'switch', 'S', 'emerald', 'in', 'out'], ['closing switch', 'switch', 'S', 'emerald', 'in', 'out'],
+	['switch', 'switch', 'S', 'emerald', 'in', 'out'], ['spst', 'switch', 'S', 'emerald', 'in', 'out']
 ];
 const LABEL_KEYS = ['NAME', 'l', 'l_', 'l^', 'a', 'a_', 'a^'];
 
 describe('component kinds (R-4.4.1)', () => {
 	it.each(ALIASES)('maps %s to %s, prefix %s, %s, from %s to %s', (alias, kind, prefix, color, first, last) => {
 		expect(specOf(alias)).toEqual({ diagnostics: [], spec: expect.objectContaining({ kind, prefix, color, first, last, label: undefined, inverted: false }) });
+	});
+
+	// TeX reads a run of blanks, a line end among them, as one space, so pgfkeys sees the same long name.
+	it.each(['closing   switch', 'normal  open   switch', 'opening\n  switch'])('reads to[%j] as the long name with single spaces', (name) => {
+		expect(specOf(name)).toEqual({ diagnostics: [], spec: expect.objectContaining({ kind: 'switch', first: 'in', last: 'out' }) });
 	});
 
 	it.each(ALIASES.map(([alias]) => alias))('takes the label of %s=text and of %s with l=text alike', (alias) => {
@@ -58,7 +67,8 @@ describe('component kinds (R-4.4.1)', () => {
 	it.each([
 		['battery1', 'battery', 'negative'], ['R', '', 'in'],
 		['D', '', 'anode'], ['diode', '', 'anode'], ['empty diode', '', 'anode'], ['full diode', '', 'anode'], ['zD', 'zener', 'anode'], ['leD', 'led', 'anode'],
-		['nos', 'spst', 'in'], ['ospst', 'spst', 'in']
+		['nos', 'spst', 'in'], ['ospst', 'spst', 'in'],
+		...['normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'].map((kind) => [kind, 'spst', 'in'])
 	])('gives %s the variant %j core draws it with, from its %s port', (kind, variant, canonical) => {
 		expect(specOf(kind).spec).toMatchObject({ variant, canonical });
 	});
@@ -68,8 +78,8 @@ describe('component kinds (R-4.4.1)', () => {
 		['d'], ['Diode'], ['zd'], ['ZD'], ['LED'], ['led'], ['Zener diode'], ['stroke diode'], ['empty Zener diode'], ['full led'],
 		['D*'], ['Do'], ['D-'], ['zD*'], ['zDo'], ['leD*'], ['leDo'], ['zzD'], ['sD'], ['tD'], ['pD'], ['lasD'], ['VC'], ['tvsD'], ['shD'], ['biD'],
 		['Schottky diode'], ['photodiode'], ['varcap'], ['Ty'], ['Tr'],
-		// A closed switch until core draws one (#2 §4), and every other switch name, long or short.
-		['ncs'], ['cspst'], ['NOS'], ['Nos'], ['OSPST'], ['spst'], ['switch'], ['closing switch'], ['opening switch'], ['normal open switch'], ['normal closed switch'],
+		// A closed switch until core draws one (#2 §4), and every other switch name, long or short; names match exactly.
+		['ncs'], ['normal closed switch'], ['NOS'], ['Nos'], ['OSPST'], ['CSPST'], ['SPST'], ['Switch'], ['Closing switch'], ['closingswitch'], ['normal open'], ['switches'],
 		['onos'], ['cnos'], ['oncs'], ['cncs'], ['spdt'], ['toggle switch'], ['push button'], ['nopb'], ['ncpb'], ['ncib'], ['noib'], ['cute open switch'], ['cosw'], ['ccsw'], ['nos*'], ['ospst-']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
 		// Sorted by column: the to[ comes before the key inside it.
 		expect(messages(kind)).toEqual([expected('one supported component kind in to[...]'), unsupported(`Option ${kind}`)]);
@@ -127,7 +137,7 @@ describe('invert and fixbatteries (R-4.4.3)', () => {
 			[kind, '', 'anode', 'cathode'], [`${kind},invert`, '', 'cathode', 'anode'], [`invert,${kind}`, '', 'cathode', 'anode'],
 			[`${kind},invert,invert`, '', 'cathode', 'anode'], [kind, '[fixbatteries]', 'anode', 'cathode'], [`${kind},invert`, '[fixbatteries]', 'cathode', 'anode']
 		]),
-		...['nos', 'ospst'].flatMap((kind) => [
+		...['nos', 'ospst', 'normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'].flatMap((kind) => [
 			[kind, '', 'in', 'out'], [`${kind},invert`, '', 'out', 'in'], [`invert,${kind}`, '', 'out', 'in'],
 			[`${kind},invert,invert`, '', 'out', 'in'], [kind, '[fixbatteries]', 'in', 'out'], [`${kind},invert`, '[fixbatteries]', 'out', 'in']
 		])

@@ -1,0 +1,9 @@
+switch:S1 at (80, 180) #emerald [type=spst orientation=up]
+switch:S2 at (180, 80) #emerald [type=spst]
+switch:S3 at (280, 180) #emerald [type=spst orientation=down]
+switch:S4 at (180, 280) #emerald [type=spst orientation=left]
+
+S1.in -> S4.out #emerald [ortho]
+S1.out -> S2.in #emerald [ortho]
+S2.out -> S3.in #emerald [ortho]
+S3.out -> S4.in #emerald [ortho]

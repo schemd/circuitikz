@@ -19,8 +19,9 @@ export interface PartSpec extends Definition { readonly label: string | undefine
 const DIODE = { kind: 'diode', prefix: 'D', color: 'rose', first: 'anode', last: 'cathode', canonical: 'anode' } as const;
 
 /** CircuiTikZ pgfcircbipoles.tex: resistor/generic, capacitor, inductor,
- * Battery 1, the diodes and the open switches, whose lever pivots at the start
- * of the path (shapes nos and ospst); pgfcircpath.tex's inverted xscale. Core ports, not
+ * Battery 1, the diodes and the switches drawn open, whose lever pivots at the start
+ * of the path (shapes nos, ospst and cspst, which also draw `normal open switch`,
+ * `opening switch`, and `closing switch`, `switch` and `spst`); pgfcircpath.tex's inverted xscale. Core ports, not
  * glyph pixels, determine terminal names. M3 extends this same table, never the parser. */
 const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] = [
 	[['R', 'resistor', 'american resistor', 'european resistor'], { kind: 'resistor', prefix: 'R', color: 'amber', first: 'in', last: 'out', canonical: 'in', variant: '' }],
@@ -30,7 +31,7 @@ const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] = [
 	[['D', 'diode', 'empty diode', 'full diode'], { ...DIODE, variant: '' }],
 	[['zD'], { ...DIODE, variant: 'zener' }],
 	[['leD'], { ...DIODE, variant: 'led' }],
-	[['nos', 'ospst'], { kind: 'switch', prefix: 'S', color: 'emerald', first: 'in', last: 'out', canonical: 'in', variant: 'spst' }],
+	[['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'], { kind: 'switch', prefix: 'S', color: 'emerald', first: 'in', last: 'out', canonical: 'in', variant: 'spst' }],
 	[['short'], { kind: 'wire', prefix: '', color: '', first: '', last: '', canonical: '', variant: '' }]
 ];
 

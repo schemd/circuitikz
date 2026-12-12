@@ -726,17 +726,59 @@ const mutants = [
 		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `nos is an open switch`,
+		name: `nos is a switch drawn open`,
 		file: 'src/components.ts',
-		from: `['nos', 'ospst']`,
-		to: `['ospst']`,
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `ospst is an open switch`,
+		name: `normal open switch is a switch drawn open`,
 		file: 'src/components.ts',
-		from: `['nos', 'ospst']`,
-		to: `['nos']`,
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `ospst is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `opening switch is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'normal open switch', 'ospst', 'cspst', 'closing switch', 'switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `cspst is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'normal open switch', 'ospst', 'opening switch', 'closing switch', 'switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `closing switch is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `switch is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `spst is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch']`,
 		tests: ['tests/components.test.ts']
 	},
 	{

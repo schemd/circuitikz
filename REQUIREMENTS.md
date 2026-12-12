@@ -250,8 +250,8 @@ fixture pins it.
 | `battery`, `battery2` | `source [type=battery]` | to be established from the source, per row | M3 |
 | `D`, `diode`, `empty diode`, `full diode` | `diode` | `anode` → `cathode` | M3 |
 | `zD`, `leD` | `diode [type=zener]`, `diode [type=led]` | `anode` → `cathode` | M3 |
-| `nos`, `ospst` | `switch [type=spst]` | `in` → `out` | M3 |
-| `ncs`, `cspst` | — | — | `unsupported` until `@schemd/core` draws a closed switch (#2 §4) |
+| `nos`, `normal open switch`, `ospst`, `opening switch`, `cspst`, `closing switch`, `switch`, `spst` | `switch [type=spst]` | `in` → `out` | M3 |
+| `ncs`, `normal closed switch` | — | — | `unsupported` until `@schemd/core` draws a closed switch (#2 §4) |
 | `short` | a wire | — | M2 |
 | `node[ground]{}` at a point | `ground` | `in` at the point | M3 |
 
