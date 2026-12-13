@@ -142,9 +142,9 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 - Ground (R-4.3.2, #34). `node[ground]{}` right after a point of a `\draw` path puts a ground there
   and leaves the point where it was, so the path goes on: `to[R] (2,0) node[ground]{} to[C] (4,0)`.
   It becomes `ground:G1 … #slate [style=earth label-pos=right]`: core's `earth` draws CircuiTikZ's
-  three bars, and its designator goes right of the wire. The ground hangs below its point, as in
-  CircuiTikZ: its `in` is 0.84 TikZ units straight below, joined to the point's net by a wire, and
-  the connection always ends at the ground. A ground counts as an edge end, so a ground where two
+  three bars, and its designator goes right of its `in`. The ground hangs below its point, as in
+  CircuiTikZ: its `in` is always 0.84 TikZ units straight below the point and its centre 1.26, and an
+  orthogonal connection that core routes joins it to the point's net, ending at the ground. A ground counts as an edge end, so a ground where two
   components meet makes a junction; grounds on different nets stay on different nets. A ground that
   lands on another part is a `geometry` error at its `node`, never moved. Every other node is
   `unsupported` at the token that makes it one (a name, another option or ground shape, text in the

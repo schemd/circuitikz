@@ -425,9 +425,13 @@ module. Changing them is a contract change.
 
 **R-5.3.2** **Placement.** A component sits at its segment's midpoint, oriented along the segment
 from its start terminal to its end terminal. A junction sits at its vertex. A ground hangs below its
-point, as CircuiTikZ draws it: its `in` is 84 schemd units (0.84 TikZ units) straight below the point
-and its centre 126 below, so a straight wire 84 units long runs down to it (#34). It is declared
-`[style=earth label-pos=right]`, which puts its designator right of that wire. The converter never
+point, as CircuiTikZ draws it. Its offsets are fixed: its `in` is 84 schemd units (0.84 TikZ units)
+straight below the point and its centre 126 below (#34). Its `in` is joined to the point's net by an
+orthogonal connection (R-5.2.3), which core routes. From an unobstructed junction that is a straight
+lead 84 units long, but the point is not always an emitted junction, so the router may shorten or bend
+the wire: `\draw (0,0) node[ground]{} -- (2,0) node[ground]{};` joins the two grounds by a wire that
+rises 12 units from each. It is declared `[style=earth label-pos=right]`, which puts its designator
+right of its `in`. The converter never
 moves a ground: one that lands on another part is core's refusal, a `geometry` error at its `node`
 (R-6.5).
 
