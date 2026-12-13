@@ -4,8 +4,9 @@ Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
 [schemd](https://schemd.johnowolabiidogun.dev) source, preserving circuit topology.
 
 > **Status: M2.** The converter handles resistors, capacitors, inductors, `battery1`, diodes, the
-> switches CircuiTikZ draws open, and wires. The rest of the initial subset (the other batteries,
-> ground) comes with M3. The contract is [REQUIREMENTS.md](./REQUIREMENTS.md), and the milestones are in
+> open switches `nos`, `ospst` and `cspst` with their aliases (`normal open switch`, `opening
+> switch`, `closing switch`, `switch`, `spst`), and wires. Other switches, such as `ncs`, `cnos` and
+> `onos`, are rejected. The rest of the initial subset (the other batteries, ground) comes with M3. The contract is [REQUIREMENTS.md](./REQUIREMENTS.md), and the milestones are in
 > [§10](./REQUIREMENTS.md#10-milestones). Nothing is published to npm before 0.1.0.
 
 ## What it does
@@ -39,7 +40,10 @@ its anode. The package options `RPvoltages` and `EFvoltages` are in the preamble
 does not see: pass `voltage dir` on the environment instead.
 
 Anything outside the subset is rejected with a diagnostic at the TeX line and column. Nothing is
-approximated, and nothing is dropped without a diagnostic. Before it returns, every successful
+approximated, and nothing that changes the circuit is dropped without a diagnostic. A part keeps its
+terminals and connections, not every detail of its glyph: the arrow `ospst` and `cspst` draw, towards
+opening or closure, is dropped with no warning, so the converted drawing does not tell an opening
+switch from a closing one. Before it returns, every successful
 conversion is compiled by `@schemd/core`, and its netlist is checked against the TeX's connectivity.
 
 ## API

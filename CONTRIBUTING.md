@@ -107,7 +107,8 @@ span (R-7.1).
 ## What will not be merged
 
 - A runtime dependency, or anything needing Node, a DOM, a clock or a locale in `src`.
-- A best-effort conversion: anything dropped or approximated without a diagnostic.
+- A best-effort conversion: anything dropped or approximated without a diagnostic. The glyph details
+  R-4.4.1 leaves out, such as a switch's arrow, change no connection and are listed there.
 - A TeX engine, macro expansion, or general TikZ parsing (REQUIREMENTS.md §1.1).
 - A test that reaches coverage without asserting behaviour, or a coverage-ignore comment.
 - A fixture nobody read.

@@ -57,6 +57,23 @@ describe('component kinds (R-4.4.1)', () => {
 		expect(specOf(name)).toEqual({ diagnostics: [], spec: expect.objectContaining({ kind: 'switch', first: 'in', last: 'out' }) });
 	});
 
+	// tectonic: a single line break inside the name compiles as closing switch; a blank line stops
+	// CircuiTikZ with “Paragraph ended before \tikz@to@or@edge@option was complete” (R-4.1.3).
+	const ring = (name: string) => `\\begin{circuitikz}\n\\draw (0,0) to[battery1] (2,0) to[${name}] (4,0);\n\\end{circuitikz}`;
+	it.each(['closing\nswitch', 'closing\r\nswitch', 'closing %\nswitch'])('converts to[%j] end to end as closing switch', (name) => {
+		const result = convertCircuitikz(ring(name));
+		expect(result.diagnostics).toEqual([]);
+		expect(result.source).toContain('switch:S1 at (380, 80) #emerald [type=spst]');
+	});
+
+	it.each([
+		['closing\n\nswitch', 1], ['closing\n \t\nswitch', 3], ['closing%\n\nswitch', 1], ['normal open\n\nswitch', 1]
+	] as const)('refuses to[%j] at the blank line, as CircuiTikZ stops there', (name, endColumn) => {
+		expect(convertCircuitikz(ring(name))).toEqual({ ok: false, source: undefined, fence: undefined, sourceMap: [], diagnostics: [
+			{ code: 'syntax', severity: 'error', message: 'Expected a closing ] with balanced braces and math delimiters; correct the statement before converting it.', line: 3, column: 1, endColumn }
+		] });
+	});
+
 	it.each(ALIASES.map(([alias]) => alias))('takes the label of %s=text and of %s with l=text alike', (alias) => {
 		expect(specOf(`${alias}=100`).spec?.label).toBe('100');
 		expect(specOf(`${alias},l=100`).spec?.label).toBe('100');
