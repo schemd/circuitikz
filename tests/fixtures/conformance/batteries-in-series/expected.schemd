@@ -1,0 +1,9 @@
+source:B1 at (80, 580) #blue [type=battery orientation=up]
+source:B2 at (80, 380) #blue [type=battery orientation=up]
+source:B3 at (80, 180) #blue [type=battery orientation=down]
+resistor:R1 "100" at (230, 80) #amber
+
+B1.positive -> B2.negative #blue [ortho]
+B2.positive -> B3.positive #blue [ortho]
+B3.negative -> R1.in #blue [ortho]
+R1.out -> B1.negative #amber [ortho]

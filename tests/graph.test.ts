@@ -37,7 +37,7 @@ describe('the conformance corpus, read back from the graph', () => {
 	const cases = [...inputs.keys()].sort();
 
 	it('finds every case', () => {
-		expect(cases).toEqual(['battery-voltage-dir-ef', 'battery-voltage-dir-noold-invert', 'battery-voltage-dir-old', 'battery-voltage-dir-rp', 'coordinate-forms', 'cycle-return', 'diode-four-directions', 'diode-invert', 'divider-junctions', 'half-unit-midpoints', 'led-resistor', 'ring-four-directions', 'series-battery', 'switch-closing-four-directions', 'switch-four-directions', 'switch-invert', 'switch-long-names', 'switch-rc-charge', 'zener-regulator']);
+		expect(cases).toEqual(['batteries-in-series', 'battery-two-cells', 'battery-voltage-dir-ef', 'battery-voltage-dir-noold-invert', 'battery-voltage-dir-old', 'battery-voltage-dir-rp', 'battery2-voltage-dir-ef', 'coordinate-forms', 'cycle-return', 'diode-four-directions', 'diode-invert', 'divider-junctions', 'half-unit-midpoints', 'led-resistor', 'ring-four-directions', 'series-battery', 'switch-closing-four-directions', 'switch-four-directions', 'switch-invert', 'switch-long-names', 'switch-rc-charge', 'zener-regulator']);
 	});
 
 	describe.each(cases)('%s', (name) => {
@@ -348,7 +348,7 @@ describe('overlaps and endpoints inside a segment (R-5.1.7, R-5.1.8)', () => {
 });
 
 describe('component segments (R-4.4.4)', () => {
-	const kinds = ['R', 'C', 'L', 'battery1', 'D', 'zD', 'leD', 'nos', 'ospst', 'cspst', 'closing switch', 'switch', 'spst', 'opening switch', 'normal open switch'];
+	const kinds = ['R', 'C', 'L', 'battery1', 'battery', 'battery2', 'D', 'zD', 'leD', 'nos', 'ospst', 'cspst', 'closing switch', 'switch', 'spst', 'opening switch', 'normal open switch'];
 	it.each(kinds.flatMap((k) => [['(0,0)', '(0.84,0)'], ['(0.84,0)', '(0,0)'], ['(0,0)', '(0,0.84)'], ['(0,0.84)', '(0,0)']].map(([a, b]) => [k, a!, b!])))(
 		'accepts %s at exactly 0.84 units from %s to %s', (kind, a, b) => {
 			expect(accepted(`\\draw ${a} to[${kind}] ${b};`).parts).toHaveLength(1);

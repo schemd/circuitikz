@@ -19,7 +19,8 @@ export interface PartSpec extends Definition { readonly label: string | undefine
 const DIODE = { kind: 'diode', prefix: 'D', color: 'rose', first: 'anode', last: 'cathode', canonical: 'anode' } as const;
 
 /** CircuiTikZ pgfcircbipoles.tex: resistor/generic, capacitor, inductor,
- * Battery 1, the diodes and the switches drawn open, whose lever pivots at the start
+ * the batteries (battery, battery1 and battery2 draw the long plate at the start unless
+ * \ifpgf@circ@fixbatteries), the diodes and the switches drawn open, whose lever pivots at the start
  * of the path (shapes nos, ospst and cspst; `normal open switch` draws nos, `opening switch`
  * ospst, and `closing switch`, `switch` and `spst` cspst); pgfcircpath.tex's inverted xscale. Core ports, not
  * glyph pixels, determine terminal names. M3 extends this same table, never the parser. */
@@ -27,7 +28,7 @@ const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] = [
 	[['R', 'resistor', 'american resistor', 'european resistor'], { kind: 'resistor', prefix: 'R', color: 'amber', first: 'in', last: 'out', canonical: 'in', variant: '' }],
 	[['C', 'capacitor'], { kind: 'capacitor', prefix: 'C', color: 'cyan', first: 'in', last: 'out', canonical: 'in', variant: '' }],
 	[['L', 'inductor', 'american inductor', 'cute inductor', 'european inductor'], { kind: 'inductor', prefix: 'L', color: 'purple', first: 'in', last: 'out', canonical: 'in', variant: '' }],
-	[['battery1'], { kind: 'source', prefix: 'B', color: 'blue', first: 'positive', last: 'negative', canonical: 'negative', variant: 'battery' }],
+	[['battery1', 'battery', 'battery2'], { kind: 'source', prefix: 'B', color: 'blue', first: 'positive', last: 'negative', canonical: 'negative', variant: 'battery' }],
 	[['D', 'diode', 'empty diode', 'full diode'], { ...DIODE, variant: '' }],
 	[['zD'], { ...DIODE, variant: 'zener' }],
 	[['leD'], { ...DIODE, variant: 'led' }],

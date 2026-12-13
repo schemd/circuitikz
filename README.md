@@ -3,10 +3,11 @@
 Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
 [schemd](https://schemd.johnowolabiidogun.dev) source, preserving circuit topology.
 
-> **Status: M2.** The converter handles resistors, capacitors, inductors, `battery1`, diodes, the
-> open switches `nos`, `ospst` and `cspst` with their aliases (`normal open switch`, `opening
-> switch`, `closing switch`, `switch`, `spst`), and wires. Other switches, such as `ncs`, `cnos` and
-> `onos`, are rejected. The rest of the initial subset (the other batteries, ground) comes with M3. The contract is [REQUIREMENTS.md](./REQUIREMENTS.md), and the milestones are in
+> **Status: M2.** The converter handles resistors, capacitors, inductors, the batteries `battery`,
+> `battery1` and `battery2`, diodes, the open switches `nos`, `ospst` and `cspst` with their aliases
+> (`normal open switch`, `opening switch`, `closing switch`, `switch`, `spst`), and wires. Other
+> switches, such as `ncs`, `cnos` and `onos`, are rejected. The rest of the initial subset (ground)
+> comes with M3. The contract is [REQUIREMENTS.md](./REQUIREMENTS.md), and the milestones are in
 > [§10](./REQUIREMENTS.md#10-milestones). Nothing is published to npm before 0.1.0.
 
 ## What it does
@@ -34,7 +35,7 @@ R2.out -> B1.positive #amber [ortho]
 
 which `@schemd/core` compiles to an SVG. The converter works on the **circuit**, not the picture.
 Points where three or more segments meet become junctions. Corners are dropped, because schemd
-routes its own wires. A component keeps its polarity: `battery1` puts its positive plate at the
+routes its own wires. A component keeps its polarity: a battery puts its positive plate at the
 start of its segment, or at its end under `\begin{circuitikz}[voltage dir=RP]` or `EF`, and a diode
 its anode. The package options `RPvoltages` and `EFvoltages` are in the preamble, which the converter
 does not see: pass `voltage dir` on the environment instead.

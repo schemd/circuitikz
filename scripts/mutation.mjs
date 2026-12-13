@@ -894,6 +894,27 @@ const mutants = [
 		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
+		name: `battery1 is a battery`,
+		file: 'src/components.ts',
+		from: `['battery1', 'battery', 'battery2']`,
+		to: `['battery', 'battery2']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `battery is a battery`,
+		file: 'src/components.ts',
+		from: `['battery1', 'battery', 'battery2']`,
+		to: `['battery1', 'battery2']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `battery2 is a battery`,
+		file: 'src/components.ts',
+		from: `['battery1', 'battery', 'battery2']`,
+		to: `['battery1', 'battery']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
 		name: `nos is a switch drawn open`,
 		file: 'src/components.ts',
 		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,

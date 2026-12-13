@@ -97,14 +97,15 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   path operation that made it.
 - The topology oracle: `connectivityOf`, `connectivityDifference` and `canonical` compare a schemd
   netlist with the connectivity a CircuiTikZ circuit describes, with junctions left out.
-- The conformance corpus. It has nineteen cases: the series circuit from
+- The conformance corpus. It has twenty-two cases: the series circuit from
   [schemd/core#7](https://github.com/schemd/core/issues/7), a divider with two junctions, every
   coordinate form on one path, a wire that returns to its part's start, a ring with one part in each
   direction, parts whose midpoints fall on a half unit, the four names of the plain diode around a
   ring, `invert` on each diode row, a Zener regulator, an LED with its resistor, the two open switch
   names around a ring, `invert` on both, `cspst` and the three names that draw it around a ring, the
   long switch names with `invert`, a battery that charges a capacitor through a switch, and
-  `battery1` under each `voltage dir` choice, `invert` on one.
+  `battery1` under each `voltage dir` choice, `invert` on one, the two-cell `battery`, `battery2` under
+  `voltage dir=EF`, and the three battery names stacked in series.
   Each expected document is checked against `@schemd/core`: no diagnostics, routed on the first
   pass, and wired as the TeX describes. `convertCircuitikz` must return each one byte for byte for
   its input, with the fence in `meta.json` (R-7.2.2), and the connectivity each case declares by
@@ -127,6 +128,11 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   core's switch has none, and R-4.4.1 says so. `ncs` and `normal closed switch`, which CircuiTikZ draws closed, stay
   unsupported until `@schemd/core` draws a closed switch, and so does every other switch CircuiTikZ
   draws.
+- The other batteries (R-4.4.1, R-4.4.3). `battery`, drawn with two cells, and `battery2`, drawn
+  with a thick negative plate, become a schemd `source` with `type=battery`, as `battery1` does.
+  CircuiTikZ draws all three with the long, positive plate on the same side, at the start of the
+  segment unless `voltage dir=RP` or `EF` moves it to the end, and `invert` turns each round again.
+  Other spellings (`Battery`, `battery 1`, `batteryone`) stay unsupported.
 
 ### Verified
 

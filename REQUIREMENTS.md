@@ -251,7 +251,7 @@ fixture pins it.
 | `C`, `capacitor` | `capacitor` | `in` → `out` | M2 |
 | `L`, `inductor`, `american inductor`, `cute inductor`, `european inductor` | `inductor` | `in` → `out` | M2 |
 | `battery1` | `source [type=battery]` | `positive` → `negative` (see R-4.4.3) | M2 |
-| `battery`, `battery2` | `source [type=battery]` | to be established from the source, per row | M3 |
+| `battery`, `battery2` | `source [type=battery]` | `positive` → `negative` (see R-4.4.3) | M3 |
 | `D`, `diode`, `empty diode`, `full diode` | `diode` | `anode` → `cathode` | M3 |
 | `zD`, `leD` | `diode [type=zener]`, `diode [type=led]` | `anode` → `cathode` | M3 |
 | `nos`, `normal open switch`, `ospst`, `opening switch`, `cspst`, `closing switch`, `switch`, `spst` | `switch [type=spst]` | `in` → `out` | M3 |
@@ -282,7 +282,9 @@ first settle CircuiTikZ's voltage-direction conventions (`voltage dir`, `EFvolta
 
 **R-4.4.3** `battery1` draws its long, positive plate at the **start** of its segment unless
 CircuiTikZ's `fixbatteries` flag is set, which moves it to the end (circuitikz `tex/pgfcircbipoles.tex`,
-shape "Battery 1"). Inside the environment, the environment option `voltage dir` is what sets it
+shape "Battery 1"). `battery`, two cells, and `battery2`, whose short negative plate is thick, draw
+theirs on the same side under the same flag (shapes "Battery" and "Battery 2"), so all three convert
+alike. Inside the environment, the environment option `voltage dir` is what sets it
 (`tex/pgfcirc.defines.tex`): `RP` and `EF` set it, `old` and `noold` clear it, and of several the
 last one wins. The value is read as TeX reads it, comments included (R-4.1.3), and must be one of those
 four words: any other value is `unsupported`, `{RP}` and `RP=EF` too, which CircuiTikZ reads as `RP`.

@@ -1,0 +1,7 @@
+\begin{circuitikz}[voltage dir=RP]
+\draw (0,0) to[battery] (0,2)
+  to[battery1] (0,4)
+  to[battery2, invert] (0,6)
+  to[R=100] (3,6)
+  -- (3,0) -- (0,0);
+\end{circuitikz}
