@@ -461,6 +461,7 @@ describe('node[ground]{} at a point of a path (R-4.3.2)', () => {
 		['a node with no options', '\\draw (0,0) node{};', 'unsupported', NOT('node'), 13, 17],
 		['a node with empty options', '\\draw (0,0) node[]{};', 'unsupported', NOT('node'), 13, 17],
 		['a node placed with at', '\\draw (0,0) node at (1,0) [ground] {};', 'unsupported', NOT('node'), 13, 17],
+		['a node placed with at after its options', '\\draw (0,0) node[ground] at (1,0) {};', 'unsupported', NOT('node'), 13, 17],
 		['a paragraph break after node', '\\draw (0,0) node\n\n[ground]{};', 'unsupported', NOT('node'), 13, 17],
 		['a node name before the options', '\\draw (0,0) node (g) [ground] {};', 'unsupported', NOT('Node name'), 18, 19],
 		['a node name after the options', '\\draw (0,0) node[ground] (g) {};', 'unsupported', NOT('Node name'), 26, 27],
@@ -486,6 +487,12 @@ describe('node[ground]{} at a point of a path (R-4.3.2)', () => {
 		expect(result.diagnostics).toEqual([{ code, severity: 'error', message, line, column, endColumn }]);
 		// The next statement still parses, with its ground (R-4.2.3).
 		expect(result.tree?.statements.at(-1)).toMatchObject({ elements: [{ kind: 'move' }, { kind: 'segment' }, { kind: 'ground' }] });
+	});
+
+	it.each(['\\draw', '\\coordinate (a) at'])('ends braces left open at the %s that starts the next statement, which still parses', (next) => {
+		const result = read(wrap(`\\draw (0,0) to[R] (2,0) node[ground]{\n${next} (2,0) to[C] (4,0);`.replace('(a) at (2,0) to[C] (4,0)', '(a) at (2,0)')));
+		expect(result.diagnostics).toEqual([{ code: 'syntax', severity: 'error', message: 'Expected }; correct the statement before converting it.', line: 3, column: 1, endColumn: next === '\\draw' ? 6 : 12 }]);
+		expect(result.tree?.statements.map((s) => s.kind)).toEqual([next === '\\draw' ? 'draw' : 'coordinate']);
 	});
 
 	it('puts no ground at a point that did not resolve, and reports only the point', () => {

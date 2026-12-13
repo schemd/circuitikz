@@ -106,6 +106,19 @@ describe('an ok result (R-3.3, R-6.3)', () => {
 	});
 });
 
+describe('a wire drawn where a ground hangs (R-5.2.1, R-5.3.2)', () => {
+	// The TeX wire is contracted into a connection, which core routes around the ground; the oracle checks the nets.
+	it.each([
+		['straight down from the ground\'s point', '\\draw (0,2) to[R] (0,0) node[ground]{} -- (0,-2) to[C] (2,-2);'],
+		['down past the whole ground', '\\draw (0,0) to[R] (2,0) node[ground]{} -- (2,-3);\n\\draw (2,-3) to[C] (4,-3);'],
+		['down to a part beside it', '\\draw (0,0) to[R] (2,0) node[ground]{} -- (2,-1) to[C] (4,-1);']
+	])('converts a wire %s, as a connection from the junction core routes', (_, body) => {
+		const result = convertCircuitikz(wrap(body));
+		expect(result.diagnostics).toEqual([]);
+		expect(result.source!.split('\n').filter((line) => line.includes(' -> '))).toEqual(['R1.out -> J1.node #amber [ortho]', 'J1.node -> G1.in #slate [ortho]', 'J1.node -> C1.in #slate [ortho]']);
+	});
+});
+
 describe('a circuit core has no room for (R-6.5)', () => {
 	const A40 = 'a'.repeat(40);
 	it.each([

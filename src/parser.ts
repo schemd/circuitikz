@@ -113,11 +113,12 @@ class Parser {
 		if (named()) return undefined;
 		const keys = this.at('[') ? this.options() : [];
 		if (keys === undefined) return undefined;
-		if (keys.length === 0) { refuseNode(this.diagnostics, 'node', node); return undefined; }
+		if (keys.length === 0 || this.at('at')) { refuseNode(this.diagnostics, 'node', node); return undefined; }
 		const extra = keys.find((key, index) => index > 0 || key.name !== 'ground' || key.value !== undefined);
 		if (extra !== undefined) { refuseNode(this.diagnostics, `Node option ${extra.name}`, extra.span); return undefined; }
 		if (named() || !this.expect('{')) return undefined;
-		if (!this.at('}') && !this.at('\\par') && !this.boundary()) { 
+		// The next statement's command ends braces left open, as it ends a point (R-4.2.3).
+		if (!this.at('}') && !this.at('\\par') && !this.boundary() && !this.statementStart()) { 
 			// Recovery starts back at the {, so a ; in the text does not end the statement (R-4.2.3).
 			refuseNode(this.diagnostics, 'Node text', this.token); this.cursor -= 1; return undefined;
 		}

@@ -1976,8 +1976,8 @@ const mutants = [
 	{
 		name: "a node with no options is no ground",
 		file: 'src/parser.ts',
-		from: "if (keys.length === 0) {",
-		to: "if (false) {",
+		from: "if (keys.length === 0 || this.at('at')) {",
+		to: "if (this.at('at')) {",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
@@ -2004,7 +2004,7 @@ const mutants = [
 	{
 		name: "text between the braces is refused",
 		file: 'src/parser.ts',
-		from: "if (!this.at('}') && !this.at('\\\\par') && !this.boundary()) {",
+		from: "if (!this.at('}') && !this.at('\\\\par') && !this.boundary() && !this.statementStart()) {",
 		to: "if (false) {",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
@@ -2013,6 +2013,20 @@ const mutants = [
 		file: 'src/parser.ts',
 		from: "if (!this.at('}') && !this.at('\\\\par') && ",
 		to: "if (!this.at('}') && ",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "a node placed with at after its options is refused at node",
+		file: 'src/parser.ts',
+		from: "keys.length === 0 || this.at('at')",
+		to: "keys.length === 0",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "the next statement ends braces left open after node",
+		file: 'src/parser.ts',
+		from: " && !this.boundary() && !this.statementStart()) {",
+		to: " && !this.boundary()) {",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
