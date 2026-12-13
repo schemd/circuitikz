@@ -299,16 +299,23 @@ const mutants = [
 		tests: ['tests/rejections.test.ts']
 	},
 	{
-		name: 'a statement command inside braces does not end recovery',
+		name: 'a statement command inside closed braces does not end recovery',
 		file: 'src/parser.ts',
-		from: 'if (depth === 0 && this.statementStart()) return;',
+		from: 'if (this.statementStart() && (depth === 0 || open)) return;',
 		to: 'if (this.statementStart()) return;',
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
+		name: 'a statement command inside braces that never close ends recovery',
+		file: 'src/parser.ts',
+		from: '(depth === 0 || open)',
+		to: '(depth === 0)',
+		tests: ['tests/frontend.test.ts']
+	},
+	{
 		name: 'recovery stops before the next statement command',
 		file: 'src/parser.ts',
-		from: 'if (depth === 0 && this.statementStart()) return;',
+		from: 'if (this.statementStart() && (depth === 0 || open)) return;',
 		to: '',
 		tests: ['tests/rejections.test.ts']
 	},
@@ -2025,7 +2032,7 @@ const mutants = [
 	{
 		name: "text between the braces is refused",
 		file: 'src/parser.ts',
-		from: "if (!this.at('}') && !this.at('\\\\par') && !this.boundary() && !this.statementStart()) {",
+		from: "if (!this.at('}') && !this.at('\\\\par') && !this.boundary() && !(this.statementStart() && this.unclosed.has(this.cursor - 1))) {",
 		to: "if (false) {",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
@@ -2046,43 +2053,36 @@ const mutants = [
 	{
 		name: "the next statement ends braces left open after node",
 		file: 'src/parser.ts',
-		from: " && !this.boundary() && !this.statementStart()) {",
-		to: " && !this.boundary()) {",
+		from: "&& !(this.statementStart() && this.unclosed.has(this.cursor - 1))) {",
+		to: ") {",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "node text is skipped to its brace before recovery",
+		name: "a command first in closed node text is text",
 		file: 'src/parser.ts',
-		from: "for (let depth = 0; !this.boundary()",
-		to: "for (let depth = 0; false",
+		from: "(this.statementStart() && this.unclosed.has(this.cursor - 1))",
+		to: "this.statementStart()",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "the next statement ends node text left open",
+		name: "recovery after node text starts back at its brace",
 		file: 'src/parser.ts',
-		from: "!this.boundary() && !this.statementStart() && !(depth === 0",
-		to: "!this.boundary() && !(depth === 0",
+		from: "this.cursor -= 1; return undefined;",
+		to: "return undefined;",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "a } inside nested node text does not end it",
+		name: "only the outermost brace decides whether a group never closes",
 		file: 'src/parser.ts',
-		from: "&& !(depth === 0 && this.at('}'));)",
-		to: "&& !this.at('}');)",
+		from: "if (depth === 0) open = this.unclosed.has(this.cursor - 1);",
+		to: "open = this.unclosed.has(this.cursor - 1);",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "an opening brace in node text nests",
+		name: "a } closes the latest open {",
 		file: 'src/parser.ts',
-		from: "depth += token.value === '{' ? 1 :",
-		to: "depth += token.value === '{' ? 0 :",
-		tests: ['tests/frontend.test.ts']
-	},
-	{
-		name: "a closing brace in node text unnests",
-		file: 'src/parser.ts',
-		from: "token.value === '}' ? -1 : 0;",
-		to: "token.value === '}' ? 0 : 0;",
+		from: "else if (token.value === '}') open.pop(); });",
+		to: "});",
 		tests: ['tests/frontend.test.ts']
 	},
 	{

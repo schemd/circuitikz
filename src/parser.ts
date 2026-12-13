@@ -11,8 +11,16 @@ class Parser {
 	/** Set when a statement ended at the next statement's command: recovery must not skip it. */
 	private synced = false;
 
+	/** The { tokens no } ever closes. Recovery inside one stops at the next statement's command; inside
+	 * a closed group a command is text (R-4.2.3, #38). */
+	private readonly unclosed: ReadonlySet<number>;
+
 	constructor(private readonly tokens: readonly Token[], private readonly diagnostics: Diagnostics,
-		private readonly checkOptions: OptionCheck) {}
+		private readonly checkOptions: OptionCheck) {
+		const open: number[] = [];
+		tokens.forEach((token, index) => { if (token.value === '{') open.push(index); else if (token.value === '}') open.pop(); });
+		this.unclosed = new Set(open);
+	}
 
 	private get token(): Token { return this.tokens[this.cursor]!; }
 	/** Callers check the EOF boundary before consuming a token. */
@@ -39,11 +47,11 @@ class Parser {
 	 * A statement command at depth 0 starts the next statement, so it is never skipped (R-4.2.3). */
 	private recover(): void {
 		if (this.synced) { this.synced = false; return; }
-		let depth = 0;
+		let depth = 0, open = false;
 		while (!this.boundary()) {
-			if (depth === 0 && this.statementStart()) return;
+			if (this.statementStart() && (depth === 0 || open)) return;
 			const token = this.take();
-			if (token.value === '{') depth += 1;
+			if (token.value === '{') { if (depth === 0) open = this.unclosed.has(this.cursor - 1); depth += 1; }
 			else if (token.value === '}') depth = Math.max(0, depth - 1);
 			else if (token.value === ';' && depth === 0) return;
 		}
@@ -118,15 +126,9 @@ class Parser {
 		if (extra !== undefined) { refuseNode(this.diagnostics, `Node option ${extra.name}`, extra.span); return undefined; }
 		if (named() || !this.expect('{')) return undefined;
 		// The next statement's command ends braces left open, as it ends a point (R-4.2.3).
-		if (!this.at('}') && !this.at('\\par') && !this.boundary() && !this.statementStart()) { 
-			refuseNode(this.diagnostics, 'Node text', this.token);
-			// Skip the text to its }, so a ; in it does not end the statement, or to the next statement's
-			// command if the braces never close, so that statement is still read (R-4.2.3, #38).
-			for (let depth = 0; !this.boundary() && !this.statementStart() && !(depth === 0 && this.at('}'));) {
-				const token = this.take();
-				depth += token.value === '{' ? 1 : token.value === '}' ? -1 : 0;
-			}
-			return undefined;
+		if (!this.at('}') && !this.at('\\par') && !this.boundary() && !(this.statementStart() && this.unclosed.has(this.cursor - 1))) {
+			// Recovery starts back at the {, so the text, commands included, is skipped to its } (#38).
+			refuseNode(this.diagnostics, 'Node text', this.token); this.cursor -= 1; return undefined;
 		}
 		if (!this.expect('}')) return undefined;
 		return this.component(node) ? { kind: 'ground', span: node } : undefined;

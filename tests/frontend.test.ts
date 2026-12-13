@@ -517,6 +517,22 @@ describe('node[ground]{} at a point of a path (R-4.3.2)', () => {
 		expect(result.sourceMap).toEqual([]);
 	});
 
+	// #38: a command inside closed node text is text; it neither defines nor ends anything outside.
+	it.each([
+		['a command inside nested text, then a use of its name', '\\draw (0,0) node[ground]{X{\\coordinate (a) at (0,0);}Z};\n\\draw (a) to[R] (2,0);', ['2:26 Node text', '3:7 Coordinate a']],
+		['a command inside nested text, then a definition of its name', '\\draw (0,0) node[ground]{X{\\coordinate (a) at (0,0);}Z};\n\\coordinate (a) at (1,0);', ['2:26 Node text']],
+		['a command first in the text, then a use of its name', '\\draw (0,0) node[ground]{\\coordinate (a) at (0,0);};\n\\draw (a) to[R] (2,0);', ['2:26 Node text', '3:7 Coordinate a']],
+		['a command first in the text, then a definition of its name', '\\draw (0,0) node[ground]{\\coordinate (a) at (0,0);};\n\\coordinate (a) at (1,0);', ['2:26 Node text']],
+		['another option, then text left open', '\\draw (0,0) node[ground,red]{X\n\\draw (1,0) circle (1);', ['2:25 Node option red', '3:13 circle']],
+		['a name, then text left open', '\\draw (0,0) node(n)[ground]{X\n\\draw (1,0) circle (1);', ['2:17 Node name', '3:13 circle']],
+		['a closed group inside text left open', '\\draw (0,0) node[ground]{X{Y}\n\\draw (1,0) circle (1);', ['2:26 Node text', '3:13 circle']]
+	])('keeps the outer circuit apart from refused node text: %s', (_, body, expected) => {
+		const result = convertCircuitikz(wrap(body));
+		expect(result.diagnostics.map((d) => `${d.line}:${d.column} ${d.message.split(' is')[0]}`)).toEqual(expected);
+		expect(result.source).toBeUndefined();
+		expect(result.sourceMap).toEqual([]);
+	});
+
 	it('puts no ground at a point that did not resolve, and reports only the point', () => {
 		const result = read(wrap('\\draw (missing) node[ground]{} -- (1,0) node[ground]{};'));
 		expect(result.diagnostics.map((d) => d.message)).toEqual(['Coordinate missing is not defined; define it before using it.']);
