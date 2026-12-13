@@ -36,6 +36,8 @@ const ALIASES: [string, string, string, string, string, string][] = [
 	['american inductor', 'inductor', 'L', 'purple', 'in', 'out'], ['cute inductor', 'inductor', 'L', 'purple', 'in', 'out'],
 	['european inductor', 'inductor', 'L', 'purple', 'in', 'out'],
 	['battery1', 'source', 'B', 'blue', 'positive', 'negative'],
+	// pgfcircbipoles.tex draws battery (two cells) and battery2 (a thick negative plate) with battery1's polarity.
+	['battery', 'source', 'B', 'blue', 'positive', 'negative'], ['battery2', 'source', 'B', 'blue', 'positive', 'negative'],
 	['D', 'diode', 'D', 'rose', 'anode', 'cathode'], ['diode', 'diode', 'D', 'rose', 'anode', 'cathode'],
 	['empty diode', 'diode', 'D', 'rose', 'anode', 'cathode'], ['full diode', 'diode', 'D', 'rose', 'anode', 'cathode'],
 	['zD', 'diode', 'D', 'rose', 'anode', 'cathode'], ['leD', 'diode', 'D', 'rose', 'anode', 'cathode'],
@@ -81,7 +83,7 @@ describe('component kinds (R-4.4.1)', () => {
 	});
 
 	it.each([
-		['battery1', 'battery', 'negative'], ['R', '', 'in'],
+		['battery1', 'battery', 'negative'], ['battery', 'battery', 'negative'], ['battery2', 'battery', 'negative'], ['R', '', 'in'],
 		['D', '', 'anode'], ['diode', '', 'anode'], ['empty diode', '', 'anode'], ['full diode', '', 'anode'], ['zD', 'zener', 'anode'], ['leD', 'led', 'anode'],
 		['nos', 'spst', 'in'], ['ospst', 'spst', 'in'],
 		...['normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'].map((kind) => [kind, 'spst', 'in'])
@@ -90,10 +92,12 @@ describe('component kinds (R-4.4.1)', () => {
 	});
 
 	// Every other diode CircuiTikZ draws stays out, its long name and its filled, empty or stroked short one alike (R-4.4.1).
-	it.each([['V'], ['I'], ['battery'], ['battery2'], ['r'], ['Resistor'], ['generic'], ['open'],
+	it.each([['V'], ['I'], ['r'], ['Resistor'], ['generic'], ['open'],
 		['d'], ['Diode'], ['zd'], ['ZD'], ['LED'], ['led'], ['Zener diode'], ['stroke diode'], ['empty Zener diode'], ['full led'],
 		['D*'], ['Do'], ['D-'], ['zD*'], ['zDo'], ['leD*'], ['leDo'], ['zzD'], ['sD'], ['tD'], ['pD'], ['lasD'], ['VC'], ['tvsD'], ['shD'], ['biD'],
 		['Schottky diode'], ['photodiode'], ['varcap'], ['Ty'], ['Tr'],
+		// Battery names match exactly too; batteryone and batterytwo are CircuiTikZ's internal names, not keys (tectonic).
+		['Battery'], ['Battery2'], ['battery 1'], ['battery3'], ['batteryone'], ['batterytwo'], ['solar'],
 		// A closed switch until core draws one (#2 §4), and every other switch name, long or short; names match exactly.
 		['ncs'], ['normal closed switch'], ['NOS'], ['Nos'], ['OSPST'], ['CSPST'], ['SPST'], ['Switch'], ['Closing switch'], ['closingswitch'], ['normal open'], ['switches'],
 		['onos'], ['cnos'], ['oncs'], ['cncs'], ['spdt'], ['toggle switch'], ['push button'], ['nopb'], ['ncpb'], ['ncib'], ['noib'], ['cute open switch'], ['cosw'], ['ccsw'], ['nos*'], ['ospst-']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
@@ -106,7 +110,7 @@ describe('component kinds (R-4.4.1)', () => {
 		expect(messages('l=x,invert')).toEqual([expected('one supported component kind in to[...]')]);
 	});
 
-	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'D', 'empty diode', 'zD', 'leD', 'nos', 'ospst', 'short'];
+	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'battery', 'battery2', 'D', 'empty diode', 'zD', 'leD', 'nos', 'ospst', 'short'];
 	it.each(kinds.flatMap((a) => kinds.map((b) => [a, b])))('refuses two kinds, %s then %s, at the second', (a, b) => {
 		const { diagnostics } = specOf(`${a},${b}`);
 		expect(diagnostics).toEqual([expect.objectContaining({ code: 'syntax', message: expected('exactly one component kind in to[...]'), column: 16 + a.length + 1 })]);
@@ -145,11 +149,17 @@ describe('invert and voltage dir (R-4.4.3)', () => {
 	it.each([
 		['R', '', 'in', 'out'], ['R,invert', '', 'out', 'in'], ['R,invert,invert', '', 'out', 'in'], ['invert,R', '', 'out', 'in'],
 		['R', '[voltage dir=RP]', 'in', 'out'], ['R,invert', '[voltage dir=RP]', 'out', 'in'], ['R', '[voltage dir=EF]', 'in', 'out'],
-		['battery1', '', 'positive', 'negative'], ['battery1,invert', '', 'negative', 'positive'], ['battery1,invert,invert', '', 'negative', 'positive'],
-		['battery1', '[voltage dir=RP]', 'negative', 'positive'], ['battery1,invert', '[voltage dir=RP]', 'positive', 'negative'],
-		['battery1,invert,invert', '[voltage dir=RP]', 'positive', 'negative'], ['battery1', '[voltage dir=RP,thick]', 'negative', 'positive'],
-		['battery1', '[voltage dir=EF]', 'negative', 'positive'], ['battery1,invert', '[voltage dir=EF]', 'positive', 'negative'],
-		['battery1', '[voltage dir=old]', 'positive', 'negative'], ['battery1', '[voltage dir=noold]', 'positive', 'negative'],
+		// The three batteries alike, as tectonic draws their long plate under each choice (R-4.4.3).
+		...['battery1', 'battery', 'battery2'].flatMap((kind) => [
+			[kind, '', 'positive', 'negative'], [`${kind},invert`, '', 'negative', 'positive'], [`invert,${kind}`, '', 'negative', 'positive'],
+			[`${kind},invert,invert`, '', 'negative', 'positive'],
+			[kind, '[voltage dir=RP]', 'negative', 'positive'], [`${kind},invert`, '[voltage dir=RP]', 'positive', 'negative'],
+			[`${kind},invert,invert`, '[voltage dir=RP]', 'positive', 'negative'], [kind, '[voltage dir=RP,thick]', 'negative', 'positive'],
+			[kind, '[voltage dir=EF]', 'negative', 'positive'], [`${kind},invert`, '[voltage dir=EF]', 'positive', 'negative'],
+			[kind, '[voltage dir=old]', 'positive', 'negative'], [`${kind},invert`, '[voltage dir=old]', 'negative', 'positive'],
+			[kind, '[voltage dir=noold]', 'positive', 'negative'], [`${kind},invert`, '[voltage dir=noold]', 'negative', 'positive'],
+			[kind, '[voltage dir=RP,voltage dir=old]', 'positive', 'negative'], [kind, '[voltage dir=old,voltage dir=EF]', 'negative', 'positive']
+		]),
 		// voltage dir turns batteries round, and nothing else: not a diode, not a switch.
 		...['D', 'diode', 'empty diode', 'full diode', 'zD', 'leD'].flatMap((kind) => [
 			[kind, '', 'anode', 'cathode'], [`${kind},invert`, '', 'cathode', 'anode'], [`invert,${kind}`, '', 'cathode', 'anode'],
@@ -194,6 +204,16 @@ describe('voltage dir on the environment (R-4.1.2, R-4.4.3)', () => {
 	])('%s puts %s at the end of the battery', (env, terminal) => {
 		expect(joined(env)).toBe(terminal);
 	});
+
+	// tectonic, battery and battery2 under each choice: the long plate is where battery1 puts it.
+	it.each(['battery', 'battery2'].flatMap((kind) => [
+		['', 'B1.negative'], ['[voltage dir=RP]', 'B1.positive'], ['[voltage dir=EF]', 'B1.positive'],
+		['[voltage dir=old]', 'B1.negative'], ['[voltage dir=noold]', 'B1.negative']
+	].flatMap(([env, terminal]) => [[kind, env, terminal], [`${kind},invert`, env, terminal === 'B1.positive' ? 'B1.negative' : 'B1.positive']] as [string, string, string][])))(
+		'to[%s] under %j meets the resistor at %s, as battery1 does', (keys, env, terminal) => {
+			expect(joined(env, keys)).toBe(terminal);
+			expect(joined(env, keys.replace(/^battery2?/, 'battery1'))).toBe(terminal);
+		});
 
 	// pgfkeys runs the keys in order, so the last voltage dir is the one in force.
 	it.each([

@@ -23,8 +23,8 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   Both were `unsupported` errors before. The commands inside still have to be in schemd's subset, and
   a `\mathrm` with no argument or an `\ensuremath` with no braced one is a `syntax` error.
 - Battery polarity follows CircuiTikZ's own key: `\begin{circuitikz}[voltage dir=RP]` or `[voltage
-  dir=EF]` puts `battery1`'s positive plate at the end of its segment, and `old` or `noold` leaves it
-  at the start; with several, the last one wins (R-4.4.3). `[fixbatteries]` is now an `unsupported`
+  dir=EF]` puts a battery's positive plate (`battery`, `battery1` or `battery2`) at the end of its
+  segment, and `old` or `noold` leaves it at the start; with several, the last one wins (R-4.4.3). `[fixbatteries]` is now an `unsupported`
   error: CircuiTikZ has no such key and stops on it, so no document that compiles could contain it.
   A host that passed `[fixbatteries]` writes `[voltage dir=RP]` instead, which draws the same
   battery in CircuiTikZ and converts to the same schemd. `voltage dir` on a `\draw` or in a `to[...]`,
@@ -100,14 +100,15 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   path operation that made it.
 - The topology oracle: `connectivityOf`, `connectivityDifference` and `canonical` compare a schemd
   netlist with the connectivity a CircuiTikZ circuit describes, with junctions left out.
-- The conformance corpus. It has twenty-six cases: the series circuit from
+- The conformance corpus. It has twenty-nine cases: the series circuit from
   [schemd/core#7](https://github.com/schemd/core/issues/7), a divider with two junctions, every
   coordinate form on one path, a wire that returns to its part's start, a ring with one part in each
   direction, parts whose midpoints fall on a half unit, the four names of the plain diode around a
   ring, `invert` on each diode row, a Zener regulator, an LED with its resistor, the two open switch
   names around a ring, `invert` on both, `cspst` and the three names that draw it around a ring, the
   long switch names with `invert`, a battery that charges a capacitor through a switch,
-  `battery1` under each `voltage dir` choice, `invert` on one, and grounds: at the end of a vertical
+  `battery1` under each `voltage dir` choice, `invert` on one, the two-cell `battery`, `battery2` under
+  `voltage dir=EF`, the three battery names stacked in series, and grounds: at the end of a vertical
   and of a horizontal part, where two parts meet, at the end of a wire drawn down from a junction, at
   the start, middle and end of one path that goes on after each, after the shortest parts, and one at
   each end of a resistor, on two nets.
@@ -133,6 +134,11 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   core's switch has none, and R-4.4.1 says so. `ncs` and `normal closed switch`, which CircuiTikZ draws closed, stay
   unsupported until `@schemd/core` draws a closed switch, and so does every other switch CircuiTikZ
   draws.
+- The other batteries (R-4.4.1, R-4.4.3). `battery`, drawn with two cells, and `battery2`, drawn
+  with a thick negative plate, become a schemd `source` with `type=battery`, as `battery1` does.
+  CircuiTikZ draws all three with the long, positive plate on the same side, at the start of the
+  segment unless `voltage dir=RP` or `EF` moves it to the end, and `invert` turns each round again.
+  Other spellings (`Battery`, `battery 1`, `batteryone`) stay unsupported.
 - Ground (R-4.3.2, #34). `node[ground]{}` right after a point of a `\draw` path puts a ground there
   and leaves the point where it was, so the path goes on: `to[R] (2,0) node[ground]{} to[C] (4,0)`.
   It becomes `ground:G1 … #slate [style=earth label-pos=right]`: core's `earth` draws CircuiTikZ's
