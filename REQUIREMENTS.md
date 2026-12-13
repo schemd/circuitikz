@@ -290,8 +290,9 @@ last one wins. The value is read as TeX reads it, comments included (R-4.1.3), a
 four words: any other value is `unsupported`, `{RP}` and `RP=EF` too, which CircuiTikZ reads as `RP`.
 So is `voltage dir` on a `\draw` or in a `to[...]`.
 The package options `RPvoltages` and `EFvoltages` set the flag in the preamble, which the converter
-never sees (R-4.1.1). `invert` swaps the plate again. Each choice has a fixture, and the tests pin
-each one with and without `invert`.
+never sees (R-4.1.1). `invert` swaps the plate again. Each choice has a `battery1` fixture, `battery`
+and `battery2` one or more each, and the tests pin every choice for all three, with and without
+`invert`.
 
 The converter keeps the semantic ports and never swaps terminals to make a drawing match: R-6 checks
 connectivity, and the drawing is core's (#2 §3).
@@ -696,8 +697,9 @@ Each milestone closes when its acceptance list is green on `main`.
 
 ### M3 — The rest of the initial subset
 
-- [ ] `battery`, `battery2`, diodes, switches, ground: each row with its source citation and
-  fixture
+- [x] `battery`, `battery2`: their row, with its source citation and fixtures
+- [x] Diodes and the switches drawn open: each row with its source citation and fixture
+- [ ] Ground (#34): its row, with its source citation and fixture
 - [ ] `invert` on every polar kind
 
 ### M4 — 0.1.0

@@ -20,8 +20,8 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   Both were `unsupported` errors before. The commands inside still have to be in schemd's subset, and
   a `\mathrm` with no argument or an `\ensuremath` with no braced one is a `syntax` error.
 - Battery polarity follows CircuiTikZ's own key: `\begin{circuitikz}[voltage dir=RP]` or `[voltage
-  dir=EF]` puts `battery1`'s positive plate at the end of its segment, and `old` or `noold` leaves it
-  at the start; with several, the last one wins (R-4.4.3). `[fixbatteries]` is now an `unsupported`
+  dir=EF]` puts a battery's positive plate (`battery`, `battery1` or `battery2`) at the end of its
+  segment, and `old` or `noold` leaves it at the start; with several, the last one wins (R-4.4.3). `[fixbatteries]` is now an `unsupported`
   error: CircuiTikZ has no such key and stops on it, so no document that compiles could contain it.
   A host that passed `[fixbatteries]` writes `[voltage dir=RP]` instead, which draws the same
   battery in CircuiTikZ and converts to the same schemd. `voltage dir` on a `\draw` or in a `to[...]`,

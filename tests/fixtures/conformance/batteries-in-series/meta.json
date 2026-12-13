@@ -1,7 +1,7 @@
 {
-  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex lines 2129-2226: shapes \"Battery\", \"Battery 1\" and \"Battery 2\" all draw their long, positive plate at the start of the path (res@left) unless \\ifpgf@circ@fixbatteries is set, which tex/pgfcirc.defines.tex lines 934-945 sets for voltage dir=RP and EF; REQUIREMENTS.md R-4.4.1, R-4.4.3",
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex lines 2128-2234: shapes \"Battery\", \"Battery 1\" and \"Battery 2\" all draw their long, positive plate at the start of the path (res@left) unless \\ifpgf@circ@fixbatteries is set, which tex/pgfcirc.defines.tex lines 934-945 sets for voltage dir=RP and EF; REQUIREMENTS.md R-4.4.1, R-4.4.3",
   "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
-  "note": "The three battery names stacked under [voltage dir=RP]: battery and battery1 put their positive plate at the top of their segment, and invert turns battery2 back, so its positive plate meets battery1's at (0,4) and its negative terminal meets R1. Compiled with tectonic, CircuiTikZ draws the same plates.",
+  "note": "The three battery names stacked under [voltage dir=RP]: battery and battery1 put their positive plate at the top of their segment, and invert turns battery2 back, so its positive plate meets battery1's at (0,4) and its negative terminal meets R1. Compiled with tectonic (CircuiTikZ 1.4.6), CircuiTikZ draws the same plates.",
   "connectivity": [
     [
       "B1.positive",
