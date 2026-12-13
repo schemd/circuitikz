@@ -298,7 +298,7 @@ first settle CircuiTikZ's voltage-direction conventions (`voltage dir`, `EFvolta
 | Key | Treatment |
 | --- | --- |
 | `NAME=text`, `l=text` | The label (R-5.3.2) |
-| `invert` | Swaps the terminals; pinned by a fixture per polar kind |
+| `invert` | Swaps the terminals; pinned by a fixture for every name of every polar kind |
 | `l_=`, `l^=`, `a=`, `a_=`, `a^=` | Presentation: a warning (R-5.4), label taken where applicable |
 | `-*`, `*-`, `*-*`, `-o`, `o-`, `o-o` and the other pole shapes | Presentation: a warning |
 | `mirror`, `color=`, `line width=`, `thick`, `thin`, `dashed` | Presentation: a warning |
@@ -739,7 +739,7 @@ Each milestone closes when its acceptance list is green on `main`.
 - [x] `battery`, `battery2`: their row, with its source citation and fixtures
 - [x] Diodes and the switches drawn open: each row with its source citation and fixture
 - [x] Ground (#34): its row, with its source citation and fixtures
-- [ ] `invert` on every polar kind
+- [x] `invert` on every polar kind, every name inverted in a fixture
 
 ### M4 — 0.1.0
 

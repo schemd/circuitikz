@@ -37,7 +37,7 @@ describe('the conformance corpus, read back from the graph', () => {
 	const cases = [...inputs.keys()].sort();
 
 	it('finds every case', () => {
-		expect(cases).toEqual(['batteries-in-series', 'battery-two-cells', 'battery-voltage-dir-ef', 'battery-voltage-dir-noold-invert', 'battery-voltage-dir-old', 'battery-voltage-dir-rp', 'battery2-voltage-dir-ef', 'coordinate-forms', 'cycle-return', 'diode-four-directions', 'diode-invert', 'divider-junctions', 'ground-branch', 'ground-continued-path', 'ground-end-horizontal', 'ground-end-vertical', 'ground-middle', 'ground-separate-nets', 'ground-shortest-parts', 'half-unit-midpoints', 'led-resistor', 'ring-four-directions', 'series-battery', 'switch-closing-four-directions', 'switch-four-directions', 'switch-invert', 'switch-long-names', 'switch-rc-charge', 'zener-regulator']);
+		expect(cases).toEqual(['batteries-in-series', 'battery-two-cells', 'battery-voltage-dir-ef', 'battery-voltage-dir-noold-invert', 'battery-voltage-dir-old', 'battery-voltage-dir-rp', 'battery2-voltage-dir-ef', 'coordinate-forms', 'cycle-return', 'diode-four-directions', 'diode-invert', 'divider-junctions', 'ground-branch', 'ground-continued-path', 'ground-end-horizontal', 'ground-end-vertical', 'ground-middle', 'ground-separate-nets', 'ground-shortest-parts', 'half-unit-midpoints', 'invert-other-names', 'led-resistor', 'ring-four-directions', 'series-battery', 'switch-closing-four-directions', 'switch-four-directions', 'switch-invert', 'switch-long-names', 'switch-rc-charge', 'zener-regulator']);
 	});
 
 	describe.each(cases)('%s', (name) => {

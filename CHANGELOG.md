@@ -100,7 +100,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   path operation that made it.
 - The topology oracle: `connectivityOf`, `connectivityDifference` and `canonical` compare a schemd
   netlist with the connectivity a CircuiTikZ circuit describes, with junctions left out.
-- The conformance corpus. It has twenty-nine cases: the series circuit from
+- The conformance corpus. It has thirty cases: the series circuit from
   [schemd/core#7](https://github.com/schemd/core/issues/7), a divider with two junctions, every
   coordinate form on one path, a wire that returns to its part's start, a ring with one part in each
   direction, parts whose midpoints fall on a half unit, the four names of the plain diode around a
@@ -111,7 +111,9 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   `voltage dir=EF`, the three battery names stacked in series, and grounds: at the end of a vertical
   and of a horizontal part, where two parts meet, at the end of a wire drawn down from a junction, at
   the start, middle and end of one path that goes on after each, after the shortest parts, and one at
-  each end of a resistor, on two nets.
+  each end of a resistor, on two nets. One more ring inverts every name no other case inverts: the
+  two-cell `battery`, `diode`, `empty diode`, `full diode`, `normal open switch`, `closing switch`,
+  `switch` and `spst`.
   Each expected document is checked against `@schemd/core`: no diagnostics, routed on the first
   pass, and wired as the TeX describes. `convertCircuitikz` must return each one byte for byte for
   its input, with the fence in `meta.json` (R-7.2.2), and the connectivity each case declares by

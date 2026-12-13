@@ -1,0 +1,6 @@
+\begin{circuitikz}
+\draw (0,0) to[battery, invert] (2,0) to[diode, invert] (4,0)
+  to[empty diode, invert] (4,2) to[full diode, invert] (4,4)
+  to[normal open switch, invert] (2,4) to[closing switch, invert] (0,4)
+  to[switch, invert] (0,2) to[spst, invert] (0,0);
+\end{circuitikz}
