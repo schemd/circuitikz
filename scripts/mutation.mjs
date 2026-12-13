@@ -2051,10 +2051,38 @@ const mutants = [
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "recovery after node text starts back at its brace",
+		name: "node text is skipped to its brace before recovery",
 		file: 'src/parser.ts',
-		from: "this.cursor -= 1; return undefined;",
-		to: "return undefined;",
+		from: "for (let depth = 0; !this.boundary()",
+		to: "for (let depth = 0; false",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "the next statement ends node text left open",
+		file: 'src/parser.ts',
+		from: "!this.boundary() && !this.statementStart() && !(depth === 0",
+		to: "!this.boundary() && !(depth === 0",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "a } inside nested node text does not end it",
+		file: 'src/parser.ts',
+		from: "&& !(depth === 0 && this.at('}'));)",
+		to: "&& !this.at('}');)",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "an opening brace in node text nests",
+		file: 'src/parser.ts',
+		from: "depth += token.value === '{' ? 1 :",
+		to: "depth += token.value === '{' ? 0 :",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "a closing brace in node text unnests",
+		file: 'src/parser.ts',
+		from: "token.value === '}' ? -1 : 0;",
+		to: "token.value === '}' ? 0 : 0;",
 		tests: ['tests/frontend.test.ts']
 	},
 	{

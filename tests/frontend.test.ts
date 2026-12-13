@@ -495,6 +495,28 @@ describe('node[ground]{} at a point of a path (R-4.3.2)', () => {
 		expect(result.tree?.statements.map((s) => s.kind)).toEqual([next === '\\draw' ? 'draw' : 'coordinate']);
 	});
 
+	// #38: node text whose braces never close ends at the next statement's command, which is still reported.
+	it.each([
+		['\\draw', '\\draw (1,0) circle (1);', 'unsupported', 'circle is not supported; use the documented CircuiTikZ subset instead.', 13, 19],
+		['\\coordinate', '\\coordinate (q) at ;', 'syntax', 'Expected (; correct the statement before converting it.', 20, 21]
+	])('ends node text left open at the %s after it, whose own error is still reported', (_, next, code, message, column, endColumn) => {
+		const result = convertCircuitikz(wrap(`\\draw (0,0) node[ground]{X\n${next}`));
+		expect(result.diagnostics).toEqual([
+			{ code: 'unsupported', severity: 'error', message: NOT('Node text'), line: 2, column: 26, endColumn: 27 },
+			{ code, severity: 'error', message, line: 3, column, endColumn }
+		]);
+		expect(result.source).toBeUndefined();
+		expect(result.sourceMap).toEqual([]);
+	});
+
+	it('skips closed node text, nested braces and semicolons included, to its own closing brace', () => {
+		// Stopping at the inner } would read W as a statement; never stopping would hide \fill.
+		const result = convertCircuitikz(wrap('\\draw (0,0) node[ground]{X{Y;}Z;W}; \\fill (0,0);\n\\draw (1,0) circle (1);'));
+		expect(result.diagnostics.map((d) => `${d.line}:${d.column}`)).toEqual(['2:26', '2:37', '3:13']);
+		expect(result.source).toBeUndefined();
+		expect(result.sourceMap).toEqual([]);
+	});
+
 	it('puts no ground at a point that did not resolve, and reports only the point', () => {
 		const result = read(wrap('\\draw (missing) node[ground]{} -- (1,0) node[ground]{};'));
 		expect(result.diagnostics.map((d) => d.message)).toEqual(['Coordinate missing is not defined; define it before using it.']);

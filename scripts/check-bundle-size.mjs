@@ -35,8 +35,8 @@ const BUDGETS = [
 		   the open switches of #31 they measure 9271 B, 55 B over 9 KiB.
 		   Raised again by ground (#34): node[ground]{} in the parser with each
 		   refusal at its token, the one-terminal part in the graph, its emission
-		   and the oracle reporting it at its node measure 9894 B gzip / 8955 B
-		   brotli, +443 B gzip on the 9451 B before them, 166 B over 9.5 KiB. */
+		   and the oracle reporting it at its node measure 9973 B gzip / 9015 B
+		   brotli, +477 B gzip on the 9496 B before them, 245 B over 9.5 KiB. */
 		maxGzipBytes: 10 * 1024,
 		maxBrotliBytes: 9 * 1024
 	}

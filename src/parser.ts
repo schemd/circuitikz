@@ -119,8 +119,14 @@ class Parser {
 		if (named() || !this.expect('{')) return undefined;
 		// The next statement's command ends braces left open, as it ends a point (R-4.2.3).
 		if (!this.at('}') && !this.at('\\par') && !this.boundary() && !this.statementStart()) { 
-			// Recovery starts back at the {, so a ; in the text does not end the statement (R-4.2.3).
-			refuseNode(this.diagnostics, 'Node text', this.token); this.cursor -= 1; return undefined;
+			refuseNode(this.diagnostics, 'Node text', this.token);
+			// Skip the text to its }, so a ; in it does not end the statement, or to the next statement's
+			// command if the braces never close, so that statement is still read (R-4.2.3, #38).
+			for (let depth = 0; !this.boundary() && !this.statementStart() && !(depth === 0 && this.at('}'));) {
+				const token = this.take();
+				depth += token.value === '{' ? 1 : token.value === '}' ? -1 : 0;
+			}
+			return undefined;
 		}
 		if (!this.expect('}')) return undefined;
 		return this.component(node) ? { kind: 'ground', span: node } : undefined;
