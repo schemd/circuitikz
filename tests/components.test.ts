@@ -2,7 +2,7 @@ import { parseMathLabel } from '@schemd/core';
 import { describe, expect, it } from 'vitest';
 
 import { convertCircuitikz } from '../src/index.js';
-import { segmentsOf } from '../src/convert.js';
+import { fixesBatteries, segmentsOf } from '../src/convert.js';
 import { resolveCoordinates } from '../src/coordinates.js';
 import { Diagnostics } from '../src/diagnostics.js';
 import { labelOf } from '../src/labels.js';
@@ -20,8 +20,7 @@ const wrap = (keys: string, env = '') => `\\begin{circuitikz}${env}\n\\draw (0,0
 function specOf(keys: string, env = '', strict = false) {
 	const source = wrap(keys, env), d = new Diagnostics(strict);
 	const tree = parse(scan(source, d), d)!;
-	const fix = tree.keys.some((key) => key.name === 'fixbatteries' && key.value === undefined);
-	const [segment] = segmentsOf(resolveCoordinates(tree, d), source, fix, d);
+	const [segment] = segmentsOf(resolveCoordinates(tree, d), source, fixesBatteries(tree.keys), d);
 	return { spec: segment!.spec, diagnostics: d.sorted() };
 }
 const messages = (keys: string) => specOf(keys).diagnostics.map((d) => d.message);
@@ -36,7 +35,17 @@ const ALIASES: [string, string, string, string, string, string][] = [
 	['L', 'inductor', 'L', 'purple', 'in', 'out'], ['inductor', 'inductor', 'L', 'purple', 'in', 'out'],
 	['american inductor', 'inductor', 'L', 'purple', 'in', 'out'], ['cute inductor', 'inductor', 'L', 'purple', 'in', 'out'],
 	['european inductor', 'inductor', 'L', 'purple', 'in', 'out'],
-	['battery1', 'source', 'B', 'blue', 'positive', 'negative']
+	['battery1', 'source', 'B', 'blue', 'positive', 'negative'],
+	// pgfcircbipoles.tex draws battery (two cells) and battery2 (a thick negative plate) with battery1's polarity.
+	['battery', 'source', 'B', 'blue', 'positive', 'negative'], ['battery2', 'source', 'B', 'blue', 'positive', 'negative'],
+	['D', 'diode', 'D', 'rose', 'anode', 'cathode'], ['diode', 'diode', 'D', 'rose', 'anode', 'cathode'],
+	['empty diode', 'diode', 'D', 'rose', 'anode', 'cathode'], ['full diode', 'diode', 'D', 'rose', 'anode', 'cathode'],
+	['zD', 'diode', 'D', 'rose', 'anode', 'cathode'], ['leD', 'diode', 'D', 'rose', 'anode', 'cathode'],
+	['nos', 'switch', 'S', 'emerald', 'in', 'out'], ['ospst', 'switch', 'S', 'emerald', 'in', 'out'],
+	// CircuiTikZ's long names for nos and ospst, and cspst with its aliases: the same open lever, pivoted at the start.
+	['normal open switch', 'switch', 'S', 'emerald', 'in', 'out'], ['opening switch', 'switch', 'S', 'emerald', 'in', 'out'],
+	['cspst', 'switch', 'S', 'emerald', 'in', 'out'], ['closing switch', 'switch', 'S', 'emerald', 'in', 'out'],
+	['switch', 'switch', 'S', 'emerald', 'in', 'out'], ['spst', 'switch', 'S', 'emerald', 'in', 'out']
 ];
 const LABEL_KEYS = ['NAME', 'l', 'l_', 'l^', 'a', 'a_', 'a^'];
 
@@ -45,18 +54,53 @@ describe('component kinds (R-4.4.1)', () => {
 		expect(specOf(alias)).toEqual({ diagnostics: [], spec: expect.objectContaining({ kind, prefix, color, first, last, label: undefined, inverted: false }) });
 	});
 
+	// TeX reads a run of blanks, a line end among them, as one space, so pgfkeys sees the same long name.
+	it.each(['closing   switch', 'normal  open   switch', 'opening\n  switch'])('reads to[%j] as the long name with single spaces', (name) => {
+		expect(specOf(name)).toEqual({ diagnostics: [], spec: expect.objectContaining({ kind: 'switch', first: 'in', last: 'out' }) });
+	});
+
+	// tectonic: a single line break inside the name compiles as closing switch; a blank line stops
+	// CircuiTikZ with “Paragraph ended before \tikz@to@or@edge@option was complete” (R-4.1.3).
+	const ring = (name: string) => `\\begin{circuitikz}\n\\draw (0,0) to[battery1] (2,0) to[${name}] (4,0);\n\\end{circuitikz}`;
+	it.each(['closing\nswitch', 'closing\r\nswitch', 'closing %\nswitch'])('converts to[%j] end to end as closing switch', (name) => {
+		const result = convertCircuitikz(ring(name));
+		expect(result.diagnostics).toEqual([]);
+		expect(result.source).toContain('switch:S1 at (380, 80) #emerald [type=spst]');
+	});
+
+	it.each([
+		['closing\n\nswitch', 1], ['closing\n \t\nswitch', 3], ['closing%\n\nswitch', 1], ['normal open\n\nswitch', 1]
+	] as const)('refuses to[%j] at the blank line, as CircuiTikZ stops there', (name, endColumn) => {
+		expect(convertCircuitikz(ring(name))).toEqual({ ok: false, source: undefined, fence: undefined, sourceMap: [], diagnostics: [
+			{ code: 'syntax', severity: 'error', message: 'Expected a closing ] with balanced braces and math delimiters; correct the statement before converting it.', line: 3, column: 1, endColumn }
+		] });
+	});
+
 	it.each(ALIASES.map(([alias]) => alias))('takes the label of %s=text and of %s with l=text alike', (alias) => {
 		expect(specOf(`${alias}=100`).spec?.label).toBe('100');
 		expect(specOf(`${alias},l=100`).spec?.label).toBe('100');
 		expect(specOf(`l=100,${alias}`).spec?.label).toBe('100');
 	});
 
-	it('gives battery1 the variant core draws it with', () => {
-		expect(specOf('battery1').spec).toMatchObject({ variant: 'battery', canonical: 'negative' });
-		expect(specOf('R').spec).toMatchObject({ variant: '', canonical: 'in' });
+	it.each([
+		['battery1', 'battery', 'negative'], ['battery', 'battery', 'negative'], ['battery2', 'battery', 'negative'], ['R', '', 'in'],
+		['D', '', 'anode'], ['diode', '', 'anode'], ['empty diode', '', 'anode'], ['full diode', '', 'anode'], ['zD', 'zener', 'anode'], ['leD', 'led', 'anode'],
+		['nos', 'spst', 'in'], ['ospst', 'spst', 'in'],
+		...['normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'].map((kind) => [kind, 'spst', 'in'])
+	])('gives %s the variant %j core draws it with, from its %s port', (kind, variant, canonical) => {
+		expect(specOf(kind).spec).toMatchObject({ variant, canonical });
 	});
 
-	it.each([['V'], ['I'], ['D'], ['battery'], ['battery2'], ['r'], ['Resistor'], ['generic'], ['open']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
+	// Every other diode CircuiTikZ draws stays out, its long name and its filled, empty or stroked short one alike (R-4.4.1).
+	it.each([['V'], ['I'], ['r'], ['Resistor'], ['generic'], ['open'],
+		['d'], ['Diode'], ['zd'], ['ZD'], ['LED'], ['led'], ['Zener diode'], ['stroke diode'], ['empty Zener diode'], ['full led'],
+		['D*'], ['Do'], ['D-'], ['zD*'], ['zDo'], ['leD*'], ['leDo'], ['zzD'], ['sD'], ['tD'], ['pD'], ['lasD'], ['VC'], ['tvsD'], ['shD'], ['biD'],
+		['Schottky diode'], ['photodiode'], ['varcap'], ['Ty'], ['Tr'],
+		// Battery names match exactly too; batteryone and batterytwo are CircuiTikZ's internal names, not keys (tectonic).
+		['Battery'], ['Battery2'], ['battery 1'], ['battery3'], ['batteryone'], ['batterytwo'], ['solar'],
+		// A closed switch until core draws one (#2 §4), and every other switch name, long or short; names match exactly.
+		['ncs'], ['normal closed switch'], ['NOS'], ['Nos'], ['OSPST'], ['CSPST'], ['SPST'], ['Switch'], ['Closing switch'], ['closingswitch'], ['normal open'], ['switches'],
+		['onos'], ['cnos'], ['oncs'], ['cncs'], ['spdt'], ['toggle switch'], ['push button'], ['nopb'], ['ncpb'], ['ncib'], ['noib'], ['cute open switch'], ['cosw'], ['ccsw'], ['nos*'], ['ospst-']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
 		// Sorted by column: the to[ comes before the key inside it.
 		expect(messages(kind)).toEqual([expected('one supported component kind in to[...]'), unsupported(`Option ${kind}`)]);
 	});
@@ -66,7 +110,7 @@ describe('component kinds (R-4.4.1)', () => {
 		expect(messages('l=x,invert')).toEqual([expected('one supported component kind in to[...]')]);
 	});
 
-	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'short'];
+	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'battery', 'battery2', 'D', 'empty diode', 'zD', 'leD', 'nos', 'ospst', 'short'];
 	it.each(kinds.flatMap((a) => kinds.map((b) => [a, b])))('refuses two kinds, %s then %s, at the second', (a, b) => {
 		const { diagnostics } = specOf(`${a},${b}`);
 		expect(diagnostics).toEqual([expect.objectContaining({ code: 'syntax', message: expected('exactly one component kind in to[...]'), column: 16 + a.length + 1 })]);
@@ -101,13 +145,32 @@ describe('labels in to[...] (R-4.4.2, R-4.4.5)', () => {
 	});
 });
 
-describe('invert and fixbatteries (R-4.4.3)', () => {
+describe('invert and voltage dir (R-4.4.3)', () => {
 	it.each([
 		['R', '', 'in', 'out'], ['R,invert', '', 'out', 'in'], ['R,invert,invert', '', 'out', 'in'], ['invert,R', '', 'out', 'in'],
-		['R', '[fixbatteries]', 'in', 'out'], ['R,invert', '[fixbatteries]', 'out', 'in'],
-		['battery1', '', 'positive', 'negative'], ['battery1,invert', '', 'negative', 'positive'], ['battery1,invert,invert', '', 'negative', 'positive'],
-		['battery1', '[fixbatteries]', 'negative', 'positive'], ['battery1,invert', '[fixbatteries]', 'positive', 'negative'],
-		['battery1,invert,invert', '[fixbatteries]', 'positive', 'negative'], ['battery1', '[fixbatteries,thick]', 'negative', 'positive']
+		['R', '[voltage dir=RP]', 'in', 'out'], ['R,invert', '[voltage dir=RP]', 'out', 'in'], ['R', '[voltage dir=EF]', 'in', 'out'],
+		// The three batteries alike, as tectonic draws their long plate under each choice (R-4.4.3).
+		...['battery1', 'battery', 'battery2'].flatMap((kind) => [
+			[kind, '', 'positive', 'negative'], [`${kind},invert`, '', 'negative', 'positive'], [`invert,${kind}`, '', 'negative', 'positive'],
+			[`${kind},invert,invert`, '', 'negative', 'positive'],
+			[kind, '[voltage dir=RP]', 'negative', 'positive'], [`${kind},invert`, '[voltage dir=RP]', 'positive', 'negative'],
+			[`${kind},invert,invert`, '[voltage dir=RP]', 'positive', 'negative'], [kind, '[voltage dir=RP,thick]', 'negative', 'positive'],
+			[kind, '[voltage dir=EF]', 'negative', 'positive'], [`${kind},invert`, '[voltage dir=EF]', 'positive', 'negative'],
+			[kind, '[voltage dir=old]', 'positive', 'negative'], [`${kind},invert`, '[voltage dir=old]', 'negative', 'positive'],
+			[kind, '[voltage dir=noold]', 'positive', 'negative'], [`${kind},invert`, '[voltage dir=noold]', 'negative', 'positive'],
+			[kind, '[voltage dir=RP,voltage dir=old]', 'positive', 'negative'], [kind, '[voltage dir=old,voltage dir=EF]', 'negative', 'positive']
+		]),
+		// voltage dir turns batteries round, and nothing else: not a diode, not a switch.
+		...['D', 'diode', 'empty diode', 'full diode', 'zD', 'leD'].flatMap((kind) => [
+			[kind, '', 'anode', 'cathode'], [`${kind},invert`, '', 'cathode', 'anode'], [`invert,${kind}`, '', 'cathode', 'anode'],
+			[`${kind},invert,invert`, '', 'cathode', 'anode'], [kind, '[voltage dir=RP]', 'anode', 'cathode'], [`${kind},invert`, '[voltage dir=RP]', 'cathode', 'anode'],
+			[kind, '[voltage dir=EF]', 'anode', 'cathode']
+		]),
+		...['nos', 'ospst', 'normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'].flatMap((kind) => [
+			[kind, '', 'in', 'out'], [`${kind},invert`, '', 'out', 'in'], [`invert,${kind}`, '', 'out', 'in'],
+			[`${kind},invert,invert`, '', 'out', 'in'], [kind, '[voltage dir=RP]', 'in', 'out'], [`${kind},invert`, '[voltage dir=RP]', 'out', 'in'],
+			[kind, '[voltage dir=EF]', 'in', 'out']
+		])
 	])('%s in %s starts at %s and ends at %s', (keys, env, start, end) => {
 		const { spec } = specOf(keys, env);
 		expect(spec!.inverted ? [spec!.last, spec!.first] : [spec!.first, spec!.last]).toEqual([start, end]);
@@ -117,9 +180,105 @@ describe('invert and fixbatteries (R-4.4.3)', () => {
 		expect(messages(`R,${keys}`)).toEqual([unsupported('Option invert')]);
 	});
 
-	it('takes fixbatteries only bare, and only on the environment', () => {
-		expect(convertCircuitikz(wrap('battery1', '[fixbatteries=true]')).diagnostics.map((d) => d.message)).toEqual([unsupported('Option fixbatteries')]);
+	it('refuses fixbatteries as a to[...] key too', () => {
 		expect(messages('battery1,fixbatteries')).toEqual([unsupported('Option fixbatteries')]);
+	});
+});
+
+describe('voltage dir on the environment (R-4.1.2, R-4.4.3)', () => {
+	/** The terminal of a battery drawn from (0,0) to (2,0) that the resistor after it meets. */
+	const joined = (env: string, keys = 'battery1') => {
+		const result = convertCircuitikz(`\\begin{circuitikz}${env}\n\\draw (0,0) to[${keys}] (2,0) to[R] (4,0);\n\\end{circuitikz}`);
+		expect(result.diagnostics.filter((d) => d.severity === 'error'), env).toEqual([]);
+		return result.source!.split('\n').find((line) => line.endsWith('-> R1.in #blue [ortho]'))!.split(' ')[0];
+	};
+
+	// CircuiTikZ pgfcirc.defines.tex: voltage dir is a choice key; RP and EF set \ifpgf@circ@fixbatteries,
+	// old and noold clear it, and the tikz key of the same name forwards to it, so it works on the environment.
+	it.each([
+		['', 'B1.negative'],
+		['[voltage dir=RP]', 'B1.positive'], ['[voltage dir=EF]', 'B1.positive'],
+		['[voltage dir=old]', 'B1.negative'], ['[voltage dir=noold]', 'B1.negative'],
+		['[voltage dir = RP]', 'B1.positive'], ['[voltage  dir=EF]', 'B1.positive'], ['[voltage dir=RP,]', 'B1.positive'],
+		['[thick,voltage dir=RP]', 'B1.positive']
+	])('%s puts %s at the end of the battery', (env, terminal) => {
+		expect(joined(env)).toBe(terminal);
+	});
+
+	// tectonic, battery and battery2 under each choice: the long plate is where battery1 puts it.
+	it.each(['battery', 'battery2'].flatMap((kind) => [
+		['', 'B1.negative'], ['[voltage dir=RP]', 'B1.positive'], ['[voltage dir=EF]', 'B1.positive'],
+		['[voltage dir=old]', 'B1.negative'], ['[voltage dir=noold]', 'B1.negative']
+	].flatMap(([env, terminal]) => [[kind, env, terminal], [`${kind},invert`, env, terminal === 'B1.positive' ? 'B1.negative' : 'B1.positive']] as [string, string, string][])))(
+		'to[%s] under %j meets the resistor at %s, as battery1 does', (keys, env, terminal) => {
+			expect(joined(env, keys)).toBe(terminal);
+			expect(joined(env, keys.replace(/^battery2?/, 'battery1'))).toBe(terminal);
+		});
+
+	// pgfkeys runs the keys in order, so the last voltage dir is the one in force.
+	it.each([
+		['[voltage dir=RP,voltage dir=old]', 'B1.negative'], ['[voltage dir=EF,voltage dir=noold]', 'B1.negative'],
+		['[voltage dir=old,voltage dir=RP]', 'B1.positive'], ['[voltage dir=noold,voltage dir=EF]', 'B1.positive'],
+		['[voltage dir=RP,voltage dir=EF]', 'B1.positive'], ['[voltage dir=old,voltage dir=noold]', 'B1.negative'],
+		['[voltage dir=RP,thick,voltage dir=old,thin]', 'B1.negative']
+	])('%s: the last one wins, %s', (env, terminal) => {
+		expect(joined(env)).toBe(terminal);
+	});
+
+	it.each([
+		['', 'B1.positive'], ['[voltage dir=RP]', 'B1.negative'], ['[voltage dir=EF]', 'B1.negative'],
+		['[voltage dir=old]', 'B1.positive'], ['[voltage dir=noold]', 'B1.positive']
+	])('invert turns the battery back again: %s puts %s at its end', (env, terminal) => {
+		expect(joined(env, 'battery1,invert')).toBe(terminal);
+	});
+
+	/** The diagnostics of one document, as code, message and columns on its line. */
+	const refused = (source: string) => convertCircuitikz(source).diagnostics.map((d) => [d.code, d.message, d.line, d.column, d.endColumn]);
+
+	it('refuses fixbatteries, which is not a CircuiTikZ key: pgfkeys stops on it', () => {
+		expect(refused('\\begin{circuitikz}[fixbatteries]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}'))
+			.toEqual([['unsupported', unsupported('Option fixbatteries'), 1, 20, 32]]);
+	});
+
+	// CircuiTikZ stops on each of these (tectonic): pgfkeys knows no such choice, or no key without a value.
+	// A blank line inside the value is a paragraph break, refused by the parser (tests/frontend.test.ts).
+	it.each(['voltage dir', 'voltage dir=', 'voltage dir=rp', 'voltage dir=Rp', 'voltage dir=ef', 'voltage dir=OLD', 'voltage dir=XY',
+		'voltage dir=R P', 'voltage dir=RP EF', 'voltage dir=$RP$'])('refuses [%s] at the key, as CircuiTikZ refuses it', (key) => {
+		expect(refused(`\\begin{circuitikz}[${key}]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}`))
+			.toEqual([['unsupported', unsupported('Option voltage dir'), 1, 20, 31]]);
+	});
+
+	// CircuiTikZ reads each of these as RP: pgfkeys strips the braces, and splits only at the first =. They stay outside
+	// the subset, which takes the choice as one bare word.
+	it.each(['voltage dir={RP}', 'voltage dir={{RP}}', 'voltage dir=RP=EF'])('refuses [%s] at the key, outside the supported subset', (key) => {
+		expect(refused(`\\begin{circuitikz}[${key}]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}`))
+			.toEqual([['unsupported', unsupported('Option voltage dir'), 1, 20, 31]]);
+	});
+
+	// A comment joins the next line with no space, and the line end and leading blanks go with it (R-4.1.3), as in TeX:
+	// compiled with tectonic, voltage dir=R%⏎P sets the flag as RP does.
+	it.each([['R% a comment\nP', 'B1.positive'], ['E%\n   F', 'B1.positive'], ['no%\nold', 'B1.negative']])('reads [voltage dir=%j] across the comment: %s', (value, terminal) => {
+		expect(joined(`[voltage dir=${value}]`)).toBe(terminal);
+	});
+
+	it('reads voltage dir by its name: another key with the value RP is no voltage dir', () => {
+		expect(refused('\\begin{circuitikz}[scale=RP]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}'))
+			.toEqual([['unsupported', unsupported('Option scale'), 1, 20, 25]]);
+		const warned = convertCircuitikz('\\begin{circuitikz}[color=EF]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}');
+		expect(warned.diagnostics.map((d) => d.message)).toEqual([presentation('color')]);
+		expect(warned.source).toContain('B1.negative -> R1.in');
+	});
+
+	it('takes voltage dir only on the environment, where it holds for the whole circuit', () => {
+		expect(refused('\\begin{circuitikz}\n\\draw[voltage dir=RP] (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}'))
+			.toEqual([['unsupported', unsupported('Option voltage dir'), 2, 7, 18]]);
+		expect(refused('\\begin{circuitikz}\n\\draw (0,0) to[battery1,voltage dir=RP] (2,0) to[R] (4,0);\n\\end{circuitikz}'))
+			.toEqual([['unsupported', unsupported('Option voltage dir'), 2, 25, 36]]);
+	});
+
+	it('reports a refused voltage dir once, wherever it is in the list', () => {
+		expect(refused('\\begin{circuitikz}[voltage dir=RP,voltage dir=rp]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}'))
+			.toEqual([['unsupported', unsupported('Option voltage dir'), 1, 35, 46]]);
 	});
 });
 
@@ -197,8 +356,47 @@ describe('label text (R-4.5.1 to R-4.5.3)', () => {
 		expect(messages(`R=\\${name}`)).toEqual([unsupported(`Label command \\${name}`)]);
 	});
 
-	it.each(['frac', 'mathrm', 'text', 'Alpha', 'ohm', 'SI', 'textbf', 'si'])('refuses \\%s, which core\'s math subset lacks', (name) => {
+	it.each(['frac', 'text', 'Alpha', 'ohm', 'SI', 'textbf', 'si'])('refuses \\%s, which core\'s math subset lacks', (name) => {
 		expect(messages(`R=$\\${name}$`)).toEqual([unsupported(`Label command \\${name}`)]);
+	});
+
+	// What eXeLearning's normalizer stores (exelearning/exelearning#2908): core 1.4.0
+	// prints \mathrm literally, so the converter drops it and keeps its group.
+	it.each([
+		['{$1\\,\\mathrm{k}\\Omega$}', '1 {k}\\Omega', '1 kΩ'], ['{$5\\,\\mathrm{V}$}', '5 {V}', '5 V'],
+		['{$10\\,\\mu\\mathrm{F}$}', '10 \\mu{F}', '10 μF'], ['$\\mu\\mathrm F$', '\\mu{}F', 'μF'], ['$\\mathrm {k}$', '{k}', 'k'],
+		['10 \\ensuremath{\\Omega}', '10 \\Omega', '10 Ω'], ['10\\ensuremath {\\Omega} x', '10\\Omega x', '10Ω x'],
+		['\\ensuremath{\\mu}F', '\\mu{}F', 'μF'], ['a\\ensuremath{x_{1} y}b', 'ax_{1}yb', 'ax1yb'], ['$10\\,\\ensuremath{\\Omega}$', '10 {\\Omega}', '10 Ω']
+	])('reads %s as %s, drawn %s', (text, label, drawn) => {
+		expect(specOf(`R=${text}`)).toEqual({ spec: expect.objectContaining({ label }), diagnostics: [] });
+		expect(parseMathLabel(label).map((x) => x.value).join('')).toBe(drawn);
+	});
+
+	it.each([
+		['R=\\mathrm{k}', ['Label command \\mathrm', 'Label character {', 'Label character }']],
+		['R=\\ensuremath{\\gamma}', ['Label command \\gamma']], ['R=\\ensuremath{\\mathrm{k}\\Omega}', []]
+	])('in text, %s raises %j', (keys, refused) => {
+		expect(messages(keys)).toEqual(refused.map(unsupported));
+	});
+
+	it.each([
+		// Each reported at the command's own span (review of #32).
+		['$V\\ensuremath$', '\\ensuremath', 'a braced argument after \\ensuremath', []],
+		['$\\ensuremath$', '\\ensuremath', 'a braced argument after \\ensuremath', []],
+		['$V\\ensuremath\\Omega$', '\\ensuremath', 'a braced argument after \\ensuremath', []],
+		['\\ensuremath\\Omega', '\\ensuremath', 'a braced argument after \\ensuremath', [unsupported('Label command \\Omega')]],
+		['$I\\mathrm$', '\\mathrm', 'an argument after \\mathrm', []],
+		['$\\mathrm$', '\\mathrm', 'an argument after \\mathrm', []],
+		['${\\mathrm}F$', '\\mathrm', 'an argument after \\mathrm', []],
+		['\\ensuremath{\\mathrm}', '\\mathrm', 'an argument after \\mathrm', []]
+	])('refuses %s, a command missing its argument, at the command', (label, command, what, others) => {
+		const source = wrap(`R,l=${label}`), result = convertCircuitikz(source);
+		const column = source.split('\n')[1]!.indexOf(command) + 1;
+		expect(result.ok).toBe(false);
+		expect(result.diagnostics).toEqual([
+			{ code: 'syntax', severity: 'error', message: expected(what), line: 2, column, endColumn: column + command.length },
+			...others.map((message) => expect.objectContaining({ message }))
+		]);
 	});
 
 	it.each([['\\,'], ['\\;'], ['\\ ']])('refuses the math space %s outside math', (command) => {

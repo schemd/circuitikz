@@ -1,0 +1,19 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex lines 2128-2234: shapes \"Battery\", \"Battery 1\" and \"Battery 2\" all draw their long, positive plate at the start of the path (res@left) unless \\ifpgf@circ@fixbatteries is set, which tex/pgfcirc.defines.tex lines 934-945 sets for voltage dir=RP and EF; REQUIREMENTS.md R-4.4.1, R-4.4.3",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "series-battery with the two-cell battery: with no voltage dir, its long plate is at the start of the segment, (0,0), so R1 starts at its negative terminal. Compiled with tectonic (CircuiTikZ 1.4.6), CircuiTikZ draws the long plate at the bottom.",
+  "connectivity": [
+    [
+      "B1.negative",
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "R2.in"
+    ],
+    [
+      "B1.positive",
+      "R2.out"
+    ]
+  ]
+}

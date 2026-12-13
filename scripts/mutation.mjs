@@ -33,6 +33,104 @@ const EXEMPT = new Set(['src/ast.ts', 'src/circuit.ts', 'src/index.ts', 'src/typ
 
 const mutants = [
 	{
+		name: 'a blank line is a paragraph break',
+		file: 'src/lexer.ts',
+		from: "if (lineStart) tokens.push(",
+		to: "if (false) tokens.push(",
+		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
+	},
+	{
+		name: 'a comment line is no paragraph break',
+		file: 'src/lexer.ts',
+		from: "comment = true;\n\t\t\tlineStart = false;",
+		to: "comment = true;",
+		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
+	},
+	{
+		name: 'the first line can be blank',
+		file: 'src/lexer.ts',
+		from: "let lineStart = true;",
+		to: "let lineStart = false;",
+		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
+	},
+	{
+		name: 'a paragraph break starts at its line',
+		file: 'src/lexer.ts',
+		from: "lineOffset = cursor;",
+		to: "",
+		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
+	},
+	{
+		name: 'a paragraph break ends an option list',
+		file: 'src/parser.ts',
+		from: "token.value === '[' || token.value === '\\\\par' ||",
+		to: "token.value === '[' ||",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break ends a coordinate',
+		file: 'src/parser.ts',
+		from: "!this.at('(') && !this.at('\\\\par') && !this.statementStart()) parts.push(this.take());\n\t\tconst last",
+		to: "!this.at('(') && !this.statementStart()) parts.push(this.take());\n\t\tconst last",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break ends a name',
+		file: 'src/parser.ts',
+		from: "!this.at(';') && !this.at('\\\\par') && !this.statementStart()) parts.push(this.take());\n\t\tif (parts.length",
+		to: "!this.at(';') && !this.statementStart()) parts.push(this.take());\n\t\tif (parts.length",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break before the environment is skipped',
+		file: 'src/parser.ts',
+		from: "this.paragraphs();\n\t\tif (!this.delimiter",
+		to: "if (!this.delimiter",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break between statements is skipped',
+		file: 'src/parser.ts',
+		from: "if (this.accept('\\\\par')) continue;\n\t\t\tif (count",
+		to: "if (count",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break after the environment is skipped',
+		file: 'src/parser.ts',
+		from: "this.paragraphs();\n\t\tif (this.token.kind !== 'eof')",
+		to: "if (this.token.kind !== 'eof')",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break before ; is skipped',
+		file: 'src/parser.ts',
+		from: "this.paragraphs();\n\t\tif (this.accept(';'))",
+		to: "if (this.accept(';'))",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break after \\draw is skipped',
+		file: 'src/parser.ts',
+		from: "start); return undefined; }\n\t\tthis.paragraphs();",
+		to: "start); return undefined; }",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break after \\draw options is skipped',
+		file: 'src/parser.ts',
+		from: "this.checkOptions(keys, false);\n\t\tthis.paragraphs();",
+		to: "this.checkOptions(keys, false);",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break inside a path is skipped',
+		file: 'src/parser.ts',
+		from: "if (this.accept('\\\\par')) continue;\n\t\t\tconst operation",
+		to: "const operation",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
 		name: 'a line end taken by a comment is not a space',
 		file: 'src/lexer.ts',
 		from: 'if (!comment) space = true;',
@@ -217,15 +315,15 @@ const mutants = [
 	{
 		name: 'a coordinate stops before the next statement command',
 		file: 'src/parser.ts',
-		from: "!this.at(';') && !this.at('(') && !this.statementStart())",
-		to: "!this.at(';') && !this.at('('))",
+		from: "!this.at('(') && !this.at('\\\\par') && !this.statementStart())",
+		to: "!this.at('(') && !this.at('\\\\par'))",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
 		name: 'a name stops before the next statement command',
 		file: 'src/parser.ts',
-		from: "!this.at('(') && !this.at(';') && !this.statementStart())",
-		to: "!this.at('(') && !this.at(';'))",
+		from: "!this.at(';') && !this.at('\\\\par') && !this.statementStart())",
+		to: "!this.at(';') && !this.at('\\\\par'))",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
@@ -579,14 +677,84 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `fixbatteries turns only batteries`,
+		name: `RP and EF turn batteries, old and noold do not`,
+		file: 'src/convert.ts',
+		from: `.at(-1) ?? 2) < 2;`,
+		to: `.at(-1) ?? 2) < 3;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `EF turns batteries as RP does`,
+		file: 'src/convert.ts',
+		from: `.at(-1) ?? 2) < 2;`,
+		to: `.at(-1) ?? 2) < 1;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `with no voltage dir, batteries are not turned`,
+		file: 'src/convert.ts',
+		from: `.at(-1) ?? 2) < 2;`,
+		to: `.at(-1) ?? 0) < 2;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `the last voltage dir wins`,
+		file: 'src/convert.ts',
+		from: `.filter((choice) => choice >= 0).at(-1)`,
+		to: `.filter((choice) => choice >= 0).at(0)`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a key that is not a voltage dir does not count as one`,
+		file: 'src/convert.ts',
+		from: `.filter((choice) => choice >= 0).at(-1)`,
+		to: `.at(-1)`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `voltage dir is read by its name`,
+		file: 'src/convert.ts',
+		from: `key.name === 'voltage dir' && key.value !== undefined`,
+		to: `key.value !== undefined`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `the whole value of voltage dir is the choice`,
+		file: 'src/convert.ts',
+		from: `DIRECTIONS.indexOf(textOf(key.value))`,
+		to: `DIRECTIONS.indexOf(key.value[0]!.value)`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a comment joins the halves of a voltage dir value`,
+		file: 'src/convert.ts',
+		from: `DIRECTIONS.indexOf(textOf(key.value))`,
+		to: `DIRECTIONS.indexOf(key.value.map((token) => token.value).join(' '))`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `voltage dir is refused off the environment`,
+		file: 'src/convert.ts',
+		from: `if (environment && direction(key) >= 0) continue;`,
+		to: `if (direction(key) >= 0) continue;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `an unknown voltage dir choice is refused`,
+		file: 'src/convert.ts',
+		from: `if (environment && direction(key) >= 0) continue;`,
+		to: `if (environment && key.name === 'voltage dir') continue;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `voltage dir turns only batteries`,
 		file: 'src/components.ts',
 		from: `invert !== (definition.kind === 'source' && fixBatteries)`,
 		to: `invert !== fixBatteries`,
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `fixbatteries turns batteries`,
+		name: `voltage dir turns batteries`,
 		file: 'src/components.ts',
 		from: `invert !== (definition.kind === 'source' && fixBatteries)`,
 		to: `invert`,
@@ -625,6 +793,181 @@ const mutants = [
 		file: 'src/components.ts',
 		from: `color: 'purple'`,
 		to: `color: 'amber'`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a diode is rose`,
+		file: 'src/components.ts',
+		from: `color: 'rose'`,
+		to: `color: 'amber'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a diode starts at its anode`,
+		file: 'src/components.ts',
+		from: `first: 'anode', last: 'cathode'`,
+		to: `first: 'cathode', last: 'anode'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `core draws a diode from its anode`,
+		file: 'src/components.ts',
+		from: `canonical: 'anode' }`,
+		to: `canonical: 'cathode' }`,
+		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `D is a plain diode`,
+		file: 'src/components.ts',
+		from: `['D', 'diode', 'empty diode', 'full diode']`,
+		to: `['diode', 'empty diode', 'full diode']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `diode is a plain diode`,
+		file: 'src/components.ts',
+		from: `['D', 'diode', 'empty diode', 'full diode']`,
+		to: `['D', 'empty diode', 'full diode']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `empty diode is a plain diode`,
+		file: 'src/components.ts',
+		from: `['D', 'diode', 'empty diode', 'full diode']`,
+		to: `['D', 'diode', 'full diode']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `full diode is a plain diode`,
+		file: 'src/components.ts',
+		from: `['D', 'diode', 'empty diode', 'full diode']`,
+		to: `['D', 'diode', 'empty diode']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `zD is a Zener diode`,
+		file: 'src/components.ts',
+		from: `variant: 'zener'`,
+		to: `variant: ''`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `leD is an LED`,
+		file: 'src/components.ts',
+		from: `variant: 'led'`,
+		to: `variant: 'zener'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a switch is emerald`,
+		file: 'src/components.ts',
+		from: `color: 'emerald'`,
+		to: `color: 'amber'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a switch is numbered with S`,
+		file: 'src/components.ts',
+		from: `prefix: 'S'`,
+		to: `prefix: 'R'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a switch starts at in`,
+		file: 'src/components.ts',
+		from: `first: 'in', last: 'out', canonical: 'in', variant: 'spst'`,
+		to: `first: 'out', last: 'in', canonical: 'in', variant: 'spst'`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `core draws a switch from in`,
+		file: 'src/components.ts',
+		from: `canonical: 'in', variant: 'spst'`,
+		to: `canonical: 'out', variant: 'spst'`,
+		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a switch is a schemd spst`,
+		file: 'src/components.ts',
+		from: `variant: 'spst'`,
+		to: `variant: ''`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `battery1 is a battery`,
+		file: 'src/components.ts',
+		from: `['battery1', 'battery', 'battery2']`,
+		to: `['battery', 'battery2']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `battery is a battery`,
+		file: 'src/components.ts',
+		from: `['battery1', 'battery', 'battery2']`,
+		to: `['battery1', 'battery2']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `battery2 is a battery`,
+		file: 'src/components.ts',
+		from: `['battery1', 'battery', 'battery2']`,
+		to: `['battery1', 'battery']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `nos is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `normal open switch is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `ospst is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `opening switch is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'normal open switch', 'ospst', 'cspst', 'closing switch', 'switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `cspst is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'normal open switch', 'ospst', 'opening switch', 'closing switch', 'switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `closing switch is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `switch is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'spst']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `spst is a switch drawn open`,
+		file: 'src/components.ts',
+		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
+		to: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch']`,
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -688,6 +1031,97 @@ const mutants = [
 		file: 'src/labels.ts',
 		from: `if (!refused) syntax(`,
 		to: `syntax(`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\mathrm is dropped in math`,
+		file: 'src/labels.ts',
+		from: `if (math && token.value === '\\\\mathrm') {`,
+		to: `if (false) {`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\mathrm needs an argument`,
+		file: 'src/labels.ts',
+		from: `if (next === undefined || next === '}')`,
+		to: `if (false)`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\mathrm at the end of a label has no argument`,
+		file: 'src/labels.ts',
+		from: `next === undefined || next`,
+		to: `next`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\mathrm before a closing brace has no argument`,
+		file: 'src/labels.ts',
+		from: `|| next === '}') {`,
+		to: `) {`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a missing \\mathrm argument is not also an empty label`,
+		file: 'src/labels.ts',
+		from: `'an argument after \\\\mathrm', token); refused = true;`,
+		to: `'an argument after \\\\mathrm', token);`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\ensuremath needs a braced argument`,
+		file: 'src/labels.ts',
+		from: `if (next !== '{') {`,
+		to: `if (false) {`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a missing \\ensuremath argument is not also an empty label`,
+		file: 'src/labels.ts',
+		from: `'a braced argument after \\\\ensuremath', token); refused = true;`,
+		to: `'a braced argument after \\\\ensuremath', token);`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\ensuremath is a no-op in math`,
+		file: 'src/labels.ts',
+		from: `else if (!math) {`,
+		to: `else {`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\ensuremath opens math`,
+		file: 'src/labels.ts',
+		from: `{ math = true; ensured = 1;`,
+		to: `{ ensured = 1;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\ensuremath ends at its closing brace`,
+		file: 'src/labels.ts',
+		from: `))) { math = false; continue; }`,
+		to: `))) { continue; }`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `braces nest inside \\ensuremath`,
+		file: 'src/labels.ts',
+		from: `+(token.value === '{') - +(token.value === '}')`,
+		to: `-(token.value === '}')`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `the brace that opens \\ensuremath is not drawn`,
+		file: 'src/labels.ts',
+		from: `if (token === opening) continue;`,
+		to: ``,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a blank ends a control word`,
+		file: 'src/labels.ts',
+		from: `if (space && !math) { word = false; output.push(' '); }`,
+		to: `if (space && !math) { output.push(' '); }`,
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -868,8 +1302,8 @@ const mutants = [
 	{
 		name: `TeX ignores blanks in math`,
 		file: 'src/labels.ts',
-		from: `if (space && !math) output.push(' ');`,
-		to: `if (space) output.push(' ');`,
+		from: `if (space && !math) {`,
+		to: `if (space) {`,
 		tests: ['tests/components.test.ts']
 	},
 	{

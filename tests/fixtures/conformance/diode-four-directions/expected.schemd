@@ -1,0 +1,9 @@
+diode:D1 at (80, 180) #rose [orientation=up]
+diode:D2 at (180, 80) #rose
+diode:D3 at (280, 180) #rose [orientation=down]
+diode:D4 at (180, 280) #rose [orientation=left]
+
+D1.anode -> D4.cathode #rose [ortho]
+D1.cathode -> D2.anode #rose [ortho]
+D2.cathode -> D3.anode #rose [ortho]
+D3.cathode -> D4.anode #rose [ortho]

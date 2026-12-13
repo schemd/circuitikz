@@ -8,7 +8,7 @@ request is measured against it. This file covers how to work within it.
 You need Node 24 or newer and Bun.
 
 ```sh
-bun install
+bun install             # or bun ci, to install exactly what bun.lock holds
 bun run release:check   # what CI runs; it should pass on a fresh clone
 ```
 
@@ -78,7 +78,7 @@ fixture regenerated without being read pins whatever the code happens to do.
 **Polarity is the easy thing to get wrong.** Before adding a component row, find the shape in the
 CircuiTikZ source (`tex/pgfcircbipoles.tex` and friends) and cite the file and shape in the pull
 request. `battery1`, for instance, draws its long plate at the start of its segment unless
-`fixbatteries` is set. A guess from a rendered picture is not a citation.
+`voltage dir=RP` or `EF` is set. A guess from a rendered picture is not a citation.
 
 ## Diagnostics
 
@@ -107,7 +107,8 @@ span (R-7.1).
 ## What will not be merged
 
 - A runtime dependency, or anything needing Node, a DOM, a clock or a locale in `src`.
-- A best-effort conversion: anything dropped or approximated without a diagnostic.
+- A best-effort conversion: anything dropped or approximated without a diagnostic. The glyph details
+  R-4.4.1 leaves out, such as a switch's arrow, change no connection and are listed there.
 - A TeX engine, macro expansion, or general TikZ parsing (REQUIREMENTS.md §1.1).
 - A test that reaches coverage without asserting behaviour, or a coverage-ignore comment.
 - A fixture nobody read.
@@ -119,3 +120,15 @@ temporary consumer, imports every public entry under Node and Bun, and compiles 
 consumer. CI runs this on Linux, macOS, and Windows under Node 24 and 26. The required `Verify`
 job waits for every consumer case. Release tags must point to a commit already on `main`.
 Publishing consumes the verified tarball; prereleases use npm's `next` tag.
+
+`bun.lock` holds the newest `@schemd/core` of the peer range, so every gate runs on that one. The
+*Oldest core of the peer range* job installs the oldest the range allows over the lock, checks that it
+is the one installed, and runs the type-check, the tests, the fuzz contract and the smoke test on it.
+`Verify` waits for it too. To do the same locally:
+
+```sh
+bun add --no-save "@schemd/core@$(node scripts/oldest-core.mjs)"
+node scripts/oldest-core.mjs --installed && bun run check && bun run test &&
+  bun run test:fuzz:contract && bun run test:smoke
+bun ci        # puts the core of the lock back
+```

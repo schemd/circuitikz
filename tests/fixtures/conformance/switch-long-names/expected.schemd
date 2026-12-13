@@ -1,0 +1,9 @@
+switch:S1 at (80, 180) #emerald [type=spst orientation=up]
+switch:S2 at (180, 80) #emerald [type=spst orientation=left]
+resistor:R1 at (280, 180) #amber [orientation=down]
+switch:S3 at (180, 280) #emerald [type=spst]
+
+S1.in -> S3.in #emerald [ortho]
+S1.out -> S2.out #emerald [ortho]
+S2.in -> R1.in #emerald [ortho]
+R1.out -> S3.out #amber [ortho]

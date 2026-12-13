@@ -1,0 +1,23 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex: shapes nos and ospst, which nos and ospst draw, whose lever pivots at the left of the shape, at the start of the path, and rises towards its right end without reaching it (\\pgfpathmoveto at \\pgf@circ@res@left); tex/pgfcircpath.tex: the shape is rotated to point from the start of the path to its end, and inverted turns it round (xscale -1); REQUIREMENTS.md R-4.4.1",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "invert on both switch names (R-4.4.2): it puts the out terminal at the start of the segment and the in terminal at its end, so each switch is turned round against the way it is drawn: drawn up, it points down; drawn right, it points left. The resistor and the capacitor are not inverted, and close the ring.",
+  "connectivity": [
+    [
+      "S1.out",
+      "C1.out"
+    ],
+    [
+      "S1.in",
+      "S2.out"
+    ],
+    [
+      "S2.in",
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "C1.in"
+    ]
+  ]
+}

@@ -31,6 +31,9 @@ class Parser {
 	/** The next statement's command. A reader stops before it, so a missing delimiter never swallows
 	 * the statement after it (R-4.2.3). */
 	private statementStart(): boolean { return this.at('\\draw') || this.at('\\coordinate'); }
+	/** TikZ skips a paragraph break between statements and between the parts of a path; anywhere
+	 * else it ends the argument being read, as it does in TeX (R-4.1.3). */
+	private paragraphs(): void { while (this.accept('\\par')); }
 
 	/** Skip exactly one broken statement, respecting braces and environment end.
 	 * A statement command at depth 0 starts the next statement, so it is never skipped (R-4.2.3). */
@@ -72,7 +75,7 @@ class Parser {
 				if (depth === 0) { syntax(this.diagnostics, 'a matching { before }', token); return undefined; }
 				depth -= 1;
 			} else if (token.value === '$') math = !math;
-			else if (token.value === '[' || depth === 0 && (token.value === ';' || this.statementStart())) break;
+			else if (token.value === '[' || token.value === '\\par' || depth === 0 && (token.value === ';' || this.statementStart())) break;
 			parts.push(this.take());
 		}
 		syntax(this.diagnostics, 'a closing ] with balanced braces and math delimiters', this.token); return undefined;
@@ -85,7 +88,7 @@ class Parser {
 		if (this.at('+') || this.at('++')) mode = this.take().value as '+' | '++';
 		if (!this.expect('(')) return undefined;
 		const parts: Token[] = [];
-		while (!this.boundary() && !this.at(')') && !this.at(';') && !this.at('(') && !this.statementStart()) parts.push(this.take());
+		while (!this.boundary() && !this.at(')') && !this.at(';') && !this.at('(') && !this.at('\\par') && !this.statementStart()) parts.push(this.take());
 		const last = this.token;
 		if (!this.expect(')')) return undefined;
 		return coordinate(parts, mode, through(start, last), this.diagnostics);
@@ -94,7 +97,7 @@ class Parser {
 	private name(): { readonly name: string; readonly span: Span } | undefined {
 		if (!this.expect('(')) return undefined;
 		const parts: Token[] = [];
-		while (!this.boundary() && !this.at(')') && !this.at('(') && !this.at(';') && !this.statementStart()) parts.push(this.take());
+		while (!this.boundary() && !this.at(')') && !this.at('(') && !this.at(';') && !this.at('\\par') && !this.statementStart()) parts.push(this.take());
 		if (parts.length === 0) { syntax(this.diagnostics, 'a literal coordinate name', this.token); return undefined; }
 		const span = through(parts[0]!, parts.at(-1)!);
 		const name = textOf(parts);
@@ -104,6 +107,7 @@ class Parser {
 	}
 
 	private finish(): boolean {
+		this.paragraphs();
 		if (this.accept(';')) return true;
 		const last = this.tokens[this.cursor - 1]!;
 		syntax(this.diagnostics, '; at the end of the statement', { ...last, start: last.end, column: last.endColumn });
@@ -120,13 +124,16 @@ class Parser {
 			return { kind: 'coordinate', name: name.name, at, span: name.span };
 		}
 		if (start.value !== '\\draw') { unsupported(this.diagnostics, start.value, start); return undefined; }
+		this.paragraphs();
 		const keys = this.options();
 		if (keys === undefined) return undefined;
 		this.checkOptions(keys, false);
+		this.paragraphs();
 		const first = this.point();
 		if (first === undefined) return undefined;
 		const elements: PathElement[] = [{ kind: 'move', at: first, span: first.span }];
 		while (!this.boundary() && !this.at(';')) {
+			if (this.accept('\\par')) continue;
 			const operation = this.token;
 			if (elements.length === LIMITS.pathElements) { limit(this.diagnostics, 'path elements per statement', LIMITS.pathElements, 'split the path into several \\draw statements', operation); return undefined; }
 			if (this.accept('coordinate')) {
@@ -167,6 +174,7 @@ class Parser {
 	}
 
 	parse(): SyntaxTree | undefined {
+		this.paragraphs();
 		if (!this.delimiter('\\begin')) { environment(this.diagnostics, this.token); return undefined; }
 		const span = this.token;
 		this.cursor += 4;
@@ -176,6 +184,7 @@ class Parser {
 		const statements: Statement[] = [];
 		let count = 0;
 		while (!this.boundary()) {
+			if (this.accept('\\par')) continue;
 			if (count === LIMITS.statements) { limit(this.diagnostics, 'statements', LIMITS.statements, 'split the circuit across several documents', this.token); return undefined; }
 			count += 1;
 			const statement = this.statement();
@@ -185,6 +194,7 @@ class Parser {
 		// Every statement read so far is complete, so later phases still report on it (R-3.4).
 		if (!this.delimiter('\\end')) { syntax(this.diagnostics, '\\end{circuitikz}', this.token); return { span, keys, statements }; }
 		this.cursor += 4;
+		this.paragraphs();
 		if (this.token.kind !== 'eof') environment(this.diagnostics, this.token);
 		return { span, keys, statements };
 	}

@@ -1,0 +1,23 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex lines 6197-6201: opening switch draws ospst and normal open switch is a style for nos; lines 5474-5545: shapes cspst, ospst and nos, whose lever pivots at the start of the path; tex/pgfcircpath.tex: inverted turns the shape round (xscale -1); REQUIREMENTS.md R-4.4.1, R-4.4.2",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "The long names: normal open switch drawn up, from in to out; opening switch inverted, so out is at its start and it points left; and cspst inverted at the bottom, so in is at (0,0), where normal open switch starts. The resistor closes the ring and is not inverted.",
+  "connectivity": [
+    [
+      "S1.in",
+      "S3.in"
+    ],
+    [
+      "S1.out",
+      "S2.out"
+    ],
+    [
+      "S2.in",
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "S3.out"
+    ]
+  ]
+}

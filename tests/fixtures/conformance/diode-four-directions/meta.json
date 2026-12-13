@@ -1,0 +1,23 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex: shape emptydiode, which D, diode and empty diode draw, and shape fulldiode, which full diode draws, whose triangle has its base at the left of the shape and its point and bar at the right (\\pgf@circ@basicdiodeshape); the diode style is empty unless set (diode/empty, the default); tex/pgfcircpath.tex: the shape is rotated to point from the start of the path to its end; REQUIREMENTS.md R-4.4.1",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "The four names of the plain diode, one in each direction around a ring: up, right, down, left. A diode puts its anode at the start of its segment, and core draws a diode from its anode, so each is oriented the way it is drawn. empty diode and full diode differ only in the fill of the triangle, which is presentation: both are a standard diode. The path ends where it began: D1.anode and D4.cathode meet directly there, and connect in path order, D1.anode first.",
+  "connectivity": [
+    [
+      "D1.anode",
+      "D4.cathode"
+    ],
+    [
+      "D1.cathode",
+      "D2.anode"
+    ],
+    [
+      "D2.cathode",
+      "D3.anode"
+    ],
+    [
+      "D3.cathode",
+      "D4.anode"
+    ]
+  ]
+}

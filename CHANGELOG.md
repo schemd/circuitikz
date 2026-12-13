@@ -15,6 +15,22 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   from the result and two circuits that differed only in what they left open compared equal. A
   junction is still left out. A host that compared `connectivityOf` with its own list has to add the
   open terminals to that list.
+- Labels accept `\mathrm{…}` in math and `\ensuremath{…}` anywhere (R-4.5.2), which eXeLearning's
+  label normalizer writes: `{$1\,\mathrm{k}\Omega$}`, `{$5\,\mathrm{V}$}`, `10 \ensuremath{\Omega}`.
+  Both were `unsupported` errors before. The commands inside still have to be in schemd's subset, and
+  a `\mathrm` with no argument or an `\ensuremath` with no braced one is a `syntax` error.
+- Battery polarity follows CircuiTikZ's own key: `\begin{circuitikz}[voltage dir=RP]` or `[voltage
+  dir=EF]` puts a battery's positive plate (`battery`, `battery1` or `battery2`) at the end of its
+  segment, and `old` or `noold` leaves it at the start; with several, the last one wins (R-4.4.3). `[fixbatteries]` is now an `unsupported`
+  error: CircuiTikZ has no such key and stops on it, so no document that compiles could contain it.
+  A host that passed `[fixbatteries]` writes `[voltage dir=RP]` instead, which draws the same
+  battery in CircuiTikZ and converts to the same schemd. `voltage dir` on a `\draw` or in a `to[...]`,
+  and any other value, are `unsupported`. The package options `RPvoltages` and `EFvoltages` are in
+  the preamble, which the converter does not see.
+- A blank line is a paragraph break, as in TeX (R-4.1.3). Between statements and between the parts of
+  a path it is skipped, as before. Inside an option list, a coordinate or a name it is now a `syntax`
+  error at the blank line, because CircuiTikZ stops there too: `[voltage dir=⏎⏎RP]` used to convert as
+  `RP`. A single line break, and a comment that joins two lines, read as they did.
 
 ### Added
 
@@ -52,7 +68,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   Each `to[...]` resolves to one kind (the R-4.4.1 aliases of resistor, capacitor, inductor and
   `battery1`; `short` is a wire) and at most one label. A second kind or label key, an unknown key,
   a label or `invert` on `short`, or a valued `invert` is an error; repeated `invert` stays
-  inverted, and `fixbatteries` turns batteries only. Labels keep R-4.5.3's characters, with `_`,
+  inverted, and `voltage dir` turns batteries only. Labels keep R-4.5.3's characters, with `_`,
   `^`, braces, the core math commands and `\,` `\;` `\ ` in math only, and read whitespace as TeX
   does: a comment joins the next line with no space (checked against CircuiTikZ with tectonic), and
   blanks inside math are dropped, as TeX drops them. A control word followed by a letter gets `{}`
@@ -81,19 +97,47 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   path operation that made it.
 - The topology oracle: `connectivityOf`, `connectivityDifference` and `canonical` compare a schemd
   netlist with the connectivity a CircuiTikZ circuit describes, with junctions left out.
-- The conformance corpus. It has six cases: the series circuit from
+- The conformance corpus. It has twenty-two cases: the series circuit from
   [schemd/core#7](https://github.com/schemd/core/issues/7), a divider with two junctions, every
   coordinate form on one path, a wire that returns to its part's start, a ring with one part in each
-  direction, and parts whose midpoints fall on a half unit. Each expected document is checked against
-  `@schemd/core`: no diagnostics, routed on the first pass, and wired as the TeX describes.
-  `convertCircuitikz` must return each one byte for byte for its input, with the fence in `meta.json`
-  (R-7.2.2), and the connectivity each case declares by hand must be the one the graph computes from
-  the TeX. Their parts with no label are now declared with none (R-4.5.4).
+  direction, parts whose midpoints fall on a half unit, the four names of the plain diode around a
+  ring, `invert` on each diode row, a Zener regulator, an LED with its resistor, the two open switch
+  names around a ring, `invert` on both, `cspst` and the three names that draw it around a ring, the
+  long switch names with `invert`, a battery that charges a capacitor through a switch, and
+  `battery1` under each `voltage dir` choice, `invert` on one, the two-cell `battery`, `battery2` under
+  `voltage dir=EF`, and the three battery names stacked in series.
+  Each expected document is checked against `@schemd/core`: no diagnostics, routed on the first
+  pass, and wired as the TeX describes. `convertCircuitikz` must return each one byte for byte for
+  its input, with the fence in `meta.json` (R-7.2.2), and the connectivity each case declares by
+  hand must be the one the graph computes from the TeX. Their parts with no label are now declared
+  with none (R-4.5.4).
+- Diodes (R-4.4.1). `D`, `diode`, `empty diode` and `full diode` become a schemd `diode`, `zD` one
+  with `type=zener` and `leD` one with `type=led`. Each starts at its anode, where CircuiTikZ draws
+  the base of its triangle, and ends at its cathode, at the bar; `invert` swaps the two, and
+  `voltage dir` leaves them alone. A diode and the wires that leave it are `#rose` (R-5.3.5).
+  `@schemd/core` has no `rose` token: it draws `#rose` in the host's `--schematic-color-rose`, or in
+  the current colour when the page sets none. Every other diode CircuiTikZ draws, its long names
+  (`Zener diode`, `led`) and its filled, empty or stroked short ones (`D*`, `zDo`, `D-`) stay
+  unsupported.
+- Switches drawn open (R-4.4.1). `nos`, `ospst` and `cspst` become a schemd `switch` with
+  `type=spst`, and so do the names CircuiTikZ draws those shapes for: `normal open switch` draws
+  `nos`, `opening switch` draws `ospst`, and `closing switch`, `switch` and `spst` draw `cspst`. Each starts at its `in`
+  terminal, where CircuiTikZ pivots the lever, and ends at its `out` terminal; `invert` swaps the
+  two, and `voltage dir` leaves them alone. A switch and the wires that leave it are `#emerald`
+  (R-5.3.5). The arrows `ospst` and `cspst` draw, towards opening and towards closure, are not kept:
+  core's switch has none, and R-4.4.1 says so. `ncs` and `normal closed switch`, which CircuiTikZ draws closed, stay
+  unsupported until `@schemd/core` draws a closed switch, and so does every other switch CircuiTikZ
+  draws.
+- The other batteries (R-4.4.1, R-4.4.3). `battery`, drawn with two cells, and `battery2`, drawn
+  with a thick negative plate, become a schemd `source` with `type=battery`, as `battery1` does.
+  CircuiTikZ draws all three with the long, positive plate on the same side, at the start of the
+  segment unless `voltage dir=RP` or `EF` moves it to the end, and `invert` turns each round again.
+  Other spellings (`Battery`, `battery 1`, `batteryone`) stay unsupported.
 
 ### Verified
 
 - 100% coverage on all four axes, every mutant killed, a source-policy test, a packaging test,
-  69 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
+  75 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
   budget: 9,043 B gzip with the emitter and the oracle in.
 - A fuzz contract (`bun run test:fuzz:contract`, run in CI and by `release:check`): 20,000 seeded
   inputs per run, each converted twice in an isolated worker with a 2-second deadline that starts once
@@ -112,12 +156,12 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   junctions and their positions, the fence, and each connection's ends, direction and colour, read
   from the hand-written expected document), against a brute-force model on 3,000 seeded random
   circuits (nets, junctions and every graph diagnostic, plus a spanning forest of connections over
-  each net), and by boundary matrices: every pair of label keys and of kinds, invert × fixbatteries,
+  each net), and by boundary matrices: every pair of label keys and of kinds, invert × voltage dir,
   every printable ASCII character in text and math labels, each overlap relation on four line
   directions, 0.83 and 0.84 units in each direction, and the canvas limit and one hundredth past it.
 - The emitter is checked without the oracle: against the six conformance documents, byte for byte;
   against where `@schemd/core` puts each port of what was emitted, for every kind in each of the four
-  directions with and without `invert` and `fixbatteries`; against half-unit midpoints worked out by
+  directions with and without `invert` and `voltage dir=RP`; against half-unit midpoints worked out by
   hand in both axes; against the labels core reads back; against the TeX text each source-map entry
   points at; and against core's verdict on every one of 3,000 seeded random circuits that the graph
   accepts, labelled by turns with nothing, text, math and long text (no diagnostic, each part where
@@ -167,3 +211,10 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   forward slashes, and CI runs the smoke test and the broken builds that must fail it on Linux, macOS
   and Windows under Node.js 24 and 26, not only in Verify. It replaces the one-line CI import of
   `dist/index.js`.
+- The oldest `@schemd/core` of the peer range is tested, not only the newest. The lock holds the
+  newest, and a CI job, *Oldest core of the peer range*, installs the oldest over it without saving
+  it. The version is read from the range in `package.json` (`node scripts/oldest-core.mjs`), so it
+  moves with the range, and the job stops unless that version is the one installed. It then runs the
+  type-check, the tests, the fuzz contract and the smoke test on that core, and `Verify` fails with
+  it. With the range at `^1.3.1` the type-check and 261 tests fail on 1.3.1, so the floor of
+  `^1.4.0` is the one the converter needs.

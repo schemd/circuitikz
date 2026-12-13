@@ -1,0 +1,9 @@
+source:B1 at (80, 180) #blue [type=battery orientation=up]
+switch:S1 at (180, 80) #emerald [type=spst]
+resistor:R1 "1k" at (380, 80) #amber
+capacitor:C1 "10u" at (480, 180) #cyan [orientation=down]
+
+B1.positive -> S1.in #blue [ortho]
+S1.out -> R1.in #emerald [ortho]
+R1.out -> C1.in #amber [ortho]
+C1.out -> B1.negative #cyan [ortho]

@@ -1,0 +1,23 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex lines 5474-5520: shape cspst, whose lever pivots at the left of the shape, at the start of the path, and rises towards its right end without reaching it, exactly as ospst's, with an arc towards closure instead; lines 6193-6196: closing switch draws cspst, and switch and spst are styles for it; tex/pgfcircpath.tex: the shape is rotated to point from the start of the path to its end; REQUIREMENTS.md R-4.4.1",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "cspst and the three names that draw it (closing switch, switch, spst), one in each direction around a ring: up, right, down, left. Each starts at its in terminal, where the lever pivots, and points the way it is drawn, as nos and ospst do in switch-four-directions; the document is the same as that one's. Core draws no arrow, so the arc towards closure is not kept.",
+  "connectivity": [
+    [
+      "S1.in",
+      "S4.out"
+    ],
+    [
+      "S1.out",
+      "S2.in"
+    ],
+    [
+      "S2.out",
+      "S3.in"
+    ],
+    [
+      "S3.out",
+      "S4.in"
+    ]
+  ]
+}

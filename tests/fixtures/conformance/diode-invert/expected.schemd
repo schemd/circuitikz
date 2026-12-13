@@ -1,0 +1,9 @@
+diode:D1 at (80, 180) #rose [orientation=down]
+diode:D2 at (180, 80) #rose [type=zener orientation=left]
+diode:D3 at (280, 180) #rose [type=led orientation=up]
+resistor:R1 at (180, 280) #amber [orientation=left]
+
+D1.cathode -> R1.out #rose [ortho]
+D1.anode -> D2.cathode #rose [ortho]
+D2.anode -> D3.cathode #rose [ortho]
+D3.anode -> R1.in #rose [ortho]

@@ -1,0 +1,23 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex: shape nos, which nos draws, whose lever pivots at the left of the shape, at the start of the path, and rises towards its right end without reaching it (\\pgfpathmoveto at \\pgf@circ@res@left), and shape ospst, which ospst draws, with the same lever and an arrow that marks it as opening; tex/pgfcircpath.tex: the shape is rotated to point from the start of the path to its end; REQUIREMENTS.md R-4.4.1",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "The two open switch names, twice each, one in each direction around a ring: up, right, down, left. A switch puts its in terminal at the start of its segment, where the lever pivots, and core draws a switch from its in terminal, so each is oriented the way it is drawn. The arrow of ospst says when the switch acts, which is presentation: both are a schemd spst switch. The path ends where it began: S1.in and S4.out meet directly there, and connect in path order, S1.in first.",
+  "connectivity": [
+    [
+      "S1.in",
+      "S4.out"
+    ],
+    [
+      "S1.out",
+      "S2.in"
+    ],
+    [
+      "S2.out",
+      "S3.in"
+    ],
+    [
+      "S3.out",
+      "S4.in"
+    ]
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex: shape emptyzdiode, which zD draws, whose triangle has its base at the left of the shape and its point and bar at the right (\\pgf@circ@basicdiodeshape); the diode style is empty unless set (diode/empty, the default); tex/pgfcircpath.tex: the shape is rotated to point from the start of the path to its end, and inverted turns it round (xscale -1); REQUIREMENTS.md R-4.4.1",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "A Zener regulator: the Zener diode is reverse-biased across the load. The battery is inverted, so its positive plate is at (0,3), and the Zener diode is inverted, so its cathode is at (3,3), on the positive side. Both are oriented up. (3,3) and (3,0) each meet three segments, so each becomes a junction, as in divider-junctions.",
+  "connectivity": [
+    [
+      "B1.positive",
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "D1.cathode",
+      "R2.in"
+    ],
+    [
+      "D1.anode",
+      "B1.negative",
+      "R2.out"
+    ]
+  ]
+}

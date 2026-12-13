@@ -46,13 +46,32 @@ describe('scanner', () => {
 		{ text: 'A% c\r\nB', joined: true },
 		{ text: 'A % c\nB', joined: false },
 		{ text: 'A\nB', joined: false },
-		{ text: 'A B', joined: false },
-		{ text: 'A% c\n\nB', joined: false }
+		{ text: 'A B', joined: false }
 	])('marks a gap with no TeX space as joined: $text', ({ text, joined }) => {
 		const tokens = scan(text, new Diagnostics());
 		expect(tokens[1]?.value).toBe('B');
 		expect(tokens[1]?.joined === true).toBe(joined);
 		expect(tokens[0]?.joined).toBeUndefined();
+	});
+
+	// TeX reads an empty line, or one of blanks only, as \par, even after a comment (R-4.1.3).
+	it.each([
+		{ name: 'an empty line', text: 'A\n\nB', pars: [{ start: 2, end: 2, line: 2, column: 1, endColumn: 1 }] },
+		{ name: 'a line of blanks', text: 'A\n \t\nB', pars: [{ start: 2, end: 4, line: 2, column: 1, endColumn: 3 }] },
+		{ name: 'CRLF line ends', text: 'A\r\n\r\nB', pars: [{ start: 3, end: 3, line: 2, column: 1, endColumn: 1 }] },
+		{ name: 'CR line ends', text: 'A\r\rB', pars: [{ start: 2, end: 2, line: 2, column: 1, endColumn: 1 }] },
+		{ name: 'an empty line after a comment', text: 'A% c\n\nB', pars: [{ start: 5, end: 5, line: 2, column: 1, endColumn: 1 }] },
+		{ name: 'two empty lines', text: 'A\n\n\nB', pars: [{ start: 2, end: 2, line: 2, column: 1, endColumn: 1 }, { start: 3, end: 3, line: 3, column: 1, endColumn: 1 }] },
+		{ name: 'an empty first line', text: '\nA', pars: [{ start: 0, end: 0, line: 1, column: 1, endColumn: 1 }] },
+		{ name: 'a comment line', text: 'A\n%\nB', pars: [] },
+		{ name: 'a line of blanks and a comment', text: 'A\n  % c\nB', pars: [] },
+		{ name: 'a single line end', text: 'A\nB\n', pars: [] }
+	])('reads each blank line as a paragraph break: $name', ({ text, pars }) => {
+		const tokens = scan(text, new Diagnostics());
+		expect(tokens.filter((t) => t.value === '\\par')).toEqual(pars.map((span) => ({ kind: 'command', value: '\\par', ...span })));
+		// No token here follows a gap of comments alone, so none is joined to the one before it.
+		expect(tokens.filter((t) => t.joined)).toEqual([]);
+		expect(tokens.filter((t) => t.kind !== 'command').map((t) => t.value)).toEqual(['A', ...text.endsWith('B') || text.endsWith('B\n') ? ['B'] : [], '']);
 	});
 
 	it('checks nesting before scanning the rest of hostile input', () => {
