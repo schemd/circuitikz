@@ -4,7 +4,7 @@ import type { Circuit, Junction, Part } from './circuit.js';
 import { crowded, internal, limit, overlapping } from './diagnostics.js';
 import type { Diagnostics } from './diagnostics.js';
 import type { Emission } from './emitter.js';
-import { SCALE } from './limits.js';
+import { GROUND, SCALE } from './limits.js';
 import { connectivityDifference, connectivityOf } from './topology.js';
 
 /**
@@ -21,9 +21,10 @@ const CROWDED = /^(?:No orthogonal route from )?(\w+)(?:\.\w+)? (?:overlaps (\w+
 export function verify(circuit: Circuit, output: Emission, d: Diagnostics, begin: Span): void {
 	const drawn = (id: string | undefined): Part | Junction | undefined =>
 		circuit.parts.find((part) => part.id === id) ?? circuit.junctions.find((junction) => junction.id === id);
-	/** Twice where the TeX puts a thing on one axis: a part at its midpoint, a junction at its point. */
+	/** Twice where the TeX puts a thing on one axis: a part at its midpoint, a junction at its point, a ground below its point (R-5.3.2). */
 	const twice = (item: Part | Junction, axis: 'x' | 'y'): number =>
-		circuit.vertices['vertex' in item ? item.vertex : item.from]![axis] + circuit.vertices['vertex' in item ? item.vertex : item.to]![axis];
+		circuit.vertices['vertex' in item ? item.vertex : item.from]![axis] + circuit.vertices['vertex' in item ? item.vertex : item.to]![axis]
+			- (axis === 'y' && 'spec' in item && item.spec.kind === 'ground' ? 2 * GROUND : 0);
 	let problem: string | undefined, compiled: ReturnType<typeof compileSchematic> | undefined;
 	try {
 		compiled = compileSchematic(output.source, output.fence);
@@ -32,7 +33,10 @@ export function verify(circuit: Circuit, output: Emission, d: Diagnostics, begin
 		problem = String(error);
 		// A refusal is core's own error, thrown while the document compiles. Its message is the sentence, behind the line when it has one.
 		const known = !compiled && error instanceof SchematicSyntaxError ? CROWDED.exec(error.message.slice(error.line === undefined ? 0 : `Line ${error.line}: `.length)) : null;
-		const first = drawn(known?.[1]), second = drawn(known?.[2] ?? known?.[5]);
+		const named = [drawn(known?.[1]), drawn(known?.[2] ?? known?.[5])];
+		// A ground is never moved, so when it has no room the error is at its node, whichever of the two core names first (#34).
+		const grounded = (item: Part | Junction | undefined): boolean => item !== undefined && 'spec' in item && item.spec.kind === 'ground';
+		const [first, second] = grounded(named[1]) && !grounded(named[0]) ? [named[1], named[0]] : named;
 		// The graph bounds the drawing (R-2.5.3). Core measures the sheet with the labels, which may reach further.
 		if (known?.[6]) return limit(d, 'sheet size', SCHEMATIC_LIMITS.maximumBound / SCALE, 'draw the circuit and its labels within that many TikZ units across and down', begin);
 		if (first && second && known![5]) return crowded(d, second.span, first.span);

@@ -1,0 +1,28 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircmonopoles.tex lines 62-108: ground is anchored at the top of its stem, north, so the node sits on the point and the symbol hangs below it; schemd/circuitikz#34: option B, in 0.84 units below the point; REQUIREMENTS.md R-4.3.2, R-5.1.4, R-5.3.2",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "Grounds at the start of a path, in its middle and at its end, and the path goes on after each. The connection to a ground always ends at it, whichever way the pen went: B1.positive -> G1.in although the path starts at G1. The middle ground is a third edge end, so (2,0) is a junction.",
+  "connectivity": [
+    [
+      "G1.in",
+      "B1.positive"
+    ],
+    [
+      "B1.negative",
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "G2.in",
+      "C1.in"
+    ],
+    [
+      "C1.out",
+      "L1.in"
+    ],
+    [
+      "L1.out",
+      "G3.in"
+    ]
+  ]
+}

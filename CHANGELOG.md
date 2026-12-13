@@ -8,8 +8,11 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 ### Changed
 
-- The peer range of `@schemd/core` is `^1.4.0`, up from `^1.3.1`. The fence of a conversion states
-  no size (`bounds: 'auto'`), which 1.4.0 is the first release to accept.
+- The peer range of `@schemd/core` is `^1.5.0`, up from `^1.3.1`. The fence of a conversion states
+  no size (`bounds: 'auto'`), which 1.4.0 is the first release to accept, and a ground is declared
+  with `label-pos=right`, which 1.5.0 is the first to accept. A host on core 1.4.x has to upgrade it.
+- The message for `\node` says how to write a ground instead: `\node is not supported; write a
+  ground as node[ground]{} right after a point of a \draw path.`
 - `connectivityOf` now lists a terminal that no connection reaches as a net of its own (R-6.2).
   `@schemd/core` builds its nets from connections only, so until now an open terminal was missing
   from the result and two circuits that differed only in what they left open compared equal. A
@@ -97,14 +100,17 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   path operation that made it.
 - The topology oracle: `connectivityOf`, `connectivityDifference` and `canonical` compare a schemd
   netlist with the connectivity a CircuiTikZ circuit describes, with junctions left out.
-- The conformance corpus. It has nineteen cases: the series circuit from
+- The conformance corpus. It has twenty-six cases: the series circuit from
   [schemd/core#7](https://github.com/schemd/core/issues/7), a divider with two junctions, every
   coordinate form on one path, a wire that returns to its part's start, a ring with one part in each
   direction, parts whose midpoints fall on a half unit, the four names of the plain diode around a
   ring, `invert` on each diode row, a Zener regulator, an LED with its resistor, the two open switch
   names around a ring, `invert` on both, `cspst` and the three names that draw it around a ring, the
-  long switch names with `invert`, a battery that charges a capacitor through a switch, and
-  `battery1` under each `voltage dir` choice, `invert` on one.
+  long switch names with `invert`, a battery that charges a capacitor through a switch,
+  `battery1` under each `voltage dir` choice, `invert` on one, and grounds: at the end of a vertical
+  and of a horizontal part, where two parts meet, at the end of a wire drawn down from a junction, at
+  the start, middle and end of one path that goes on after each, after the shortest parts, and one at
+  each end of a resistor, on two nets.
   Each expected document is checked against `@schemd/core`: no diagnostics, routed on the first
   pass, and wired as the TeX describes. `convertCircuitikz` must return each one byte for byte for
   its input, with the fence in `meta.json` (R-7.2.2), and the connectivity each case declares by
@@ -127,11 +133,22 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   core's switch has none, and R-4.4.1 says so. `ncs` and `normal closed switch`, which CircuiTikZ draws closed, stay
   unsupported until `@schemd/core` draws a closed switch, and so does every other switch CircuiTikZ
   draws.
+- Ground (R-4.3.2, #34). `node[ground]{}` right after a point of a `\draw` path puts a ground there
+  and leaves the point where it was, so the path goes on: `to[R] (2,0) node[ground]{} to[C] (4,0)`.
+  It becomes `ground:G1 … #slate [style=earth label-pos=right]`: core's `earth` draws CircuiTikZ's
+  three bars, and its designator goes right of the wire. The ground hangs below its point, as in
+  CircuiTikZ: its `in` is 0.84 TikZ units straight below, joined to the point's net by a wire, and
+  the connection always ends at the ground. A ground counts as an edge end, so a ground where two
+  components meet makes a junction; grounds on different nets stay on different nets. A ground that
+  lands on another part is a `geometry` error at its `node`, never moved. Every other node is
+  `unsupported` at the token that makes it one (a name, another option or ground shape, text in the
+  braces, a node placed with `at`), missing braces are a `syntax` error, and the `\node` statement
+  stays `unsupported`.
 
 ### Verified
 
 - 100% coverage on all four axes, every mutant killed, a source-policy test, a packaging test,
-  75 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
+  84 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
   budget: 9,043 B gzip with the emitter and the oracle in.
 - A fuzz contract (`bun run test:fuzz:contract`, run in CI and by `release:check`): 20,000 seeded
   inputs per run, each converted twice in an isolated worker with a 2-second deadline that starts once

@@ -80,7 +80,7 @@ function checkOverlaps(segments: readonly Segment[], vertices: readonly Vertex[]
 	return inside;
 }
 
-interface Anchor { readonly terminal: string; readonly color: string; readonly order: number; readonly start: boolean; readonly span: Span }
+interface Anchor { readonly terminal: string; readonly color: string; readonly order: number; readonly start: boolean; readonly span: Span; readonly ground: boolean }
 interface Link { readonly from: number; readonly to: number; readonly order: number; readonly wire: boolean; readonly span: Span }
 
 /** Build expected nets before emission and independently contract a source-ordered
@@ -103,14 +103,16 @@ export function buildCircuit(segments: readonly Segment[], span: Span, diagnosti
 		// A zero-length wire is no branch and no point of the drawing, so it makes no vertex either.
 		if ((segment.spec === undefined || segment.spec.kind === 'wire') && segment.from.x === segment.to.x && segment.from.y === segment.to.y) continue;
 		const from = vertex(segment.from, segment.fromSpan), to = vertex(segment.to, segment.toSpan);
-		vertices[from]!.degree += 1; vertices[to]!.degree += 1;
+		// A ground is one edge end at its point (R-5.1.4).
+		const ground = segment.spec?.kind === 'ground';
+		vertices[from]!.degree += 1; if (!ground) vertices[to]!.degree += 1;
 		if (segment.spec === undefined || segment.spec.kind === 'wire') {
 			if (nets.join(from, to)) links.push({ from, to, order: index * 2, wire: true, span: segment.span });
 			continue;
 		}
 		const spec = segment.spec;
 		const dx = segment.to.x - segment.from.x, dy = segment.to.y - segment.from.y;
-		if (dx !== 0 && dy !== 0 || Math.abs(dx) + Math.abs(dy) < 84) {
+		if (!ground && (dx !== 0 && dy !== 0 || Math.abs(dx) + Math.abs(dy) < 84)) {
 			componentGeometry(diagnostics, `(${segment.from.x},${segment.from.y})`, `(${segment.to.x},${segment.to.y})`,
 				dx !== 0 && dy !== 0 ? 'is diagonal' : dx === 0 && dy === 0 ? 'has zero length' : 'is too short', segment.span);
 		}
@@ -140,19 +142,20 @@ export function buildCircuit(segments: readonly Segment[], span: Span, diagnosti
 		if (junctions.length === LIMITS.junctions) { limit(diagnostics, 'junctions', LIMITS.junctions, 'split the circuit across several documents', v.span); return undefined; }
 		const name = `J${junctions.length + 1}`;
 		junctions.push({ id: name, vertex: id, span: v.span });
-		anchors.set(id, { terminal: `${name}.node`, color: 'slate', order: -1, start: false, span: v.span });
+		anchors.set(id, { terminal: `${name}.node`, color: 'slate', order: -1, start: false, span: v.span, ground: false });
 	}
 	if (parts.length === 0) unsupported(diagnostics, 'A circuit without components', span);
 	const expected = new Map<number, string[]>();
 	let extra = vertices.length;
 	for (const [index, part] of partAt) {
-		for (const [at, port, start] of [[part.from, part.first, true], [part.to, part.last, false]] as const) {
+		const ground = part.spec.kind === 'ground';
+		for (const [at, port, start] of ground ? [[part.from, part.first, true] as const] : [[part.from, part.first, true], [part.to, part.last, false]] as const) {
 			const terminal = `${part.id}.${port}`, root = nets.find(at);
 			let terminals = expected.get(root);
 			if (terminals === undefined) { terminals = []; expected.set(root, terminals); }
 			terminals.push(terminal);
 			const id = extra++;
-			anchors.set(id, { terminal, color: part.spec.color, order: index * 2 + (start ? 0 : 1), start, span: part.span });
+			anchors.set(id, { terminal, color: part.spec.color, order: index * 2 + (start ? 0 : 1), start, span: part.span, ground });
 			links.push({ from: start ? at : id, to: start ? id : at, wire: false, order: index * 2 + (start ? 0 : 1), span: part.span });
 		}
 	}
@@ -204,6 +207,8 @@ export function buildCircuit(segments: readonly Segment[], span: Span, diagnosti
 				order = anchor.order < 0 ? other.order : anchor.order;
 				source = other.span;
 			}
+			// A ground hangs from its point, so the wire to it always ends at it.
+			if (anchor.ground !== other.ground) forward = other.ground;
 			connections.push({ from: forward ? anchor.terminal : other.terminal, to: forward ? other.terminal : anchor.terminal,
 				color: forward ? anchor.color : other.color, span: source, order });
 		}

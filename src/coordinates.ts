@@ -106,6 +106,10 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics): 
 				define(element.name, current, element.span);
 				continue;
 			}
+			if (element.kind === 'ground') {
+				if (current !== undefined) segments.push({ fromSpan: currentSpan, toSpan: currentSpan, from: current, to: current, operation: 'ground', keys: [], span: element.span });
+				continue;
+			}
 			// TikZ closes `cycle` to the start of the current subpath, i.e. the last move-to.
 			// Each to[...] restarts the subpath inside its own drawing, so cycle after one
 			// has no circuit vertex to close to.

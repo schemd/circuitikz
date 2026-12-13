@@ -249,6 +249,55 @@ describe('orientation, from the ports core gives the emitted part (R-5.3.2, R-4.
 	});
 });
 
+describe('grounds, hung below their point (R-5.3.2)', () => {
+	const CASES: [string, string, string[]][] = [
+		['at the bottom of a vertical resistor', '\\draw (0,2) to[R] (0,0) node[ground]{};',
+			['resistor:R1 at (80, 180) #amber [orientation=down]', 'ground:G1 at (80, 406) #slate [style=earth label-pos=right]', '', 'R1.out -> G1.in #amber [ortho]', '']],
+		['at the end of a horizontal resistor', '\\draw (0,0) to[R] (2,0) node[ground]{};',
+			['resistor:R1 at (180, 80) #amber', 'ground:G1 at (280, 206) #slate [style=earth label-pos=right]', '', 'R1.out -> G1.in #amber [ortho]', '']],
+		['where two components meet', '\\draw (0,0) to[R] (2,0) node[ground]{} to[C] (4,0);',
+			['resistor:R1 at (180, 80) #amber', 'ground:G1 at (280, 206) #slate [style=earth label-pos=right]', 'capacitor:C1 at (380, 80) #cyan', 'junction:J1 at (280, 80) #slate', '',
+				'R1.out -> J1.node #amber [ortho]', 'J1.node -> G1.in #slate [ortho]', 'J1.node -> C1.in #slate [ortho]', '']],
+		['at the end of a wire drawn down from a junction', '\\draw (0,0) to[R] (2,0) to[C] (4,0);\n\\draw (2,0) -- (2,-2) node[ground]{};',
+			['resistor:R1 at (180, 80) #amber', 'capacitor:C1 at (380, 80) #cyan', 'ground:G1 at (280, 406) #slate [style=earth label-pos=right]', 'junction:J1 at (280, 80) #slate', '',
+				'R1.out -> J1.node #amber [ortho]', 'J1.node -> C1.in #slate [ortho]', 'J1.node -> G1.in #slate [ortho]', '']]
+	];
+
+	it.each(CASES)('writes a ground %s', (_, body, expected) => {
+		expect(lines(body)).toEqual(expected);
+	});
+
+	it.each(CASES)('puts in 84 units straight below the point, as core reads it back: %s', (_, body) => {
+		const document = compiled(body);
+		const ground = document.components.find((c) => c.kind === 'ground')!;
+		const { at } = scale([...body.matchAll(/\((-?[\d.]+),(-?[\d.]+)\)/g)].map((m) => [Number(m[1]), Number(m[2])] as const));
+		const point = at([...body.matchAll(/\((-?[\d.]+),(-?[\d.]+)\) node\[ground\]/g)].map((m) => [Number(m[1]), Number(m[2])] as const)[0]!);
+		expect(resolvePortPoint(ground, 'in')).toEqual({ x: point.x, y: point.y + 84 });
+		expect([ground.x, ground.y]).toEqual([point.x, point.y + 126]);
+	});
+
+	// Core 1.7.0 writes the anchor as an attribute, and earlier releases as a style.
+	it('draws the earth symbol, with its designator right of the wire that comes down to it', () => {
+		const output = emitted('\\draw (0,0) to[R] (2,0) node[ground]{};');
+		const svg = compileSchematic(output.source, output.fence).svg;
+		expect(svg).toContain('ground-earth');
+		const designator = /<text class="schematic-designator" x="(-?[\d.]+)" y="-?[\d.]+" (?:style="text-anchor:start"|text-anchor="start")>G1<\/text>/.exec(svg);
+		expect(Number(designator?.[1])).toBeGreaterThan(0);
+	});
+
+	it('maps a ground to its node, and a connection to it to whichever of the two was drawn second', () => {
+		const output = emitted('\\draw (0,0) node[ground]{} to[R] (2,0) node[ground]{};');
+		const tex = wrap('\\draw (0,0) node[ground]{} to[R] (2,0) node[ground]{};').split('\n'), schemd = output.source.split('\n');
+		expect(output.sourceMap.map((m) => [schemd[m.schemdLine - 1], `${m.line}:${m.column}`, tex[m.line - 1]!.slice(m.column - 1, m.endColumn - 1)])).toEqual([
+			['ground:G1 at (80, 206) #slate [style=earth label-pos=right]', '2:13', 'node'],
+			['resistor:R1 at (180, 80) #amber', '2:28', 'to[R]'],
+			['ground:G2 at (280, 206) #slate [style=earth label-pos=right]', '2:40', 'node'],
+			['R1.in -> G1.in #amber [ortho]', '2:28', 'to[R]'],
+			['R1.out -> G2.in #amber [ortho]', '2:40', 'node']
+		]);
+	});
+});
+
 describe('scale, translation and the fence (R-5.3.1)', () => {
 	it.each([
 		'\\draw (0,0) to[R] (2,0);',

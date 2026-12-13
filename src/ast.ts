@@ -29,7 +29,9 @@ export type Coordinate =
 export type PathElement =
 	{ readonly kind: 'move'; readonly at: Coordinate; readonly span: Span }
 	| { readonly kind: 'segment'; readonly operation: '--' | '|-' | '-|' | 'to'; readonly at: Coordinate; readonly keys: readonly Key[]; readonly span: Span }
-	| { readonly kind: 'name'; readonly name: string; readonly span: Span };
+	| { readonly kind: 'name'; readonly name: string; readonly span: Span }
+	/** `node[ground]{}`: a ground at the current point, which stays where it was. The span is the `node` token. */
+	| { readonly kind: 'ground'; readonly span: Span };
 
 export type Statement =
 	{ readonly kind: 'draw'; readonly elements: readonly PathElement[]; readonly keys: readonly Key[]; readonly span: Span }
@@ -51,7 +53,8 @@ export interface ResolvedSegment {
 	readonly toSpan: Span;
 	readonly from: Point;
 	readonly to: Point;
-	readonly operation: '--' | '|-' | '-|' | 'to';
+	/** A ground starts and ends at its point. */
+	readonly operation: '--' | '|-' | '-|' | 'to' | 'ground';
 	readonly keys: readonly Key[];
 	readonly span: Span;
 }

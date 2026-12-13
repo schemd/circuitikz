@@ -1,6 +1,6 @@
 import type { Coordinate, Key, PathElement, Span, Statement, SyntaxTree, Token } from './ast.js';
 import { coordinate, isName } from './coordinates.js';
-import { Diagnostics, environment, limit, syntax, unsupported } from './diagnostics.js';
+import { Diagnostics, environment, limit, node as refuseNode, syntax, unsupported } from './diagnostics.js';
 import { textOf, through } from './lexer.js';
 import { LIMITS } from './limits.js';
 
@@ -106,6 +106,32 @@ class Parser {
 		return { name, span };
 	}
 
+	/** `node[ground]{}`, a ground at the current point (R-4.3.2). Any other node is refused at the token that makes it one. */
+	private ground(): PathElement | undefined {
+		const node = this.take();
+		const named = (): boolean => { if (this.at('(')) refuseNode(this.diagnostics, 'Node name', this.token); return this.at('('); };
+		if (named()) return undefined;
+		const keys = this.at('[') ? this.options() : [];
+		if (keys === undefined) return undefined;
+		if (keys.length === 0) { refuseNode(this.diagnostics, 'node', node); return undefined; }
+		const extra = keys.find((key, index) => index > 0 || key.name !== 'ground' || key.value !== undefined);
+		if (extra !== undefined) { refuseNode(this.diagnostics, `Node option ${extra.name}`, extra.span); return undefined; }
+		if (named() || !this.expect('{')) return undefined;
+		if (!this.at('}') && !this.at('\\par') && !this.boundary()) { 
+			// Recovery starts back at the {, so a ; in the text does not end the statement (R-4.2.3).
+			refuseNode(this.diagnostics, 'Node text', this.token); this.cursor -= 1; return undefined;
+		}
+		if (!this.expect('}')) return undefined;
+		return this.component(node) ? { kind: 'ground', span: node } : undefined;
+	}
+
+	/** Count one more component, a ground included, or report the ceiling at its token (R-2.5.3). */
+	private component(span: Span): boolean {
+		if (this.components === LIMITS.components) { limit(this.diagnostics, 'components', LIMITS.components, 'split the circuit across several documents', span); return false; }
+		this.components += 1;
+		return true;
+	}
+
 	private finish(): boolean {
 		this.paragraphs();
 		if (this.accept(';')) return true;
@@ -123,7 +149,7 @@ class Parser {
 			if (at === undefined || !this.finish()) return undefined;
 			return { kind: 'coordinate', name: name.name, at, span: name.span };
 		}
-		if (start.value !== '\\draw') { unsupported(this.diagnostics, start.value, start); return undefined; }
+		if (start.value !== '\\draw') { (start.value === '\\node' ? refuseNode : unsupported)(this.diagnostics, start.value, start); return undefined; }
 		this.paragraphs();
 		const keys = this.options();
 		if (keys === undefined) return undefined;
@@ -140,6 +166,12 @@ class Parser {
 				const name = this.name();
 				if (name === undefined) return undefined;
 				elements.push({ kind: 'name', ...name });
+				continue;
+			}
+			if (this.at('node')) {
+				const ground = this.ground();
+				if (ground === undefined) return undefined;
+				elements.push(ground);
 				continue;
 			}
 			if (this.at('(') || this.at('+') || this.at('++')) {
@@ -159,10 +191,7 @@ class Parser {
 				const parsed = this.options();
 				if (parsed === undefined) return undefined;
 				componentKeys = parsed;
-				if (!parsed.some((key) => key.name === 'short')) {
-					if (this.components === LIMITS.components) { limit(this.diagnostics, 'components', LIMITS.components, 'split the circuit across several documents', operation); return undefined; }
-					this.components += 1;
-				}
+				if (!parsed.some((key) => key.name === 'short') && !this.component(operation)) return undefined;
 			}
 			const operationSpan = through(operation, this.tokens[this.cursor - 1]!);
 			const at = this.point(true);

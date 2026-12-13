@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "\\node is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+    "line": 3,
+    "column": 1,
+    "endColumn": 6,
+    "severity": "error"
+  }
+]

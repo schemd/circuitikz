@@ -1,0 +1,4 @@
+resistor:R1 at (180, 80) #amber
+ground:G1 at (280, 206) #slate [style=earth label-pos=right]
+
+R1.out -> G1.in #amber [ortho]

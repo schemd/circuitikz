@@ -1,0 +1,7 @@
+resistor:R1 at (80, 122) #amber [orientation=down]
+ground:G1 at (80, 290) #slate [style=earth label-pos=right]
+capacitor:C1 at (222, 164) #cyan
+ground:G2 at (264, 290) #slate [style=earth label-pos=right]
+
+R1.out -> G1.in #amber [ortho]
+C1.out -> G2.in #cyan [ortho]

@@ -37,7 +37,7 @@ describe('the conformance corpus, read back from the graph', () => {
 	const cases = [...inputs.keys()].sort();
 
 	it('finds every case', () => {
-		expect(cases).toEqual(['battery-voltage-dir-ef', 'battery-voltage-dir-noold-invert', 'battery-voltage-dir-old', 'battery-voltage-dir-rp', 'coordinate-forms', 'cycle-return', 'diode-four-directions', 'diode-invert', 'divider-junctions', 'half-unit-midpoints', 'led-resistor', 'ring-four-directions', 'series-battery', 'switch-closing-four-directions', 'switch-four-directions', 'switch-invert', 'switch-long-names', 'switch-rc-charge', 'zener-regulator']);
+		expect(cases).toEqual(['battery-voltage-dir-ef', 'battery-voltage-dir-noold-invert', 'battery-voltage-dir-old', 'battery-voltage-dir-rp', 'coordinate-forms', 'cycle-return', 'diode-four-directions', 'diode-invert', 'divider-junctions', 'ground-branch', 'ground-continued-path', 'ground-end-horizontal', 'ground-end-vertical', 'ground-middle', 'ground-separate-nets', 'ground-shortest-parts', 'half-unit-midpoints', 'led-resistor', 'ring-four-directions', 'series-battery', 'switch-closing-four-directions', 'switch-four-directions', 'switch-invert', 'switch-long-names', 'switch-rc-charge', 'zener-regulator']);
 	});
 
 	describe.each(cases)('%s', (name) => {
@@ -53,7 +53,7 @@ describe('the conformance corpus, read back from the graph', () => {
 		});
 
 		it('numbers the parts and junctions the document declares, in order', () => {
-			const kinds = { source: 'source', resistor: 'resistor', capacitor: 'capacitor', inductor: 'inductor', diode: 'diode', switch: 'switch' } as Record<string, string>;
+			const kinds = { source: 'source', resistor: 'resistor', capacitor: 'capacitor', inductor: 'inductor', diode: 'diode', switch: 'switch', ground: 'ground' } as Record<string, string>;
 			// A part with no label is declared with none (R-4.5.4).
 			expect(circuit!.parts.map((p) => [kinds[p.spec.kind], p.id, p.spec.label]))
 				.toEqual(declared.filter((m) => m[1] !== 'junction').map((m) => [m[1], m[2], m[3]]));
@@ -519,6 +519,94 @@ describe('connections (R-5.2)', () => {
 		expect(edges(accepted('\\draw (0,0) to[R] (2,0) to[R,invert] (4,0);'))).toEqual(['R1.out -> R2.out #amber']);
 		expect(edges(accepted('\\draw (0,0) to[battery1] (2,0) to[R] (4,0);'))).toEqual(['B1.negative -> R1.in #blue']);
 		expect(edges(accepted('\\draw (0,0) to[battery1] (2,0) to[R] (4,0);', '[voltage dir=RP]'))).toEqual(['B1.positive -> R1.in #blue']);
+	});
+});
+
+describe('grounds (R-4.3.2, R-5.1.4, R-5.2.2)', () => {
+	const nets = (circuit: Circuit) => circuit.expected.map((net) => net.join(' '));
+	const ports = (circuit: Circuit) => circuit.parts.map(({ id, spec, from, to, first, last }) => `${id} ${spec.kind} ${from}-${to} ${first}/${last}`);
+
+	it('is a part with one terminal, in, on the net of its point', () => {
+		const c = accepted('\\draw (0,0) to[R] (2,0) node[ground]{};');
+		expect(ports(c)).toEqual(['R1 resistor 0-1 in/out', 'G1 ground 1-1 in/in']);
+		expect(c.parts[1]!.span).toMatchObject({ line: 2, column: 25, endColumn: 29 });
+		expect(nets(c)).toEqual(['G1.in R1.out', 'R1.in']);
+		expect(c.junctions).toEqual([]);
+		expect(edges(c)).toEqual(['R1.out -> G1.in #amber']);
+	});
+
+	it('counts one edge end, so where two components meet it makes a junction', () => {
+		const c = accepted('\\draw (0,0) to[R] (2,0) node[ground]{} to[C] (4,0);');
+		expect(c.vertices.map((v) => v.degree)).toEqual([1, 3, 1]);
+		expect(c.junctions).toMatchObject([{ id: 'J1', vertex: 1, span: { column: 19, endColumn: 24 } }]);
+		expect(edges(c)).toEqual(['R1.out -> J1.node #amber', 'J1.node -> G1.in #slate', 'J1.node -> C1.in #slate']);
+		expect(nets(c)).toEqual(['C1.in G1.in R1.out', 'C1.out', 'R1.in']);
+	});
+
+	it('ends the wire of a branch drawn down to it, and keeps the vertex the wire ends at', () => {
+		const c = accepted('\\draw (0,0) to[R] (2,0) to[C] (4,0);\n\\draw (2,0) -- (2,-2) node[ground]{};');
+		expect(c.vertices.map((v) => v.degree)).toEqual([1, 3, 1, 2]);
+		expect(edges(c)).toEqual(['R1.out -> J1.node #amber', 'J1.node -> C1.in #slate', 'J1.node -> G1.in #slate']);
+	});
+
+	it.each([
+		['at the end of a component', '\\draw (0,0) to[R] (2,0) node[ground]{};', ['R1.out -> G1.in #amber']],
+		['at the start of a component', '\\draw (0,0) node[ground]{} to[R] (2,0);', ['R1.in -> G1.in #amber']],
+		['at the start of a wire', '\\draw (0,-2) node[ground]{} -- (0,0) to[R] (2,0);', ['R1.in -> G1.in #amber']],
+		['at the end of a wire', '\\draw (0,0) to[R] (2,0) -- (2,-2) node[ground]{};', ['R1.out -> G1.in #amber']],
+		['at a junction the pen leaves', '\\draw (2,-2) node[ground]{} -- (2,0) to[R] (0,0);\n\\draw (2,0) to[C] (4,0);', ['J1.node -> G1.in #slate', 'J1.node -> R1.in #slate', 'J1.node -> C1.in #slate']]
+	])('is where its wire ends, whichever way the pen went: %s', (_, body, expected) => {
+		expect(edges(accepted(body))).toEqual(expected);
+	});
+
+	it('joins two grounds on one wire in the direction the pen went', () => {
+		expect(edges(accepted('\\draw (0,0) node[ground]{} -- (2,0) node[ground]{};\n\\draw (4,0) to[R] (6,0);'))).toEqual(['G1.in -> G2.in #slate']);
+	});
+
+	it('keeps grounds on separate nets separate', () => {
+		const c = accepted('\\draw (0,0) node[ground]{} to[R] (2,0) node[ground]{};');
+		expect(nets(c)).toEqual(['G1.in R1.in', 'G2.in R1.out']);
+		expect(edges(c)).toEqual(['R1.in -> G1.in #amber', 'R1.out -> G2.in #amber']);
+	});
+
+	it('gives two grounds at one point a junction, with one connection each', () => {
+		const c = accepted('\\draw (0,0) to[R] (2,0) node[ground]{} node[ground]{};');
+		expect(c.junctions).toHaveLength(1);
+		expect(edges(c)).toEqual(['R1.out -> J1.node #amber', 'J1.node -> G1.in #slate', 'J1.node -> G2.in #slate']);
+		expect(nets(c)).toEqual(['G1.in G2.in R1.out', 'R1.in']);
+	});
+
+	it('leaves a ground at a point of nothing else open, on a net of its own', () => {
+		const c = accepted('\\draw (0,0) to[R] (2,0);\n\\draw (5,5) node[ground]{};');
+		expect(edges(c)).toEqual([]);
+		expect(nets(c)).toEqual(['G1.in', 'R1.in', 'R1.out']);
+	});
+
+	it('is a component, so a circuit of grounds alone is accepted', () => {
+		expect(edges(accepted('\\draw (0,0) node[ground]{};'))).toEqual([]);
+	});
+
+	it('makes the end of a wire no dead end', () => {
+		expect(messages('\\draw (0,0) to[R] (2,0) -- (2,-2);')).toEqual([DEAD_END]);
+		expect(messages('\\draw (0,0) to[R] (2,0) -- (2,-2) node[ground]{};')).toEqual([]);
+	});
+
+	it('anchors a net of wires, which then reaches a terminal', () => {
+		expect(messages('\\draw (0,0) to[R] (2,0);\n\\draw (0,2) -- (2,2);')).toEqual([ORPHAN]);
+		expect(messages('\\draw (0,0) to[R] (2,0);\n\\draw (0,2) node[ground]{} -- (2,2) node[ground]{};')).toEqual([]);
+	});
+
+	it('at a point inside another segment, makes no connection and says so', () => {
+		expect(messages('\\draw (0,0) to[R] (2,0) -- (4,0);\n\\draw (3,0) node[ground]{};')).toEqual([interior(300, 0)]);
+	});
+
+	it('has no length, so the component checks never see it', () => {
+		expect(messages('\\draw (0,0) to[R] (0.84,0) node[ground]{} to[C] (1.68,0);')).toEqual([]);
+	});
+
+	it('numbers grounds by first appearance, apart from the other parts', () => {
+		const c = accepted('\\draw (0,0) node[ground]{} to[R] (2,0) node[ground]{} to[C] (4,0);\n\\draw (4,0) node[ground]{};');
+		expect(c.parts.map((p) => p.id)).toEqual(['G1', 'R1', 'G2', 'C1', 'G3']);
 	});
 });
 

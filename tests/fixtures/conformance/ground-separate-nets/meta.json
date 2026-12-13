@@ -1,0 +1,15 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircmonopoles.tex lines 62-108: ground is anchored at the top of its stem, north, so the node sits on the point and the symbol hangs below it; schemd/circuitikz#34: option B, in 0.84 units below the point; REQUIREMENTS.md R-4.3.2, R-5.1.4, R-5.3.2",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "A ground at each end of one resistor. The two grounds stay on two nets: nothing joins them but the resistor, and the converter never joins grounds by name.",
+  "connectivity": [
+    [
+      "G1.in",
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "G2.in"
+    ]
+  ]
+}

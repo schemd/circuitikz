@@ -1,7 +1,7 @@
 import { resolveCoordinates } from './coordinates.js';
 import { Diagnostics, limit, unsupported } from './diagnostics.js';
 import { emit } from './emitter.js';
-import { partOf, presentationKey } from './components.js';
+import { GROUND, partOf, presentationKey } from './components.js';
 import { buildCircuit } from './graph.js';
 import { scan, textOf } from './lexer.js';
 import { optionsOf } from './options.js';
@@ -34,7 +34,7 @@ function keysOf(keys: readonly Key[], diagnostics: Diagnostics, environment: boo
 export function segmentsOf(resolved: readonly ResolvedSegment[], source: string, fixBatteries: boolean, diagnostics: Diagnostics): Segment[] {
 	const segments: Segment[] = [];
 	for (const segment of resolved) {
-		const spec = segment.operation === 'to' ? partOf(segment.keys, source, fixBatteries, segment.span, diagnostics) : undefined;
+		const spec = segment.operation === 'to' ? partOf(segment.keys, source, fixBatteries, segment.span, diagnostics) : segment.operation === 'ground' ? GROUND : undefined;
 		if (segment.operation === '|-' || segment.operation === '-|') {
 			const corner = segment.operation === '|-' ? { x: segment.from.x, y: segment.to.y } : { x: segment.to.x, y: segment.from.y };
 			segments.push({ ...segment, to: corner, toSpan: segment.span, spec });

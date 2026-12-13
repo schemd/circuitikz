@@ -13,3 +13,5 @@ export const LIMITS = Object.freeze({
 export const SCALE = 100;
 /** R-5.3.1's margin around the drawing, which counts against core's maximum bound. */
 export const MARGIN = 80;
+/** R-5.3.2: how far below its point a ground's centre sits. Core puts in 42 above the centre, so the wire down to it is 84 long. */
+export const GROUND = 126;

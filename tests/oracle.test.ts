@@ -130,7 +130,16 @@ describe('a circuit core has no room for (R-6.5)', () => {
 		// R1.out sits against L1.in, which nothing is wired to: the wire leaving R1 is 0.12 units long, and L1 starts where it ends
 		['an unwired terminal 0.04 units from a wired one', '\\draw (0,0) to[R] (1,0) -- (1,2) to[C] (3,2);\n\\draw (1.04,0) to[L] (1.88,0);', geometry(room('line 3, column 16'), 2, 13, 18)],
 		// R1.in and C1.out sit too close to route apart as separate nets
-		['two terminals of different nets that nearly touch', '\\draw (0,0.9) to[R,invert] (0,1.8) -- (2,1.8) to[R] (2,3);\n\\draw (1,2) to[C] (0,2) to[R] (-1.2,2);', geometry(room('line 3, column 13'), 2, 15, 27)]
+		['two terminals of different nets that nearly touch', '\\draw (0,0.9) to[R,invert] (0,1.8) -- (2,1.8) to[R] (2,3);\n\\draw (1,2) to[C] (0,2) to[R] (-1.2,2);', geometry(room('line 3, column 13'), 2, 15, 27)],
+		// C1 overlaps G1 by 58 units vertically: a ground hangs 1.68 units below its point, and C1 runs down from it.
+		// Core names C1 first; the error is at the ground's node, which is what has no room (#34)
+		['a part drawn down from a ground', '\\draw (0,2) to[R] (0,0) node[ground]{} to[C] (0,-2);', geometry(over(0.58, 'vertically', 'line 2, column 40'), 2, 25, 29)],
+		// G2 overlaps G1 by 44 units horizontally: two grounds at one point hang in the same place, and neither is moved
+		['two grounds at one point', '\\draw (0,0) to[R] (2,0) node[ground]{} node[ground]{};', geometry(over(0.44, 'horizontally', 'line 2, column 25'), 2, 40, 44)],
+		// G1 overlaps G2 by 34 units vertically: a ground 0.5 units above another
+		['a ground just above another', '\\draw (0,0) to[R] (2,0) node[ground]{};\n\\draw (2,0.5) node[ground]{};', geometry(over(0.34, 'vertically', 'line 3, column 15'), 2, 25, 29)],
+		// J1 overlaps R1 by 5 units horizontally: a ground between two parts 0.84 units long gives them a junction
+		['a ground between two parts 0.84 units long', '\\draw (0,0) to[R] (0.84,0) node[ground]{} to[C] (1.68,0);', geometry(over(0.05, 'horizontally', 'line 2, column 13'), 2, 19, 27)]
 	])('refuses %s with one geometry error at the TeX', (_, body, diagnostic) => {
 		expect(convertCircuitikz(wrap(body))).toEqual({ ...refused, diagnostics: [diagnostic] });
 	});

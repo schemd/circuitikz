@@ -427,8 +427,8 @@ const mutants = [
 	{
 		name: 'short is a wire rather than a component',
 		file: 'src/parser.ts',
-		from: 'if (!parsed.some((key) => key.name === \'short\'))',
-		to: 'if (true)',
+		from: "if (!parsed.some((key) => key.name === 'short') && !this.component(operation))",
+		to: "if (!this.component(operation))",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
@@ -1605,8 +1605,15 @@ const mutants = [
 	{
 		name: `a part is mapped to its to[...]`,
 		file: 'src/emitter.ts',
-		from: `, part.span);`,
-		to: `, circuit.connections[0]?.span ?? part.span);`,
+		from: "]`}`, part.span);",
+		to: "]`}`, circuit.connections[0]?.span ?? part.span);",
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: `a ground is mapped to its node`,
+		file: 'src/emitter.ts',
+		from: "label-pos=right]`, part.span);",
+		to: "label-pos=right]`, circuit.connections[0]?.span ?? part.span);",
 		tests: ['tests/emitter.test.ts']
 	},
 	{
@@ -1950,6 +1957,209 @@ const mutants = [
 		file: 'src/diagnostics.ts',
 		from: 'line ${span.line}, column ${span.column}`',
 		to: 'line ${span.line}, column ${span.endColumn}`',
+		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a node name before the options is refused, at its (",
+		file: 'src/parser.ts',
+		from: "\t\tif (named()) return undefined;\n",
+		to: "",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a node name after the options is refused, at its (",
+		file: 'src/parser.ts',
+		from: "if (named() || !this.expect('{'))",
+		to: "if (!this.expect('{'))",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a node with no options is no ground",
+		file: 'src/parser.ts',
+		from: "if (keys.length === 0) {",
+		to: "if (false) {",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "a second ground is an option too many",
+		file: 'src/parser.ts',
+		from: "index > 0 || key.name !== 'ground'",
+		to: "key.name !== 'ground'",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "any other option makes a node no ground",
+		file: 'src/parser.ts',
+		from: "key.name !== 'ground' || key.value",
+		to: "key.value",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "ground takes no value",
+		file: 'src/parser.ts',
+		from: " || key.value !== undefined);",
+		to: ");",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "text between the braces is refused",
+		file: 'src/parser.ts',
+		from: "if (!this.at('}') && !this.at('\\\\par') && !this.boundary()) {",
+		to: "if (false) {",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a blank line between the braces is a syntax error",
+		file: 'src/parser.ts',
+		from: "if (!this.at('}') && !this.at('\\\\par') && ",
+		to: "if (!this.at('}') && ",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "recovery after node text starts back at its brace",
+		file: 'src/parser.ts',
+		from: "this.cursor -= 1; return undefined;",
+		to: "return undefined;",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "a ground counts against the components ceiling",
+		file: 'src/parser.ts',
+		from: "return this.component(node) ? {",
+		to: "return true ? {",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "a path reads node[ground]{}",
+		file: 'src/parser.ts',
+		from: "if (this.at('node')) {",
+		to: "if (false) {",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "the \\\\node message says how to write a ground",
+		file: 'src/parser.ts',
+		from: "(start.value === '\\\\node' ? refuseNode : unsupported)",
+		to: "unsupported",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "the node message shows the ground form",
+		file: 'src/diagnostics.ts',
+		from: "write a ground as node[ground]{} right after a point of a \\\\draw path.",
+		to: "use the documented CircuiTikZ subset instead.",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a ground is at the current point",
+		file: 'src/coordinates.ts',
+		from: "if (current !== undefined) segments.push({ fromSpan: currentSpan",
+		to: "if (false) segments.push({ fromSpan: currentSpan",
+		tests: ['tests/frontend.test.ts', 'tests/graph.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: "the vertex a ground makes is named by its point",
+		file: 'src/coordinates.ts',
+		from: "segments.push({ fromSpan: currentSpan, toSpan: currentSpan, from: current, to: current",
+		to: "segments.push({ fromSpan: element.span, toSpan: element.span, from: current, to: current",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "node[ground]{} is a ground part",
+		file: 'src/convert.ts',
+		from: "segment.operation === 'ground' ? GROUND : undefined",
+		to: "undefined",
+		tests: ['tests/graph.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: "a ground is one edge end at its point",
+		file: 'src/graph.ts',
+		from: "if (!ground) vertices[to]!.degree += 1;",
+		to: "vertices[to]!.degree += 1;",
+		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: "a ground is no component segment to measure",
+		file: 'src/graph.ts',
+		from: "if (!ground && (dx !== 0",
+		to: "if ((dx !== 0",
+		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: "a ground has one terminal",
+		file: 'src/graph.ts',
+		from: "ground ? [[part.from, part.first, true] as const] : ",
+		to: "",
+		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: "a connection to a ground ends at it",
+		file: 'src/graph.ts',
+		from: "if (anchor.ground !== other.ground) forward = other.ground;",
+		to: "",
+		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: "a ground terminal is marked as one",
+		file: 'src/graph.ts',
+		from: "span: part.span, ground });",
+		to: "span: part.span, ground: false });",
+		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: "a ground is drawn slate",
+		file: 'src/components.ts',
+		from: "kind: 'ground', prefix: 'G', color: 'slate'",
+		to: "kind: 'ground', prefix: 'G', color: 'amber'",
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: "a ground hangs below its point",
+		file: 'src/emitter.ts',
+		from: "${y + GROUND}",
+		to: "${y}",
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: "a ground is earth, its designator right of its wire",
+		file: 'src/emitter.ts',
+		from: "[style=earth label-pos=right]`",
+		to: "[style=earth]`",
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: "a ground hangs 1.26 units below its point",
+		file: 'src/limits.ts',
+		from: "export const GROUND = 126;",
+		to: "export const GROUND = 125;",
+		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: "a ground is where it hangs when core says it overlaps",
+		file: 'src/verify.ts',
+		from: "? 2 * GROUND : 0);",
+		to: "? 0 : 0);",
+		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a ground hangs below, not beside, its point",
+		file: 'src/verify.ts',
+		from: "axis === 'y' && 'spec' in item",
+		to: "'spec' in item",
+		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a ground with no room is the one reported",
+		file: 'src/verify.ts',
+		from: "grounded(named[1]) && !grounded(named[0]) ? [named[1], named[0]] : named",
+		to: "named",
+		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "two grounds are reported in core's order",
+		file: 'src/verify.ts',
+		from: "grounded(named[1]) && !grounded(named[0])",
+		to: "grounded(named[1])",
 		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
 	}
 ];

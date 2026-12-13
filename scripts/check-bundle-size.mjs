@@ -32,8 +32,12 @@ const BUDGETS = [
 		   M3's gzip budget from R-8.5.4, raised by the label commands eXeLearning
 		   writes (\mathrm, \ensuremath), each refused without its argument:
 		   9241 B gzip / 8344 B brotli, +129 B gzip on the 9112 B before them. With
-		   the open switches of #31 they measure 9271 B, 55 B over 9 KiB. */
-		maxGzipBytes: 9.5 * 1024,
+		   the open switches of #31 they measure 9271 B, 55 B over 9 KiB.
+		   Raised again by ground (#34): node[ground]{} in the parser with each
+		   refusal at its token, the one-terminal part in the graph, its emission
+		   and the oracle reporting it at its node measure 9887 B gzip / 8946 B
+		   brotli, +436 B gzip on the 9451 B before them, 159 B over 9.5 KiB. */
+		maxGzipBytes: 10 * 1024,
 		maxBrotliBytes: 9 * 1024
 	}
 ];

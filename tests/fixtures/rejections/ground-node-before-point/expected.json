@@ -1,0 +1,10 @@
+[
+  {
+    "code": "syntax",
+    "message": "Expected (; correct the statement before converting it.",
+    "line": 2,
+    "column": 28,
+    "endColumn": 32,
+    "severity": "error"
+  }
+]

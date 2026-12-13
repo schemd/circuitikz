@@ -1,0 +1,8 @@
+resistor:R1 at (180, 80) #amber
+ground:G1 at (280, 206) #slate [style=earth label-pos=right]
+capacitor:C1 at (380, 80) #cyan
+junction:J1 at (280, 80) #slate
+
+R1.out -> J1.node #amber [ortho]
+J1.node -> G1.in #slate [ortho]
+J1.node -> C1.in #slate [ortho]

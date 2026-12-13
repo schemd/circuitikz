@@ -43,8 +43,9 @@ These hold for every commit on `main`.
 ### 2.1 Dependencies
 
 **R-2.1.1** `package.json` has no `dependencies`, `optionalDependencies` or `bundleDependencies`.
-`@schemd/core` is the single `peerDependency`, with the same range as its `devDependency`: `^1.4.0`,
-the first release that measures the sheet from the drawing (R-5.3.1).
+`@schemd/core` is the single `peerDependency`, with the same range as its `devDependency`: `^1.5.0`,
+the first release that accepts `label-pos`, which a ground is emitted with (R-5.3.2). 1.4.0 was the
+first to measure the sheet from the drawing (R-5.3.1).
 *Enforced by `tests/packaging.test.ts`.*
 
 **R-2.1.2** `src` imports `@schemd/core` only through its package entry (`from '@schemd/core'`),
@@ -146,8 +147,9 @@ warnings, sorted by `(line, column)` with ties kept in phase order. A document w
 constructs gets five diagnostics, not one.
 
 **R-3.5** `sourceMap` has exactly one entry for each non-blank line of `source`, in order. Each entry
-points at the TeX span the line came from: a component at its `to[...]` operation, a junction at the
-coordinate where its segments meet, a connection at the path operation that made it.
+points at the TeX span the line came from: a component at its `to[...]` operation, a ground at its
+`node`, a junction at the coordinate where its segments meet, a connection at the path operation that
+made it.
 
 **R-3.6** Options are validated. An unknown key, a value of the wrong type, or a value out of range
 **throws** `TypeError` naming the key and the accepted values, because a misspelt option is a
@@ -199,7 +201,8 @@ token.
 
 **R-4.2.2** Every other control sequence at statement level is `unsupported`, and the diagnostic
 names it. That includes `\node`, `\path`, `\fill`, `\filldraw`, `\foreach`, `\def`, `\newcommand`,
-`\tikzset`, `\ctikzset`, `\begin{scope}` and `\pgf…`.
+`\tikzset`, `\ctikzset`, `\begin{scope}` and `\pgf…`. The message for `\node` says how to write a
+ground instead (R-4.3.2).
 
 **R-4.2.3** **Error recovery**: after an error inside a statement, the parser skips to the next `;`
 at brace depth 0, or to `\end{circuitikz}`, and continues. One malformed statement never hides a
@@ -229,7 +232,23 @@ rounded.
 
 **R-4.3.2** Operations: `--`, `|-`, `-|` and `to[...]`. `|-` and `-|` go through their corner
 point, and the corner is a point of the path graph (R-5.1). Every other operation (`..`, `rectangle`,
-`circle`, `arc`, `grid`, `node`, `pic`, `edge`, `to` without `[...]`) is `unsupported`.
+`circle`, `arc`, `grid`, `node`, `pic`, `edge`, `to` without `[...]`) is `unsupported`, with one
+exception, below.
+
+`node[ground]{}` right after a point of a `\draw` path puts a ground at that point (R-4.4.1). It
+leaves the current point where it was, so the path goes on: `to[R] (2,0) node[ground]{} to[C] (4,0)`.
+Any point will do, `cycle`, a named coordinate and `coordinate (name)` included, and so will another
+ground. A ground counts against the components ceiling (R-2.5.3). Every other node is refused at the
+token that makes it one, with a message that shows the form above (#34):
+- a node with no options, or placed with `at`: `unsupported`, at `node`;
+- a node name, before or after the options: `unsupported`, at its `(`;
+- any option but one bare `ground`: another ground shape, `ground=…`, a second `ground`, any other
+  key. `unsupported`, at that option;
+- text between the braces: `unsupported`, at its first token;
+- no braces: a `syntax` error where `{` was expected.
+
+A node between an operation and its point (`-- node[ground]{} (1,0)`) is the `syntax` error it was,
+where the point was expected, and the `\node` statement stays `unsupported` (R-4.2.2).
 
 **R-4.3.3** A named coordinate used before its definition, or never defined, is a `reference` error.
 A name defined twice is a `reference` error at the second definition.
@@ -257,12 +276,17 @@ fixture pins it.
 | `nos`, `normal open switch`, `ospst`, `opening switch`, `cspst`, `closing switch`, `switch`, `spst` | `switch [type=spst]` | `in` → `out` | M3 |
 | `ncs`, `normal closed switch` | — | — | `unsupported` until `@schemd/core` draws a closed switch (#2 §4) |
 | `short` | a wire | — | M2 |
-| `node[ground]{}` at a point | `ground` | `in` at the point | M3 |
+| `node[ground]{}` right after a point (R-4.3.2) | `ground [style=earth label-pos=right]` | `in`, 0.84 units below the point (R-5.3.2) | M3 |
 
 A row maps a CircuiTikZ shape to the schemd part with the same terminals, not to its exact glyph:
 `european resistor` becomes core's resistor. So the arrow `ospst` and `cspst` draw, towards opening or
 towards closure, is not kept and gives no diagnostic. It shows how the switch is worked, not what it
 connects (R-1.2), and core's `switch [type=spst]` draws none.
+
+CircuiTikZ anchors `ground` at the top of its stem, `north` at the origin, and draws the stem and
+three bars below the point (`tex/pgfcircmonopoles.tex`, shape ground). Core's `earth` style draws the
+same three bars; its default, `signal`, is a triangle. The other ground shapes, `rground`, `sground`,
+`tground`, `nground`, `pground`, `cground` and `eground`, are `unsupported` (R-4.3.2).
 
 Every other name, including `open`, `V`, `I`, `vsource`, `isource`, sources with a voltage
 direction, transistors and op-amps, is `unsupported`. A future milestone that adds a source MUST
@@ -324,7 +348,7 @@ character, `{`/`}` grouping included, is an `unsupported` error naming the chara
 
 **R-4.5.4** A part with no label is emitted with no label, so only its designator is drawn (#2 §2).
 `@schemd/core` has accepted such a declaration since 1.2.0
-([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.4.0`. A junction
+([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.5.0`. A junction
 is also emitted without a label.
 
 ---
@@ -338,7 +362,8 @@ is also emitted without a label.
 - **edges** are path segments, each either a **wire** (`--`, `|-`/`-|` legs, `to[short]`) or a
   **component** (`to[NAME]`).
 
-A component's two terminals are its two endpoints.
+A component's two terminals are its two endpoints. A ground (R-4.3.2) is a component with one
+terminal, `in`, at its point, and no edge of its own.
 
 **R-5.1.2** Two points are the same vertex exactly when their resolved integer coordinates are
 equal. There is no tolerance.
@@ -349,7 +374,9 @@ of the oracle (R-6.2), so an open terminal is compared and never dropped (#2 §1
 
 **R-5.1.4** A **junction** is emitted at each vertex where three or more edge ends meet. A vertex
 with two edge ends is a corner, or two components meeting directly, and emits nothing. schemd's
-router draws its bends.
+router draws its bends. A ground counts as one edge end at its point: where two components meet, a
+ground makes a junction, and at the end of a wire it is what the wire reaches. Grounds on different
+nets stay on different nets; nothing joins two grounds but the path between them.
 
 **R-5.1.5** Wire edges that form a cycle add no connectivity. A spanning forest is kept, and the
 edge declared last on each cycle is dropped. Connectivity is unchanged, so this gives no diagnostic,
@@ -380,7 +407,8 @@ terminal, junction} becomes one schemd connection.
 
 **R-5.2.2** A connection runs in the direction the pen first travelled along it: from the end the
 TeX path reached first to the end it reached second. Two components that meet directly connect in
-path order.
+path order. A connection to a ground ends at its `in`, whichever way the pen went, because the
+ground hangs from its point; between two grounds it follows the pen.
 
 **R-5.2.3** Every connection is `[ortho]`.
 
@@ -393,7 +421,12 @@ x = 80 and its topmost at y = 80. The fence states no size: its bounds are `'aut
 module. Changing them is a contract change.
 
 **R-5.3.2** **Placement.** A component sits at its segment's midpoint, oriented along the segment
-from its start terminal to its end terminal. A junction sits at its vertex.
+from its start terminal to its end terminal. A junction sits at its vertex. A ground hangs below its
+point, as CircuiTikZ draws it: its `in` is 84 schemd units (0.84 TikZ units) straight below the point
+and its centre 126 below, so a straight wire 84 units long runs down to it (#34). It is declared
+`[style=earth label-pos=right]`, which puts its designator right of that wire. The converter never
+moves a ground: one that lands on another part is core's refusal, a `geometry` error at its `node`
+(R-6.5).
 
 **R-5.3.3** **IDs.** These are assigned in order of first appearance in the TeX. The prefix is per
 kind: `R`, `C`, `L`, `B` (battery), `D`, `S` (switch), `G` (ground) and `J` (junction). Each prefix
@@ -463,9 +496,10 @@ wordings of core's are translated:
 | `X.p and Y.q sit too close to route apart as separate nets` | the same |
 | `The drawing spans WxH, which is more than the … units a sheet may measure on a side` | `limit`, at `\begin{circuitikz}`: the sheet size, 10485.76 TikZ units, which the circuit and its labels must fit in |
 
-The first five are `geometry` errors at the first thing core names. A part is addressed at its
-`to[...]` and a junction at its coordinate, and the other one is named by its line and column, never
-by its schemd ID (R-7.1.2). Presentation warnings stay beside the error (R-3.4). Core throws the
+The first five are `geometry` errors at the first thing core names, except that a ground comes first
+whenever core names one beside something else: a ground is never moved, so the error is at it (#34).
+A part is addressed at its `to[...]`, a ground at its `node` and a junction at its coordinate, and
+the other one is named by its line and column, never by its schemd ID (R-7.1.2). Presentation warnings stay beside the error (R-3.4). Core throws the
 first refusal it finds, so the converter reports one.
 
 Core throws a refusal as a `SchematicSyntaxError`, whose message is the sentence, behind `Line N: `
@@ -623,7 +657,7 @@ in `scripts/check-bundle-size.mjs` saying what was added and how many bytes it m
 | --- | --- | --- |
 | M1 | 5 KiB | 5 KiB |
 | M2 | 9 KiB | 9 KiB |
-| M3 | 9.5 KiB | 9 KiB |
+| M3 | 10 KiB | 9 KiB |
 
 ### 8.6 Packaging and runtime
 

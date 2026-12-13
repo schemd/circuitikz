@@ -35,6 +35,9 @@ const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] = [
 	[['short'], { kind: 'wire', prefix: '', color: '', first: '', last: '', canonical: '', variant: '' }]
 ];
 
+/** `node[ground]{}` (R-4.4.1): core's ground has one port, in, which hangs below the point (R-5.3.2). */
+export const GROUND: PartSpec = { kind: 'ground', prefix: 'G', color: 'slate', first: 'in', last: 'in', canonical: 'in', variant: '', label: undefined, inverted: false };
+
 /** Only explicitly enumerated presentation keys are ignored. */
 export function presentationKey(key: Key, diagnostics: Diagnostics): boolean {
 	if (['mirror', 'thick', 'thin', 'dashed', '-*', '*-', '*-*', '-o', 'o-', 'o-o'].includes(key.name) && key.value === undefined

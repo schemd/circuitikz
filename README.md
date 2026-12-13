@@ -5,8 +5,9 @@ Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
 
 > **Status: M2.** The converter handles resistors, capacitors, inductors, `battery1`, diodes, the
 > open switches `nos`, `ospst` and `cspst` with their aliases (`normal open switch`, `opening
-> switch`, `closing switch`, `switch`, `spst`), and wires. Other switches, such as `ncs`, `cnos` and
-> `onos`, are rejected. The rest of the initial subset (the other batteries, ground) comes with M3. The contract is [REQUIREMENTS.md](./REQUIREMENTS.md), and the milestones are in
+> switch`, `closing switch`, `switch`, `spst`), ground (`node[ground]{}` right after a point of a
+> path), and wires. Other switches, such as `ncs`, `cnos` and `onos`, and every other node are
+> rejected. The rest of the initial subset (the other batteries) comes with M3. The contract is [REQUIREMENTS.md](./REQUIREMENTS.md), and the milestones are in
 > [§10](./REQUIREMENTS.md#10-milestones). Nothing is published to npm before 0.1.0.
 
 ## What it does
@@ -93,7 +94,7 @@ a problem in the TeX, and worth reporting with the input.
 | `connectivityDifference(expected, actual)` | The first difference between two connectivities, as a sentence, or `undefined` |
 | `canonical(nets)` | Sort and deduplicate a connectivity by code unit |
 
-`@schemd/core` 1.4.0 or later is a **peer** dependency. The package has no runtime dependencies of its own.
+`@schemd/core` 1.5.0 or later is a **peer** dependency. The package has no runtime dependencies of its own.
 
 ## Contributing
 

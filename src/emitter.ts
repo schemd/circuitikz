@@ -1,7 +1,7 @@
 import type { SchematicFence } from '@schemd/core';
 import type { Span } from './ast.js';
 import type { Circuit, Part } from './circuit.js';
-import { MARGIN } from './limits.js';
+import { GROUND, MARGIN } from './limits.js';
 import type { CircuitikzMapping } from './types.js';
 
 /** What the emitter writes: the document, its fence, and one mapping for each non-blank line (R-3.5).
@@ -40,6 +40,7 @@ export function emit(circuit: Circuit, title: string): Emission {
 	for (const part of circuit.parts) {
 		const { x, y, orientation } = placement(circuit, part);
 		const { kind, label, color, variant } = part.spec;
+		if (kind === 'ground') { add(`ground:${part.id} at (${x}, ${y + GROUND}) #${color} [style=earth label-pos=right]`, part.span); continue; }
 		// A part with no label is declared with none, so core draws only its designator (R-4.5.4).
 		const options = [variant === '' ? '' : `type=${variant}`, orientation === 'right' ? '' : `orientation=${orientation}`].filter((option) => option !== '');
 		add(`${kind}:${part.id}${label === undefined ? '' : ` "${label}"`} at (${x}, ${y}) #${color}${options.length === 0 ? '' : ` [${options.join(' ')}]`}`, part.span);

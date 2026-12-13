@@ -31,6 +31,11 @@ export function unsupported(d: Diagnostics, construct: string, span: Span): void
 	d.add('unsupported', `${construct} is not supported; use the documented CircuiTikZ subset instead.`, span);
 }
 
+/** A node other than node[ground]{} right after a point, which is the only node in the subset (R-4.3.2). */
+export function node(d: Diagnostics, construct: string, span: Span): void {
+	d.add('unsupported', `${construct} is not supported; write a ground as node[ground]{} right after a point of a \\draw path.`, span);
+}
+
 export function environment(d: Diagnostics, span: Span): void {
 	d.add('unsupported', 'Pass a single \\begin{circuitikz} … \\end{circuitikz} environment, with only whitespace or comments outside it.', span);
 }

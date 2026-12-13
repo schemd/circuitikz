@@ -1,0 +1,18 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircmonopoles.tex lines 62-108: ground is anchored at the top of its stem, north, so the node sits on the point and the symbol hangs below it; schemd/circuitikz#34: option B, in 0.84 units below the point; REQUIREMENTS.md R-4.3.2, R-5.1.4, R-5.3.2",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "A ground at the end of a wire drawn down from a junction. The wire is contracted, so the connection runs from J1 to G1.in, which hangs 0.84 units below the end of the wire.",
+  "connectivity": [
+    [
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "C1.in",
+      "G1.in"
+    ],
+    [
+      "C1.out"
+    ]
+  ]
+}
