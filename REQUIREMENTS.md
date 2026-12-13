@@ -176,10 +176,14 @@ Whitespace and `%` comments MAY surround it. Any other text outside it is an `un
 whose message says to pass a single environment.
 
 **R-4.1.2** Environment options in `[...]`: presentation-only keys (R-5.4) give a warning, and
-`fixbatteries` is honoured (R-4.4.3). Every other key is `unsupported`.
+`voltage dir` is honoured (R-4.4.3). Every other key is `unsupported`, `fixbatteries` among them: it
+is the name of CircuiTikZ's internal flag, and CircuiTikZ stops on it as a key ([#7](https://github.com/schemd/circuitikz/issues/7)).
 
 **R-4.1.3** `%` starts a comment to the end of the line, except when it is escaped as `\%`. Comments
-never reach the output.
+never reach the output. A line that is empty or holds only blanks is a paragraph break, `\par`, as in
+TeX, even after a comment. It is allowed where TikZ skips it: between statements and between the
+parts of a path. Inside an option list, a coordinate or a name, CircuiTikZ stops with “Paragraph ended
+before … was complete”, so the converter reports a `syntax` error at the blank line.
 
 **R-4.1.4** Lines end at `\n`, `\r\n` or `\r`. Columns count UTF-16 code units, one-based, as
 `@schemd/core` counts. A tab is one column.
@@ -276,14 +280,19 @@ first settle CircuiTikZ's voltage-direction conventions (`voltage dir`, `EFvolta
 | `mirror`, `color=`, `line width=`, `thick`, `thin`, `dashed` | Presentation: a warning |
 | `v`, `v_`, `v^`, `v<`, `v>`, `i`, `i_`, `i^`, `i<`, `i>`, `f`, `name`, `n` and any other key | `unsupported` |
 
-**R-4.4.3** `battery1` draws its long, positive plate at the **start** of its segment unless the
-environment sets `fixbatteries`, which moves it to the end (circuitikz `tex/pgfcircbipoles.tex`,
-shape "Battery 1"). `invert` swaps it again. All four combinations have fixtures.
+**R-4.4.3** `battery1` draws its long, positive plate at the **start** of its segment unless
+CircuiTikZ's `fixbatteries` flag is set, which moves it to the end (circuitikz `tex/pgfcircbipoles.tex`,
+shape "Battery 1"). Inside the environment, the environment option `voltage dir` is what sets it
+(`tex/pgfcirc.defines.tex`): `RP` and `EF` set it, `old` and `noold` clear it, and of several the
+last one wins. The value is read as TeX reads it, comments included (R-4.1.3), and must be one of those
+four words: any other value is `unsupported`, `{RP}` and `RP=EF` too, which CircuiTikZ reads as `RP`.
+So is `voltage dir` on a `\draw` or in a `to[...]`.
+The package options `RPvoltages` and `EFvoltages` set the flag in the preamble, which the converter
+never sees (R-4.1.1). `invert` swaps the plate again. Each choice has a fixture, and the tests pin
+each one with and without `invert`.
 
-`@schemd/core` 1.1 draws its battery glyph with the long plate on the `negative` terminal's side, so
-a correct conversion is drawn mirrored until core fixes the glyph. The converter keeps the semantic
-ports and never swaps terminals to make the picture match: R-6 checks connectivity, and the drawing is
-core's to fix (#2 §3).
+The converter keeps the semantic ports and never swaps terminals to make a drawing match: R-6 checks
+connectivity, and the drawing is core's (#2 §3).
 
 **R-4.4.4** A component on a segment that is neither horizontal nor vertical is a `geometry` error
 that gives both endpoints. A component on a zero-length segment is a `geometry` error. A component

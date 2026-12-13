@@ -82,7 +82,7 @@ describe('the layout of the document (R-5.3.6)', () => {
 		['an inverted first part', '\\draw (0,0) to[R,invert] (2,0) to[C] (4,0);', '', ['R1.in -> C1.in #amber [ortho]']],
 		['an inverted second part', '\\draw (0,0) to[R] (2,0) to[C,invert] (4,0);', '', ['R1.out -> C1.out #amber [ortho]']],
 		['a battery', '\\draw (0,0) to[battery1] (2,0) to[R] (4,0);', '', ['B1.negative -> R1.in #blue [ortho]']],
-		['a battery under fixbatteries', '\\draw (0,0) to[battery1] (2,0) to[R] (4,0);', '[fixbatteries]', ['B1.positive -> R1.in #blue [ortho]']],
+		['a battery under voltage dir=RP', '\\draw (0,0) to[battery1] (2,0) to[R] (4,0);', '[voltage dir=RP]', ['B1.positive -> R1.in #blue [ortho]']],
 		['an inverted battery', '\\draw (0,0) to[battery1,invert] (2,0) to[R] (4,0);', '', ['B1.positive -> R1.in #blue [ortho]']],
 		['a wire drawn later, from the second part back to the first', '\\draw (0,0) to[R] (2,0);\\draw (6,0) to[C] (4,0);\\draw (4,0) -- (2,0);', '', ['C1.out -> R1.out #cyan [ortho]']],
 		['a wire between two junctions', '\\draw (0,0) to[R] (2,0) -- (4,0) to[C] (6,0);\\draw (2,0) to[L] (2,2);\\draw (4,0) to[L] (4,2);', '',
@@ -176,7 +176,7 @@ describe('declarations (R-4.4.1, R-4.5.4, R-5.3.3, R-5.3.5)', () => {
 	it('writes only the options a part needs', () => {
 		expect(lines('\\draw (0,0) to[R] (2,0);')[0]).not.toContain('[');
 		expect(lines('\\draw (0,0) to[R] (0,2);')[0]).toMatch(/ \[orientation=up\]$/);
-		expect(lines('\\draw (0,0) to[battery1] (2,0);', '[fixbatteries]')[0]).toMatch(/ \[type=battery\]$/);
+		expect(lines('\\draw (0,0) to[battery1] (2,0);', '[voltage dir=RP]')[0]).toMatch(/ \[type=battery\]$/);
 		expect(lines('\\draw (0,0) to[battery1] (0,2);')[0]).toMatch(/ \[type=battery orientation=down\]$/);
 	});
 });
@@ -206,10 +206,10 @@ describe('orientation, from the ports core gives the emitted part (R-5.3.2, R-4.
 	const cases = ['R', 'C', 'L', 'battery1', 'D', 'zD', 'leD', 'nos', 'ospst', 'cspst', 'closing switch', 'switch', 'spst', 'opening switch', 'normal open switch'].flatMap((kind) => directions.flatMap(([direction, dx, dy]) =>
 		[false, true].flatMap((invert) => [false, true].map((fix) => ({ kind, direction, dx, dy, invert, fix })))));
 
-	it.each(cases)('$kind drawn $direction, invert $invert, fixbatteries $fix', ({ kind, dx, dy, invert, fix }) => {
+	it.each(cases)('$kind drawn $direction, invert $invert, voltage dir=RP $fix', ({ kind, dx, dy, invert, fix }) => {
 		const from: [number, number] = [1, 1], to: [number, number] = [1 + 2 * dx, 1 + 2 * dy];
 		const body = `\\draw (${from[0]},${from[1]}) to[${kind}${invert ? ',invert' : ''}] (${to[0]},${to[1]});`;
-		const [component] = compiled(body, fix ? '[fixbatteries]' : '').components;
+		const [component] = compiled(body, fix ? '[voltage dir=RP]' : '').components;
 		// R-4.4.3 and R-4.4.2, stated here: which terminal is at the start of the segment.
 		const start = kind === 'battery1' ? (invert !== fix ? 'negative' : 'positive') : ['D', 'zD', 'leD'].includes(kind) ? (invert ? 'cathode' : 'anode') : invert ? 'out' : 'in';
 		const end = { in: 'out', out: 'in', positive: 'negative', negative: 'positive', anode: 'cathode', cathode: 'anode' }[start]!;
@@ -238,7 +238,7 @@ describe('orientation, from the ports core gives the emitted part (R-5.3.2, R-4.
 
 	it('never writes the default orientation', () => {
 		for (const { kind, dx, dy, invert, fix } of cases) {
-			const { source } = emitted(`\\draw (1,1) to[${kind}${invert ? ',invert' : ''}] (${1 + 2 * dx},${1 + 2 * dy});`, fix ? '[fixbatteries]' : '');
+			const { source } = emitted(`\\draw (1,1) to[${kind}${invert ? ',invert' : ''}] (${1 + 2 * dx},${1 + 2 * dy});`, fix ? '[voltage dir=RP]' : '');
 			expect(source).not.toContain('orientation=right');
 		}
 	});

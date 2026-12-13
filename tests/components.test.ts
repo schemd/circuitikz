@@ -2,7 +2,7 @@ import { parseMathLabel } from '@schemd/core';
 import { describe, expect, it } from 'vitest';
 
 import { convertCircuitikz } from '../src/index.js';
-import { segmentsOf } from '../src/convert.js';
+import { fixesBatteries, segmentsOf } from '../src/convert.js';
 import { resolveCoordinates } from '../src/coordinates.js';
 import { Diagnostics } from '../src/diagnostics.js';
 import { labelOf } from '../src/labels.js';
@@ -20,8 +20,7 @@ const wrap = (keys: string, env = '') => `\\begin{circuitikz}${env}\n\\draw (0,0
 function specOf(keys: string, env = '', strict = false) {
 	const source = wrap(keys, env), d = new Diagnostics(strict);
 	const tree = parse(scan(source, d), d)!;
-	const fix = tree.keys.some((key) => key.name === 'fixbatteries' && key.value === undefined);
-	const [segment] = segmentsOf(resolveCoordinates(tree, d), source, fix, d);
+	const [segment] = segmentsOf(resolveCoordinates(tree, d), source, fixesBatteries(tree.keys), d);
 	return { spec: segment!.spec, diagnostics: d.sorted() };
 }
 const messages = (keys: string) => specOf(keys).diagnostics.map((d) => d.message);
@@ -125,21 +124,25 @@ describe('labels in to[...] (R-4.4.2, R-4.4.5)', () => {
 	});
 });
 
-describe('invert and fixbatteries (R-4.4.3)', () => {
+describe('invert and voltage dir (R-4.4.3)', () => {
 	it.each([
 		['R', '', 'in', 'out'], ['R,invert', '', 'out', 'in'], ['R,invert,invert', '', 'out', 'in'], ['invert,R', '', 'out', 'in'],
-		['R', '[fixbatteries]', 'in', 'out'], ['R,invert', '[fixbatteries]', 'out', 'in'],
+		['R', '[voltage dir=RP]', 'in', 'out'], ['R,invert', '[voltage dir=RP]', 'out', 'in'], ['R', '[voltage dir=EF]', 'in', 'out'],
 		['battery1', '', 'positive', 'negative'], ['battery1,invert', '', 'negative', 'positive'], ['battery1,invert,invert', '', 'negative', 'positive'],
-		['battery1', '[fixbatteries]', 'negative', 'positive'], ['battery1,invert', '[fixbatteries]', 'positive', 'negative'],
-		['battery1,invert,invert', '[fixbatteries]', 'positive', 'negative'], ['battery1', '[fixbatteries,thick]', 'negative', 'positive'],
-		// fixbatteries turns batteries round, and nothing else: not a diode, not a switch.
+		['battery1', '[voltage dir=RP]', 'negative', 'positive'], ['battery1,invert', '[voltage dir=RP]', 'positive', 'negative'],
+		['battery1,invert,invert', '[voltage dir=RP]', 'positive', 'negative'], ['battery1', '[voltage dir=RP,thick]', 'negative', 'positive'],
+		['battery1', '[voltage dir=EF]', 'negative', 'positive'], ['battery1,invert', '[voltage dir=EF]', 'positive', 'negative'],
+		['battery1', '[voltage dir=old]', 'positive', 'negative'], ['battery1', '[voltage dir=noold]', 'positive', 'negative'],
+		// voltage dir turns batteries round, and nothing else: not a diode, not a switch.
 		...['D', 'diode', 'empty diode', 'full diode', 'zD', 'leD'].flatMap((kind) => [
 			[kind, '', 'anode', 'cathode'], [`${kind},invert`, '', 'cathode', 'anode'], [`invert,${kind}`, '', 'cathode', 'anode'],
-			[`${kind},invert,invert`, '', 'cathode', 'anode'], [kind, '[fixbatteries]', 'anode', 'cathode'], [`${kind},invert`, '[fixbatteries]', 'cathode', 'anode']
+			[`${kind},invert,invert`, '', 'cathode', 'anode'], [kind, '[voltage dir=RP]', 'anode', 'cathode'], [`${kind},invert`, '[voltage dir=RP]', 'cathode', 'anode'],
+			[kind, '[voltage dir=EF]', 'anode', 'cathode']
 		]),
 		...['nos', 'ospst', 'normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'].flatMap((kind) => [
 			[kind, '', 'in', 'out'], [`${kind},invert`, '', 'out', 'in'], [`invert,${kind}`, '', 'out', 'in'],
-			[`${kind},invert,invert`, '', 'out', 'in'], [kind, '[fixbatteries]', 'in', 'out'], [`${kind},invert`, '[fixbatteries]', 'out', 'in']
+			[`${kind},invert,invert`, '', 'out', 'in'], [kind, '[voltage dir=RP]', 'in', 'out'], [`${kind},invert`, '[voltage dir=RP]', 'out', 'in'],
+			[kind, '[voltage dir=EF]', 'in', 'out']
 		])
 	])('%s in %s starts at %s and ends at %s', (keys, env, start, end) => {
 		const { spec } = specOf(keys, env);
@@ -150,9 +153,95 @@ describe('invert and fixbatteries (R-4.4.3)', () => {
 		expect(messages(`R,${keys}`)).toEqual([unsupported('Option invert')]);
 	});
 
-	it('takes fixbatteries only bare, and only on the environment', () => {
-		expect(convertCircuitikz(wrap('battery1', '[fixbatteries=true]')).diagnostics.map((d) => d.message)).toEqual([unsupported('Option fixbatteries')]);
+	it('refuses fixbatteries as a to[...] key too', () => {
 		expect(messages('battery1,fixbatteries')).toEqual([unsupported('Option fixbatteries')]);
+	});
+});
+
+describe('voltage dir on the environment (R-4.1.2, R-4.4.3)', () => {
+	/** The terminal of a battery drawn from (0,0) to (2,0) that the resistor after it meets. */
+	const joined = (env: string, keys = 'battery1') => {
+		const result = convertCircuitikz(`\\begin{circuitikz}${env}\n\\draw (0,0) to[${keys}] (2,0) to[R] (4,0);\n\\end{circuitikz}`);
+		expect(result.diagnostics.filter((d) => d.severity === 'error'), env).toEqual([]);
+		return result.source!.split('\n').find((line) => line.endsWith('-> R1.in #blue [ortho]'))!.split(' ')[0];
+	};
+
+	// CircuiTikZ pgfcirc.defines.tex: voltage dir is a choice key; RP and EF set \ifpgf@circ@fixbatteries,
+	// old and noold clear it, and the tikz key of the same name forwards to it, so it works on the environment.
+	it.each([
+		['', 'B1.negative'],
+		['[voltage dir=RP]', 'B1.positive'], ['[voltage dir=EF]', 'B1.positive'],
+		['[voltage dir=old]', 'B1.negative'], ['[voltage dir=noold]', 'B1.negative'],
+		['[voltage dir = RP]', 'B1.positive'], ['[voltage  dir=EF]', 'B1.positive'], ['[voltage dir=RP,]', 'B1.positive'],
+		['[thick,voltage dir=RP]', 'B1.positive']
+	])('%s puts %s at the end of the battery', (env, terminal) => {
+		expect(joined(env)).toBe(terminal);
+	});
+
+	// pgfkeys runs the keys in order, so the last voltage dir is the one in force.
+	it.each([
+		['[voltage dir=RP,voltage dir=old]', 'B1.negative'], ['[voltage dir=EF,voltage dir=noold]', 'B1.negative'],
+		['[voltage dir=old,voltage dir=RP]', 'B1.positive'], ['[voltage dir=noold,voltage dir=EF]', 'B1.positive'],
+		['[voltage dir=RP,voltage dir=EF]', 'B1.positive'], ['[voltage dir=old,voltage dir=noold]', 'B1.negative'],
+		['[voltage dir=RP,thick,voltage dir=old,thin]', 'B1.negative']
+	])('%s: the last one wins, %s', (env, terminal) => {
+		expect(joined(env)).toBe(terminal);
+	});
+
+	it.each([
+		['', 'B1.positive'], ['[voltage dir=RP]', 'B1.negative'], ['[voltage dir=EF]', 'B1.negative'],
+		['[voltage dir=old]', 'B1.positive'], ['[voltage dir=noold]', 'B1.positive']
+	])('invert turns the battery back again: %s puts %s at its end', (env, terminal) => {
+		expect(joined(env, 'battery1,invert')).toBe(terminal);
+	});
+
+	/** The diagnostics of one document, as code, message and columns on its line. */
+	const refused = (source: string) => convertCircuitikz(source).diagnostics.map((d) => [d.code, d.message, d.line, d.column, d.endColumn]);
+
+	it('refuses fixbatteries, which is not a CircuiTikZ key: pgfkeys stops on it', () => {
+		expect(refused('\\begin{circuitikz}[fixbatteries]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}'))
+			.toEqual([['unsupported', unsupported('Option fixbatteries'), 1, 20, 32]]);
+	});
+
+	// CircuiTikZ stops on each of these (tectonic): pgfkeys knows no such choice, or no key without a value.
+	// A blank line inside the value is a paragraph break, refused by the parser (tests/frontend.test.ts).
+	it.each(['voltage dir', 'voltage dir=', 'voltage dir=rp', 'voltage dir=Rp', 'voltage dir=ef', 'voltage dir=OLD', 'voltage dir=XY',
+		'voltage dir=R P', 'voltage dir=RP EF', 'voltage dir=$RP$'])('refuses [%s] at the key, as CircuiTikZ refuses it', (key) => {
+		expect(refused(`\\begin{circuitikz}[${key}]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}`))
+			.toEqual([['unsupported', unsupported('Option voltage dir'), 1, 20, 31]]);
+	});
+
+	// CircuiTikZ reads each of these as RP: pgfkeys strips the braces, and splits only at the first =. They stay outside
+	// the subset, which takes the choice as one bare word.
+	it.each(['voltage dir={RP}', 'voltage dir={{RP}}', 'voltage dir=RP=EF'])('refuses [%s] at the key, outside the supported subset', (key) => {
+		expect(refused(`\\begin{circuitikz}[${key}]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}`))
+			.toEqual([['unsupported', unsupported('Option voltage dir'), 1, 20, 31]]);
+	});
+
+	// A comment joins the next line with no space, and the line end and leading blanks go with it (R-4.1.3), as in TeX:
+	// compiled with tectonic, voltage dir=R%⏎P sets the flag as RP does.
+	it.each([['R% a comment\nP', 'B1.positive'], ['E%\n   F', 'B1.positive'], ['no%\nold', 'B1.negative']])('reads [voltage dir=%j] across the comment: %s', (value, terminal) => {
+		expect(joined(`[voltage dir=${value}]`)).toBe(terminal);
+	});
+
+	it('reads voltage dir by its name: another key with the value RP is no voltage dir', () => {
+		expect(refused('\\begin{circuitikz}[scale=RP]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}'))
+			.toEqual([['unsupported', unsupported('Option scale'), 1, 20, 25]]);
+		const warned = convertCircuitikz('\\begin{circuitikz}[color=EF]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}');
+		expect(warned.diagnostics.map((d) => d.message)).toEqual([presentation('color')]);
+		expect(warned.source).toContain('B1.negative -> R1.in');
+	});
+
+	it('takes voltage dir only on the environment, where it holds for the whole circuit', () => {
+		expect(refused('\\begin{circuitikz}\n\\draw[voltage dir=RP] (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}'))
+			.toEqual([['unsupported', unsupported('Option voltage dir'), 2, 7, 18]]);
+		expect(refused('\\begin{circuitikz}\n\\draw (0,0) to[battery1,voltage dir=RP] (2,0) to[R] (4,0);\n\\end{circuitikz}'))
+			.toEqual([['unsupported', unsupported('Option voltage dir'), 2, 25, 36]]);
+	});
+
+	it('reports a refused voltage dir once, wherever it is in the list', () => {
+		expect(refused('\\begin{circuitikz}[voltage dir=RP,voltage dir=rp]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}'))
+			.toEqual([['unsupported', unsupported('Option voltage dir'), 1, 35, 46]]);
 	});
 });
 

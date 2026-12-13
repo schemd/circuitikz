@@ -34,7 +34,9 @@ R2.out -> B1.positive #amber [ortho]
 which `@schemd/core` compiles to an SVG. The converter works on the **circuit**, not the picture.
 Points where three or more segments meet become junctions. Corners are dropped, because schemd
 routes its own wires. A component keeps its polarity: `battery1` puts its positive plate at the
-start of its segment, and a diode its anode.
+start of its segment, or at its end under `\begin{circuitikz}[voltage dir=RP]` or `EF`, and a diode
+its anode. The package options `RPvoltages` and `EFvoltages` are in the preamble, which the converter
+does not see: pass `voltage dir` on the environment instead.
 
 Anything outside the subset is rejected with a diagnostic at the TeX line and column. Nothing is
 approximated, and nothing is dropped without a diagnostic. Before it returns, every successful

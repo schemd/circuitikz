@@ -33,25 +33,29 @@ export function scan(source: string, diagnostics: Diagnostics): Token[] {
 	let column = 1;
 	let depth = 0;
 	// TeX reads a line end as a space unless a comment ended the line, and skips the next line's
-	// leading blanks; blanks elsewhere are a space (R-4.1.3).
+	// leading blanks; blanks elsewhere are a space. A line of blanks only is \par (R-4.1.3).
 	let space = false;
 	let comment = false;
-	let lineStart = false;
+	let lineStart = true;
+	let lineOffset = 0;
 	while (cursor < source.length) {
 		const c = source[cursor]!;
 		if (c === '\r' || c === '\n') {
+			if (lineStart) tokens.push({ kind: 'command', value: '\\par', start: lineOffset, end: cursor, line, column: 1, endColumn: column });
 			cursor += c === '\r' && source[cursor + 1] === '\n' ? 2 : 1;
 			line += 1;
 			column = 1;
 			if (!comment) space = true;
 			comment = false;
 			lineStart = true;
+			lineOffset = cursor;
 			continue;
 		}
 		if (c === ' ' || c === '\t' || c === '\f') { cursor += 1; column += 1; if (!lineStart) space = true; continue; }
 		if (c === '%') {
 			while (cursor < source.length && source[cursor] !== '\r' && source[cursor] !== '\n') { cursor += 1; column += 1; }
 			comment = true;
+			lineStart = false;
 			continue;
 		}
 		const start = cursor;

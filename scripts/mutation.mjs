@@ -33,6 +33,104 @@ const EXEMPT = new Set(['src/ast.ts', 'src/circuit.ts', 'src/index.ts', 'src/typ
 
 const mutants = [
 	{
+		name: 'a blank line is a paragraph break',
+		file: 'src/lexer.ts',
+		from: "if (lineStart) tokens.push(",
+		to: "if (false) tokens.push(",
+		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
+	},
+	{
+		name: 'a comment line is no paragraph break',
+		file: 'src/lexer.ts',
+		from: "comment = true;\n\t\t\tlineStart = false;",
+		to: "comment = true;",
+		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
+	},
+	{
+		name: 'the first line can be blank',
+		file: 'src/lexer.ts',
+		from: "let lineStart = true;",
+		to: "let lineStart = false;",
+		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
+	},
+	{
+		name: 'a paragraph break starts at its line',
+		file: 'src/lexer.ts',
+		from: "lineOffset = cursor;",
+		to: "",
+		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
+	},
+	{
+		name: 'a paragraph break ends an option list',
+		file: 'src/parser.ts',
+		from: "token.value === '[' || token.value === '\\\\par' ||",
+		to: "token.value === '[' ||",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break ends a coordinate',
+		file: 'src/parser.ts',
+		from: "!this.at('(') && !this.at('\\\\par') && !this.statementStart()) parts.push(this.take());\n\t\tconst last",
+		to: "!this.at('(') && !this.statementStart()) parts.push(this.take());\n\t\tconst last",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break ends a name',
+		file: 'src/parser.ts',
+		from: "!this.at(';') && !this.at('\\\\par') && !this.statementStart()) parts.push(this.take());\n\t\tif (parts.length",
+		to: "!this.at(';') && !this.statementStart()) parts.push(this.take());\n\t\tif (parts.length",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break before the environment is skipped',
+		file: 'src/parser.ts',
+		from: "this.paragraphs();\n\t\tif (!this.delimiter",
+		to: "if (!this.delimiter",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break between statements is skipped',
+		file: 'src/parser.ts',
+		from: "if (this.accept('\\\\par')) continue;\n\t\t\tif (count",
+		to: "if (count",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break after the environment is skipped',
+		file: 'src/parser.ts',
+		from: "this.paragraphs();\n\t\tif (this.token.kind !== 'eof')",
+		to: "if (this.token.kind !== 'eof')",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break before ; is skipped',
+		file: 'src/parser.ts',
+		from: "this.paragraphs();\n\t\tif (this.accept(';'))",
+		to: "if (this.accept(';'))",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break after \\draw is skipped',
+		file: 'src/parser.ts',
+		from: "start); return undefined; }\n\t\tthis.paragraphs();",
+		to: "start); return undefined; }",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break after \\draw options is skipped',
+		file: 'src/parser.ts',
+		from: "this.checkOptions(keys, false);\n\t\tthis.paragraphs();",
+		to: "this.checkOptions(keys, false);",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break inside a path is skipped',
+		file: 'src/parser.ts',
+		from: "if (this.accept('\\\\par')) continue;\n\t\t\tconst operation",
+		to: "const operation",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
 		name: 'a line end taken by a comment is not a space',
 		file: 'src/lexer.ts',
 		from: 'if (!comment) space = true;',
@@ -217,15 +315,15 @@ const mutants = [
 	{
 		name: 'a coordinate stops before the next statement command',
 		file: 'src/parser.ts',
-		from: "!this.at(';') && !this.at('(') && !this.statementStart())",
-		to: "!this.at(';') && !this.at('('))",
+		from: "!this.at('(') && !this.at('\\\\par') && !this.statementStart())",
+		to: "!this.at('(') && !this.at('\\\\par'))",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
 		name: 'a name stops before the next statement command',
 		file: 'src/parser.ts',
-		from: "!this.at('(') && !this.at(';') && !this.statementStart())",
-		to: "!this.at('(') && !this.at(';'))",
+		from: "!this.at(';') && !this.at('\\\\par') && !this.statementStart())",
+		to: "!this.at(';') && !this.at('\\\\par'))",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
@@ -579,14 +677,84 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `fixbatteries turns only batteries`,
+		name: `RP and EF turn batteries, old and noold do not`,
+		file: 'src/convert.ts',
+		from: `.at(-1) ?? 2) < 2;`,
+		to: `.at(-1) ?? 2) < 3;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `EF turns batteries as RP does`,
+		file: 'src/convert.ts',
+		from: `.at(-1) ?? 2) < 2;`,
+		to: `.at(-1) ?? 2) < 1;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `with no voltage dir, batteries are not turned`,
+		file: 'src/convert.ts',
+		from: `.at(-1) ?? 2) < 2;`,
+		to: `.at(-1) ?? 0) < 2;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `the last voltage dir wins`,
+		file: 'src/convert.ts',
+		from: `.filter((choice) => choice >= 0).at(-1)`,
+		to: `.filter((choice) => choice >= 0).at(0)`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a key that is not a voltage dir does not count as one`,
+		file: 'src/convert.ts',
+		from: `.filter((choice) => choice >= 0).at(-1)`,
+		to: `.at(-1)`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `voltage dir is read by its name`,
+		file: 'src/convert.ts',
+		from: `key.name === 'voltage dir' && key.value !== undefined`,
+		to: `key.value !== undefined`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `the whole value of voltage dir is the choice`,
+		file: 'src/convert.ts',
+		from: `DIRECTIONS.indexOf(textOf(key.value))`,
+		to: `DIRECTIONS.indexOf(key.value[0]!.value)`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a comment joins the halves of a voltage dir value`,
+		file: 'src/convert.ts',
+		from: `DIRECTIONS.indexOf(textOf(key.value))`,
+		to: `DIRECTIONS.indexOf(key.value.map((token) => token.value).join(' '))`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `voltage dir is refused off the environment`,
+		file: 'src/convert.ts',
+		from: `if (environment && direction(key) >= 0) continue;`,
+		to: `if (direction(key) >= 0) continue;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `an unknown voltage dir choice is refused`,
+		file: 'src/convert.ts',
+		from: `if (environment && direction(key) >= 0) continue;`,
+		to: `if (environment && key.name === 'voltage dir') continue;`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `voltage dir turns only batteries`,
 		file: 'src/components.ts',
 		from: `invert !== (definition.kind === 'source' && fixBatteries)`,
 		to: `invert !== fixBatteries`,
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `fixbatteries turns batteries`,
+		name: `voltage dir turns batteries`,
 		file: 'src/components.ts',
 		from: `invert !== (definition.kind === 'source' && fixBatteries)`,
 		to: `invert`,
