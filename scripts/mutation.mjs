@@ -299,25 +299,144 @@ const mutants = [
 		tests: ['tests/rejections.test.ts']
 	},
 	{
-		name: 'a statement command inside closed braces does not end recovery',
+		name: "recovery stops before the next statement command",
 		file: 'src/parser.ts',
-		from: 'if (this.statementStart() && (depth === 0 || open)) return;',
-		to: 'if (this.statementStart()) return;',
+		from: "if (this.statementStart() && !groups.at(-1)) return;",
+		to: "",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a statement command inside braces that never close ends recovery',
+		name: "a statement command inside a closed group does not end recovery",
 		file: 'src/parser.ts',
-		from: '(depth === 0 || open)',
-		to: '(depth === 0)',
-		tests: ['tests/frontend.test.ts']
+		from: "if (this.statementStart() && !groups.at(-1)) return;",
+		to: "if (this.statementStart()) return;",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'recovery stops before the next statement command',
+		name: "recovery ends at a semicolon at depth 0",
 		file: 'src/parser.ts',
-		from: 'if (this.statementStart() && (depth === 0 || open)) return;',
-		to: '',
-		tests: ['tests/rejections.test.ts']
+		from: "else if (token.value === ';' && groups.length === 0) return;",
+		to: "",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "recovery ignores semicolons inside braces, closed or not",
+		file: 'src/parser.ts',
+		from: "else if (token.value === ';' && groups.length === 0) return;",
+		to: "else if (token.value === ';') return;",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a closing brace ends its group",
+		file: 'src/parser.ts',
+		from: "else if (token.value === '}') groups.pop();",
+		to: "",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a brace no } closes is no group",
+		file: 'src/parser.ts',
+		from: "if (token.value === '{') groups.push(this.closes(this.cursor));",
+		to: "if (token.value === '{') groups.push(true);",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a brace a } closes is a group",
+		file: 'src/parser.ts',
+		from: "if (token.value === '{') groups.push(this.closes(this.cursor));",
+		to: "if (token.value === '{') groups.push(false);",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a brace closes when the level falls back to where it opened",
+		file: 'src/parser.ts',
+		from: "return this.lowest[at]! <= this.level[at]! - depth;",
+		to: "return this.lowest[at]! < this.level[at]! - depth;",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "an opening brace raises the level",
+		file: 'src/parser.ts',
+		from: "level += token.value === '{' ? 1 :",
+		to: "level += token.value === '{' ? 0 :",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a closing brace lowers the level",
+		file: 'src/parser.ts',
+		from: "token.value === '}' ? -1 : 0; return before;",
+		to: "token.value === '}' ? 0 : 0; return before;",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "the lowest level looks ahead to the environment end",
+		file: 'src/parser.ts',
+		from: "lowest[at] = Math.min(lowest[at]!, lowest[at + 1]!);",
+		to: "lowest[at] = lowest[at]!;",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "the lowest level stops at the environment end",
+		file: 'src/parser.ts',
+		from: "for (let at = tokens.findIndex((_, index) => this.boundary(index)) - 1;",
+		to: "for (let at = tokens.length - 2;",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "the innermost carried brace closes first",
+		file: 'src/parser.ts',
+		from: "(_, index) => this.closes(this.cursor, carried - index));",
+		to: "(_, index) => this.closes(this.cursor, index + 1));",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "the next statement ends braces left open after node",
+		file: 'src/parser.ts',
+		from: "!this.at('\\\\par') && !this.boundary() && !(this.statementStart() && !this.closes(this.cursor))) {",
+		to: "!this.at('\\\\par') && !this.boundary() && true) {",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a command first in closed node text is text",
+		file: 'src/parser.ts',
+		from: "!this.at('\\\\par') && !this.boundary() && !(this.statementStart() && !this.closes(this.cursor))) {",
+		to: "!this.at('\\\\par') && !this.boundary() && !this.statementStart()) {",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "an option list hands its open braces to recovery",
+		file: 'src/parser.ts',
+		from: "this.carried = depth;",
+		to: "",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "recovery reads the carried braces once",
+		file: 'src/parser.ts',
+		from: "this.carried = 0;",
+		to: "",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "text between the braces is refused",
+		file: 'src/parser.ts',
+		from: "refuseNode(this.diagnostics, 'Node text', this.token); this.cursor -= 1;",
+		to: "this.cursor -= 1;",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "recovery after node text starts back at its brace",
+		file: 'src/parser.ts',
+		from: "'Node text', this.token); this.cursor -= 1; return undefined;",
+		to: "'Node text', this.token); return undefined;",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "recovery after a body left open starts back at its brace",
+		file: 'src/parser.ts',
+		from: "if (!this.expect('}')) { this.cursor -= 1; return undefined; }",
+		to: "if (!this.expect('}')) { return undefined; }",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: 'a coordinate stops before the next statement command',
@@ -397,17 +516,10 @@ const mutants = [
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: 'recovery ignores semicolons in braces',
+		name: "recovery stops at the environment end",
 		file: 'src/parser.ts',
-		from: 'else if (token.value === \';\' && depth === 0) return;',
-		to: 'else if (token.value === \';\') return;',
-		tests: ['tests/frontend.test.ts']
-	},
-	{
-		name: 'recovery stops at the environment end',
-		file: 'src/parser.ts',
-		from: 'private boundary(): boolean { return this.token.kind === \'eof\' || this.delimiter(\'\\\\end\'); }',
-		to: 'private boundary(): boolean { return this.token.kind === \'eof\'; }',
+		from: "private boundary(at = this.cursor): boolean { return this.tokens[at]!.kind === 'eof' || this.delimiter('\\\\end', at); }",
+		to: "private boundary(at = this.cursor): boolean { return this.tokens[at]!.kind === 'eof'; }",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
@@ -2030,13 +2142,6 @@ const mutants = [
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "text between the braces is refused",
-		file: 'src/parser.ts',
-		from: "if (!this.at('}') && !this.at('\\\\par') && !this.boundary() && !(this.statementStart() && this.unclosed.has(this.cursor - 1))) {",
-		to: "if (false) {",
-		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
-	},
-	{
 		name: "a blank line between the braces is a syntax error",
 		file: 'src/parser.ts',
 		from: "if (!this.at('}') && !this.at('\\\\par') && ",
@@ -2048,41 +2153,6 @@ const mutants = [
 		file: 'src/parser.ts',
 		from: "keys.length === 0 || this.at('at')",
 		to: "keys.length === 0",
-		tests: ['tests/frontend.test.ts']
-	},
-	{
-		name: "the next statement ends braces left open after node",
-		file: 'src/parser.ts',
-		from: "&& !(this.statementStart() && this.unclosed.has(this.cursor - 1))) {",
-		to: ") {",
-		tests: ['tests/frontend.test.ts']
-	},
-	{
-		name: "a command first in closed node text is text",
-		file: 'src/parser.ts',
-		from: "(this.statementStart() && this.unclosed.has(this.cursor - 1))",
-		to: "this.statementStart()",
-		tests: ['tests/frontend.test.ts']
-	},
-	{
-		name: "recovery after node text starts back at its brace",
-		file: 'src/parser.ts',
-		from: "this.cursor -= 1; return undefined;",
-		to: "return undefined;",
-		tests: ['tests/frontend.test.ts']
-	},
-	{
-		name: "only the outermost brace decides whether a group never closes",
-		file: 'src/parser.ts',
-		from: "if (depth === 0) open = this.unclosed.has(this.cursor - 1);",
-		to: "open = this.unclosed.has(this.cursor - 1);",
-		tests: ['tests/frontend.test.ts']
-	},
-	{
-		name: "a } closes the latest open {",
-		file: 'src/parser.ts',
-		from: "else if (token.value === '}') open.pop(); });",
-		to: "});",
 		tests: ['tests/frontend.test.ts']
 	},
 	{

@@ -11,15 +11,23 @@ class Parser {
 	/** Set when a statement ended at the next statement's command: recovery must not skip it. */
 	private synced = false;
 
-	/** The { tokens no } ever closes. Recovery inside one stops at the next statement's command; inside
-	 * a closed group a command is text (R-4.2.3, #38). */
-	private readonly unclosed: ReadonlySet<number>;
+	/** The braces an option list left open when it stopped at a [ or a paragraph break: recovery
+	 * starts inside them (#38). */
+	private carried = 0;
+
+	/** The braces opened less those closed before each token, and the least of that from each token to
+	 * the environment end. A } that closes a brace opened at or after a token is found after it, so
+	 * these answer every recovery in constant time (R-2.5.3, #38). */
+	private readonly level: readonly number[];
+	private readonly lowest: readonly number[];
 
 	constructor(private readonly tokens: readonly Token[], private readonly diagnostics: Diagnostics,
 		private readonly checkOptions: OptionCheck) {
-		const open: number[] = [];
-		tokens.forEach((token, index) => { if (token.value === '{') open.push(index); else if (token.value === '}') open.pop(); });
-		this.unclosed = new Set(open);
+		let level = 0;
+		this.level = tokens.map((token) => { const before = level; level += token.value === '{' ? 1 : token.value === '}' ? -1 : 0; return before; });
+		const lowest = [...this.level];
+		for (let at = tokens.findIndex((_, index) => this.boundary(index)) - 1; at >= 0; at -= 1) lowest[at] = Math.min(lowest[at]!, lowest[at + 1]!);
+		this.lowest = lowest;
 	}
 
 	private get token(): Token { return this.tokens[this.cursor]!; }
@@ -31,11 +39,14 @@ class Parser {
 		if (this.accept(value)) return true;
 		syntax(this.diagnostics, value, this.token); return false;
 	}
-	private delimiter(command: string): boolean {
-		return this.at(command) && this.tokens[this.cursor + 1]?.value === '{'
-			&& this.tokens[this.cursor + 2]?.value === 'circuitikz' && this.tokens[this.cursor + 3]?.value === '}';
+	private delimiter(command: string, at = this.cursor): boolean {
+		return this.tokens[at]!.value === command && this.tokens[at + 1]?.value === '{'
+			&& this.tokens[at + 2]?.value === 'circuitikz' && this.tokens[at + 3]?.value === '}';
 	}
-	private boundary(): boolean { return this.token.kind === 'eof' || this.delimiter('\\end'); }
+	private boundary(at = this.cursor): boolean { return this.tokens[at]!.kind === 'eof' || this.delimiter('\\end', at); }
+	/** Whether a } before the environment end closes the brace that leaves `depth` braces open at a
+	 * token, counting from that token; a { no } closes is no group (#38). */
+	private closes(at: number, depth = 1): boolean { return this.lowest[at]! <= this.level[at]! - depth; }
 	/** The next statement's command. A reader stops before it, so a missing delimiter never swallows
 	 * the statement after it (R-4.2.3). */
 	private statementStart(): boolean { return this.at('\\draw') || this.at('\\coordinate'); }
@@ -43,17 +54,22 @@ class Parser {
 	 * else it ends the argument being read, as it does in TeX (R-4.1.3). */
 	private paragraphs(): void { while (this.accept('\\par')); }
 
-	/** Skip exactly one broken statement, respecting braces and environment end.
-	 * A statement command at depth 0 starts the next statement, so it is never skipped (R-4.2.3). */
+	/** Skip exactly one broken statement, respecting braces and environment end. Braces count from
+	 * where the skip starts, so one statement never changes how another recovers. A ; ends the skip at
+	 * depth 0. A statement command ends it unless it is inside a group a } closes, where it is text;
+	 * so a { left open never swallows the statements after it (R-4.2.3, #38). */
 	private recover(): void {
+		const carried = this.carried;
+		this.carried = 0;
 		if (this.synced) { this.synced = false; return; }
-		let depth = 0, open = false;
+		// Whether each open group closes, outermost first; the innermost carried one closes first.
+		const groups = Array.from({ length: carried }, (_, index) => this.closes(this.cursor, carried - index));
 		while (!this.boundary()) {
-			if (this.statementStart() && (depth === 0 || open)) return;
+			if (this.statementStart() && !groups.at(-1)) return;
 			const token = this.take();
-			if (token.value === '{') { if (depth === 0) open = this.unclosed.has(this.cursor - 1); depth += 1; }
-			else if (token.value === '}') depth = Math.max(0, depth - 1);
-			else if (token.value === ';' && depth === 0) return;
+			if (token.value === '{') groups.push(this.closes(this.cursor));
+			else if (token.value === '}') groups.pop();
+			else if (token.value === ';' && groups.length === 0) return;
 		}
 	}
 
@@ -86,6 +102,7 @@ class Parser {
 			else if (token.value === '[' || token.value === '\\par' || depth === 0 && (token.value === ';' || this.statementStart())) break;
 			parts.push(this.take());
 		}
+		this.carried = depth;
 		syntax(this.diagnostics, 'a closing ] with balanced braces and math delimiters', this.token); return undefined;
 	}
 
@@ -126,11 +143,12 @@ class Parser {
 		if (extra !== undefined) { refuseNode(this.diagnostics, `Node option ${extra.name}`, extra.span); return undefined; }
 		if (named() || !this.expect('{')) return undefined;
 		// The next statement's command ends braces left open, as it ends a point (R-4.2.3).
-		if (!this.at('}') && !this.at('\\par') && !this.boundary() && !(this.statementStart() && this.unclosed.has(this.cursor - 1))) {
-			// Recovery starts back at the {, so the text, commands included, is skipped to its } (#38).
+		if (!this.at('}') && !this.at('\\par') && !this.boundary() && !(this.statementStart() && !this.closes(this.cursor))) {
+			// Recovery starts back at the {, so it knows whether the text is a group (#38).
 			refuseNode(this.diagnostics, 'Node text', this.token); this.cursor -= 1; return undefined;
 		}
-		if (!this.expect('}')) return undefined;
+		// A paragraph break or the end left the body open: recovery starts back at the { too (#38).
+		if (!this.expect('}')) { this.cursor -= 1; return undefined; }
 		return this.component(node) ? { kind: 'ground', span: node } : undefined;
 	}
 

@@ -632,7 +632,8 @@ supported grammar, and mutations of the corpus inputs. The seed is printed.
 minimal input. That input becomes a fixture in the pull request that fixes it.
 
 **R-8.3.4** Fixed pathological inputs run in the ordinary suite under a time limit: 100,000 `(`;
-100,000 nested `{`; a 1 MB comment; a 1 MB label; 10,000 statements; an unterminated environment.
+100,000 nested `{`; a 1 MB comment; a 1 MB label; 10,000 statements; an unterminated environment;
+the most broken statements the limits allow, followed by braces up to the source limit (#38).
 
 ### 8.4 Properties
 

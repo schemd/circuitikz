@@ -525,12 +525,63 @@ describe('node[ground]{} at a point of a path (R-4.3.2)', () => {
 		['a command first in the text, then a definition of its name', '\\draw (0,0) node[ground]{\\coordinate (a) at (0,0);};\n\\coordinate (a) at (1,0);', ['2:26 Node text']],
 		['another option, then text left open', '\\draw (0,0) node[ground,red]{X\n\\draw (1,0) circle (1);', ['2:25 Node option red', '3:13 circle']],
 		['a name, then text left open', '\\draw (0,0) node(n)[ground]{X\n\\draw (1,0) circle (1);', ['2:17 Node name', '3:13 circle']],
-		['a closed group inside text left open', '\\draw (0,0) node[ground]{X{Y}\n\\draw (1,0) circle (1);', ['2:26 Node text', '3:13 circle']]
+		['a closed group inside text left open', '\\draw (0,0) node[ground]{X{Y}\n\\draw (1,0) circle (1);', ['2:26 Node text', '3:13 circle']],
+		['a blank line first in the text, then a use of its name', '\\draw (0,0) node[ground]{\n\n\\coordinate (a) at (0,0);};\n\\draw (a) to[R] (2,0);', ['3:1 Expected }; correct the statement before converting it.', '5:7 Coordinate a']],
+		['a blank line first in the text, then a definition of its name', '\\draw (0,0) node[ground]{\n\n\\coordinate (a) at (0,0);};\n\\coordinate (a) at (1,0);', ['3:1 Expected }; correct the statement before converting it.']],
+		['\\par first in the text, then a use of its name', '\\draw (0,0) node[ground]{\\par \\coordinate (a) at (0,0);};\n\\draw (a) to[R] (2,0);', ['2:26 Expected }; correct the statement before converting it.', '3:7 Coordinate a']],
+		['\\par first in the text, then a definition of its name', '\\draw (0,0) node[ground]{\\par \\coordinate (a) at (0,0);};\n\\coordinate (a) at (1,0);', ['2:26 Expected }; correct the statement before converting it.']],
+		['a closed group holding a command inside text left open, then a use of its name', '\\draw (0,0) node[ground]{X{\\coordinate (a) at (0,0);}\n\\draw (a) to[R] (2,0);', ['2:26 Node text', '3:7 Coordinate a']],
+		['a closed group holding an inline name inside text left open, then a definition of it', '\\draw (0,0) node[ground]{X{\\draw (0,0) coordinate (a);}\n\\coordinate (a) at (1,0);', ['2:26 Node text']],
+		['a blank line in a braced option value, then a use of a name defined inside it', '\\draw (0,0) node[ground={x\n\n\\coordinate (a) at (0,0);}]{};\n\\draw (a) to[R] (3,0);', ['3:1 Expected a closing ] with balanced braces and math delimiters; correct the statement before converting it.', '5:7 Coordinate a']],
+		['semicolons in text left open, then a statement with its own error', '\\draw (0,0) node[ground]{a; b; to[R] (1,1); c\n\\draw (1,0) circle (1);', ['2:26 Node text', '3:13 circle']],
+		['semicolons in a path argument left open, then a statement with its own error', '\\draw (0,0) circle {r; s, t; u\n\\draw (1,0) circle (1);', ['2:13 circle', '3:13 circle']],
+		['two label braces left open at a [, the inner closed around a command', '\\draw (0,0) to[R, l={a{b[ \\coordinate (zz) at (0,0); c}] (2,0);\n\\draw (zz) to[R] (2,0);', ['2:25 Expected a closing ] with balanced braces and math delimiters; correct the statement before converting it.', '3:7 Coordinate zz']],
+		['a [ in a label, then a use of a name defined inside it', '\\draw (0,0) to[R, l={x[ \\coordinate (a) at (0,0);}] (2,0);\n\\draw (a) to[C] (2,2);', ['2:23 Expected a closing ] with balanced braces and math delimiters; correct the statement before converting it.', '3:7 Coordinate a']]
 	])('keeps the outer circuit apart from refused node text: %s', (_, body, expected) => {
 		const result = convertCircuitikz(wrap(body));
 		expect(result.diagnostics.map((d) => `${d.line}:${d.column} ${d.message.split(' is')[0]}`)).toEqual(expected);
 		expect(result.source).toBeUndefined();
 		expect(result.sourceMap).toEqual([]);
+	});
+
+	// #38: a brace a reader already took, or one an earlier statement left open, never changes how a
+	// later statement recovers; each statement here is reported, as on main.
+	it.each([
+		['a brace left open in a coordinate, then a \\node', '\\draw (0,{1) -- (1,0);\n\\node at (0,0) {};\n\\draw (a) to[R] (1,0);', ['2:7 Expected a decimal coordinate with optional cm units', '3:1 \\node', '4:7 Coordinate a']],
+		['a brace left open in a coordinate, then unknown commands', '\\draw (0,0) circle (1);\n\\draw (0,{1) -- (1,0);\n\\foo;\n\\bar;', ['2:13 circle', '3:7 Expected a decimal coordinate with optional cm units', '4:1 \\foo', '5:1 \\bar']],
+		['a label brace left open at a [, then more statements', '\\draw (0,0) to[R, l={x[y] (1,0);\n\\draw (1,0) -- (2,0);\n\\node {};\n\\foo;', ['2:23 Expected a closing ] with balanced braces and math delimiters', '4:1 \\node', '5:1 \\foo']],
+		['a brace left open in a coordinate, closed by a stray } later', '\\draw (0,{1) -- (1,0);\n\\draw (a) to[R] (1,0);\n\\draw (0,0) to[R, l=x}] (2,0);', ['2:7 Expected a decimal coordinate with optional cm units', '3:7 Coordinate a', '4:22 Expected a matching { before }']],
+		['a brace in a coordinate, a stray } in a later one', '\\draw (0,0) -- (1,{0);\n\\draw (q) -- (1,1);\n\\draw (2,0) -- (3,}0);', ['2:16 Expected a decimal coordinate with optional cm units', '3:7 Coordinate q', '4:16 Expected a decimal coordinate with optional cm units']]
+	])('recovers each statement on its own: %s', (_, body, expected) => {
+		expect(convertCircuitikz(wrap(body)).diagnostics.map((d) => `${d.line}:${d.column} ${d.message.split(' is')[0]!.split(';')[0]}`)).toEqual(expected);
+	});
+
+	it('recovers the most broken statements the limits allow, before braces up to the source limit, in linear time (R-8.3.4)', () => {
+		// Each recovery looks up whether its braces close; a scan to the environment end per recovery took 0.6 s here.
+		const body = `${'\\foo;'.repeat(LIMITS.statements - 1)}${' {}'.repeat(Math.floor((LIMITS.sourceLength - 6 * LIMITS.statements - 40) / 3))}`;
+		const result = convertCircuitikz(wrap(body));
+		expect(result.diagnostics).toHaveLength(LIMITS.statements - 1 + 1);
+	}, 300);
+
+	it('never lets a } after the environment close node text left open inside it', () => {
+		const result = convertCircuitikz('\\begin{circuitikz}\n\\draw (0,0) node[ground]{X\n\\draw (1,0) circle (1);\n\\end{circuitikz}\n}');
+		expect(result.diagnostics.map((d) => `${d.line}:${d.column}`)).toEqual(['2:26', '3:13', '5:1']);
+	});
+
+	it('never lets a name defined inside a closed, refused group reach the statements after it (R-4.2.3)', () => {
+		// Seeded bodies of text, semicolons, paragraph breaks, brackets and commands that define zz, in
+		// nested groups, behind every refused form; each body's braces close, so all of it is text.
+		let seed = 7;
+		const next = (n: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+		const atoms = ['X', ';', '\\par', '\n\n', '[', ']', ',', '=', '(', ')', ' ', '\\coordinate (zz) at (0,0);', '\\draw (0,0) coordinate (zz);', '\\draw (zz) -- (1,1);'];
+		const body = (depth: number): string => Array.from({ length: 1 + next(5) }, () => depth < 3 && next(4) === 0 ? `{${body(depth + 1)}}` : atoms[next(atoms.length)]!).join('');
+		const forms = [['node[ground]{', '} -- (1,0)'], ['node(n)[ground]{', '}'], ['node[ground,red]{', '}'], ['node[ground={', '}]{}'], ['to[R, l={', '}] (2,0)']];
+		for (let index = 0; index < 3000; index += 1) {
+			const [open, close] = forms[next(forms.length)]!, text = body(0);
+			const result = convertCircuitikz(wrap(`\\draw (0,0) ${open}${text}${close};\n\\draw (zz) to[R] (2,0);`));
+			expect(result.diagnostics.map((d) => d.message), text).toContain('Coordinate zz is not defined; define it before using it.');
+			expect(result.sourceMap).toEqual([]);
+		}
 	});
 
 	it('puts no ground at a point that did not resolve, and reports only the point', () => {
