@@ -33,6 +33,104 @@ const EXEMPT = new Set(['src/ast.ts', 'src/circuit.ts', 'src/index.ts', 'src/typ
 
 const mutants = [
 	{
+		name: 'a blank line is a paragraph break',
+		file: 'src/lexer.ts',
+		from: "if (lineStart) tokens.push(",
+		to: "if (false) tokens.push(",
+		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
+	},
+	{
+		name: 'a comment line is no paragraph break',
+		file: 'src/lexer.ts',
+		from: "comment = true;\n\t\t\tlineStart = false;",
+		to: "comment = true;",
+		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
+	},
+	{
+		name: 'the first line can be blank',
+		file: 'src/lexer.ts',
+		from: "let lineStart = true;",
+		to: "let lineStart = false;",
+		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
+	},
+	{
+		name: 'a paragraph break starts at its line',
+		file: 'src/lexer.ts',
+		from: "lineOffset = cursor;",
+		to: "",
+		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
+	},
+	{
+		name: 'a paragraph break ends an option list',
+		file: 'src/parser.ts',
+		from: "token.value === '[' || token.value === '\\\\par' ||",
+		to: "token.value === '[' ||",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break ends a coordinate',
+		file: 'src/parser.ts',
+		from: "!this.at('(') && !this.at('\\\\par') && !this.statementStart()) parts.push(this.take());\n\t\tconst last",
+		to: "!this.at('(') && !this.statementStart()) parts.push(this.take());\n\t\tconst last",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break ends a name',
+		file: 'src/parser.ts',
+		from: "!this.at(';') && !this.at('\\\\par') && !this.statementStart()) parts.push(this.take());\n\t\tif (parts.length",
+		to: "!this.at(';') && !this.statementStart()) parts.push(this.take());\n\t\tif (parts.length",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break before the environment is skipped',
+		file: 'src/parser.ts',
+		from: "this.paragraphs();\n\t\tif (!this.delimiter",
+		to: "if (!this.delimiter",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break between statements is skipped',
+		file: 'src/parser.ts',
+		from: "if (this.accept('\\\\par')) continue;\n\t\t\tif (count",
+		to: "if (count",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break after the environment is skipped',
+		file: 'src/parser.ts',
+		from: "this.paragraphs();\n\t\tif (this.token.kind !== 'eof')",
+		to: "if (this.token.kind !== 'eof')",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break before ; is skipped',
+		file: 'src/parser.ts',
+		from: "this.paragraphs();\n\t\tif (this.accept(';'))",
+		to: "if (this.accept(';'))",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break after \\draw is skipped',
+		file: 'src/parser.ts',
+		from: "start); return undefined; }\n\t\tthis.paragraphs();",
+		to: "start); return undefined; }",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break after \\draw options is skipped',
+		file: 'src/parser.ts',
+		from: "this.checkOptions(keys, false);\n\t\tthis.paragraphs();",
+		to: "this.checkOptions(keys, false);",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a paragraph break inside a path is skipped',
+		file: 'src/parser.ts',
+		from: "if (this.accept('\\\\par')) continue;\n\t\t\tconst operation",
+		to: "const operation",
+		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+	},
+	{
 		name: 'a line end taken by a comment is not a space',
 		file: 'src/lexer.ts',
 		from: 'if (!comment) space = true;',
@@ -217,15 +315,15 @@ const mutants = [
 	{
 		name: 'a coordinate stops before the next statement command',
 		file: 'src/parser.ts',
-		from: "!this.at(';') && !this.at('(') && !this.statementStart())",
-		to: "!this.at(';') && !this.at('('))",
+		from: "!this.at('(') && !this.at('\\\\par') && !this.statementStart())",
+		to: "!this.at('(') && !this.at('\\\\par'))",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
 		name: 'a name stops before the next statement command',
 		file: 'src/parser.ts',
-		from: "!this.at('(') && !this.at(';') && !this.statementStart())",
-		to: "!this.at('(') && !this.at(';'))",
+		from: "!this.at(';') && !this.at('\\\\par') && !this.statementStart())",
+		to: "!this.at(';') && !this.at('\\\\par'))",
 		tests: ['tests/rejections.test.ts']
 	},
 	{

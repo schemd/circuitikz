@@ -180,7 +180,10 @@ whose message says to pass a single environment.
 is the name of CircuiTikZ's internal flag, and CircuiTikZ stops on it as a key ([#7](https://github.com/schemd/circuitikz/issues/7)).
 
 **R-4.1.3** `%` starts a comment to the end of the line, except when it is escaped as `\%`. Comments
-never reach the output.
+never reach the output. A line that is empty or holds only blanks is a paragraph break, `\par`, as in
+TeX, even after a comment. It is allowed where TikZ skips it: between statements and between the
+parts of a path. Inside an option list, a coordinate or a name, CircuiTikZ stops with “Paragraph ended
+before … was complete”, so the converter reports a `syntax` error at the blank line.
 
 **R-4.1.4** Lines end at `\n`, `\r\n` or `\r`. Columns count UTF-16 code units, one-based, as
 `@schemd/core` counts. A tab is one column.

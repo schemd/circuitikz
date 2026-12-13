@@ -27,6 +27,10 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   battery in CircuiTikZ and converts to the same schemd. `voltage dir` on a `\draw` or in a `to[...]`,
   and any other value, are `unsupported`. The package options `RPvoltages` and `EFvoltages` are in
   the preamble, which the converter does not see.
+- A blank line is a paragraph break, as in TeX (R-4.1.3). Between statements and between the parts of
+  a path it is skipped, as before. Inside an option list, a coordinate or a name it is now a `syntax`
+  error at the blank line, because CircuiTikZ stops there too: `[voltage dir=⏎⏎RP]` used to convert as
+  `RP`. A single line break, and a comment that joins two lines, read as they did.
 
 ### Added
 
@@ -93,12 +97,13 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   path operation that made it.
 - The topology oracle: `connectivityOf`, `connectivityDifference` and `canonical` compare a schemd
   netlist with the connectivity a CircuiTikZ circuit describes, with junctions left out.
-- The conformance corpus. It has thirteen cases: the series circuit from
+- The conformance corpus. It has seventeen cases: the series circuit from
   [schemd/core#7](https://github.com/schemd/core/issues/7), a divider with two junctions, every
   coordinate form on one path, a wire that returns to its part's start, a ring with one part in each
   direction, parts whose midpoints fall on a half unit, the four names of the plain diode around a
   ring, `invert` on each diode row, a Zener regulator, an LED with its resistor, the two open switch
-  names around a ring, `invert` on both, and a battery that charges a capacitor through a switch.
+  names around a ring, `invert` on both, a battery that charges a capacitor through a switch, and
+  `battery1` under each `voltage dir` choice, `invert` on one.
   Each expected document is checked against `@schemd/core`: no diagnostics, routed on the first
   pass, and wired as the TeX describes. `convertCircuitikz` must return each one byte for byte for
   its input, with the fence in `meta.json` (R-7.2.2), and the connectivity each case declares by
@@ -124,7 +129,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 ### Verified
 
 - 100% coverage on all four axes, every mutant killed, a source-policy test, a packaging test,
-  69 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
+  74 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
   budget: 9,043 B gzip with the emitter and the oracle in.
 - A fuzz contract (`bun run test:fuzz:contract`, run in CI and by `release:check`): 20,000 seeded
   inputs per run, each converted twice in an isolated worker with a 2-second deadline that starts once

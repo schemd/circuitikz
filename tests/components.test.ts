@@ -194,8 +194,9 @@ describe('voltage dir on the environment (R-4.1.2, R-4.4.3)', () => {
 	});
 
 	// CircuiTikZ stops on each of these (tectonic): pgfkeys knows no such choice, or no key without a value.
+	// A blank line inside the value is a paragraph break, refused by the parser (tests/frontend.test.ts).
 	it.each(['voltage dir', 'voltage dir=', 'voltage dir=rp', 'voltage dir=Rp', 'voltage dir=ef', 'voltage dir=OLD', 'voltage dir=XY',
-		'voltage dir=R P', 'voltage dir=RP EF', 'voltage dir=$RP$', 'voltage dir=R%\n\nP'])('refuses [%s] at the key, as CircuiTikZ refuses it', (key) => {
+		'voltage dir=R P', 'voltage dir=RP EF', 'voltage dir=$RP$'])('refuses [%s] at the key, as CircuiTikZ refuses it', (key) => {
 		expect(refused(`\\begin{circuitikz}[${key}]\n\\draw (0,0) to[battery1] (2,0) to[R] (4,0);\n\\end{circuitikz}`))
 			.toEqual([['unsupported', unsupported('Option voltage dir'), 1, 20, 31]]);
 	});

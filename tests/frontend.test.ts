@@ -241,6 +241,45 @@ describe('span-aware parser and resolver', () => {
 		expect(result.diagnostics.map((d) => d.message)).toEqual([...messages, 'Expected \\end{circuitikz}; correct the statement before converting it.']);
 	});
 
+	// Read back from tectonic: TeX reads a blank line as \par, which ends the paragraph. TikZ skips it
+	// between statements and between the parts of a path, and stops with “Paragraph ended before …
+	// was complete” inside an option list or a coordinate (R-4.1.3).
+	const series = '\\draw (0,0) to[R] (2,0) -- (2,2);';
+	it.each([
+		{ name: 'before the environment', text: '\n\n' + wrap(series) },
+		{ name: 'between statements', text: wrap('\\coordinate (A) at (0,0)\n\n;\n\n\n\\draw (A) to[R] (2,0) -- (2,2);') },
+		{ name: 'before the environment end and after it', text: wrap(series + '\n') + '\n\n' },
+		{ name: 'after \\draw and after its options', text: wrap('\\draw\n\n[thick]\n\n(0,0) to[R] (2,0) -- (2,2);') },
+		{ name: 'between the parts of a path', text: wrap('\\draw (0,0)\n\nto[R] (2,0)\n  \n-- (2,2)\n\n;') },
+		{ name: 'a comment line between them', text: wrap('\\draw (0,0) to[R] (2,0)%\n\n-- (2,2);') },
+		{ name: 'written as \\par', text: wrap('\\draw (0,0) \\par to[R] (2,0) -- (2,2);') }
+	])('skips a paragraph break $name, as TikZ does', ({ text }) => {
+		const result = read(text);
+		expect(result.diagnostics).toEqual([]);
+		expect(result.segments.map(({ from, to }) => [from, to])).toEqual([[{ x: 0, y: 0 }, { x: 200, y: 0 }], [{ x: 200, y: 0 }, { x: 200, y: 200 }]]);
+	});
+
+	const unclosedOptions = 'Expected a closing ] with balanced braces and math delimiters; correct the statement before converting it.';
+	it.each([
+		{ name: 'in an environment option value', text: '\\begin{circuitikz}[voltage dir=\n\nRP]', expected: unclosedOptions },
+		{ name: 'in an environment option name', text: '\\begin{circuitikz}[voltage\n\ndir=RP]', expected: unclosedOptions },
+		{ name: 'after a comment in an option', text: '\\begin{circuitikz}[voltage dir=%\n\nRP]', expected: unclosedOptions },
+		{ name: 'after the last environment option', text: '\\begin{circuitikz}[voltage dir=RP,\n  \t\n]', expected: unclosedOptions },
+		{ name: 'in \\draw options', text: '\\begin{circuitikz}\\draw[\n\nthick] (0,0) to[R] (2,0);', expected: unclosedOptions },
+		{ name: 'in to[...]', text: '\\begin{circuitikz}\\draw (0,0) to[R,\n\nl=x] (2,0);', expected: unclosedOptions },
+		{ name: 'in a braced label', text: '\\begin{circuitikz}\\draw (0,0) to[R,l={a\n\nb}] (2,0);', expected: unclosedOptions },
+		{ name: 'in a coordinate', text: '\\begin{circuitikz}\\draw (0,\n\n0) to[R] (2,0);', expected: 'Expected ); correct the statement before converting it.' },
+		{ name: 'in a coordinate name', text: '\\begin{circuitikz}\\coordinate (a\n\nb) at (0,0);', expected: 'Expected ); correct the statement before converting it.' },
+		{ name: 'in an inline name', text: '\\begin{circuitikz}\\draw (0,0) coordinate (a\n\nb) to[R] (2,0);', expected: 'Expected ); correct the statement before converting it.' },
+		{ name: 'before a segment\'s coordinate', text: '\\begin{circuitikz}\\draw (0,0) --\n\n(2,0);', expected: 'Expected (; correct the statement before converting it.' },
+		{ name: 'before at', text: '\\begin{circuitikz}\\coordinate (a)\n\nat (0,0);', expected: 'Expected at; correct the statement before converting it.' }
+	])('stops at a paragraph break $name, as TeX does', ({ text, expected }) => {
+		const result = convertCircuitikz(text + '\n\\draw (0,0) to[R] (0,2);\n\\end{circuitikz}');
+		expect(result.ok).toBe(false);
+		expect(result.source).toBeUndefined();
+		expect(result.diagnostics[0]).toEqual({ code: 'syntax', severity: 'error', message: expected, line: 2, column: 1, endColumn: text.includes(' \t\n') ? 4 : 1 });
+	});
+
 	it('keeps names case-sensitive', () => {
 		expect(read(wrap('\\coordinate (a) at (1,1);\n\\draw (A) -- (0,0);')).diagnostics).toEqual([
 			{ code: 'reference', severity: 'error', message: 'Coordinate A is not defined; define it before using it.', line: 3, column: 7, endColumn: 10 }
@@ -323,7 +362,7 @@ describe('span-aware parser and resolver', () => {
 			{ text: '\\draw (0,0) arc (1,1);', message: 'arc is not supported; use the documented CircuiTikZ subset instead.', column: 13, endColumn: 16 },
 			{ text: '\\coordinate (B.north) at (0,0);', message: 'Coordinate name B.north is not supported; use the documented CircuiTikZ subset instead.', column: 14, endColumn: 21 }
 		];
-		const separators = [{ name: 'LF', text: '\n', line: 3 }, { name: 'CRLF', text: '\r\n', line: 3 }, { name: 'a comment line', text: '\n% between\n', line: 4 }];
+		const separators = [{ name: 'LF', text: '\n', line: 3 }, { name: 'CRLF', text: '\r\n', line: 3 }, { name: 'a comment line', text: '\n% between\n', line: 4 }, { name: 'a blank line', text: '\n\n', line: 4 }];
 		const cases = open.flatMap((broken) => next.flatMap((following) => separators.map((separator) => ({ broken, following, separator }))));
 		it.each(cases)('$broken, then $following.text after $separator.name', ({ broken, following, separator }) => {
 			const result = read(`\\begin{circuitikz}\n${broken}${separator.text}${following.text}\n\\end{circuitikz}`);
