@@ -52,13 +52,15 @@ measures the sheet from the drawing and labels.
 import { convertCircuitikz } from '@schemd/circuitikz';
 import { compileSchematic } from '@schemd/core';
 
-const result = convertCircuitikz(tex, { title: 'Series circuit' });
-if (result.ok) {
-	const { svg, sheet } = compileSchematic(result.source, result.fence);
-} else {
+export function renderCircuit(tex: string) {
+	const result = convertCircuitikz(tex, { title: 'Series circuit' });
+	if (result.ok && result.source !== undefined && result.fence !== undefined) {
+		return compileSchematic(result.source, result.fence);
+	}
 	for (const d of result.diagnostics) {
 		console.error(`${d.line}:${d.column} [${d.code}] ${d.message}`);
 	}
+	return undefined;
 }
 ```
 
@@ -83,7 +85,7 @@ Invalid option keys, types, or ranges throw `TypeError`.
 | `convertCircuitikz(tex, options?)` | Convert one `circuitikz` environment into schemd `source`, `fence` and `sourceMap`, or return diagnostics |
 | `connectivityOf(netlist)` | Canonical connectivity of a schemd netlist: sorted nets of `ID.port`, omitting junctions and listing open terminals as singleton nets |
 | `connectivityDifference(expected, actual)` | First difference between two connectivities as a sentence, or `undefined` |
-| `canonical(nets)` | Sort and deduplicate a connectivity by UTF-16 code unit |
+| `canonical(nets)` | Drop empty nets, remove duplicate terminals within each net, and sort terminals and nets by UTF-16 code unit. Equal nets remain separate. |
 
 Type-only exports are also available from `@schemd/circuitikz/types`.
 
