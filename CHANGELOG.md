@@ -4,7 +4,10 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 `Verified`, `Performance`, `Documented`. Dates are npm publication dates; unpublished versions say
 `Unreleased`.
 
-## [0.0.0] - Unreleased
+## [0.1.0] - 2026-12-13
+
+First npm release of `@schemd/circuitikz`, converting a strict, topology-verified subset of
+CircuiTikZ into `schemd` source on `@schemd/core` `^1.5.0`.
 
 ### Changed
 
@@ -37,6 +40,17 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 ### Added
 
+- Expanded label math commands and Unicode symbols (R-4.5.2, R-4.5.3). Math-mode labels now accept
+  `@schemd/core` `1.5.0`'s full 96-command inventory (all 49 Greek letters plus 47 operators,
+  relations and arrows including `\leq`, `\geq`, `\div`, `\mp`, `\approx`, `\propto`, `\angle`,
+  `\circ`, `\degree`, `\leftarrow`, `\leftrightarrow`, `\Rightarrow`, and the `\:` math space),
+  rewrite `\surd` to `\sqrt`, and accept the 18 Unicode math symbols
+  (`° × ÷ ± ∓ · ≤ ≥ ≠ ≈ ∞ √ ∝ ∠ → ← ↔ ⇒`) directly in text and math labels. All 46 symbols
+  normalized by eXeLearning (`exelearning/exelearning#2908`) now convert both in their normalized
+  `\ensuremath{...}` forms (including `45\ensuremath{^\circ}` and `25 \ensuremath{^\circ}C`) and as
+  direct Unicode.
+- Complete 0.1.0 documentation and release metadata in `README.md` and `package.json`, with the dev
+  lockfile refreshed to `@schemd/core@1.7.1` while keeping `peerDependencies` at `^1.5.0`.
 - The contract, `REQUIREMENTS.md`, and the public types in `src/types.ts`.
 - `convertCircuitikz(tex, options?)` parses one `circuitikz` environment and reports every problem
   it finds, with its line and column: unsupported statements, keys and coordinate forms, syntax
@@ -153,9 +167,9 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 ### Verified
 
-- 100% coverage on all four axes, every mutant killed, a source-policy test, a packaging test,
-  84 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
-  budget: 9,043 B gzip with the emitter and the oracle in.
+- 100% coverage on all four axes, every mutant killed (327/327), a source-policy test, a packaging test,
+  84 rejection fixtures that pin each diagnostic's full message and position, and the 0.1.0 size
+  budget: 10,433 B gzip / 9,373 B brotli-11 (well under R-8.5.3's 12 KiB gzip ceiling).
 - A fuzz contract (`bun run test:fuzz:contract`, run in CI and by `release:check`): 20,000 seeded
   inputs per run, each converted twice in an isolated worker with a 2-second deadline that starts once
   the worker has loaded. Every result must have exactly its five fields, keep its diagnostics and

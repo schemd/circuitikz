@@ -36,9 +36,14 @@ const BUDGETS = [
 		   Raised again by ground (#34): node[ground]{} in the parser with each
 		   refusal at its token, the one-terminal part in the graph, its emission
 		   and the oracle reporting it at its node measure 10111 B gzip / 9144 B
-		   brotli, +615 B gzip on the 9496 B before them, 383 B over 9.5 KiB. */
-		maxGzipBytes: 10 * 1024,
-		maxBrotliBytes: 9 * 1024
+		   brotli, +615 B gzip on the 9496 B before them, 383 B over 9.5 KiB.
+		   Raised for 0.1.0 (R-8.5.3 ceiling: 12 KiB gzip): aligning labels with
+		   @schemd/core 1.5.0's 96-command math inventory, \:, \surd -> \sqrt and
+		   the 18 Unicode math symbols (exelearning/exelearning#2908) measures
+		   10433 B gzip / 9373 B brotli, +345 B gzip / +247 B brotli on the
+		   10088 B / 9126 B before them. */
+		maxGzipBytes: 10.5 * 1024,
+		maxBrotliBytes: 9.5 * 1024
 	}
 ];
 

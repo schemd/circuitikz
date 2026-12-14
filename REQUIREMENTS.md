@@ -338,15 +338,22 @@ gives the shortest length that fits.
 **R-4.5.1** A label is transcribed and never embellished: `R=100` labels the part `100`, not
 `100 Ω`.
 
-**R-4.5.2** `$…$` content converts to schemd's math-label subset. That covers subscripts and
-superscripts with or without braces, `\Omega`, `\mu`, the Greek letters schemd supports, `\,`,
-`\;` and `\ `. `\mathrm` is dropped and its argument kept, since schemd draws every letter
+**R-4.5.2** `$…$` content converts to schemd's math-label subset (`@schemd/core` 1.5.0). That covers subscripts and
+superscripts with or without braces, all 96 built-in math commands of `@schemd/core` 1.5.0 (the 49 Greek
+letters including `\varsigma` and uppercase Greek excluding unassigned `U+03A2`, plus `\varepsilon`, `\varphi`,
+`\ohm`, `\cdot`, `\times`, `\div`, `\pm`, `\mp`, `\sqrt`, `\infty`, `\circ`, `\degree`, `\le`, `\leq`, `\ge`,
+`\geq`, `\ne`, `\neq`, `\approx`, `\propto`, `\equiv`, `\sim`, `\langle`, `\rangle`, `\oplus`, `\otimes`,
+`\dagger`, `\angle`, `\parallel`, `\perp`, `\partial`, `\nabla`, `\sum`, `\int`, `\prod`, `\neg`, `\land`, `\lor`,
+`\hbar`, `\ell`, `\to`, `\rightarrow`, `\leftarrow`, `\leftrightarrow`, `\Rightarrow`, `\dots`, `\ldots`), and
+`\,`, `\;`, `\:`, `\ `. `\surd` rewrites to `\sqrt` (core 1.5.0 renders `\sqrt` as `√` and prints `\surd`
+literally). `\mathrm` is dropped and its argument kept, since schemd draws every letter
 upright. `\ensuremath{…}` reads its argument as math, in a text label or in math. Both are written
-by eXeLearning's label normalizer. A `\mathrm` with no argument and an `\ensuremath` with no braced
+by eXeLearning's label normalizer (`exelearning/exelearning#2908`). A `\mathrm` with no argument and an `\ensuremath` with no braced
 argument are `syntax` errors at the command. Any other control sequence in a label is an `unsupported` error
 naming it. The converter never passes through a sequence that schemd would print literally.
 
-**R-4.5.3** Text-mode labels may contain letters, digits, spaces and `. , - + / ( ) : '`. Any other
+**R-4.5.3** Text-mode labels may contain letters, digits, spaces, `. , - + / ( ) : '`, and the
+Unicode math symbols `° × ÷ ± ∓ · ≤ ≥ ≠ ≈ ∞ √ ∝ ∠ → ← ↔ ⇒`. Any other
 character, `{`/`}` grouping included, is an `unsupported` error naming the character.
 
 **R-4.5.4** A part with no label is emitted with no label, so only its designator is drawn (#2 §2).
@@ -666,6 +673,7 @@ in `scripts/check-bundle-size.mjs` saying what was added and how many bytes it m
 | M1 | 5 KiB | 5 KiB |
 | M2 | 9 KiB | 9 KiB |
 | M3 | 10 KiB | 9 KiB |
+| M4 (0.1.0) | 10.5 KiB | 9.5 KiB |
 
 ### 8.6 Packaging and runtime
 
@@ -739,13 +747,13 @@ Each milestone closes when its acceptance list is green on `main`.
 - [x] `battery`, `battery2`: their row, with its source citation and fixtures
 - [x] Diodes and the switches drawn open: each row with its source citation and fixture
 - [x] Ground (#34): its row, with its source citation and fixtures
-- [ ] `invert` on every polar kind
+- [x] `invert` on every polar kind
 
 ### M4 — 0.1.0
 
-- [ ] Size under R-8.5.3
-- [ ] README complete: supported subset, every diagnostic, a worked example
-- [ ] A docs page on the schemd website
+- [x] Size under R-8.5.3
+- [x] README complete: supported subset, every diagnostic, a worked example
+- [x] A docs page on the schemd website
 - [ ] Tagged and published
 
 ---
