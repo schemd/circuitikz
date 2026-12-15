@@ -24,7 +24,7 @@ const DIODE = { kind: 'diode', prefix: 'D', color: 'rose', first: 'anode', last:
  * of the path (shapes nos, ospst and cspst; `normal open switch` draws nos, `opening switch`
  * ospst, and `closing switch`, `switch` and `spst` cspst); pgfcircpath.tex's inverted xscale. Core ports, not
  * glyph pixels, determine terminal names. M3 extends this same table, never the parser. */
-const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] = [
+export const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] = [
 	[['R', 'resistor', 'american resistor', 'european resistor'], { kind: 'resistor', prefix: 'R', color: 'amber', first: 'in', last: 'out', canonical: 'in', variant: '' }],
 	[['C', 'capacitor'], { kind: 'capacitor', prefix: 'C', color: 'cyan', first: 'in', last: 'out', canonical: 'in', variant: '' }],
 	[['L', 'inductor', 'american inductor', 'cute inductor', 'european inductor'], { kind: 'inductor', prefix: 'L', color: 'purple', first: 'in', last: 'out', canonical: 'in', variant: '' }],

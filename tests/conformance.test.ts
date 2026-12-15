@@ -3,6 +3,7 @@ import { buildNetlist, compileSchematic, diagnoseSchematic, parseSchematicFence 
 import { describe, expect, it } from 'vitest';
 
 import { connectivityDifference, connectivityOf, convertCircuitikz } from '../src/index';
+import { DEFINITIONS } from '../src/components';
 import { graphOf } from './support.js';
 
 /**
@@ -43,6 +44,15 @@ describe('conformance corpus', () => {
 		/* A glob that matched nothing would make every other case vacuous. */
 		expect(cases).toContain('series-battery');
 		expect(cases.length).toBeGreaterThanOrEqual(6);
+	});
+
+	it('inverts every name of every polar kind in at least one case (R-4.4.2)', () => {
+		// Resistors, capacitors and inductors draw both ends alike, and a short has no part.
+		const polar = DEFINITIONS.filter(([, definition]) => !['resistor', 'capacitor', 'inductor', 'wire'].includes(definition.kind)).flatMap(([names]) => names);
+		const inverted = new Set([...inputs.values()].flatMap((input) => [...String(input).matchAll(/to\[([^\]]*)\]/g)]
+			.map((match) => match[1]!.split(',').map((key) => key.trim())).filter((keys) => keys.includes('invert')).flat()));
+		expect(polar.length).toBeGreaterThan(0);
+		expect(polar.filter((name) => !inverted.has(name))).toEqual([]);
 	});
 
 	it('gives every case all three files', () => {
