@@ -7,7 +7,7 @@ Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
   against the TeX's netlist before returning.
 - **No silent drops:** anything outside the documented subset is rejected with a diagnostic at its
   exact TeX line and column.
-- **Zero runtime dependencies:** peers on `@schemd/core` `^1.5.0` and runs unchanged in Node.js 24+,
+- **Zero runtime dependencies:** peers on `@schemd/core` `^1.7.0` and runs unchanged in Node.js 24+,
   browsers, and Web Workers.
 
 ## Install
@@ -16,7 +16,7 @@ Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
 npm install @schemd/circuitikz @schemd/core
 ```
 
-`@schemd/core` `1.5.0` or later is a peer dependency.
+`@schemd/core` `1.7.0` or later is a peer dependency.
 
 ## Worked example
 
@@ -107,6 +107,9 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
 | `zD` | `diode [type=zener]` (`#rose`) | `anode` → `cathode` |
 | `leD` | `diode [type=led]` (`#rose`) | `anode` → `cathode` |
 | `nos`, `normal open switch`, `ospst`, `opening switch`, `cspst`, `closing switch`, `switch`, `spst` | `switch [type=spst]` (`#emerald`) | `in` → `out` |
+| `ncs`, `normal closed switch` | `switch [type=spst-closed]` (`#emerald`) | `in` → `out` |
+| `push button`, `nopb`, `normally open push button` | `switch [type=pushbutton]` (`#emerald`) | `in` → `out` |
+| `ncpb`, `normally closed push button` | `switch [type=pushbutton-nc]` (`#emerald`) | `in` → `out` |
 | `short` | wire | — |
 | `node[ground]{}` (right after a point in `\draw`) | `ground [style=earth label-pos=right]` (`#slate`) | `in` (0.84 units below the point) |
 
@@ -115,7 +118,7 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
   flag; last option wins). Bare `invert` inside `to[...]` swaps a component's two terminals.
 - **Arrows on `ospst`/`cspst`:** action arrows are dropped without warning because schemd's `spst`
   switch carries none and terminal connectivity is unchanged.
-- **Excluded in 0.1.0:** `ncs`, `normal closed switch`, `V`/`I` sources, meters, transistors,
+- **Excluded:** the pressed push buttons `nopbc` and `ncpbo`, `V`/`I` sources, meters, transistors,
   op-amps, `\node` statements, `v=`/`i=` branch annotations, `fixbatteries`, and preamble options
   (`RPvoltages`/`EFvoltages`).
 

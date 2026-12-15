@@ -43,9 +43,10 @@ These hold for every commit on `main`.
 ### 2.1 Dependencies
 
 **R-2.1.1** `package.json` has no `dependencies`, `optionalDependencies` or `bundleDependencies`.
-`@schemd/core` is the single `peerDependency`, with the same range as its `devDependency`: `^1.5.0`,
-the first release that accepts `label-pos`, which a ground is emitted with (R-5.3.2). 1.4.0 was the
-first to measure the sheet from the drawing (R-5.3.1).
+`@schemd/core` is the single `peerDependency`, with the same range as its `devDependency`: `^1.7.0`,
+the first release with the switch types `spst-closed` and `pushbutton-nc`, and a `pushbutton` drawn as
+one rather than as `spst` (R-4.4.1, #42). 1.5.0 was the first to accept `label-pos`, which a ground is
+emitted with (R-5.3.2), and 1.4.0 the first to measure the sheet from the drawing (R-5.3.1).
 *Enforced by `tests/packaging.test.ts`.*
 
 **R-2.1.2** `src` imports `@schemd/core` only through its package entry (`from '@schemd/core'`),
@@ -274,14 +275,19 @@ fixture pins it.
 | `D`, `diode`, `empty diode`, `full diode` | `diode` | `anode` → `cathode` | M3 |
 | `zD`, `leD` | `diode [type=zener]`, `diode [type=led]` | `anode` → `cathode` | M3 |
 | `nos`, `normal open switch`, `ospst`, `opening switch`, `cspst`, `closing switch`, `switch`, `spst` | `switch [type=spst]` | `in` → `out` | M3 |
-| `ncs`, `normal closed switch` | — | — | `unsupported` until `@schemd/core` draws a closed switch (#2 §4) |
+| `ncs`, `normal closed switch` | `switch [type=spst-closed]` | `in` → `out` | 0.2.0 (#42) |
+| `push button`, `nopb`, `normally open push button` | `switch [type=pushbutton]` | `in` → `out` | 0.2.0 (#42) |
+| `ncpb`, `normally closed push button` | `switch [type=pushbutton-nc]` | `in` → `out` | 0.2.0 (#42) |
 | `short` | a wire | — | M2 |
 | `node[ground]{}` right after a point (R-4.3.2) | `ground [style=earth label-pos=right]` | `in`, 0.84 units below the point (R-5.3.2) | M3 |
 
 A row maps a CircuiTikZ shape to the schemd part with the same terminals, not to its exact glyph:
 `european resistor` becomes core's resistor. So the arrow `ospst` and `cspst` draw, towards opening or
 towards closure, is not kept and gives no diagnostic. It shows how the switch is worked, not what it
-connects (R-1.2), and core's `switch [type=spst]` draws none.
+connects (R-1.2), and core's `switch [type=spst]` draws none. `ncs` draws `nos`'s lever, pivoted at the
+start of the path, resting on its contact; the push buttons are symmetric, so their terminals follow
+the path like every other row's. `nopbc` and `ncpbo`, the same buttons drawn pressed, are `unsupported`:
+either type would draw the opposite of what the TeX shows (#42). So are `oncs`, `cncs`, `onos` and `cnos`.
 
 CircuiTikZ anchors `ground` at the top of its stem, `north` at the origin, and draws the stem and
 three bars below the point (`tex/pgfcircmonopoles.tex`, shape ground). Core's `earth` style draws the
@@ -358,7 +364,7 @@ character, `{`/`}` grouping included, is an `unsupported` error naming the chara
 
 **R-4.5.4** A part with no label is emitted with no label, so only its designator is drawn (#2 §2).
 `@schemd/core` has accepted such a declaration since 1.2.0
-([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.5.0`. A junction
+([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.7.0`. A junction
 is also emitted without a label.
 
 ---

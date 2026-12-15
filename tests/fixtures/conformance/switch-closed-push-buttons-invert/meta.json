@@ -1,0 +1,39 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex lines 5540-5560: shape ncs, whose lever pivots at the start of the path and rests on the contact at its end; lines 5681-5736: shapes pushbutton and ncpushbutton, symmetric; lines 6202-6203 and 6213-6217: normal closed switch is a style for ncs, nopb and normally open push button for push button, and normally closed push button for ncpb; tex/pgfcircpath.tex: inverted turns the shape round (xscale -1); REQUIREMENTS.md R-4.4.1, R-4.4.2",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "invert on all seven new names (R-4.4.2), in a ring that goes right, up, left and down: each starts at its out terminal, so each joins its in terminal to the out terminal of the part after it. The resistor closes the ring and is not inverted.",
+  "connectivity": [
+    [
+      "S1.out",
+      "R1.out"
+    ],
+    [
+      "S1.in",
+      "S2.out"
+    ],
+    [
+      "S2.in",
+      "S3.out"
+    ],
+    [
+      "S3.in",
+      "S4.out"
+    ],
+    [
+      "S4.in",
+      "S5.out"
+    ],
+    [
+      "S5.in",
+      "S6.out"
+    ],
+    [
+      "S6.in",
+      "S7.out"
+    ],
+    [
+      "S7.in",
+      "R1.in"
+    ]
+  ]
+}

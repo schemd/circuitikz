@@ -6,6 +6,20 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 ## [Unreleased]
 
+### Changed
+
+- The peer range of `@schemd/core` is `^1.7.0`, up from `^1.5.0`: 1.7.0 is the first release that draws
+  a closed switch and the push buttons. A host on core 1.5.x or 1.6.x has to upgrade it.
+
+### Added
+
+- Closed switches and push buttons (#42): `ncs` and `normal closed switch` become
+  `switch [type=spst-closed]`, `push button`, `nopb` and `normally open push button` become
+  `switch [type=pushbutton]`, and `ncpb` and `normally closed push button` become
+  `switch [type=pushbutton-nc]`, all from `in` to `out` along the path, turned round by `invert`.
+  The pressed buttons `nopbc` and `ncpbo` stay unsupported. Two conformance cases pin them: one ring
+  with each type in a different direction, and one with all seven names inverted.
+
 ### Verified
 
 - One more conformance case, `invert-other-names`: a ring that inverts every name no other case

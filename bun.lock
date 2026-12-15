@@ -5,14 +5,14 @@
     "": {
       "name": "@schemd/circuitikz",
       "devDependencies": {
-        "@schemd/core": "^1.5.0",
+        "@schemd/core": "^1.7.0",
         "@vitest/coverage-v8": "^5.1.2",
         "typescript": "^7.0.2",
         "vite": "^8.4.1",
         "vitest": "^5.1.2",
       },
       "peerDependencies": {
-        "@schemd/core": "^1.5.0",
+        "@schemd/core": "^1.7.0",
       },
     },
   },

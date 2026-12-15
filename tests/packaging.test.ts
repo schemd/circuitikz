@@ -96,8 +96,9 @@ describe('dependency contract', () => {
 	it('peers on @schemd/core alone, and tests against the same range', () => {
 		expect(manifest.peerDependencies).toEqual({ '@schemd/core': manifest.devDependencies['@schemd/core'] });
 		expect(manifest.peerDependencies['@schemd/core']).toMatch(/^\^1\.\d+\.\d+$/);
-		// A ground is emitted with label-pos=right (R-5.3.2), which core accepts from 1.5.0 on and 1.4.0 refuses (R-2.1.1).
-		expect(manifest.peerDependencies['@schemd/core']).toBe('^1.5.0');
+		// ncs and the push buttons are emitted as spst-closed, pushbutton and pushbutton-nc, which core draws from 1.7.0
+		// on; 1.6 refuses the first and last and draws pushbutton as spst (R-2.1.1, #42).
+		expect(manifest.peerDependencies['@schemd/core']).toBe('^1.7.0');
 	});
 
 	it('supports the Node.js line @schemd/core supports', () => {

@@ -994,22 +994,22 @@ const mutants = [
 	{
 		name: `a switch starts at in`,
 		file: 'src/components.ts',
-		from: `first: 'in', last: 'out', canonical: 'in', variant: 'spst'`,
-		to: `first: 'out', last: 'in', canonical: 'in', variant: 'spst'`,
+		from: `first: 'in', last: 'out', canonical: 'in' }`,
+		to: `first: 'out', last: 'in', canonical: 'in' }`,
 		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
 		name: `core draws a switch from in`,
 		file: 'src/components.ts',
-		from: `canonical: 'in', variant: 'spst'`,
-		to: `canonical: 'out', variant: 'spst'`,
+		from: `canonical: 'in' }`,
+		to: `canonical: 'out' }`,
 		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
 		name: `a switch is a schemd spst`,
 		file: 'src/components.ts',
-		from: `variant: 'spst'`,
-		to: `variant: ''`,
+		from: `variant: 'spst' }`,
+		to: `variant: '' }`,
 		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -1087,6 +1087,76 @@ const mutants = [
 		file: 'src/components.ts',
 		from: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst']`,
 		to: `['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `ncs is a closed switch`,
+		file: 'src/components.ts',
+		from: `['ncs', 'normal closed switch']`,
+		to: `['normal closed switch']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `normal closed switch is a closed switch`,
+		file: 'src/components.ts',
+		from: `['ncs', 'normal closed switch']`,
+		to: `['ncs']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `push button is a push button`,
+		file: 'src/components.ts',
+		from: `['push button', 'nopb', 'normally open push button']`,
+		to: `['nopb', 'normally open push button']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `nopb is a push button`,
+		file: 'src/components.ts',
+		from: `['push button', 'nopb', 'normally open push button']`,
+		to: `['push button', 'normally open push button']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `normally open push button is a push button`,
+		file: 'src/components.ts',
+		from: `['push button', 'nopb', 'normally open push button']`,
+		to: `['push button', 'nopb']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `ncpb is a normally closed push button`,
+		file: 'src/components.ts',
+		from: `['ncpb', 'normally closed push button']`,
+		to: `['normally closed push button']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `normally closed push button is a normally closed push button`,
+		file: 'src/components.ts',
+		from: `['ncpb', 'normally closed push button']`,
+		to: `['ncpb']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a closed switch draws its lever closed`,
+		file: 'src/components.ts',
+		from: `'spst-closed'`,
+		to: `'spst'`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a push button draws as one`,
+		file: 'src/components.ts',
+		from: `variant: 'pushbutton' }`,
+		to: `variant: 'spst' }`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `a normally closed push button draws closed`,
+		file: 'src/components.ts',
+		from: `'pushbutton-nc'`,
+		to: `'pushbutton'`,
 		tests: ['tests/components.test.ts']
 	},
 	{
