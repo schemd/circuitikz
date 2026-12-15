@@ -3,14 +3,22 @@
 Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
 [schemd](https://schemd.johnowolabiidogun.dev) source, preserving circuit topology.
 
-> **Status: M2.** The converter handles resistors, capacitors, inductors, the batteries `battery`,
-> `battery1` and `battery2`, diodes, the open switches `nos`, `ospst` and `cspst` with their aliases
-> (`normal open switch`, `opening switch`, `closing switch`, `switch`, `spst`), ground
-> (`node[ground]{}` right after a point of a path), and wires. Other switches, such as `ncs`, `cnos`
-> and `onos`, and every other node are rejected. The contract is [REQUIREMENTS.md](./REQUIREMENTS.md), and the milestones are in
-> [§10](./REQUIREMENTS.md#10-milestones). Nothing is published to npm before 0.1.0.
+- **Topology, not pixels:** every successful conversion is compiled with `@schemd/core` and checked
+  against the TeX's netlist before returning.
+- **No silent drops:** anything outside the documented subset is rejected with a diagnostic at its
+  exact TeX line and column.
+- **Zero runtime dependencies:** peers on `@schemd/core` `^1.5.0` and runs unchanged in Node.js 24+,
+  browsers, and Web Workers.
 
-## What it does
+## Install
+
+```sh
+npm install @schemd/circuitikz @schemd/core
+```
+
+`@schemd/core` `1.5.0` or later is a peer dependency.
+
+## Worked example
 
 ```tex
 \begin{circuitikz}
@@ -21,10 +29,10 @@ Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
 \end{circuitikz}
 ```
 
-becomes
+converts to:
 
 ```text
-source:B1 "B1" at (80, 180) #blue [type=battery orientation=down]
+source:B1 at (80, 180) #blue [type=battery orientation=down]
 resistor:R1 "100" at (180, 80) #amber
 resistor:R2 "200" at (380, 80) #amber
 
@@ -33,78 +41,145 @@ R1.out -> R2.in #amber [ortho]
 R2.out -> B1.positive #amber [ortho]
 ```
 
-which `@schemd/core` compiles to an SVG. The converter works on the **circuit**, not the picture.
-Points where three or more segments meet become junctions. Corners are dropped, because schemd
-routes its own wires. A component keeps its polarity: a battery puts its positive plate at the
-start of its segment, or at its end under `\begin{circuitikz}[voltage dir=RP]` or `EF`, and a diode
-its anode. The package options `RPvoltages` and `EFvoltages` are in the preamble, which the converter
-does not see: pass `voltage dir` on the environment instead.
+One TikZ unit maps to 100 schemd units (`y` flipped, origin shifted to `(80, 80)`). Points where
+three or more segment ends meet become junctions; corners are dropped because `@schemd/core` routes
+its own orthogonal wires. The emitted fence uses `{ bounds: 'auto', title }`, so `@schemd/core`
+measures the sheet from the drawing and labels.
 
-Anything outside the subset is rejected with a diagnostic at the TeX line and column. Nothing is
-approximated, and nothing that changes the circuit is dropped without a diagnostic. A part keeps its
-terminals and connections, not every detail of its glyph: the arrow `ospst` and `cspst` draw, towards
-opening or closure, is dropped with no warning, so the converted drawing does not tell an opening
-switch from a closing one. Before it returns, every successful
-conversion is compiled by `@schemd/core`, and its netlist is checked against the TeX's connectivity.
-
-## API
+## Usage
 
 ```ts
 import { convertCircuitikz } from '@schemd/circuitikz';
 import { compileSchematic } from '@schemd/core';
 
-const result = convertCircuitikz(tex);
-if (result.ok) {
-	const { svg } = compileSchematic(result.source, result.fence);
-} else {
-	for (const d of result.diagnostics) console.error(`${d.line}:${d.column} ${d.message}`);
+export function renderCircuit(tex: string) {
+	const result = convertCircuitikz(tex, { title: 'Series circuit' });
+	if (result.ok && result.source !== undefined && result.fence !== undefined) {
+		return compileSchematic(result.source, result.fence);
+	}
+	for (const d of result.diagnostics) {
+		console.error(`${d.line}:${d.column} [${d.code}] ${d.message}`);
+	}
+	return undefined;
 }
 ```
 
-A result is `ok` with the schemd `source`, its `fence` and a `sourceMap`, or it is not `ok` and
-has none of the three: there is no partial output. `diagnostics` lists every problem found, each at
-its line and column in the TeX, with what to write instead.
+A result is either `ok: true` (with `source`, `fence` and `sourceMap`) or `ok: false` (`source` and
+`fence` are `undefined` and `sourceMap` is empty — there is no partial output). Presentation
+warnings stay alongside an `ok` result unless `{ strict: true }` is passed.
 
-Named coordinates, `+`/`++` and `cycle` are resolved as TikZ resolves them, so an undefined or
-duplicate name, `cycle` after a `to[...]`, and a relative point that overflows are reported. Each
-`to[...]` is read as a part and its label, and the circuit graph is built, so a diagonal or too-short
-part, overlapping segments, an endpoint inside another segment, a wire stub and a wire connected to
-nothing are reported before any schemd source exists.
+### Options (`ConvertCircuitikzOptions`)
 
-schemd draws one TikZ unit as 100 of its own, and its parts are larger than CircuiTikZ draws them at
-that scale. A circuit can therefore be correct and still too tight: two one-unit parts that meet at a
-corner overlap, and a part that ends on a junction leaves its wire no room. `@schemd/core` decides
-that, not the converter. When core refuses the document for lack
-of room, the result is a `geometry` error at the part in the TeX, naming the other part by its line
-and column and saying how far to move them apart:
+Invalid option keys, types, or ranges throw `TypeError`.
 
-```text
-2:25 schemd draws this over what is at line 2, column 13: they overlap by 0.1 TikZ units
-horizontally; move the two at least that much further apart.
-```
+| Option | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `title` | non-empty string, ≤ 120 code units | `'Converted CircuiTikZ circuit'` | Fence title |
+| `strict` | boolean | `false` | Promote presentation warnings to errors |
+| `maxSourceLength` | integer `1`…`1_000_000` | `100_000` | Maximum TeX input length (UTF-16 code units) |
 
-for `\draw (0,0) to[R] (1,0) to[C] (1,1);`. Anything else core says about a converted document, and
-any difference between its nets and the TeX's, is an `internal` error: a bug in the converter, never
-a problem in the TeX, and worth reporting with the input.
+### Exports
 
 | Export | What it does |
 | --- | --- |
-| `convertCircuitikz(tex, options?)` | Convert one `circuitikz` environment: the schemd `source`, its `fence` and a `sourceMap`, or the diagnostics that say what to change in the TeX |
-| `connectivityOf(netlist)` | Canonical connectivity of a schemd netlist: sorted nets of `ID.port`, with junctions left out and each unconnected terminal as a net of its own |
-| `connectivityDifference(expected, actual)` | The first difference between two connectivities, as a sentence, or `undefined` |
-| `canonical(nets)` | Sort and deduplicate a connectivity by code unit |
+| `convertCircuitikz(tex, options?)` | Convert one `circuitikz` environment into schemd `source`, `fence` and `sourceMap`, or return diagnostics |
+| `connectivityOf(netlist)` | Canonical connectivity of a schemd netlist: sorted nets of `ID.port`, omitting junctions and listing open terminals as singleton nets |
+| `connectivityDifference(expected, actual)` | First difference between two connectivities as a sentence, or `undefined` |
+| `canonical(nets)` | Drop empty nets, remove duplicate terminals within each net, and sort terminals and nets by UTF-16 code unit. Equal nets remain separate. |
 
-`@schemd/core` 1.5.0 or later is a **peer** dependency. The package has no runtime dependencies of its own.
+Type-only exports are also available from `@schemd/circuitikz/types`.
+
+## Supported subset
+
+Input must be a single `\begin{circuitikz}[options] ... \end{circuitikz}` environment (surrounding
+whitespace and `%` comments are allowed). Supported statements are `\draw[options] path;` and
+`\coordinate (name) at (x,y);`.
+
+### Components
+
+| CircuiTikZ syntax | schemd emission | Terminals (start → end) |
+| --- | --- | --- |
+| `R`, `resistor`, `american resistor`, `european resistor` | `resistor` (`#amber`) | `in` → `out` |
+| `C`, `capacitor` | `capacitor` (`#cyan`) | `in` → `out` |
+| `L`, `inductor`, `american inductor`, `cute inductor`, `european inductor` | `inductor` (`#purple`) | `in` → `out` |
+| `battery`, `battery1`, `battery2` | `source [type=battery]` (`#blue`) | `positive` → `negative` (reversed by `voltage dir=RP\|EF`) |
+| `D`, `diode`, `empty diode`, `full diode` | `diode` (`#rose`) | `anode` → `cathode` |
+| `zD` | `diode [type=zener]` (`#rose`) | `anode` → `cathode` |
+| `leD` | `diode [type=led]` (`#rose`) | `anode` → `cathode` |
+| `nos`, `normal open switch`, `ospst`, `opening switch`, `cspst`, `closing switch`, `switch`, `spst` | `switch [type=spst]` (`#emerald`) | `in` → `out` |
+| `short` | wire | — |
+| `node[ground]{}` (right after a point in `\draw`) | `ground [style=earth label-pos=right]` (`#slate`) | `in` (0.84 units below the point) |
+
+- **Polarity:** batteries place their positive plate at the start of the segment by default (or at
+  the end under `\begin{circuitikz}[voltage dir=RP]` / `[voltage dir=EF]`; `old`/`noold` clear the
+  flag; last option wins). Bare `invert` inside `to[...]` swaps a component's two terminals.
+- **Arrows on `ospst`/`cspst`:** action arrows are dropped without warning because schemd's `spst`
+  switch carries none and terminal connectivity is unchanged.
+- **Excluded in 0.1.0:** `ncs`, `normal closed switch`, `V`/`I` sources, meters, transistors,
+  op-amps, `\node` statements, `v=`/`i=` branch annotations, `fixbatteries`, and preamble options
+  (`RPvoltages`/`EFvoltages`).
+
+### Coordinates and paths
+
+- **Coordinates:** `(x,y)`, `(xcm,ycm)`, `+(dx,dy)`, `++(dx,dy)`, named `(name)`, inline
+  `coordinate (name)`, and `cycle` (after wire operations only). Numbers accept at most two decimal
+  places (parsed as exact integers).
+- **Path operations:** `--`, `|-`, `-|`, `to[...]`, and `node[ground]{}` immediately after a point.
+- **Component geometry:** components must be horizontal or vertical and at least `0.84` TikZ units
+  long. Overlapping segments and T-endpoints inside another segment are rejected as `geometry`
+  errors.
+
+### Labels
+
+- **Text mode:** Unicode letters and digits, spaces, `. , - + / ( ) : '`, and the Unicode math
+  symbols `° × ÷ ± ∓ · ≤ ≥ ≠ ≈ ∞ √ ∝ ∠ → ← ↔ ⇒`.
+- **Math mode (`$...$`, `{$...$}`, or `\ensuremath{...}`):** subscripts/superscripts (`_`, `^`,
+  braces), all 96 built-in math commands of `@schemd/core` `1.5.0` (the 49 Greek letters plus 47
+  operators, relations and arrows including `\leq`, `\geq`, `\div`, `\mp`, `\approx`, `\propto`,
+  `\angle`, `\circ`, `\degree`, `\leftarrow`, `\leftrightarrow`, `\Rightarrow`), `\surd` (rewritten
+  to `\sqrt`), `\mathrm` (unwrapped since schemd draws upright text), and math spaces `\,`, `\;`,
+  `\:`, `\ `.
+- **Label keys:** `NAME=text` and `l=text` (no warning); `l_=`, `l^=`, `a=`, `a_=`, `a^=` keep the
+  label and emit a presentation warning.
+
+### Presentation-only keys (warnings)
+
+Ignored with a `warning` (or `error` under `strict: true`): `mirror`, `thick`, `thin`, `dashed`,
+`color=...`, `line width=...`, pole markers (`-*`, `*-`, `*-*`, `-o`, `o-`, `o-o`), and positioned
+label keys (`l_=`, `l^=`, `a=`, `a_=`, `a^=`).
+
+### Resource limits
+
+| Resource | Default limit |
+| --- | --- |
+| Source length | `100,000` UTF-16 code units (configurable up to `1,000,000`) |
+| Statements | `1,024` |
+| Path elements per statement | `4,096` |
+| Components (including grounds) | `512` |
+| Junctions | `512` |
+| Distinct segment directions | `64` |
+| Brace nesting depth | `32` |
+
+## Diagnostics
+
+Every diagnostic carries `{ code, severity, message, line, column, endColumn }`, sorted by
+`(line, column)`.
+
+| Code | Meaning |
+| --- | --- |
+| `syntax` | Malformed TeX/TikZ grammar, missing `;` or `{`, excess decimal precision (> 2 decimals), blank line inside a construct, or duplicate component/label key |
+| `unsupported` | Valid CircuiTikZ construct outside the 0.1.0 subset (or a presentation-only key, emitted with `severity: 'warning'`) |
+| `geometry` | Diagonal or too-short (< 0.84) component, overlapping segments, interior T-endpoint, or a circuit too tightly spaced for `@schemd/core` to draw and route |
+| `reference` | Undefined or duplicate named `(coordinate)` |
+| `limit` | Input exceeds a resource ceiling, exact integer coordinate range, or `@schemd/core`'s maximum sheet size (`10,485.76` TikZ units) |
+| `internal` | `@schemd/core` rejected the emitted document unexpectedly or netlist connectivity differed from the TeX — always a converter bug; please report with the input |
 
 ## Contributing
 
-Read [REQUIREMENTS.md](./REQUIREMENTS.md) first, then [CONTRIBUTING.md](./CONTRIBUTING.md). The
-gates are strict, and they are the same ones `@schemd/core` holds itself to:
-- 100% coverage on all four axes;
-- a mutation gate in which every module carries mutants;
-- a fuzz contract;
-- byte-exact conformance fixtures;
-- a size budget.
+Read [REQUIREMENTS.md](./REQUIREMENTS.md) first, then [CONTRIBUTING.md](./CONTRIBUTING.md). Every
+pull request runs the same strict release gates as `@schemd/core` (100% coverage on all four axes,
+100% mutation score, 20,000-case fuzz contract, Node + browser smoke tests, oldest-peer core check,
+and bundle-size budget):
 
 ```sh
 bun install

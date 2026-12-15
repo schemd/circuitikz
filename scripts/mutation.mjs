@@ -1111,6 +1111,27 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
+		name: `\\surd rewrites to \\sqrt in math only`,
+		file: 'src/labels.ts',
+		from: `else if (math && token.value === '\\\\surd') { output.push('\\\\sqrt'); word = true; }`,
+		to: `else if (token.value === '\\\\surd') { output.push('\\\\sqrt'); word = true; }`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\surd separates from a following letter`,
+		file: 'src/labels.ts',
+		from: `else if (math && token.value === '\\\\surd') { output.push('\\\\sqrt'); word = true; }`,
+		to: `else if (math && token.value === '\\\\surd') { output.push('\\\\sqrt'); word = false; }`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `\\: is a math spacing escape`,
+		file: 'src/labels.ts',
+		from: `['\\\\,', '\\\\;', '\\\\:', '\\\\ ']`,
+		to: `['\\\\,', '\\\\;', '\\\\ ']`,
+		tests: ['tests/components.test.ts']
+	},
+	{
 		name: `braces, _ and ^ are math only`,
 		file: 'src/labels.ts',
 		from: `|| math && '{}_^'.includes(c)`,
@@ -1120,8 +1141,15 @@ const mutants = [
 	{
 		name: `a double quote is never a label character`,
 		file: 'src/labels.ts',
-		from: `" .,-+/():'".includes(c)`,
-		to: `" .,-+/():'\\"".includes(c)`,
+		from: `" .,-+/():'°×÷±∓·≤≥≠≈∞√∝∠→←↔⇒".includes(c)`,
+		to: `" .,-+/():'°×÷±∓·≤≥≠≈∞√∝∠→←↔⇒\\"".includes(c)`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `the degree sign is accepted as a label character`,
+		file: 'src/labels.ts',
+		from: `" .,-+/():'°×÷±∓·≤≥≠≈∞√∝∠→←↔⇒".includes(c)`,
+		to: `" .,-+/():'×÷±∓·≤≥≠≈∞√∝∠→←↔⇒".includes(c)`,
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -1407,7 +1435,7 @@ const mutants = [
 	{
 		name: `math spacing commands are spaces`,
 		file: 'src/labels.ts',
-		from: `if (math && ['\\\\,', '\\\\;', '\\\\ '].includes(token.value)) { output.push(' '); word = false; }`,
+		from: `if (math && ['\\\\,', '\\\\;', '\\\\:', '\\\\ '].includes(token.value)) { output.push(' '); word = false; }`,
 		to: `if (false) { output.push(' '); word = false; }`,
 		tests: ['tests/components.test.ts']
 	},

@@ -1,8 +1,13 @@
 import type { Token } from './ast.js';
 import { Diagnostics, syntax, unsupported } from './diagnostics.js';
 
-/** The public core 1.1 micro-math command inventory (src/math-label.ts). */
-const COMMANDS = new Set(['alpha', 'beta', 'Delta', 'cdot', 'infty', 'lambda', 'langle', 'le', 'ge', 'mu', 'neq', 'Omega', 'omega', 'oplus', 'phi', 'pi', 'pm', 'rangle', 'rightarrow', 'sigma', 'sqrt', 'theta', 'times']);
+/** The public core 1.5.0 micro-math command inventory (src/math-label.ts): 49 Greek + 47 symbols. */
+const GREEK = 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho varsigma sigma tau upsilon phi chi psi omega'.split(' ');
+const COMMANDS = new Set([
+	...GREEK,
+	...GREEK.filter((g) => g !== 'varsigma').map((g) => g[0]!.toUpperCase() + g.slice(1)),
+	...'varepsilon varphi ohm cdot times div pm mp sqrt infty circ degree le leq ge geq ne neq approx propto equiv sim langle rangle oplus otimes dagger angle parallel perp partial nabla sum int prod neg land lor hbar ell to rightarrow leftarrow leftrightarrow Rightarrow dots ldots'.split(' ')
+]);
 
 /** Validate before quoting: core's DSL has no escaped-double-quote production. */
 export function labelOf(tokens: readonly Token[], source: string, diagnostics: Diagnostics): string | undefined {
@@ -45,13 +50,14 @@ export function labelOf(tokens: readonly Token[], source: string, diagnostics: D
 				else if (!math) { math = true; ensured = 1; opening = parts[i + 1]; }
 				continue;
 			}
-			if (math && ['\\,', '\\;', '\\ '].includes(token.value)) { output.push(' '); word = false; }
+			if (math && ['\\,', '\\;', '\\:', '\\ '].includes(token.value)) { output.push(' '); word = false; }
+			else if (math && token.value === '\\surd') { output.push('\\sqrt'); word = true; }
 			else if (math && COMMANDS.has(token.value.slice(1))) { output.push(token.value); word = true; }
 			else { unsupported(diagnostics, `Label command ${token.value}`, token); refused = true; }
 			continue;
 		}
 		for (const c of token.value) {
-			if (/[\p{L}\p{N}]/u.test(c) || " .,-+/():'".includes(c) || math && '{}_^'.includes(c)) {
+			if (/[\p{L}\p{N}]/u.test(c) || " .,-+/():'°×÷±∓·≤≥≠≈∞√∝∠→←↔⇒".includes(c) || math && '{}_^'.includes(c)) {
 				// Core reads a control word up to the next non-letter: \mu then F must not become \muF.
 				if (word && /[A-Za-z]/.test(c)) output.push('{}');
 				output.push(c); word = false;

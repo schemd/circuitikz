@@ -4,7 +4,20 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 `Verified`, `Performance`, `Documented`. Dates are npm publication dates; unpublished versions say
 `Unreleased`.
 
-## [0.0.0] - Unreleased
+## [Unreleased]
+
+### Verified
+
+- One more conformance case, `invert-other-names`: a ring that inverts every name no other case
+  inverts, checked against CircuiTikZ. They are the two-cell `battery`, `diode`, `empty diode`,
+  `full diode`, `normal open switch`, `closing switch`, `switch` and `spst`. The property tests
+  already swapped their terminals (R-8.4.4); now each one also has an inverted example in the
+  byte-for-byte corpus.
+
+## [0.1.0] - 2026-12-13
+
+First npm release of `@schemd/circuitikz`, converting a strict, topology-verified subset of
+CircuiTikZ into `schemd` source on `@schemd/core` `^1.5.0`.
 
 ### Changed
 
@@ -37,6 +50,17 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 ### Added
 
+- Expanded label math commands and Unicode symbols (R-4.5.2, R-4.5.3). Math-mode labels now accept
+  `@schemd/core` `1.5.0`'s full 96-command inventory (all 49 Greek letters plus 47 operators,
+  relations and arrows including `\leq`, `\geq`, `\div`, `\mp`, `\approx`, `\propto`, `\angle`,
+  `\circ`, `\degree`, `\leftarrow`, `\leftrightarrow`, `\Rightarrow`, and the `\:` math space),
+  rewrite `\surd` to `\sqrt`, and accept the 18 Unicode math symbols
+  (`° × ÷ ± ∓ · ≤ ≥ ≠ ≈ ∞ √ ∝ ∠ → ← ↔ ⇒`) directly in text and math labels. All 46 symbols
+  normalized by eXeLearning (`exelearning/exelearning#2908`) now convert both in their normalized
+  `\ensuremath{...}` forms (including `45\ensuremath{^\circ}` and `25 \ensuremath{^\circ}C`) and as
+  direct Unicode.
+- Complete 0.1.0 documentation and release metadata in `README.md` and `package.json`, with the dev
+  lockfile refreshed to `@schemd/core@1.7.1` while keeping `peerDependencies` at `^1.5.0`.
 - The contract, `REQUIREMENTS.md`, and the public types in `src/types.ts`.
 - `convertCircuitikz(tex, options?)` parses one `circuitikz` environment and reports every problem
   it finds, with its line and column: unsupported statements, keys and coordinate forms, syntax
@@ -100,7 +124,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   path operation that made it.
 - The topology oracle: `connectivityOf`, `connectivityDifference` and `canonical` compare a schemd
   netlist with the connectivity a CircuiTikZ circuit describes, with junctions left out.
-- The conformance corpus. It has thirty cases: the series circuit from
+- The conformance corpus. It has twenty-nine cases: the series circuit from
   [schemd/core#7](https://github.com/schemd/core/issues/7), a divider with two junctions, every
   coordinate form on one path, a wire that returns to its part's start, a ring with one part in each
   direction, parts whose midpoints fall on a half unit, the four names of the plain diode around a
@@ -111,9 +135,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   `voltage dir=EF`, the three battery names stacked in series, and grounds: at the end of a vertical
   and of a horizontal part, where two parts meet, at the end of a wire drawn down from a junction, at
   the start, middle and end of one path that goes on after each, after the shortest parts, and one at
-  each end of a resistor, on two nets. One more ring inverts every name no other case inverts: the
-  two-cell `battery`, `diode`, `empty diode`, `full diode`, `normal open switch`, `closing switch`,
-  `switch` and `spst`.
+  each end of a resistor, on two nets.
   Each expected document is checked against `@schemd/core`: no diagnostics, routed on the first
   pass, and wired as the TeX describes. `convertCircuitikz` must return each one byte for byte for
   its input, with the fence in `meta.json` (R-7.2.2), and the connectivity each case declares by
@@ -155,9 +177,9 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 ### Verified
 
-- 100% coverage on all four axes, every mutant killed, a source-policy test, a packaging test,
-  84 rejection fixtures that pin each diagnostic's full message and position, and the 9 KiB M2 size
-  budget: 9,043 B gzip with the emitter and the oracle in.
+- 100% coverage on all four axes, every mutant killed (327/327), a source-policy test, a packaging test,
+  84 rejection fixtures that pin each diagnostic's full message and position, and the 0.1.0 size
+  budget: 10,433 B gzip / 9,373 B brotli-11 (well under R-8.5.3's 12 KiB gzip ceiling).
 - A fuzz contract (`bun run test:fuzz:contract`, run in CI and by `release:check`): 20,000 seeded
   inputs per run, each converted twice in an isolated worker with a 2-second deadline that starts once
   the worker has loaded. Every result must have exactly its five fields, keep its diagnostics and

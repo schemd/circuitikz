@@ -29,6 +29,12 @@ try {
     `import * as entry${index} from ${JSON.stringify(specifier)};\nvoid entry${index};`).join('\n');
   writeFileSync(join(scratch, 'consumer.mts'), imports);
 
+  // Type-check the example users receive against the declarations in the same tarball.
+  const readme = readFileSync(join(scratch, 'node_modules', manifest.name, 'README.md'), 'utf8');
+  const usage = /^## Usage\r?\n\s*```ts\r?\n([\s\S]*?)^```\r?$/m.exec(readme)?.[1];
+  assert.ok(usage?.trim(), 'Missing TypeScript example under README.md ## Usage');
+  writeFileSync(join(scratch, 'readme.mts'), usage);
+
   let smoke = `import assert from 'node:assert/strict';\n${imports}\n`;
   if (manifest.name === '@schemd/core') {
     smoke += `const result = entry0.compileSchematic('resistor:R1 "1 k\\\\Omega" at (160, 100) #blue',
@@ -43,8 +49,8 @@ try {
   execFileSync('bun', [join(scratch, 'consumer.mjs')], { cwd: scratch, stdio: 'inherit' });
   execFileSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), '--strict',
     '--noEmit', '--target', 'es2022', '--module', 'nodenext', '--moduleResolution', 'nodenext',
-    join(scratch, 'consumer.mts')], { cwd: scratch, stdio: 'inherit' });
-  console.log(`Verified ${specifiers.length} public entries from ${packed.filename} in Node, Bun, and TypeScript.`);
+    join(scratch, 'consumer.mts'), join(scratch, 'readme.mts')], { cwd: scratch, stdio: 'inherit' });
+  console.log(`Verified ${specifiers.length} public entries from ${packed.filename} in Node, Bun, and TypeScript. The README example passed strict TypeScript checks.`);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

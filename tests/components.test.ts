@@ -350,14 +350,54 @@ describe('label text (R-4.5.1 to R-4.5.3)', () => {
 		expect(specOf(`R=${text}`)).toEqual({ spec: expect.objectContaining({ label }), diagnostics: [] });
 	});
 
-	const COMMANDS = ['alpha', 'beta', 'Delta', 'cdot', 'infty', 'lambda', 'langle', 'le', 'ge', 'mu', 'neq', 'Omega', 'omega', 'oplus', 'phi', 'pi', 'pm', 'rangle', 'rightarrow', 'sigma', 'sqrt', 'theta', 'times'];
-	it.each(COMMANDS)('keeps \\%s in math and refuses it in text', (name) => {
+	const GREEK = 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho varsigma sigma tau upsilon phi chi psi omega'.split(' ');
+	const COMMANDS = [
+		...GREEK,
+		...GREEK.filter((g) => g !== 'varsigma').map((g) => g[0]!.toUpperCase() + g.slice(1)),
+		...'varepsilon varphi ohm cdot times div pm mp sqrt infty circ degree le leq ge geq ne neq approx propto equiv sim langle rangle oplus otimes dagger angle parallel perp partial nabla sum int prod neg land lor hbar ell to rightarrow leftarrow leftrightarrow Rightarrow dots ldots'.split(' ')
+	];
+	it.each(COMMANDS)('keeps \\%s in math, expands it in core, and refuses it in text', (name) => {
 		expect(specOf(`R=$\\${name}$`).spec?.label).toBe(`\\${name}`);
+		expect(parseMathLabel(`\\${name}`).map((x) => x.value).join('')).not.toContain('\\');
 		expect(messages(`R=\\${name}`)).toEqual([unsupported(`Label command \\${name}`)]);
 	});
 
-	it.each(['frac', 'text', 'Alpha', 'ohm', 'SI', 'textbf', 'si'])('refuses \\%s, which core\'s math subset lacks', (name) => {
+	it.each(['frac', 'text', 'SI', 'textbf', 'si', 'vec'])('refuses \\%s, which core\'s math subset lacks', (name) => {
 		expect(messages(`R=$\\${name}$`)).toEqual([unsupported(`Label command \\${name}`)]);
+	});
+
+	it('rewrites \\surd to \\sqrt in math and refuses it in text', () => {
+		expect(specOf('R=$\\surd$').spec?.label).toBe('\\sqrt');
+		expect(specOf('R=\\ensuremath{\\surd}x').spec?.label).toBe('\\sqrt{}x');
+		expect(parseMathLabel(specOf('R=\\ensuremath{\\surd}2').spec!.label!).map((x) => x.value).join('')).toBe('√2');
+		expect(messages('R=\\surd')).toEqual([unsupported('Label command \\surd')]);
+	});
+
+	it('keeps \\: as a math spacing escape and refuses it in text', () => {
+		expect(specOf('R=$a\\:b$').spec?.label).toBe('a b');
+		expect(messages('R=a\\:b')).toEqual([unsupported('Label command \\:')]);
+	});
+
+	// All 46 Unicode symbols rewritten by eXeLearning's normalizer (exelearning/exelearning#2908),
+	// both in their normalized \ensuremath{...} forms and as direct Unicode characters.
+	const EXE_SYMBOLS: readonly (readonly [string, string, string])[] = [
+		['Ω', '\\Omega', 'Ω'], ['Γ', '\\Gamma', 'Γ'], ['Δ', '\\Delta', 'Δ'], ['Θ', '\\Theta', 'Θ'], ['Λ', '\\Lambda', 'Λ'],
+		['Π', '\\Pi', 'Π'], ['Σ', '\\Sigma', 'Σ'], ['Φ', '\\Phi', 'Φ'], ['Ψ', '\\Psi', 'Ψ'],
+		['α', '\\alpha', 'α'], ['β', '\\beta', 'β'], ['γ', '\\gamma', 'γ'], ['δ', '\\delta', 'δ'], ['ε', '\\varepsilon', 'ε'],
+		['η', '\\eta', 'η'], ['θ', '\\theta', 'θ'], ['λ', '\\lambda', 'λ'], ['µ', '\\mu', 'μ'], ['μ', '\\mu', 'μ'],
+		['ν', '\\nu', 'ν'], ['π', '\\pi', 'π'], ['ρ', '\\rho', 'ρ'], ['σ', '\\sigma', 'σ'], ['τ', '\\tau', 'τ'],
+		['φ', '\\varphi', 'φ'], ['χ', '\\chi', 'χ'], ['ψ', '\\psi', 'ψ'], ['ω', '\\omega', 'ω'],
+		['×', '\\times', '×'], ['÷', '\\div', '÷'], ['±', '\\pm', '±'], ['∓', '\\mp', '∓'], ['·', '\\cdot', '·'],
+		['≤', '\\leq', '≤'], ['≥', '\\geq', '≥'], ['≠', '\\neq', '≠'], ['≈', '\\approx', '≈'], ['∞', '\\infty', '∞'],
+		['√', '\\surd', '√'], ['∝', '\\propto', '∝'], ['∠', '\\angle', '∠'], ['°', '^\\circ', '∘'],
+		['→', '\\rightarrow', '→'], ['←', '\\leftarrow', '←'], ['↔', '\\leftrightarrow', '↔'], ['⇒', '\\Rightarrow', '⇒']
+	];
+	it.each(EXE_SYMBOLS)('accepts eXeLearning %s both as \\ensuremath{%s} and directly', (unicode, tex, drawnFromTex) => {
+		const normalized = specOf(`R=\\ensuremath{${tex}}`);
+		expect(normalized.diagnostics).toEqual([]);
+		expect(parseMathLabel(normalized.spec!.label!).map((x) => x.value).join('')).toBe(drawnFromTex);
+		const direct = specOf(`R=${unicode}`);
+		expect(direct).toEqual({ spec: expect.objectContaining({ label: unicode }), diagnostics: [] });
 	});
 
 	// What eXeLearning's normalizer stores (exelearning/exelearning#2908): core 1.4.0
@@ -366,7 +406,10 @@ describe('label text (R-4.5.1 to R-4.5.3)', () => {
 		['{$1\\,\\mathrm{k}\\Omega$}', '1 {k}\\Omega', '1 kΩ'], ['{$5\\,\\mathrm{V}$}', '5 {V}', '5 V'],
 		['{$10\\,\\mu\\mathrm{F}$}', '10 \\mu{F}', '10 μF'], ['$\\mu\\mathrm F$', '\\mu{}F', 'μF'], ['$\\mathrm {k}$', '{k}', 'k'],
 		['10 \\ensuremath{\\Omega}', '10 \\Omega', '10 Ω'], ['10\\ensuremath {\\Omega} x', '10\\Omega x', '10Ω x'],
-		['\\ensuremath{\\mu}F', '\\mu{}F', 'μF'], ['a\\ensuremath{x_{1} y}b', 'ax_{1}yb', 'ax1yb'], ['$10\\,\\ensuremath{\\Omega}$', '10 {\\Omega}', '10 Ω']
+		['\\ensuremath{\\mu}F', '\\mu{}F', 'μF'], ['a\\ensuremath{x_{1} y}b', 'ax_{1}yb', 'ax1yb'], ['$10\\,\\ensuremath{\\Omega}$', '10 {\\Omega}', '10 Ω'],
+		['45\\ensuremath{^\\circ}', '45^\\circ', '45∘'], ['25 \\ensuremath{^\\circ}C', '25 ^\\circ{}C', '25 ∘C'],
+		['Phase 45\\ensuremath{^\\circ} at 25 \\ensuremath{^\\circ}C', 'Phase 45^\\circ at 25 ^\\circ{}C', 'Phase 45∘ at 25 ∘C'],
+		['Phase 45° at 25 °C', 'Phase 45° at 25 °C', 'Phase 45° at 25 °C']
 	])('reads %s as %s, drawn %s', (text, label, drawn) => {
 		expect(specOf(`R=${text}`)).toEqual({ spec: expect.objectContaining({ label }), diagnostics: [] });
 		expect(parseMathLabel(label).map((x) => x.value).join('')).toBe(drawn);
@@ -374,7 +417,7 @@ describe('label text (R-4.5.1 to R-4.5.3)', () => {
 
 	it.each([
 		['R=\\mathrm{k}', ['Label command \\mathrm', 'Label character {', 'Label character }']],
-		['R=\\ensuremath{\\gamma}', ['Label command \\gamma']], ['R=\\ensuremath{\\mathrm{k}\\Omega}', []]
+		['R=\\ensuremath{\\frac}', ['Label command \\frac']], ['R=\\ensuremath{\\mathrm{k}\\Omega}', []]
 	])('in text, %s raises %j', (keys, refused) => {
 		expect(messages(keys)).toEqual(refused.map(unsupported));
 	});
