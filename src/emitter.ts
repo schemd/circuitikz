@@ -27,8 +27,9 @@ export function emit(circuit: Circuit, title: string, labels: SchematicLabelMode
 	};
 	for (const part of circuit.parts) {
 		const a = circuit.vertices[part.from]!, b = circuit.vertices[part.to]!;
-		const x = Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN;
-		const y = Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN;
+		// Translate each endpoint before adding. Only their local offsets fit safely in the sum.
+		const x = Math.floor(((a.x - minX) + (b.x - minX)) / 2) + MARGIN;
+		const y = Math.floor(((maxY - a.y) + (maxY - b.y)) / 2) + MARGIN;
 		const { kind, label, labelSide, color, variant, canonical } = part.spec;
 		if (kind === 'ground') { add(`ground:${part.id} at (${x}, ${y + GROUND}) #${color} [style=earth label-pos=right]`, part.span); continue; }
 		// TikZ's y grows upward and schemd's downward: a part drawn toward smaller y points down the page.

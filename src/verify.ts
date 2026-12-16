@@ -29,9 +29,12 @@ export function verify(circuit: Circuit, output: Emission, d: Diagnostics, begin
 	const drawn = (id: string | undefined): Part | Junction | undefined =>
 		circuit.parts.find((part) => part.id === id) ?? circuit.junctions.find((junction) => junction.id === id);
 	/** Twice where the TeX puts a thing on one axis: a part at its midpoint, a junction at its point, a ground below its point (R-5.3.2). */
-	const twice = (item: Part | Junction, axis: 'x' | 'y'): number =>
-		circuit.vertices['vertex' in item ? item.vertex : item.from]![axis] + circuit.vertices['vertex' in item ? item.vertex : item.to]![axis]
+	const twice = (item: Part | Junction, axis: 'x' | 'y'): number => {
+		const origin = axis === 'x' ? circuit.bounds.minX : circuit.bounds.maxY;
+		return (circuit.vertices['vertex' in item ? item.vertex : item.from]![axis] - origin)
+			+ (circuit.vertices['vertex' in item ? item.vertex : item.to]![axis] - origin)
 			- (axis === 'y' && 'spec' in item && item.spec.kind === 'ground' ? 2 * GROUND : 0);
+	};
 	let problem: string | undefined, compiled: ReturnType<typeof compileSchematic> | undefined;
 	try {
 		compiled = compileSchematic(output.source, { ...output.fence, ...NON_SVG });

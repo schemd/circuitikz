@@ -11,6 +11,11 @@ Adds sheet-level label visibility (`labels`), standard CircuiTikZ per-component 
 `1.8.0+`, and converter speed and size optimizations while preserving `@schemd/core` `^1.5.0`
 compatibility.
 
+### Fixed
+
+- Translating a circuit near the safe integer limit preserves half-unit midpoint rounding on both
+  axes. A genuine overlap there now gives a `geometry` diagnostic even at the half-unit boundary.
+
 ### Added
 
 - **Sheet-level label visibility (`labels` option on `ConvertCircuitikzOptions`).** Accepts
@@ -33,9 +38,9 @@ compatibility.
   added a 128-byte lexer character-class table, lazy `Int32Array` brace-recovery tables, O(1)
   component-alias lookup, numeric vertex/direction keys in `graph.ts`, ASCII fast-path in
   `labels.ts`, and an O(N) canonical equality fast-path before `connectivityDifference`. Even with
-  the new `labels` and `label-pos` features, the minified bundle shrinks by 1,889 B (27,205 B →
-  25,316 B) while staying under the unchanged `10.5 KiB` gzip / `9.5 KiB` brotli-11 budgets
-  (10,610 B gzip / 9,569 B brotli-11).
+  the new `labels` and `label-pos` features, the minified bundle shrinks by 1,828 B (27,205 B →
+  25,377 B) while staying under the unchanged `10.5 KiB` gzip / `9.5 KiB` brotli-11 budgets
+  (10,633 B gzip / 9,600 B brotli-11).
 
 ### Verified
 

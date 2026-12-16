@@ -147,6 +147,8 @@ describe('a circuit core has no room for (R-6.5)', () => {
 		['two parts drawn across each other', '\\draw (0,0) to[R] (2,0);\n\\draw (1,-1) to[C] (1,1);', geometry(over(0.36, 'horizontally', 'line 2, column 13'), 3, 14, 19)],
 		// R2 overlaps R1 by 1 unit horizontally: their midpoints are 0.83 units apart, the furthest two parts that overlap can be
 		['two parts in a row that overlap by a hundredth', '\\draw (0,0) to[R] (0.84,0);\n\\draw (0.83,0.2) to[R] (1.67,0.2);', geometry(over(0.01, 'horizontally', 'line 2, column 13'), 3, 18, 23)],
+		// At large offsets the raw doubled midpoints would round their distance from 167 to 168.
+		['a half-unit midpoint near the safe integer limit', '\\draw (90071992547407.90,0) to[R] ++(0.84,0);\n\\draw (90071992547408.73,0.2) to[R] ++(0.85,0);', geometry(over(0.01, 'horizontally', 'line 2, column 29'), 3, 31, 36)],
 		// R2 overlaps R1 by 1 unit vertically, 0.83 units apart the other way
 		['two parts in a column that overlap by a hundredth', '\\draw (0,0) to[R] (0,0.84);\n\\draw (0.2,0.83) to[R] (0.2,1.67);', geometry(over(0.01, 'vertically', 'line 2, column 13'), 3, 18, 23)],
 		// J1 overlaps R1 by 2 units vertically: the junction is the thing underlined, at the first coordinate written at its point

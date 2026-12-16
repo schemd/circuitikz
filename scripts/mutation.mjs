@@ -1624,45 +1624,66 @@ const mutants = [
 		tests: ['tests/graph.test.ts']
 	},
 	{
+		name: 'large absolute offsets cannot round the midpoint up',
+		file: 'src/emitter.ts',
+		from: '(a.x - minX) + (b.x - minX)',
+		to: 'a.x - minX + b.x - minX',
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: 'large vertical offsets cannot round the midpoint up',
+		file: 'src/emitter.ts',
+		from: '(maxY - a.y) + (maxY - b.y)',
+		to: 'maxY - a.y + maxY - b.y',
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: 'overlap attribution uses local coordinates',
+		file: 'src/verify.ts',
+		from: "const origin = axis === 'x' ? circuit.bounds.minX : circuit.bounds.maxY;",
+		to: 'const origin = 0;',
+		tests: ['tests/oracle.test.ts']
+	},
+	{
 		name: "a half-unit midpoint is floored across",
 		file: "src/emitter.ts",
-		from: "const x = Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN;",
-		to: "const x = Math.ceil((a.x - minX + b.x - minX) / 2) + MARGIN;",
+		from: "const x = Math.floor(((a.x - minX) + (b.x - minX)) / 2) + MARGIN;",
+		to: "const x = Math.ceil(((a.x - minX) + (b.x - minX)) / 2) + MARGIN;",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
 		name: "a half-unit midpoint is floored down the page",
 		file: "src/emitter.ts",
-		from: "const y = Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN;",
-		to: "const y = Math.ceil((maxY - a.y + maxY - b.y) / 2) + MARGIN;",
+		from: "const y = Math.floor(((maxY - a.y) + (maxY - b.y)) / 2) + MARGIN;",
+		to: "const y = Math.ceil(((maxY - a.y) + (maxY - b.y)) / 2) + MARGIN;",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
 		name: "the midpoint is floored after the y flip, not before",
 		file: "src/emitter.ts",
-		from: "const y = Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN;",
+		from: "const y = Math.floor(((maxY - a.y) + (maxY - b.y)) / 2) + MARGIN;",
 		to: "const y = maxY - Math.floor((a.y + b.y) / 2) + MARGIN;",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
 		name: "a part is measured from the left edge of the drawing",
 		file: "src/emitter.ts",
-		from: "const x = Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN;",
+		from: "const x = Math.floor(((a.x - minX) + (b.x - minX)) / 2) + MARGIN;",
 		to: "const x = Math.floor((a.x + b.x) / 2) + MARGIN;",
 		tests: ['tests/emitter.test.ts']
 	},
 	{
 		name: "a part is 80 units inside the canvas",
 		file: "src/emitter.ts",
-		from: "const x = Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN;",
-		to: "const x = Math.floor((a.x - minX + b.x - minX) / 2);",
+		from: "const x = Math.floor(((a.x - minX) + (b.x - minX)) / 2) + MARGIN;",
+		to: "const x = Math.floor(((a.x - minX) + (b.x - minX)) / 2);",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
 		name: "a part is 80 units below the top of the canvas",
 		file: "src/emitter.ts",
-		from: "const y = Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN;",
-		to: "const y = Math.floor((maxY - a.y + maxY - b.y) / 2);",
+		from: "const y = Math.floor(((maxY - a.y) + (maxY - b.y)) / 2) + MARGIN;",
+		to: "const y = Math.floor(((maxY - a.y) + (maxY - b.y)) / 2);",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{

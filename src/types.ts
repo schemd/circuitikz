@@ -66,7 +66,7 @@ export interface CircuitikzConversion {
 	readonly ok: boolean;
 	/** The schemd document; `undefined` whenever `ok` is false. Never partial. */
 	readonly source: string | undefined;
-	/** The fence: the title, and `bounds: 'auto'`, which leaves the sheet for `@schemd/core` to measure from the drawing.
+	/** The fence: the title, optional non-default `labels` and `bounds: 'auto'`, which leaves the sheet for `@schemd/core` to measure from the drawing.
 	 * `compileSchematic(source, fence).sheet` is its size. `undefined` whenever `ok` is false. */
 	readonly fence: SchematicFence | undefined;
 	/** Every problem found, errors and warnings, in source order. */

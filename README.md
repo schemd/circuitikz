@@ -173,7 +173,7 @@ Every diagnostic carries `{ code, severity, message, line, column, endColumn }`,
 | Code | Meaning |
 | --- | --- |
 | `syntax` | Malformed TeX/TikZ grammar, missing `;` or `{`, excess decimal precision (> 2 decimals), blank line inside a construct, or duplicate component/label key |
-| `unsupported` | Valid CircuiTikZ construct outside the 0.1.0 subset (or a presentation-only key, emitted with `severity: 'warning'`) |
+| `unsupported` | Valid CircuiTikZ construct outside the supported subset (or a presentation-only key, emitted with `severity: 'warning'`) |
 | `geometry` | Diagonal or too-short (< 0.84) component, overlapping segments, interior T-endpoint, or a circuit too tightly spaced for `@schemd/core` to draw and route |
 | `reference` | Undefined or duplicate named `(coordinate)` |
 | `limit` | Input exceeds a resource ceiling, exact integer coordinate range, or `@schemd/core`'s maximum sheet size (`10,485.76` TikZ units) |
