@@ -826,22 +826,22 @@ const mutants = [
 	{
 		name: `RP and EF turn batteries, old and noold do not`,
 		file: 'src/convert.ts',
-		from: `fixBatteries: last(direction, 2) < 2`,
-		to: `fixBatteries: last(direction, 2) < 3`,
+		from: `fixBatteries: voltage < 2`,
+		to: `fixBatteries: voltage < 3`,
 		tests: ['tests/components.test.ts']
 	},
 	{
 		name: `EF turns batteries as RP does`,
 		file: 'src/convert.ts',
-		from: `fixBatteries: last(direction, 2) < 2`,
-		to: `fixBatteries: last(direction, 2) < 1`,
+		from: `fixBatteries: voltage < 2`,
+		to: `fixBatteries: voltage < 1`,
 		tests: ['tests/components.test.ts']
 	},
 	{
 		name: `with no voltage dir, batteries are not turned`,
 		file: 'src/convert.ts',
-		from: `fixBatteries: last(direction, 2) < 2`,
-		to: `fixBatteries: last(direction, 0) < 2`,
+		from: `const voltage = last(direction, 3);`,
+		to: `const voltage = last(direction, 0);`,
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -896,15 +896,15 @@ const mutants = [
 	{
 		name: `voltage dir turns only batteries`,
 		file: 'src/components.ts',
-		from: `invert !== (definition.kind === 'source' && styles.fixBatteries)`,
-		to: `invert !== styles.fixBatteries`,
+		from: `(variant === 'battery' ? styles.fixBatteries :`,
+		to: `(kind === 'source' ? styles.fixBatteries :`,
 		tests: ['tests/components.test.ts']
 	},
 	{
 		name: `voltage dir turns batteries`,
 		file: 'src/components.ts',
-		from: `invert !== (definition.kind === 'source' && styles.fixBatteries)`,
-		to: `invert`,
+		from: `(variant === 'battery' ? styles.fixBatteries :`,
+		to: `(variant === 'battery' ? false :`,
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -1022,8 +1022,8 @@ const mutants = [
 	{
 		name: "battery1 starts at its positive plate",
 		file: "src/components.ts",
-		from: "def('source', 'B', 'blue', 'battery', 'positive', 'negative', 'negative')",
-		to: "def('source', 'B', 'blue', 'battery', 'negative', 'positive', 'negative')",
+		from: "def('source', prefix, 'blue', variant, 'positive', 'negative', 'negative')",
+		to: "def('source', prefix, 'blue', variant, 'negative', 'positive', 'negative')",
 		tests: ['tests/components.test.ts', 'tests/graph.test.ts']
 	},
 	{
@@ -1771,8 +1771,8 @@ const mutants = [
 	{
 		name: `a refused second kind is not also a second label`,
 		file: 'src/components.ts',
-		from: `else { definition = found; labelKey = key.value !== undefined; }`,
-		to: `else definition = found; labelKey = key.value !== undefined;`,
+		from: `else { definition = found; annotated = labelKey = key.value !== undefined; }`,
+		to: `else definition = found; annotated = labelKey = key.value !== undefined;`,
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -2763,6 +2763,153 @@ const mutants = [
 		from: "a.length === b.length && a.every((net, i) => net.length === b[i]!.length && net.every((t, j) => t === b[i]![j]))",
 		to: "a.length === b.length && a.every((net, i) => net.every((t, j) => t === b[i]![j]))",
 		tests: ['tests/oracle.test.ts']
+	},
+	{
+		name: "with no voltage dir, V is not turned, as after noold",
+		file: 'src/convert.ts',
+		from: "const voltage = last(direction, 3);",
+		to: "const voltage = last(direction, 2);",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "old and RP turn V and sV",
+		file: 'src/convert.ts',
+		from: "flipVoltages: voltage % 2 === 0",
+		to: "flipVoltages: voltage % 2 === 1",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "old turns V and sV",
+		file: 'src/convert.ts',
+		from: "flipVoltages: voltage % 2 === 0",
+		to: "flipVoltages: voltage === 0",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "EF does not turn V and sV",
+		file: 'src/convert.ts',
+		from: "flipVoltages: voltage % 2 === 0",
+		to: "flipVoltages: voltage < 2",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "voltage dir never turns I and sI",
+		file: 'src/components.ts',
+		from: "variant.startsWith('voltage') && styles.flipVoltages",
+		to: "kind === 'source' && styles.flipVoltages",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "voltage dir turns V and sV",
+		file: 'src/components.ts',
+		from: "variant.startsWith('voltage') && styles.flipVoltages",
+		to: "false",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "core draws a source from its negative port",
+		file: 'src/components.ts',
+		from: "def('source', prefix, 'blue', variant, 'positive', 'negative', 'negative')",
+		to: "def('source', prefix, 'blue', variant, 'positive', 'negative', 'positive')",
+		tests: ['tests/components.test.ts', 'tests/graph.test.ts']
+	},
+	{
+		name: "V is a DC voltage source with designator V",
+		file: 'src/components.ts',
+		from: "source('V', 'voltage-dc')",
+		to: "source('I', 'voltage-dc')",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "V is DC",
+		file: 'src/components.ts',
+		from: "source('V', 'voltage-dc')",
+		to: "source('V', 'voltage-ac')",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "sV is AC",
+		file: 'src/components.ts',
+		from: "source('V', 'voltage-ac')",
+		to: "source('V', 'voltage-dc')",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "I is a DC current source with designator I",
+		file: 'src/components.ts',
+		from: "source('I', 'current-dc')",
+		to: "source('V', 'current-dc')",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "I is DC",
+		file: 'src/components.ts',
+		from: "source('I', 'current-dc')",
+		to: "source('I', 'current-ac')",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "sI is AC",
+		file: 'src/components.ts',
+		from: "source('I', 'current-ac')",
+		to: "source('I', 'current-dc')",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "sV is a sinusoidal voltage source",
+		file: 'src/components.ts',
+		from: "[['sV', 'vsourcesin',",
+		to: "[['vsourcesin',",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "european current source is I",
+		file: 'src/components.ts',
+		from: "'current source', 'european current source']",
+		to: "'current source']",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "V= marks a source as annotated",
+		file: 'src/components.ts',
+		from: "else { definition = found; annotated = labelKey = key.value !== undefined; }",
+		to: "else { definition = found; labelKey = key.value !== undefined; }",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "only an inverted annotated source is refused",
+		file: 'src/components.ts',
+		from: "if (invert && annotated && kind === 'source' && variant !== 'battery') {",
+		to: "if (annotated && kind === 'source' && variant !== 'battery') {",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "an inverted source with l= is kept",
+		file: 'src/components.ts',
+		from: "if (invert && annotated && kind === 'source' && variant !== 'battery') {",
+		to: "if (invert && kind === 'source' && variant !== 'battery') {",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "an inverted annotated battery is kept",
+		file: 'src/components.ts',
+		from: "if (invert && annotated && kind === 'source' && variant !== 'battery') {",
+		to: "if (invert && annotated && kind === 'source') {",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "only sources are refused for an inverted annotation",
+		file: 'src/components.ts',
+		from: "if (invert && annotated && kind === 'source' && variant !== 'battery') {",
+		to: "if (invert && annotated && variant !== 'battery') {",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "an inverted annotated source gives no part",
+		file: 'src/components.ts',
+		from: "to[I,invert,l=$J$].', span);\n\t\treturn undefined;",
+		to: "to[I,invert,l=$J$].', span);",
+		tests: ['tests/components.test.ts']
 	}
 ];
 

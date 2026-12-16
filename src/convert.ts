@@ -21,10 +21,12 @@ const RESISTORS = ['american resistors', 'european resistors'];
 const resistors = (key: Key): number => key.value === undefined ? RESISTORS.indexOf(key.name) : -1;
 
 /** What an environment's options set. pgfkeys runs the keys in order, so the last one of each kind wins. With no voltage dir,
- * batteries keep CircuiTikZ's default, clear, as after old (R-4.4.3); with no resistor style, R is American (R-4.4.1). */
+ * everything is drawn as after noold (R-4.4.3): RP and EF turn batteries round, old and RP turn V and sV round (#47).
+ * With no resistor style, R is American (R-4.4.1). */
 export function stylesOf(keys: readonly Key[]): Styles {
 	const last = (choose: (key: Key) => number, otherwise: number): number => keys.map(choose).filter((choice) => choice >= 0).at(-1) ?? otherwise;
-	return { fixBatteries: last(direction, 2) < 2, european: last(resistors, 0) === 1 };
+	const voltage = last(direction, 3);
+	return { fixBatteries: voltage < 2, flipVoltages: voltage % 2 === 0, european: last(resistors, 0) === 1 };
 }
 
 /** Only keys explicitly listed in R-4.4.2 can be ignored with a warning; voltage dir is read on the environment only (R-4.1.2). */

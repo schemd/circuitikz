@@ -105,6 +105,10 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
 | `C`, `capacitor` | `capacitor` (`#cyan`) | `in` → `out` |
 | `L`, `inductor`, `american inductor`, `cute inductor`, `european inductor` | `inductor` (`#purple`) | `in` → `out` |
 | `battery`, `battery1`, `battery2` | `source [type=battery]` (`#blue`) | `positive` → `negative` (reversed by `voltage dir=RP\|EF`) |
+| `V`, `vsource`, `voltage source`, `european voltage source` | `source [type=voltage-dc]` (`#blue`) | `positive` → `negative` (reversed by `voltage dir=old\|RP`) |
+| `sV`, `vsourcesin`, `sinusoidal voltage source` | `source [type=voltage-ac]` (`#blue`) | `positive` → `negative` (reversed by `voltage dir=old\|RP`) |
+| `I`, `isource`, `current source`, `european current source` | `source [type=current-dc]` (`#blue`) | `positive` → `negative` |
+| `sI`, `isourcesin`, `sinusoidal current source` | `source [type=current-ac]` (`#blue`) | `positive` → `negative` |
 | `D`, `diode`, `empty diode`, `full diode` | `diode` (`#rose`) | `anode` → `cathode` |
 | `zD` | `diode [type=zener]` (`#rose`) | `anode` → `cathode` |
 | `leD` | `diode [type=led]` (`#rose`) | `anode` → `cathode` |
@@ -124,7 +128,12 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
 
 - **Polarity:** batteries place their positive plate at the start of the segment by default (or at
   the end under `\begin{circuitikz}[voltage dir=RP]` / `[voltage dir=EF]`; `old`/`noold` clear the
-  flag; last option wins). Bare `invert` inside `to[...]` swaps a component's two terminals.
+  flag; last option wins). Voltage sources (`V`, `sV`) are positive at the start too, except under
+  `voltage dir=old` or `RP`; current sources (`I`, `sI`) always are, their reference direction running
+  from start to end. Bare `invert` inside `to[...]` swaps a component's two terminals.
+- **Source annotations:** `V=$E$` and `I=$J$` keep their text as the label; CircuiTikZ's voltage or
+  current arrow is not drawn. Since that arrow stays forward under `invert`, `to[V=$E$, invert]` is
+  refused; write `to[V, invert, l=$E$]` for a plain label.
 - **European resistors:** `\begin{circuitikz}[european resistors]` draws `R` and `resistor` as IEC
   rectangles and `[american resistors]` as zigzags; of several, the last wins, and with neither they
   are American. `european resistor` and `american resistor` always draw their own shape. `[european]`
@@ -132,7 +141,7 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
   inductor, so `european inductor` stays a coil.
 - **Arrows on `ospst`/`cspst`:** action arrows are dropped without warning because schemd's `spst`
   switch carries none and terminal connectivity is unchanged.
-- **Excluded:** the pressed push buttons `nopbc` and `ncpbo`, `V`/`I` sources, `afuse`, meters other than `ammeter` and `voltmeter`, ground shapes other than `ground`, `sground` and `cground`, transistors,
+- **Excluded:** the pressed push buttons `nopbc` and `ncpbo`, American, controlled, DC-only and noise sources, `afuse`, meters other than `ammeter` and `voltmeter`, ground shapes other than `ground`, `sground` and `cground`, transistors,
   op-amps, `\node` statements, `v=`/`i=` branch annotations, `fixbatteries`, `[european]`, and
   preamble options (`RPvoltages`/`EFvoltages`, `[european]`/`[american]` on the package).
 

@@ -278,6 +278,10 @@ fixture pins it.
 | `L`, `inductor`, `american inductor`, `cute inductor`, `european inductor` | `inductor` | `in` → `out` | M2 |
 | `battery1` | `source [type=battery]` | `positive` → `negative` (see R-4.4.3) | M2 |
 | `battery`, `battery2` | `source [type=battery]` | `positive` → `negative` (see R-4.4.3) | M3 |
+| `V`, `vsource`, `voltage source`, `european voltage source` | `source [type=voltage-dc]` | `positive` → `negative` (see R-4.4.3) | 0.3.0 (#47) |
+| `sV`, `vsourcesin`, `sinusoidal voltage source` | `source [type=voltage-ac]` | `positive` → `negative` (see R-4.4.3) | 0.3.0 (#47) |
+| `I`, `isource`, `current source`, `european current source` | `source [type=current-dc]` | `positive` → `negative` | 0.3.0 (#47) |
+| `sI`, `isourcesin`, `sinusoidal current source` | `source [type=current-ac]` | `positive` → `negative` | 0.3.0 (#47) |
 | `D`, `diode`, `empty diode`, `full diode` | `diode` | `anode` → `cathode` | M3 |
 | `zD`, `leD` | `diode [type=zener]`, `diode [type=led]` | `anode` → `cathode` | M3 |
 | `nos`, `normal open switch`, `ospst`, `opening switch`, `cspst`, `closing switch`, `switch`, `spst` | `switch [type=spst]` | `in` → `out` | M3 |
@@ -330,10 +334,19 @@ does not draw. `rmeter` is CircuiTikZ's generic round meter, symmetric, drawing 
 `rmeter, t=V`. Only those two texts name a meter core draws, so `rmeter` with any other `t`, or none, is
 `unsupported`, and so is `t` on any other part. `rmeterwa`, the same meter with an arrow, stays out.
 
-Every other name, including `V`, `I`, `vsource`, `isource`, sources with a voltage
-direction, transistors and op-amps, is `unsupported`. A future milestone that adds a source MUST
-first settle CircuiTikZ's voltage-direction conventions (`voltage dir`, `EFvoltages`,
-`RPvoltages`) in a design issue.
+The European sources draw symmetric shapes (`tex/pgfcircbipoles.tex`, shapes vsource, vsourcesin,
+isource and isourcesin; names at lines 3939-3947, 3974-3978, 4047-4053 and 4069-4072), so which end is
+`positive` is an import convention, settled in [#47](https://github.com/schemd/circuitikz/issues/47) and
+given in R-4.4.3. Designators are `V` and `I`. `V=text` and `I=text` keep the text as the label;
+CircuiTikZ also draws a voltage or current arrow there, which is lost, as `battery1=text`'s is. Since that
+arrow stays forward under `invert`, an inverted `V=text` or `I=text` (any name of these four rows, with a
+value) is `unsupported`, with a message suggesting `l=` for a plain label (`to[I,invert,l=$J$]`).
+The American sources (`american voltage source`, `american current source`, and the
+`[american voltages]` and `[american currents]` styles), the controlled sources (`cV`, `cI`…), which need
+control ports a `to[...]` cannot give, `dcvsource`, `dcisource`, the noise and other shaped sources, and
+`vsourceEU`/`isourceEU` stay `unsupported`.
+
+Every other name, including transistors and op-amps, is `unsupported`.
 
 **R-4.4.2** Keys inside `to[...]`:
 
@@ -361,6 +374,25 @@ The package options `RPvoltages` and `EFvoltages` set the flag in the preamble, 
 never sees (R-4.1.1). `invert` swaps the plate again. Each choice has a `battery1` fixture, `battery`
 and `battery2` one or more each, and the tests pin every choice for all three, with and without
 `invert`.
+
+CircuiTikZ's other flag, `oldvoltagedirection`, is set by `old` and `RP` and cleared by `noold` and
+`EF` (`tex/pgfcirc.defines.tex`, lines 936-945), and neither flag is set by default. It does not move
+the battery's plate, but it reverses what the forward voltage arrow of a source means. For the
+symmetric European voltage sources, whose arrow shows only with a label, #47 settled the terminal at
+the start of the path from both flags: `V`, `sV` and their aliases are `positive` at the start by
+default and under `noold` and `EF`, and `negative` under `old` and `RP`. `I`, `sI` and their aliases are
+`positive` at the start under every choice: their reference direction is start → end, and core's
+current arrow points at `negative`. So, at the start of the path, before `invert`:
+
+| Environment | `V`, `sV` | `I`, `sI` | batteries |
+| --- | --- | --- | --- |
+| none, or `voltage dir=noold` | `positive` | `positive` | `positive` |
+| `voltage dir=old` | `negative` | `positive` | `positive` |
+| `voltage dir=RP` | `negative` | `positive` | `negative` |
+| `voltage dir=EF` | `positive` | `positive` | `negative` |
+
+A label never changes these terminals. Each row has a fixture with every kind of source in one ring,
+and one more inverts every source name.
 
 The converter keeps the semantic ports and never swaps terminals to make a drawing match: R-6 checks
 connectivity, and the drawing is core's (#2 §3).
@@ -726,6 +758,7 @@ in `scripts/check-bundle-size.mjs` saying what was added and how many bytes it m
 | M3 | 10 KiB | 9 KiB |
 | M4 (0.1.0) | 10.5 KiB | 9.5 KiB |
 | 0.3.0 (#43) | 11 KiB | 10 KiB |
+| 0.3.0 (#47) | 11.5 KiB | 10.5 KiB |
 
 ### 8.6 Packaging and runtime
 

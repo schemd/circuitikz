@@ -23,6 +23,12 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 - `open`, which draws nothing, so the parts on either side stay apart; a label or `invert` on it is
   refused. `node[sground]{}` and `node[cground]{}` become core's `signal` and `chassis` grounds,
   hung as `node[ground]{}` is; the other ground shapes stay unsupported. One conformance case.
+- Voltage and current sources (#47): `V`, `sV`, `I`, `sI` and their long names become core's
+  `voltage-dc`, `voltage-ac`, `current-dc` and `current-ac` sources, with designators `V` and `I`.
+  They are positive at the start of the path, except `V` and `sV` under `voltage dir=old` or `RP`;
+  `voltage dir` now turns batteries only, never a current source. `V=$E$` and `I=$J$` keep the text as
+  the label; inverted, they are refused, as CircuiTikZ's arrow stays forward. Six conformance cases:
+  one ring of every source kind under each `voltage dir`, and every name inverted.
 
 ### Fixed
 

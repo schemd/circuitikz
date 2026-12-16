@@ -6,7 +6,7 @@ import { textOf } from './lexer.js';
 export type LabelSide = 'ccw' | 'cw';
 
 /** What the environment's options set for the whole circuit (R-4.1.2). */
-export interface Styles { readonly fixBatteries: boolean; readonly european: boolean }
+export interface Styles { readonly fixBatteries: boolean; readonly flipVoltages: boolean; readonly european: boolean }
 
 export interface Definition {
 	readonly kind: string;
@@ -40,6 +40,9 @@ const IEC: Definition = { ...RESISTOR, standard: 'iec' };
  * core draws one from its anode to its cathode. */
 const DIODE = def('diode', 'D', 'rose', '', 'anode', 'cathode', 'anode');
 
+/** Core draws every source from negative to positive. */
+const source = (prefix: string, variant: string): Definition => def('source', prefix, 'blue', variant, 'positive', 'negative', 'negative');
+
 /** CircuiTikZ pivots a switch's lever at the start of its path; a push button is symmetric (pgfcircbipoles.tex). */
 const SWITCH = def('switch', 'S', 'emerald');
 
@@ -63,7 +66,13 @@ export const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] 
 	[['european resistor'], IEC],
 	[['C', 'capacitor'], def('capacitor', 'C', 'cyan')],
 	[['L', 'inductor', 'american inductor', 'cute inductor', 'european inductor'], def('inductor', 'L', 'purple')],
-	[['battery1', 'battery', 'battery2'], def('source', 'B', 'blue', 'battery', 'positive', 'negative', 'negative')],
+	[['battery1', 'battery', 'battery2'], source('B', 'battery')],
+	// The European sources (lines 3939-3947, 3974-3978 and their current twins), symmetric: #47 settled the terminal at
+	// the start, positive unless voltage dir=old or RP turns V and sV round; I and sI ignore voltage dir.
+	[['V', 'vsource', 'voltage source', 'european voltage source'], source('V', 'voltage-dc')],
+	[['sV', 'vsourcesin', 'sinusoidal voltage source'], source('V', 'voltage-ac')],
+	[['I', 'isource', 'current source', 'european current source'], source('I', 'current-dc')],
+	[['sI', 'isourcesin', 'sinusoidal current source'], source('I', 'current-ac')],
 	[['D', 'diode', 'empty diode', 'full diode'], DIODE],
 	[['zD'], { ...DIODE, variant: 'zener' }],
 	[['leD'], { ...DIODE, variant: 'led' }],
@@ -104,14 +113,14 @@ export function presentationKey(key: Key, diagnostics: Diagnostics): boolean {
 /** Resolve one explicit kind and one label; conflicts are errors, never precedence guesses. */
 export function partOf(keys: readonly Key[], source: string, styles: Styles, span: Span, diagnostics: Diagnostics): PartSpec | undefined {
 	let definition: Definition | undefined, label: string | undefined, labelSide: LabelSide | undefined;
-	let labelled = false, invert = false, text: string | undefined;
+	let labelled = false, invert = false, annotated = false, text: string | undefined;
 	for (const key of keys) {
 		const found = BY_NAME.get(key.name);
 		let labelKey = false, side: LabelSide | undefined;
 		if (found !== undefined) {
 			// A refused second kind is reported once, not also as a second label.
 			if (definition !== undefined) syntax(diagnostics, 'exactly one component kind in to[...]', key.span);
-			else { definition = found; labelKey = key.value !== undefined; }
+			else { definition = found; annotated = labelKey = key.value !== undefined; }
 		} else if (key.value !== undefined && Object.hasOwn(LABEL_SIDES, key.name)) {
 			labelKey = true;
 			side = LABEL_SIDES[key.name] ?? undefined;
@@ -132,6 +141,12 @@ export function partOf(keys: readonly Key[], source: string, styles: Styles, spa
 		definition = METERS[text ?? ''];
 		if (definition === undefined) { unsupported(diagnostics, 'rmeter without t=A or t=V', span); return undefined; }
 	}
+	const { kind, variant } = definition;
+	// #47: invert leaves the arrow of V= and I= pointing forward, which a label cannot show.
+	if (invert && annotated && kind === 'source' && variant !== 'battery') {
+		diagnostics.add('unsupported', 'Option invert on a source with V= or I= is not supported, as CircuiTikZ keeps that arrow forward; use l= for a plain label, as in to[I,invert,l=$J$].', span);
+		return undefined;
+	}
 	if ((definition.kind === 'wire' || definition.kind === 'open') && (labelled || invert)) unsupported(diagnostics, `Labels or invert on ${definition.kind === 'wire' ? 'short wires' : 'open'}`, span);
-	return { ...(definition === RESISTOR && styles.european ? IEC : definition), label, labelSide, inverted: invert !== (definition.kind === 'source' && styles.fixBatteries) };
+	return { ...(definition === RESISTOR && styles.european ? IEC : definition), label, labelSide, inverted: invert !== (variant === 'battery' ? styles.fixBatteries : variant.startsWith('voltage') && styles.flipVoltages) };
 }

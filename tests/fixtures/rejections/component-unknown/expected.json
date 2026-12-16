@@ -4,15 +4,15 @@
     "message": "Expected one supported component kind in to[...]; correct the statement before converting it.",
     "line": 2,
     "column": 13,
-    "endColumn": 18,
+    "endColumn": 19,
     "severity": "error"
   },
   {
     "code": "unsupported",
-    "message": "Option V is not supported; use the documented CircuiTikZ subset instead.",
+    "message": "Option cV is not supported; use the documented CircuiTikZ subset instead.",
     "line": 2,
     "column": 16,
-    "endColumn": 17,
+    "endColumn": 18,
     "severity": "error"
   }
 ]

@@ -28,6 +28,8 @@ const unsupported = (what: string) => `${what} is not supported; use the documen
 const expected = (what: string) => `Expected ${what}; correct the statement before converting it.`;
 const presentation = (key: string) => `Presentation option ${key} was ignored; schemd draws its own style.`;
 
+const VOLTAGES = ['V', 'vsource', 'voltage source', 'european voltage source', 'sV', 'vsourcesin', 'sinusoidal voltage source'];
+const CURRENTS = ['I', 'isource', 'current source', 'european current source', 'sI', 'isourcesin', 'sinusoidal current source'];
 const ALIASES: [string, string, string, string, string, string][] = [
 	['R', 'resistor', 'R', 'amber', 'in', 'out'], ['resistor', 'resistor', 'R', 'amber', 'in', 'out'],
 	['american resistor', 'resistor', 'R', 'amber', 'in', 'out'], ['european resistor', 'resistor', 'R', 'amber', 'in', 'out'],
@@ -50,7 +52,9 @@ const ALIASES: [string, string, string, string, string, string][] = [
 	...['ncs', 'normal closed switch', 'push button', 'nopb', 'normally open push button', 'ncpb', 'normally closed push button'].map((name): [string, string, string, string, string, string] => [name, 'switch', 'S', 'emerald', 'in', 'out']),
 	// Symmetric glyphs, so their terminals follow the path; designators after IEC 81346-2 (E lamp, F fuse, P meter).
 	['lamp', 'load', 'E', 'amber', 'in', 'out'], ['bulb', 'load', 'E', 'amber', 'in', 'out'], ['fuse', 'protection', 'F', 'rose', 'in', 'out'],
-	['ammeter', 'meter', 'P', 'slate', 'in', 'out'], ['voltmeter', 'meter', 'P', 'slate', 'in', 'out']
+	['ammeter', 'meter', 'P', 'slate', 'in', 'out'], ['voltmeter', 'meter', 'P', 'slate', 'in', 'out'],
+	// The European sources (pgfcircbipoles.tex lines 3939-3947, 3974-3978 and their current twins), positive at the start (#47).
+	...[...VOLTAGES, ...CURRENTS].map((name): [string, string, string, string, string, string] => [name, 'source', VOLTAGES.includes(name) ? 'V' : 'I', 'blue', 'positive', 'negative'])
 ];
 const LABEL_KEYS = ['NAME', 'l', 'l_', 'l^', 'a', 'a_', 'a^'];
 
@@ -89,6 +93,8 @@ describe('component kinds (R-4.4.1)', () => {
 
 	it.each([
 		['battery1', 'battery', 'negative'], ['battery', 'battery', 'negative'], ['battery2', 'battery', 'negative'], ['R', '', 'in'],
+		...VOLTAGES.map((kind) => [kind, (kind.startsWith('s') || kind.endsWith('sin')) ? 'voltage-ac' : 'voltage-dc', 'negative']),
+		...CURRENTS.map((kind) => [kind, (kind.startsWith('s') || kind.endsWith('sin')) ? 'current-ac' : 'current-dc', 'negative']),
 		['D', '', 'anode'], ['diode', '', 'anode'], ['empty diode', '', 'anode'], ['full diode', '', 'anode'], ['zD', 'zener', 'anode'], ['leD', 'led', 'anode'],
 		['nos', 'spst', 'in'], ['ospst', 'spst', 'in'],
 		...['normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'].map((kind) => [kind, 'spst', 'in']),
@@ -101,7 +107,7 @@ describe('component kinds (R-4.4.1)', () => {
 	});
 
 	// Every other diode CircuiTikZ draws stays out, its long name and its filled, empty or stroked short one alike (R-4.4.1).
-	it.each([['V'], ['I'], ['r'], ['Resistor'], ['generic'],
+	it.each([['v'], ['i'], ['r'], ['Resistor'], ['generic'],
 		['d'], ['Diode'], ['zd'], ['ZD'], ['LED'], ['led'], ['Zener diode'], ['stroke diode'], ['empty Zener diode'], ['full led'],
 		['D*'], ['Do'], ['D-'], ['zD*'], ['zDo'], ['leD*'], ['leDo'], ['zzD'], ['sD'], ['tD'], ['pD'], ['lasD'], ['VC'], ['tvsD'], ['shD'], ['biD'],
 		['Schottky diode'], ['photodiode'], ['varcap'], ['Ty'], ['Tr'],
@@ -111,9 +117,9 @@ describe('component kinds (R-4.4.1)', () => {
 		// opposite of what they are, so they stay out (#42); pushbutton and ncpushbutton are shapes, not keys (tectonic).
 		['NCS'], ['Push button'], ['pushbutton'], ['ncpushbutton'], ['nopbc'], ['ncpbo'], ['normally open push button closed'], ['normally closed push button open'], ['NOS'], ['Nos'], ['OSPST'], ['CSPST'], ['SPST'], ['Switch'], ['Closing switch'], ['closingswitch'], ['normal open'], ['switches'],
 		['onos'], ['cnos'], ['oncs'], ['cncs'], ['spdt'], ['toggle switch'], ['ncib'], ['noib'], ['cute open switch'], ['cosw'], ['ccsw'], ['nos*'], ['ospst-'],
-		// Sources come in their own change (#47). afuse marks one end, which core's fuse cannot;
+		// American, controlled, DC-only and noise sources stay out (#47); vsourceEU is not one of the names #47 settled. afuse marks one end, which core's fuse cannot;
 		// core has no ohmmeter, oscilloscope, probe or meter with an arrow (rmeterwa); names match exactly.
-		['vsource'], ['isource'], ['sV'], ['sI'], ['dcvsource'], ['voltage source'], ['current source'],
+		['american voltage source'], ['american current source'], ['vsourceAM'], ['vsourceEU'], ['cV'], ['cI'], ['csV'], ['sqV'], ['dcvsource'], ['dcisource'], ['nV'], ['Voltage source'],
 		['afuse'], ['asymmetric fuse'], ['ohmmeter'], ['rmeterwa'], ['oscope'], ['iloop'], ['qvprobe'],
 		['Lamp'], ['Bulb'], ['Fuse'], ['Ammeter'], ['Voltmeter'], ['lamps'], ['volt meter']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
 		// Sorted by column: the to[ comes before the key inside it.
@@ -125,7 +131,7 @@ describe('component kinds (R-4.4.1)', () => {
 		expect(messages('l=x,invert')).toEqual([expected('one supported component kind in to[...]')]);
 	});
 
-	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'battery', 'battery2', 'D', 'empty diode', 'zD', 'leD', 'nos', 'ospst', 'short', 'lamp', 'fuse', 'ammeter'];
+	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'battery', 'battery2', 'D', 'empty diode', 'zD', 'leD', 'nos', 'ospst', 'short', 'lamp', 'fuse', 'ammeter', 'V', 'sI'];
 	it.each(kinds.flatMap((a) => kinds.map((b) => [a, b])))('refuses two kinds, %s then %s, at the second', (a, b) => {
 		const { diagnostics } = specOf(`${a},${b}`);
 		expect(diagnostics).toEqual([expect.objectContaining({ code: 'syntax', message: expected('exactly one component kind in to[...]'), column: 16 + a.length + 1 })]);
@@ -213,6 +219,18 @@ describe('invert and voltage dir (R-4.4.3)', () => {
 			[kind, '[voltage dir=noold]', 'positive', 'negative'], [`${kind},invert`, '[voltage dir=noold]', 'negative', 'positive'],
 			[kind, '[voltage dir=RP,voltage dir=old]', 'positive', 'negative'], [kind, '[voltage dir=old,voltage dir=EF]', 'negative', 'positive']
 		]),
+		// #47's table: the terminal at the start of V and sV under each voltage dir, the last one winning, and invert swapping it.
+		...VOLTAGES.flatMap((kind) => [
+			[kind, '', 'positive', 'negative'], [`${kind},invert`, '', 'negative', 'positive'], [`invert,${kind}`, '', 'negative', 'positive'],
+			[kind, '[voltage dir=noold]', 'positive', 'negative'], [kind, '[voltage dir=old]', 'negative', 'positive'],
+			[kind, '[voltage dir=RP]', 'negative', 'positive'], [kind, '[voltage dir=EF]', 'positive', 'negative'],
+			[`${kind},invert`, '[voltage dir=old]', 'positive', 'negative'], [`${kind},invert`, '[voltage dir=EF]', 'negative', 'positive'],
+			[kind, '[voltage dir=old,voltage dir=EF]', 'positive', 'negative'], [kind, '[voltage dir=EF,voltage dir=RP]', 'negative', 'positive']
+		]),
+		// I and sI point from start to end under every voltage dir.
+		...CURRENTS.flatMap((kind) => ['', '[voltage dir=noold]', '[voltage dir=old]', '[voltage dir=RP]', '[voltage dir=EF]'].flatMap((env) => [
+			[kind, env, 'positive', 'negative'], [`${kind},invert`, env, 'negative', 'positive']
+		])),
 		// voltage dir turns batteries round, and nothing else: not a diode, not a switch.
 		...['D', 'diode', 'empty diode', 'full diode', 'zD', 'leD'].flatMap((kind) => [
 			[kind, '', 'anode', 'cathode'], [`${kind},invert`, '', 'cathode', 'anode'], [`invert,${kind}`, '', 'cathode', 'anode'],
@@ -235,6 +253,52 @@ describe('invert and voltage dir (R-4.4.3)', () => {
 
 	it('refuses fixbatteries as a to[...] key too', () => {
 		expect(messages('battery1,fixbatteries')).toEqual([unsupported('Option fixbatteries')]);
+	});
+});
+
+describe('voltage and current sources (#47, R-4.4.3)', () => {
+	/** The terminal of each source that the resistor after it meets, in a chain V, R, I, R, battery1, R. */
+	const ends = (env: string, v = 'V', i = 'I') => {
+		const result = convertCircuitikz(`\\begin{circuitikz}${env}\n\\draw (0,0) to[${v}] (2,0) to[R] (4,0) to[${i}] (6,0) to[R] (8,0) to[battery1] (10,0) to[R] (12,0);\n\\end{circuitikz}`);
+		expect(result.diagnostics, env).toEqual([]);
+		return [1, 2, 3].map((n) => result.source!.split('\n').find((line) => line.includes(` -> R${n}.in `))!.split(' ')[0]);
+	};
+
+	// Sirneij's table on #47, written out by hand: the end of each source is the terminal opposite its start.
+	it.each([
+		['', ['V1.negative', 'I1.negative', 'B1.negative']],
+		['[voltage dir=noold]', ['V1.negative', 'I1.negative', 'B1.negative']],
+		['[voltage dir=old]', ['V1.positive', 'I1.negative', 'B1.negative']],
+		['[voltage dir=RP]', ['V1.positive', 'I1.negative', 'B1.positive']],
+		['[voltage dir=EF]', ['V1.negative', 'I1.negative', 'B1.positive']],
+		['[voltage dir=RP,voltage dir=EF]', ['V1.negative', 'I1.negative', 'B1.positive']],
+		['[voltage dir=EF,voltage dir=old]', ['V1.positive', 'I1.negative', 'B1.negative']]
+	])('under %j V, I and battery1 meet the next resistor at %j', (env, terminals) => {
+		expect(ends(env)).toEqual(terminals);
+		expect(ends(env, 'sV', 'sI')).toEqual(terminals);
+	});
+
+	it('gives V and I their own designators and core types', () => {
+		const { source } = convertCircuitikz('\\begin{circuitikz}\n\\draw (0,0) to[V=$E$] (0,2) to[sI] (2,2) to[sV] (2,0) to[I, l=$J$] (0,0);\n\\end{circuitikz}');
+		expect(source!.split('\n').filter((line) => line.startsWith('source:'))).toEqual([
+			// Core draws each from negative to positive, so the orientation points back at the start of its path.
+			'source:V1 "E" at (80, 180) #blue [type=voltage-dc orientation=down]',
+			'source:I1 at (180, 80) #blue [type=current-ac orientation=left]',
+			'source:V2 at (280, 180) #blue [type=voltage-ac orientation=up]',
+			'source:I2 "J" at (180, 280) #blue [type=current-dc]'
+		]);
+	});
+
+	const annotation = 'Option invert on a source with V= or I= is not supported, as CircuiTikZ keeps that arrow forward; use l= for a plain label, as in to[I,invert,l=$J$].';
+	// Sirneij's renders on #47: invert leaves the V= and I= arrows pointing forward, so the label would point the wrong way.
+	it.each(['V=$E$,invert', 'invert,V=$E$', 'I=$J$,invert', 'sV=x,invert', 'sI=x,invert', 'vsource=E,invert', 'european current source=J,invert'])('refuses to[%s] at the to[...]', (keys) => {
+		const { spec, diagnostics } = specOf(keys);
+		expect(spec).toBeUndefined();
+		expect(diagnostics.map((d) => [d.code, d.message, d.column])).toEqual([['unsupported', annotation, 13]]);
+	});
+
+	it.each(['V,invert,l=$E$', 'I,invert,l=$J$', 'V=$E$', 'battery1=$B$,invert', 'R=x,invert'])('keeps to[%s], which has no reversed source arrow', (keys) => {
+		expect(specOf(keys).diagnostics).toEqual([]);
 	});
 });
 

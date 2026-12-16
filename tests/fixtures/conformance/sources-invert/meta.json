@@ -1,0 +1,63 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex lines 3939-3947 and 3974-3978 (V, vsource, voltage source, european voltage source, sV, vsourcesin, sinusoidal voltage source), 4047-4053 and 4069-4072 (I, isource, current source, european current source, sI, isourcesin, sinusoidal current source); shapes vsource, vsourcesin, isource and isourcesin (lines 2317, 2421, 2623, 3482), symmetric; tex/pgfcircpath.tex inverted xscale; schemd/circuitikz#47; REQUIREMENTS.md R-4.4.1, R-4.4.2",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "Every source name inverted once, in two rings of seven: invert puts the negative terminal at the start of each path. V and I carry their label with l=, since an inverted V=$E$ or I=$J$ is refused (#47). The rings run up, right, down and left.",
+  "connectivity": [
+    [
+      "V1.positive",
+      "V2.negative"
+    ],
+    [
+      "V2.positive",
+      "V3.negative"
+    ],
+    [
+      "V3.positive",
+      "V4.negative"
+    ],
+    [
+      "V4.positive",
+      "V5.negative"
+    ],
+    [
+      "V5.positive",
+      "V6.negative"
+    ],
+    [
+      "V6.positive",
+      "V7.negative"
+    ],
+    [
+      "V7.positive",
+      "V1.negative"
+    ],
+    [
+      "I1.positive",
+      "I2.negative"
+    ],
+    [
+      "I2.positive",
+      "I3.negative"
+    ],
+    [
+      "I3.positive",
+      "I4.negative"
+    ],
+    [
+      "I4.positive",
+      "I5.negative"
+    ],
+    [
+      "I5.positive",
+      "I6.negative"
+    ],
+    [
+      "I6.positive",
+      "I7.negative"
+    ],
+    [
+      "I7.positive",
+      "I1.negative"
+    ]
+  ]
+}

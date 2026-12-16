@@ -1,0 +1,31 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex lines 3939-3947 and 3974-3978 (V, vsource, voltage source, european voltage source, sV, vsourcesin, sinusoidal voltage source), 4047-4053 and 4069-4072 (I, isource, current source, european current source, sI, isourcesin, sinusoidal current source); shapes vsource, vsourcesin, isource and isourcesin (lines 2317, 2421, 2623, 3482), symmetric; tex/pgfcirc.defines.tex lines 936-945: old and RP set \\ifpgf@circ@oldvoltagedirection, RP and EF set \\ifpgf@circ@fixbatteries, and neither is set by default; schemd/circuitikz#47 (the terminal table); REQUIREMENTS.md R-4.4.1, R-4.4.3",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "sources-mixed under [voltage dir=RP]: V, sV and the battery are all negative at the start; I and sI are not turned.",
+  "connectivity": [
+    [
+      "V1.positive",
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "I1.positive"
+    ],
+    [
+      "I1.negative",
+      "B1.negative"
+    ],
+    [
+      "B1.positive",
+      "V2.negative"
+    ],
+    [
+      "V2.positive",
+      "I2.positive"
+    ],
+    [
+      "I2.negative",
+      "V1.negative"
+    ]
+  ]
+}
