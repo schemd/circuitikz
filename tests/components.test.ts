@@ -45,7 +45,9 @@ const ALIASES: [string, string, string, string, string, string][] = [
 	// CircuiTikZ's long names for nos and ospst, and cspst with its aliases: the same open lever, pivoted at the start.
 	['normal open switch', 'switch', 'S', 'emerald', 'in', 'out'], ['opening switch', 'switch', 'S', 'emerald', 'in', 'out'],
 	['cspst', 'switch', 'S', 'emerald', 'in', 'out'], ['closing switch', 'switch', 'S', 'emerald', 'in', 'out'],
-	['switch', 'switch', 'S', 'emerald', 'in', 'out'], ['spst', 'switch', 'S', 'emerald', 'in', 'out']
+	['switch', 'switch', 'S', 'emerald', 'in', 'out'], ['spst', 'switch', 'S', 'emerald', 'in', 'out'],
+	// ncs rests its lever on the contact; the push buttons are symmetric, so their terminals follow the path too.
+	...['ncs', 'normal closed switch', 'push button', 'nopb', 'normally open push button', 'ncpb', 'normally closed push button'].map((name): [string, string, string, string, string, string] => [name, 'switch', 'S', 'emerald', 'in', 'out'])
 ];
 const LABEL_KEYS = ['NAME', 'l', 'l_', 'l^', 'a', 'a_', 'a^'];
 
@@ -86,7 +88,10 @@ describe('component kinds (R-4.4.1)', () => {
 		['battery1', 'battery', 'negative'], ['battery', 'battery', 'negative'], ['battery2', 'battery', 'negative'], ['R', '', 'in'],
 		['D', '', 'anode'], ['diode', '', 'anode'], ['empty diode', '', 'anode'], ['full diode', '', 'anode'], ['zD', 'zener', 'anode'], ['leD', 'led', 'anode'],
 		['nos', 'spst', 'in'], ['ospst', 'spst', 'in'],
-		...['normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'].map((kind) => [kind, 'spst', 'in'])
+		...['normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'].map((kind) => [kind, 'spst', 'in']),
+		['ncs', 'spst-closed', 'in'], ['normal closed switch', 'spst-closed', 'in'],
+		...['push button', 'nopb', 'normally open push button'].map((kind) => [kind, 'pushbutton', 'in']),
+		['ncpb', 'pushbutton-nc', 'in'], ['normally closed push button', 'pushbutton-nc', 'in']
 	])('gives %s the variant %j core draws it with, from its %s port', (kind, variant, canonical) => {
 		expect(specOf(kind).spec).toMatchObject({ variant, canonical });
 	});
@@ -98,9 +103,10 @@ describe('component kinds (R-4.4.1)', () => {
 		['Schottky diode'], ['photodiode'], ['varcap'], ['Ty'], ['Tr'],
 		// Battery names match exactly too; batteryone and batterytwo are CircuiTikZ's internal names, not keys (tectonic).
 		['Battery'], ['Battery2'], ['battery 1'], ['battery3'], ['batteryone'], ['batterytwo'], ['solar'],
-		// A closed switch until core draws one (#2 §4), and every other switch name, long or short; names match exactly.
-		['ncs'], ['normal closed switch'], ['NOS'], ['Nos'], ['OSPST'], ['CSPST'], ['SPST'], ['Switch'], ['Closing switch'], ['closingswitch'], ['normal open'], ['switches'],
-		['onos'], ['cnos'], ['oncs'], ['cncs'], ['spdt'], ['toggle switch'], ['push button'], ['nopb'], ['ncpb'], ['ncib'], ['noib'], ['cute open switch'], ['cosw'], ['ccsw'], ['nos*'], ['ospst-']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
+		// Every other switch name, long or short; names match exactly. The pressed buttons (nopbc, ncpbo) draw the
+		// opposite of what they are, so they stay out (#42); pushbutton and ncpushbutton are shapes, not keys (tectonic).
+		['NCS'], ['Push button'], ['pushbutton'], ['ncpushbutton'], ['nopbc'], ['ncpbo'], ['normally open push button closed'], ['normally closed push button open'], ['NOS'], ['Nos'], ['OSPST'], ['CSPST'], ['SPST'], ['Switch'], ['Closing switch'], ['closingswitch'], ['normal open'], ['switches'],
+		['onos'], ['cnos'], ['oncs'], ['cncs'], ['spdt'], ['toggle switch'], ['ncib'], ['noib'], ['cute open switch'], ['cosw'], ['ccsw'], ['nos*'], ['ospst-']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
 		// Sorted by column: the to[ comes before the key inside it.
 		expect(messages(kind)).toEqual([expected('one supported component kind in to[...]'), unsupported(`Option ${kind}`)]);
 	});
@@ -166,7 +172,7 @@ describe('invert and voltage dir (R-4.4.3)', () => {
 			[`${kind},invert,invert`, '', 'cathode', 'anode'], [kind, '[voltage dir=RP]', 'anode', 'cathode'], [`${kind},invert`, '[voltage dir=RP]', 'cathode', 'anode'],
 			[kind, '[voltage dir=EF]', 'anode', 'cathode']
 		]),
-		...['nos', 'ospst', 'normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'].flatMap((kind) => [
+		...['nos', 'ospst', 'normal open switch', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst', 'ncs', 'normal closed switch', 'push button', 'nopb', 'normally open push button', 'ncpb', 'normally closed push button'].flatMap((kind) => [
 			[kind, '', 'in', 'out'], [`${kind},invert`, '', 'out', 'in'], [`invert,${kind}`, '', 'out', 'in'],
 			[`${kind},invert,invert`, '', 'out', 'in'], [kind, '[voltage dir=RP]', 'in', 'out'], [`${kind},invert`, '[voltage dir=RP]', 'out', 'in'],
 			[kind, '[voltage dir=EF]', 'in', 'out']

@@ -27,11 +27,15 @@ const def = (kind: string, prefix: string, color: string, variant = '', first = 
  * core draws one from its anode to its cathode. */
 const DIODE = def('diode', 'D', 'rose', '', 'anode', 'cathode', 'anode');
 
+/** CircuiTikZ pivots a switch's lever at the start of its path; a push button is symmetric (pgfcircbipoles.tex). */
+const SWITCH = def('switch', 'S', 'emerald');
+
 /** CircuiTikZ pgfcircbipoles.tex: resistor/generic, capacitor, inductor,
  * the batteries (battery, battery1 and battery2 draw the long plate at the start unless
  * \ifpgf@circ@fixbatteries), the diodes and the switches drawn open, whose lever pivots at the start
  * of the path (shapes nos, ospst and cspst; `normal open switch` draws nos, `opening switch`
- * ospst, and `closing switch`, `switch` and `spst` cspst); pgfcircpath.tex's inverted xscale. Core ports, not
+ * ospst, and `closing switch`, `switch` and `spst` cspst), ncs, whose lever rests on its contact, and the
+ * push buttons pushbutton and ncpushbutton (core 1.7); pgfcircpath.tex's inverted xscale. Core ports, not
  * glyph pixels, determine terminal names. M3 extends this same table, never the parser. */
 export const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] = [
 	[['R', 'resistor', 'american resistor', 'european resistor'], def('resistor', 'R', 'amber')],
@@ -41,7 +45,10 @@ export const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] 
 	[['D', 'diode', 'empty diode', 'full diode'], DIODE],
 	[['zD'], { ...DIODE, variant: 'zener' }],
 	[['leD'], { ...DIODE, variant: 'led' }],
-	[['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'], def('switch', 'S', 'emerald', 'spst')],
+	[['nos', 'normal open switch', 'ospst', 'opening switch', 'cspst', 'closing switch', 'switch', 'spst'], { ...SWITCH, variant: 'spst' }],
+	[['ncs', 'normal closed switch'], { ...SWITCH, variant: 'spst-closed' }],
+	[['push button', 'nopb', 'normally open push button'], { ...SWITCH, variant: 'pushbutton' }],
+	[['ncpb', 'normally closed push button'], { ...SWITCH, variant: 'pushbutton-nc' }],
 	[['short'], def('wire', '', '', '', '', '', '')]
 ];
 

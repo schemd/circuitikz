@@ -8,8 +8,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 Adds sheet-level label visibility (`labels`), standard CircuiTikZ per-component label placement
 (`l^=`, `l_=`, `a=`, `a^=`, `a_=` → `label-pos`), non-SVG verification fast-path on `@schemd/core`
-`1.8.0+`, and converter speed and size optimizations while preserving `@schemd/core` `^1.5.0`
-compatibility.
+`1.8.0+`, closed switches and push buttons. Requires `@schemd/core` `^1.7.0`.
 
 ### Fixed
 
@@ -18,6 +17,12 @@ compatibility.
 
 ### Added
 
+- Closed switches and push buttons (#42): `ncs` and `normal closed switch` become
+  `switch [type=spst-closed]`, `push button`, `nopb` and `normally open push button` become
+  `switch [type=pushbutton]`, and `ncpb` and `normally closed push button` become
+  `switch [type=pushbutton-nc]`, all from `in` to `out` along the path, turned round by `invert`.
+  The pressed buttons `nopbc` and `ncpbo` stay unsupported. Two conformance cases pin them: one ring
+  with each type in a different direction, and one with all seven names inverted.
 - **Sheet-level label visibility (`labels` option on `ConvertCircuitikzOptions`).** Accepts
   `'both' | 'value' | 'id' | 'none'` (default `'both'`, throwing `TypeError` on invalid values) and
   emits `fence.labels` whenever the mode differs from `'both'`.
@@ -31,16 +36,21 @@ compatibility.
 
 - **Non-SVG verification (R-6.3).** With `@schemd/core` 1.8.0 or later, verification uses
   `render: false` to skip SVG serialization. Parsing, placement, geometry validation, sheet
-  measurement and routing still run. Earlier versions in the `^1.5.0` peer range ignore the
+  measurement and routing still run. Earlier versions in the `^1.7.0` peer range ignore the
   option and render normally. See [the core benchmark](https://github.com/schemd/core/pull/34)
   for the comparison across 30 conformance fixtures.
 - **Faster, smaller converter core.** Replaced `Parser` and `Nets` classes with local closures,
   added a 128-byte lexer character-class table, lazy `Int32Array` brace-recovery tables, O(1)
   component-alias lookup, numeric vertex/direction keys in `graph.ts`, ASCII fast-path in
   `labels.ts`, and an O(N) canonical equality fast-path before `connectivityDifference`. Even with
-  the new `labels` and `label-pos` features, the minified bundle shrinks by 1,828 B (27,205 B →
-  25,377 B) while staying under the unchanged `10.5 KiB` gzip / `9.5 KiB` brotli-11 budgets
-  (10,633 B gzip / 9,600 B brotli-11).
+  the new `labels` and `label-pos` features, the minified bundle shrinks by 1,594 B (27,205 B →
+  25,611 B) while staying under the unchanged `10.5 KiB` gzip / `9.5 KiB` brotli-11 budgets
+  (10,697 B gzip / 9,690 B brotli-11).
+
+### Changed
+
+- The peer range of `@schemd/core` is `^1.7.0`, up from `^1.5.0`: 1.7.0 is the first release that draws
+  a closed switch and the push buttons. A host on core 1.5.x or 1.6.x has to upgrade it.
 
 ### Verified
 

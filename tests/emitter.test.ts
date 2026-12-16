@@ -248,7 +248,7 @@ describe('label placement and fence label mode (R-4.4.2, R-5.3.1, R-5.3.2)', () 
 
 describe('orientation, from the ports core gives the emitted part (R-5.3.2, R-4.4.3)', () => {
 	const directions: [string, number, number][] = [['right', 1, 0], ['left', -1, 0], ['up', 0, 1], ['down', 0, -1]];
-	const cases = ['R', 'C', 'L', 'battery1', 'battery', 'battery2', 'D', 'zD', 'leD', 'nos', 'ospst', 'cspst', 'closing switch', 'switch', 'spst', 'opening switch', 'normal open switch'].flatMap((kind) => directions.flatMap(([direction, dx, dy]) =>
+	const cases = ['R', 'C', 'L', 'battery1', 'battery', 'battery2', 'D', 'zD', 'leD', 'nos', 'ospst', 'cspst', 'closing switch', 'switch', 'spst', 'opening switch', 'normal open switch', 'ncs', 'push button', 'ncpb'].flatMap((kind) => directions.flatMap(([direction, dx, dy]) =>
 		[false, true].flatMap((invert) => [false, true].map((fix) => ({ kind, direction, dx, dy, invert, fix })))));
 
 	it.each(cases)('$kind drawn $direction, invert $invert, voltage dir=RP $fix', ({ kind, dx, dy, invert, fix }) => {
