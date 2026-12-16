@@ -655,15 +655,17 @@ describe('public M1 API', () => {
 	});
 
 	it('validates options, including symbols and non-enumerable unknown keys', () => {
-		expect(optionsOf(undefined)).toEqual({ title: 'Converted CircuiTikZ circuit', strict: false, maxSourceLength: 100_000 });
+		expect(optionsOf(undefined)).toEqual({ title: 'Converted CircuiTikZ circuit', strict: false, maxSourceLength: 100_000, labels: 'both' });
 		expect(optionsOf({ title: 'x'.repeat(120) }).title).toBe('x'.repeat(120));
-		expect(optionsOf({ title: 'Exact title', strict: true, maxSourceLength: 1 })).toEqual({ title: 'Exact title', strict: true, maxSourceLength: 1 });
+		expect(optionsOf({ title: 'Exact title', strict: true, maxSourceLength: 1, labels: 'value' })).toEqual({ title: 'Exact title', strict: true, maxSourceLength: 1, labels: 'value' });
+		for (const labels of ['both', 'value', 'id', 'none'] as const) expect(optionsOf({ labels }).labels).toBe(labels);
 		expect(optionsOf({ maxSourceLength: 1_000_000 }).maxSourceLength).toBe(1_000_000);
 		for (const value of [null, [], 'x', 1, true]) expect(() => convertCircuitikz('', value as unknown as ConvertCircuitikzOptions)).toThrow(TypeError);
 		for (const title of ['', ' ', 'x'.repeat(121), 1, undefined]) expect(() => convertCircuitikz('', { title } as ConvertCircuitikzOptions)).toThrow('title must be a non-empty string of at most 120 UTF-16 code units.');
 		for (const strict of [1, 'true', undefined]) expect(() => convertCircuitikz('', { strict } as unknown as ConvertCircuitikzOptions)).toThrow('strict must be true or false.');
 		for (const maxSourceLength of [0, 1_000_001, 1.1, NaN, Infinity, '1', undefined]) expect(() => convertCircuitikz('', { maxSourceLength } as ConvertCircuitikzOptions)).toThrow('maxSourceLength must be an integer from 1 through 1000000.');
-		for (const options of [{ other: true }, { [Symbol('x')]: true }, Object.defineProperty({}, 'secret', { value: 1 })]) expect(() => convertCircuitikz('', options)).toThrow('accepted keys are title, strict, maxSourceLength.');
+		for (const labels of ['', 'all', 'designator', 1, true, undefined]) expect(() => convertCircuitikz('', { labels } as unknown as ConvertCircuitikzOptions)).toThrow("labels must be 'both', 'value', 'id', or 'none'.");
+		for (const options of [{ other: true }, { [Symbol('x')]: true }, Object.defineProperty({}, 'secret', { value: 1 })]) expect(() => convertCircuitikz('', options)).toThrow('accepted keys are title, strict, maxSourceLength, labels.');
 		expect(() => convertCircuitikz(1 as unknown as string)).toThrow('source must be a string containing one circuitikz environment.');
 	});
 

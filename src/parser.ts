@@ -4,263 +4,220 @@ import { Diagnostics, environment, limit, node as refuseNode, syntax, unsupporte
 import { textOf, through } from './lexer.js';
 import { LIMITS } from './limits.js';
 
-/** A statement parser with bounded lookahead and iterative recovery. */
-class Parser {
-	private cursor = 0;
-	private components = 0;
-	/** Set when a statement ended at the next statement's command: recovery must not skip it. */
-	private synced = false;
-
-	/** The braces an option list left open when it stopped at a [ or a paragraph break: recovery
-	 * starts inside them (#38). */
-	private carried = 0;
-
-	/** The braces opened less those closed before each token, and the least of that from each token to
-	 * the environment end. A } that closes a brace opened at or after a token is found after it, so
-	 * these answer every recovery in constant time (R-2.5.3, #38). */
-	private readonly level: readonly number[];
-	private readonly lowest: readonly number[];
-
-	constructor(private readonly tokens: readonly Token[], private readonly diagnostics: Diagnostics,
-		private readonly checkOptions: OptionCheck) {
-		let level = 0;
-		this.level = tokens.map((token) => { const before = level; level += token.value === '{' ? 1 : token.value === '}' ? -1 : 0; return before; });
-		const lowest = [...this.level];
-		for (let at = tokens.findIndex((_, index) => this.boundary(index)) - 1; at >= 0; at -= 1) lowest[at] = Math.min(lowest[at]!, lowest[at + 1]!);
-		this.lowest = lowest;
-	}
-
-	private get token(): Token { return this.tokens[this.cursor]!; }
-	/** Callers check the EOF boundary before consuming a token. */
-	private take(): Token { const token = this.token; this.cursor += 1; return token; }
-	private at(value: string): boolean { return this.token.value === value; }
-	private accept(value: string): boolean { if (!this.at(value)) return false; this.take(); return true; }
-	private expect(value: string): boolean {
-		if (this.accept(value)) return true;
-		syntax(this.diagnostics, value, this.token); return false;
-	}
-	private delimiter(command: string, at = this.cursor): boolean {
-		return this.tokens[at]!.value === command && this.tokens[at + 1]?.value === '{'
-			&& this.tokens[at + 2]?.value === 'circuitikz' && this.tokens[at + 3]?.value === '}';
-	}
-	private boundary(at = this.cursor): boolean { return this.tokens[at]!.kind === 'eof' || this.delimiter('\\end', at); }
-	/** Whether a } before the environment end closes the brace that leaves `depth` braces open at a
-	 * token, counting from that token; a { no } closes is no group (#38). */
-	private closes(at: number, depth = 1): boolean { return this.lowest[at]! <= this.level[at]! - depth; }
-	/** The next statement's command. A reader stops before it, so a missing delimiter never swallows
-	 * the statement after it (R-4.2.3). */
-	private statementStart(): boolean { return this.at('\\draw') || this.at('\\coordinate'); }
-	/** TikZ skips a paragraph break between statements and between the parts of a path; anywhere
-	 * else it ends the argument being read, as it does in TeX (R-4.1.3). */
-	private paragraphs(): void { while (this.accept('\\par')); }
-
-	/** Skip exactly one broken statement, respecting braces and environment end. Braces count from
-	 * where the skip starts, so one statement never changes how another recovers. A ; ends the skip at
-	 * depth 0. A statement command ends it unless it is inside a group a } closes, where it is text;
-	 * so a { left open never swallows the statements after it (R-4.2.3, #38). */
-	private recover(): void {
-		const carried = this.carried;
-		this.carried = 0;
-		if (this.synced) { this.synced = false; return; }
-		// Whether each open group closes, outermost first; the innermost carried one closes first.
-		const groups = Array.from({ length: carried }, (_, index) => this.closes(this.cursor, carried - index));
-		while (!this.boundary()) {
-			if (this.statementStart() && !groups.at(-1)) return;
-			const token = this.take();
-			if (token.value === '{') groups.push(this.closes(this.cursor));
-			else if (token.value === '}') groups.pop();
-			else if (token.value === ';' && groups.length === 0) return;
-		}
-	}
-
-	private options(): readonly Key[] | undefined {
-		if (!this.accept('[')) return [];
-		const keys: Key[] = [];
-		let parts: Token[] = [];
-		let depth = 0;
-		let math = false;
-		while (!this.boundary()) {
-			const token = this.token;
-			if (depth === 0 && !math && (token.value === ',' || token.value === ']')) {
-				// pgfkeys ignores empty entries, as in `[]` or `[R,]`.
-				if (parts.length === 0) { this.take(); if (token.value === ']') return keys; continue; }
-				const equal = parts.findIndex((p) => p.value === '=');
-				const nameParts = equal < 0 ? parts : parts.slice(0, equal);
-				const name = textOf(nameParts);
-				if (name.length === 0) { syntax(this.diagnostics, 'an option name before =', parts[0]!); return undefined; }
-				keys.push({ name, value: equal < 0 ? undefined : parts.slice(equal + 1), span: through(nameParts[0]!, nameParts.at(-1)!) });
-				parts = [];
-				this.take();
-				if (token.value === ']') return keys;
-				continue;
-			}
-			if (token.value === '{') depth += 1;
-			else if (token.value === '}') {
-				if (depth === 0) { syntax(this.diagnostics, 'a matching { before }', token); return undefined; }
-				depth -= 1;
-			} else if (token.value === '$') math = !math;
-			else if (token.value === '[' || token.value === '\\par' || depth === 0 && (token.value === ';' || this.statementStart())) break;
-			parts.push(this.take());
-		}
-		this.carried = depth;
-		syntax(this.diagnostics, 'a closing ] with balanced braces and math delimiters', this.token); return undefined;
-	}
-
-	private point(allowCycle = false): Coordinate | undefined {
-		const start = this.token;
-		if (allowCycle && this.accept('cycle')) return { kind: 'cycle', span: start };
-		let mode: 'absolute' | '+' | '++' = 'absolute';
-		if (this.at('+') || this.at('++')) mode = this.take().value as '+' | '++';
-		if (!this.expect('(')) return undefined;
-		const parts: Token[] = [];
-		while (!this.boundary() && !this.at(')') && !this.at(';') && !this.at('(') && !this.at('\\par') && !this.statementStart()) parts.push(this.take());
-		const last = this.token;
-		if (!this.expect(')')) return undefined;
-		return coordinate(parts, mode, through(start, last), this.diagnostics);
-	}
-
-	private name(): { readonly name: string; readonly span: Span } | undefined {
-		if (!this.expect('(')) return undefined;
-		const parts: Token[] = [];
-		while (!this.boundary() && !this.at(')') && !this.at('(') && !this.at(';') && !this.at('\\par') && !this.statementStart()) parts.push(this.take());
-		if (parts.length === 0) { syntax(this.diagnostics, 'a literal coordinate name', this.token); return undefined; }
-		const span = through(parts[0]!, parts.at(-1)!);
-		const name = textOf(parts);
-		if (!isName(name)) { unsupported(this.diagnostics, `Coordinate name ${name}`, span); return undefined; }
-		if (!this.expect(')')) return undefined;
-		return { name, span };
-	}
-
-	/** `node[ground]{}`, a ground at the current point (R-4.3.2). Any other node is refused at the token that makes it one. */
-	private ground(): PathElement | undefined {
-		const node = this.take();
-		const named = (): boolean => { if (this.at('(')) refuseNode(this.diagnostics, 'Node name', this.token); return this.at('('); };
-		if (named()) return undefined;
-		const keys = this.at('[') ? this.options() : [];
-		if (keys === undefined) return undefined;
-		if (keys.length === 0 || this.at('at')) { refuseNode(this.diagnostics, 'node', node); return undefined; }
-		const extra = keys.find((key, index) => index > 0 || key.name !== 'ground' || key.value !== undefined);
-		if (extra !== undefined) { refuseNode(this.diagnostics, `Node option ${extra.name}`, extra.span); return undefined; }
-		if (named() || !this.expect('{')) return undefined;
-		// The next statement's command ends braces left open, as it ends a point (R-4.2.3).
-		if (!this.at('}') && !this.at('\\par') && !this.boundary() && !(this.statementStart() && !this.closes(this.cursor))) {
-			// Recovery starts back at the {, so it knows whether the text is a group (#38).
-			refuseNode(this.diagnostics, 'Node text', this.token); this.cursor -= 1; return undefined;
-		}
-		// A paragraph break or the end left the body open: recovery starts back at the { too (#38).
-		if (!this.expect('}')) { this.cursor -= 1; return undefined; }
-		return this.component(node) ? { kind: 'ground', span: node } : undefined;
-	}
-
-	/** Count one more component, a ground included, or report the ceiling at its token (R-2.5.3). */
-	private component(span: Span): boolean {
-		if (this.components === LIMITS.components) { limit(this.diagnostics, 'components', LIMITS.components, 'split the circuit across several documents', span); return false; }
-		this.components += 1;
-		return true;
-	}
-
-	private finish(): boolean {
-		this.paragraphs();
-		if (this.accept(';')) return true;
-		const last = this.tokens[this.cursor - 1]!;
-		syntax(this.diagnostics, '; at the end of the statement', { ...last, start: last.end, column: last.endColumn });
-		return false;
-	}
-
-	private statement(): Statement | undefined {
-		const start = this.take();
-		if (start.value === '\\coordinate') {
-			const name = this.name();
-			if (name === undefined || !this.expect('at')) return undefined;
-			const at = this.point();
-			if (at === undefined || !this.finish()) return undefined;
-			return { kind: 'coordinate', name: name.name, at, span: name.span };
-		}
-		if (start.value !== '\\draw') { (start.value === '\\node' ? refuseNode : unsupported)(this.diagnostics, start.value, start); return undefined; }
-		this.paragraphs();
-		const keys = this.options();
-		if (keys === undefined) return undefined;
-		this.checkOptions(keys, false);
-		this.paragraphs();
-		const first = this.point();
-		if (first === undefined) return undefined;
-		const elements: PathElement[] = [{ kind: 'move', at: first, span: first.span }];
-		while (!this.boundary() && !this.at(';')) {
-			if (this.accept('\\par')) continue;
-			const operation = this.token;
-			if (elements.length === LIMITS.pathElements) { limit(this.diagnostics, 'path elements per statement', LIMITS.pathElements, 'split the path into several \\draw statements', operation); return undefined; }
-			if (this.accept('coordinate')) {
-				const name = this.name();
-				if (name === undefined) return undefined;
-				elements.push({ kind: 'name', ...name });
-				continue;
-			}
-			if (this.at('node')) {
-				const ground = this.ground();
-				if (ground === undefined) return undefined;
-				elements.push(ground);
-				continue;
-			}
-			if (this.at('(') || this.at('+') || this.at('++')) {
-				const at = this.point();
-				if (at === undefined) return undefined;
-				elements.push({ kind: 'move', at, span: at.span });
-				continue;
-			}
-			if (!['--', '|-', '-|', 'to'].includes(operation.value)) {
-				if (operation.kind === 'command') { this.finish(); this.synced = true; return undefined; }
-				unsupported(this.diagnostics, operation.value, operation); return undefined;
-			}
-			this.take();
-			let componentKeys: readonly Key[] = [];
-			if (operation.value === 'to') {
-				if (!this.at('[')) { unsupported(this.diagnostics, 'to without [...]', operation); return undefined; }
-				const parsed = this.options();
-				if (parsed === undefined) return undefined;
-				componentKeys = parsed;
-				if (!parsed.some((key) => key.name === 'short') && !this.component(operation)) return undefined;
-			}
-			const operationSpan = through(operation, this.tokens[this.cursor - 1]!);
-			const at = this.point(true);
-			if (at === undefined) return undefined;
-			elements.push({ kind: 'segment', operation: operation.value as '--' | '|-' | '-|' | 'to', at, keys: componentKeys, span: operationSpan });
-		}
-		if (!this.finish()) return undefined;
-		return { kind: 'draw', keys, elements, span: start };
-	}
-
-	parse(): SyntaxTree | undefined {
-		this.paragraphs();
-		if (!this.delimiter('\\begin')) { environment(this.diagnostics, this.token); return undefined; }
-		const span = this.token;
-		this.cursor += 4;
-		const keys = this.options();
-		if (keys === undefined) return undefined;
-		this.checkOptions(keys, true);
-		const statements: Statement[] = [];
-		let count = 0;
-		while (!this.boundary()) {
-			if (this.accept('\\par')) continue;
-			if (count === LIMITS.statements) { limit(this.diagnostics, 'statements', LIMITS.statements, 'split the circuit across several documents', this.token); return undefined; }
-			count += 1;
-			const statement = this.statement();
-			if (statement === undefined) this.recover();
-			else statements.push(statement);
-		}
-		// Every statement read so far is complete, so later phases still report on it (R-3.4).
-		if (!this.delimiter('\\end')) { syntax(this.diagnostics, '\\end{circuitikz}', this.token); return { span, keys, statements }; }
-		this.cursor += 4;
-		this.paragraphs();
-		if (this.token.kind !== 'eof') environment(this.diagnostics, this.token);
-		return { span, keys, statements };
-	}
-}
-
 /** Receives each environment or draw option list as soon as it is read, so a statement or document
  * that fails later still has its options checked (R-3.4). */
 export type OptionCheck = (keys: readonly Key[], environment: boolean) => void;
 
 /** Parse one environment; all errors are values and recovery always advances. */
 export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkOptions: OptionCheck = () => {}): SyntaxTree | undefined {
-	return new Parser(tokens, diagnostics, checkOptions).parse();
+	let cursor = 0, components = 0, synced = false, carried = 0;
+	let level: Int32Array | undefined, lowest: Int32Array | undefined;
+
+	const tok = (): Token => tokens[cursor]!;
+	const take = (): Token => tokens[cursor++]!;
+	const at = (value: string): boolean => tok().value === value;
+	const accept = (value: string): boolean => at(value) ? (cursor += 1, true) : false;
+	const expect = (value: string): boolean => accept(value) ? true : (syntax(diagnostics, value, tok()), false);
+	const delimiter = (command: string, index = cursor): boolean =>
+		tokens[index]!.value === command && tokens[index + 1]?.value === '{'
+		&& tokens[index + 2]?.value === 'circuitikz' && tokens[index + 3]?.value === '}';
+	const boundary = (index = cursor): boolean => tokens[index]!.kind === 'eof' || delimiter('\\end', index);
+	const statementStart = (): boolean => at('\\draw') || at('\\coordinate');
+	const paragraphs = (): void => { while (accept('\\par')); };
+
+	/** Whether a } before the environment end closes the brace that leaves `depth` braces open at a
+	 * token, counting from that token; a { no } closes is no group (#38). Built lazily on first recovery. */
+	const closes = (index: number, depth = 1): boolean => {
+		if (level === undefined) {
+			const n = tokens.length;
+			level = new Int32Array(n); lowest = new Int32Array(n);
+			let cur = 0, end = n - 1;
+			for (let i = 0; i < n; i += 1) {
+				level[i] = lowest[i] = cur;
+				if (end === n - 1 && boundary(i)) end = i;
+				const v = tokens[i]!.value;
+				if (v === '{') cur += 1; else if (v === '}') cur -= 1;
+			}
+			for (let i = end - 1; i >= 0; i -= 1) if (lowest[i + 1]! < lowest[i]!) lowest[i] = lowest[i + 1]!;
+		}
+		return lowest![index]! <= level[index]! - depth;
+	};
+
+	/** Skip exactly one broken statement, respecting braces and environment end (R-4.2.3, #38). */
+	const recover = (): void => {
+		const open = carried; carried = 0;
+		if (synced) { synced = false; return; }
+		const groups: boolean[] = [];
+		for (let i = 0; i < open; i += 1) groups.push(closes(cursor, open - i));
+		while (!boundary()) {
+			if (statementStart() && !groups[groups.length - 1]) return;
+			const v = take().value;
+			if (v === '{') groups.push(closes(cursor));
+			else if (v === '}') groups.pop();
+			else if (v === ';' && groups.length === 0) return;
+		}
+	};
+
+	const options = (): readonly Key[] | undefined => {
+		if (!accept('[')) return [];
+		const keys: Key[] = [];
+		let parts: Token[] = [], depth = 0, math = false;
+		while (!boundary()) {
+			const token = tok(), v = token.value;
+			if (depth === 0 && !math && (v === ',' || v === ']')) {
+				if (parts.length === 0) { take(); if (v === ']') return keys; continue; }
+				let equal = -1;
+				for (let i = 0; i < parts.length; i += 1) if (parts[i]!.value === '=') { equal = i; break; }
+				const nameParts = equal < 0 ? parts : parts.slice(0, equal);
+				const keyName = textOf(nameParts);
+				if (keyName.length === 0) { syntax(diagnostics, 'an option name before =', parts[0]!); return undefined; }
+				keys.push({ name: keyName, value: equal < 0 ? undefined : parts.slice(equal + 1), span: through(nameParts[0]!, nameParts[nameParts.length - 1]!) });
+				parts = []; take();
+				if (v === ']') return keys;
+				continue;
+			}
+			if (v === '{') depth += 1;
+			else if (v === '}') { if (depth === 0) { syntax(diagnostics, 'a matching { before }', token); return undefined; } depth -= 1; }
+			else if (v === '$') math = !math;
+			else if (v === '[' || v === '\\par' || depth === 0 && (v === ';' || statementStart())) break;
+			parts.push(take());
+		}
+		carried = depth;
+		syntax(diagnostics, 'a closing ] with balanced braces and math delimiters', tok()); return undefined;
+	};
+
+	const readParen = (): Token[] => {
+		const parts: Token[] = [];
+		while (!boundary() && !at(')') && !at('(') && !at(';') && !at('\\par') && !statementStart()) parts.push(take());
+		return parts;
+	};
+
+	const point = (allowCycle = false): Coordinate | undefined => {
+		const start = tok();
+		if (allowCycle && accept('cycle')) return { kind: 'cycle', span: start };
+		const mode: 'absolute' | '+' | '++' = at('+') || at('++') ? take().value as '+' | '++' : 'absolute';
+		if (!expect('(')) return undefined;
+		const parts = readParen(), last = tok();
+		if (!expect(')')) return undefined;
+		return coordinate(parts, mode, through(start, last), diagnostics);
+	};
+
+	const coordName = (): { readonly name: string; readonly span: Span } | undefined => {
+		if (!expect('(')) return undefined;
+		const parts = readParen();
+		if (parts.length === 0) { syntax(diagnostics, 'a literal coordinate name', tok()); return undefined; }
+		const span = through(parts[0]!, parts[parts.length - 1]!), label = textOf(parts);
+		if (!isName(label)) { unsupported(diagnostics, `Coordinate name ${label}`, span); return undefined; }
+		if (!expect(')')) return undefined;
+		return { name: label, span };
+	};
+
+	const countComponent = (span: Span): boolean => {
+		if (components === LIMITS.components) { limit(diagnostics, 'components', LIMITS.components, 'split the circuit across several documents', span); return false; }
+		components += 1; return true;
+	};
+
+	/** `node[ground]{}`, a ground at the current point (R-4.3.2). */
+	const ground = (): PathElement | undefined => {
+		const node = take();
+		const named = (): boolean => at('(') ? (refuseNode(diagnostics, 'Node name', tok()), true) : false;
+		if (named()) return undefined;
+		const keys = at('[') ? options() : [];
+		if (keys === undefined) return undefined;
+		if (keys.length === 0 || at('at')) { refuseNode(diagnostics, 'node', node); return undefined; }
+		const extra = keys.find((key, index) => index > 0 || key.name !== 'ground' || key.value !== undefined);
+		if (extra !== undefined) { refuseNode(diagnostics, `Node option ${extra.name}`, extra.span); return undefined; }
+		if (named() || !expect('{')) return undefined;
+		if (!at('}') && !at('\\par') && !boundary() && !(statementStart() && !closes(cursor))) {
+			refuseNode(diagnostics, 'Node text', tok()); cursor -= 1; return undefined;
+		}
+		if (!expect('}')) { cursor -= 1; return undefined; }
+		return countComponent(node) ? { kind: 'ground', span: node } : undefined;
+	};
+
+	const finish = (): boolean => {
+		paragraphs();
+		if (accept(';')) return true;
+		const last = tokens[cursor - 1]!;
+		syntax(diagnostics, '; at the end of the statement', { ...last, start: last.end, column: last.endColumn }); return false;
+	};
+
+	const statement = (): Statement | undefined => {
+		const start = take();
+		if (start.value === '\\coordinate') {
+			const target = coordName();
+			if (target === undefined || !expect('at')) return undefined;
+			const pos = point();
+			if (pos === undefined || !finish()) return undefined;
+			return { kind: 'coordinate', name: target.name, at: pos, span: target.span };
+		}
+		if (start.value !== '\\draw') { (start.value === '\\node' ? refuseNode : unsupported)(diagnostics, start.value, start); return undefined; }
+		paragraphs();
+		const keys = options();
+		if (keys === undefined) return undefined;
+		checkOptions(keys, false);
+		paragraphs();
+		const first = point();
+		if (first === undefined) return undefined;
+		const elements: PathElement[] = [{ kind: 'move', at: first, span: first.span }];
+		while (!boundary() && !at(';')) {
+			if (accept('\\par')) continue;
+			const operation = tok();
+			if (elements.length === LIMITS.pathElements) { limit(diagnostics, 'path elements per statement', LIMITS.pathElements, 'split the path into several \\draw statements', operation); return undefined; }
+			if (accept('coordinate')) {
+				const target = coordName();
+				if (target === undefined) return undefined;
+				elements.push({ kind: 'name', ...target }); continue;
+			}
+			if (at('node')) {
+				const item = ground();
+				if (item === undefined) return undefined;
+				elements.push(item); continue;
+			}
+			const op = operation.value;
+			if (op === '(' || op === '+' || op === '++') {
+				const pos = point();
+				if (pos === undefined) return undefined;
+				elements.push({ kind: 'move', at: pos, span: pos.span }); continue;
+			}
+			if (op !== '--' && op !== '|-' && op !== '-|' && op !== 'to') {
+				if (operation.kind === 'command') { finish(); synced = true; return undefined; }
+				unsupported(diagnostics, op, operation); return undefined;
+			}
+			take();
+			let componentKeys: readonly Key[] = [];
+			if (op === 'to') {
+				if (!at('[')) { unsupported(diagnostics, 'to without [...]', operation); return undefined; }
+				const parsed = options();
+				if (parsed === undefined) return undefined;
+				componentKeys = parsed;
+				if (!parsed.some((key) => key.name === 'short') && !countComponent(operation)) return undefined;
+			}
+			const operationSpan = through(operation, tokens[cursor - 1]!);
+			const pos = point(true);
+			if (pos === undefined) return undefined;
+			elements.push({ kind: 'segment', operation: op, at: pos, keys: componentKeys, span: operationSpan });
+		}
+		return finish() ? { kind: 'draw', keys, elements, span: start } : undefined;
+	};
+
+	paragraphs();
+	if (!delimiter('\\begin')) { environment(diagnostics, tok()); return undefined; }
+	const span = tok(); cursor += 4;
+	const keys = options();
+	if (keys === undefined) return undefined;
+	checkOptions(keys, true);
+	const statements: Statement[] = [];
+	let count = 0;
+	while (!boundary()) {
+		if (accept('\\par')) continue;
+		if (count === LIMITS.statements) { limit(diagnostics, 'statements', LIMITS.statements, 'split the circuit across several documents', tok()); return undefined; }
+		count += 1;
+		const item = statement();
+		if (item === undefined) recover(); else statements.push(item);
+	}
+	if (!delimiter('\\end')) { syntax(diagnostics, '\\end{circuitikz}', tok()); return { span, keys, statements }; }
+	cursor += 4; paragraphs();
+	if (tok().kind !== 'eof') environment(diagnostics, tok());
+	return { span, keys, statements };
 }

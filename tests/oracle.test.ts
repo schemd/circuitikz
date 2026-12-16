@@ -60,6 +60,23 @@ describe('an ok result (R-3.3, R-6.3)', () => {
 		expect(convertCircuitikz(wrap(ISSUE), { title: 'Series circuit' }).fence).toEqual({ bounds: 'auto', title: 'Series circuit' });
 	});
 
+	it('forwards the labels option to fence.labels and converts side-positioned labels in strict mode', () => {
+		expect(convertCircuitikz(wrap(ISSUE), { labels: 'both' }).fence).toEqual({ bounds: 'auto', title: 'Converted CircuiTikZ circuit' });
+		for (const labels of ['value', 'id', 'none'] as const) {
+			const result = convertCircuitikz(wrap(ISSUE), { labels });
+			expect(result.ok).toBe(true);
+			expect(result.fence).toEqual({ bounds: 'auto', title: 'Converted CircuiTikZ circuit', labels });
+		}
+		const placed = convertCircuitikz(wrap('\\draw (0,0) to[R,l^=$R_1$] (2,0) to[C,a=$C_1$] (2,-2) to[L,l_=$L_1$] (0,-2) to[battery1,a^=$V_1$] (0,0);'), { strict: true, labels: 'value' });
+		expect(placed.ok).toBe(true);
+		expect(placed.diagnostics).toEqual([]);
+		expect(placed.fence).toEqual({ bounds: 'auto', title: 'Converted CircuiTikZ circuit', labels: 'value' });
+		expect(placed.source).toContain('resistor:R1 "R_1" at (180, 80) #amber [label-pos=top]');
+		expect(placed.source).toContain('capacitor:C1 "C_1" at (280, 180) #cyan [orientation=down label-pos=left]');
+		expect(placed.source).toContain('inductor:L1 "L_1" at (180, 280) #purple [orientation=left label-pos=top]');
+		expect(placed.source).toContain('source:B1 "V_1" at (80, 180) #blue [type=battery orientation=down label-pos=left]');
+	});
+
 	it.each([
 		['one part and nothing else', '\\draw (0,0) to[R] (2,0);', 'resistor:R1 at (180, 80) #amber\n'],
 		['a chain open at both ends', '\\draw (0,0) to[R] (2,0) to[C] (4,0);', 'resistor:R1 at (180, 80) #amber\ncapacitor:C1 at (380, 80) #cyan\n\nR1.out -> C1.in #amber [ortho]\n'],
@@ -288,7 +305,8 @@ describe('an internal diagnostic (R-6.3, R-6.4)', () => {
 	it.each([
 		['a terminal swapped on one part', ISSUE, (s: string) => s.replace('R1.out -> R2.in', 'R1.in -> R2.in'), 'B1.negative should be on the net {B1.negative, R1.in}, but is on {B1.negative, R1.in, R2.in}.'],
 		['a connection left out', ISSUE, (s: string) => s.replace('R2.out -> B1.positive #amber [ortho]\n', ''), 'B1.positive should be on the net {B1.positive, R2.out}, but is on {B1.positive}.'],
-		['a connection the TeX never made', CHAIN, (s: string) => `${s}C1.out -> R1.in #cyan [ortho]\n`, 'C1.out should be on the net {C1.out}, but is on {C1.out, R1.in}.']
+		['a connection the TeX never made', CHAIN, (s: string) => `${s}C1.out -> R1.in #cyan [ortho]\n`, 'C1.out should be on the net {C1.out}, but is on {C1.out, R1.in}.'],
+		['an extra part wired onto each existing net', '\\draw (0,0) to[R] (2,0);', (s: string) => `${s}resistor:Z1 at (180, 280) #amber\n\nR1.in -> Z1.in #amber [ortho]\nR1.out -> Z1.out #amber [ortho]\n`, 'R1.in should be on the net {R1.in}, but is on {R1.in, Z1.in}.']
 	])('is given for %s, with the difference in the nets', (_, body, change, difference) => {
 		expect(verdict(body, text(change))).toEqual(internal(difference));
 	});

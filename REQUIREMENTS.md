@@ -139,7 +139,7 @@ The converter checks the second and the third before returning (R-6.3). The firs
 second: `compileSchematic` refuses a document, by throwing, for whatever `diagnoseSchematic` would
 list. A failure is an `internal` diagnostic, or the error of R-6.5, never an `ok` result.
 
-`fence` is `{ bounds: 'auto', title }`. It states no size: `@schemd/core` measures the sheet from the
+`fence` is `{ bounds: 'auto', title }` (with `labels` included when `options.labels` is not `'both'`). It states no size: `@schemd/core` measures the sheet from the
 drawing (R-5.3.1). A host that needs the size reads it from `compileSchematic(source, fence).sheet`.
 
 **R-3.4** `diagnostics` lists **every** problem the converter can find in one call, errors and
@@ -160,6 +160,7 @@ programming error in the host, not a problem in the TeX. The option set:
 | `title` | non-empty string, ≤ 120 code units | `'Converted CircuiTikZ circuit'` | The fence title |
 | `strict` | boolean | `false` | Every warning becomes an error |
 | `maxSourceLength` | integer 1 … 1,000,000 | `100_000` | Longest TeX input accepted |
+| `labels` | `'both' \| 'value' \| 'id' \| 'none'` | `'both'` | Sheet-level label visibility forwarded to `fence.labels` when not `'both'` |
 
 **R-3.7** The package also exports the topology oracle (`connectivityOf`, `connectivityDifference`,
 `canonical`) so that a host can check any converted document itself.
@@ -297,9 +298,10 @@ first settle CircuiTikZ's voltage-direction conventions (`voltage dir`, `EFvolta
 
 | Key | Treatment |
 | --- | --- |
-| `NAME=text`, `l=text` | The label (R-5.3.2) |
+| `NAME=text`, `l=text` | The label, with default placement (R-5.3.2) |
+| `l^=text`, `a^=text` | The label, placed on the counter-clockwise side of the `\draw` segment via `label-pos` (R-5.3.2) |
+| `l_=text`, `a=text`, `a_=text` | The label, placed on the clockwise side of the `\draw` segment via `label-pos` (R-5.3.2) |
 | `invert` | Swaps the terminals; pinned by a fixture for every name of every polar kind |
-| `l_=`, `l^=`, `a=`, `a_=`, `a^=` | Presentation: a warning (R-5.4), label taken where applicable |
 | `-*`, `*-`, `*-*`, `-o`, `o-`, `o-o` and the other pole shapes | Presentation: a warning |
 | `mirror`, `color=`, `line width=`, `thick`, `thin`, `dashed` | Presentation: a warning |
 | `v`, `v_`, `v^`, `v<`, `v>`, `i`, `i_`, `i^`, `i<`, `i>`, `f`, `name`, `n` and any other key | `unsupported` |
@@ -431,7 +433,11 @@ x = 80 and its topmost at y = 80. The fence states no size: its bounds are `'aut
 module. Changing them is a contract change.
 
 **R-5.3.2** **Placement.** A component sits at its segment's midpoint, oriented along the segment
-from its start terminal to its end terminal. A junction sits at its vertex. A ground hangs below its
+from its start terminal to its end terminal. When labelled with `l^=` or `a^=`, it emits `label-pos`
+on the counter-clockwise side of the raw `\draw` travel direction (`top`, `right`, `bottom`, `left`
+for `right`, `down`, `left`, `up` respectively); when labelled with `l_=`, `a=`, or `a_=`, it emits
+`label-pos` on the clockwise side (`bottom`, `left`, `top`, `right`), independent of `invert` or
+`voltage dir`. A junction sits at its vertex. A ground hangs below its
 point, as CircuiTikZ draws it. Its offsets are fixed: its `in` is 84 schemd units (0.84 TikZ units)
 straight below the point and its centre 126 below (#34). Its `in` is joined to the point's net by an
 orthogonal connection (R-5.2.3), which core routes. From an unobstructed junction that is a straight
@@ -484,7 +490,10 @@ port inventory: every port of a non-junction part that is on no net becomes a ne
 This changes the M0 behaviour of an exported function and needs a `Changed` entry (#2 §1).
 
 **R-6.3** Before returning an `ok` result, the converter compiles the document with
-`compileSchematic`, once, and compares the two connectivities with `connectivityDifference`. Core
+`compileSchematic`, once (passing `render: false` so `@schemd/core` 1.7.2+ skips SVG markup
+serialization while still running full parsing, placement, geometry validation, and routing; older
+cores in the `^1.5.0` peer range ignore the extra option), and compares the two connectivities with
+`connectivityDifference`. Core
 refuses a document by throwing a `SchematicSyntaxError`. Any refusal that R-6.5 does not translate,
 any other throw and any difference turns the result into a single `internal` error. Its message
 carries the difference, or what core threw as it prints (`SchematicSyntaxError: Line N: …`, where

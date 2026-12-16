@@ -6,6 +6,7 @@ import type { Diagnostics } from './diagnostics.js';
 import type { Emission } from './emitter.js';
 import { GROUND, SCALE } from './limits.js';
 import { connectivityDifference, connectivityOf } from './topology.js';
+import type { CircuitConnectivity } from './types.js';
 
 /**
  * The refusals of core's that a correct circuit reaches for lack of room (R-6.5), by their wording:
@@ -13,6 +14,12 @@ import { connectivityDifference, connectivityOf } from './topology.js';
  * and a drawing larger than a sheet may be. Core gives them no finer code than their family.
  */
 const CROWDED = /^(?:No orthogonal route from )?(\w+)(?:\.\w+)? (?:overlaps (\w+) by (\d+) units? (\w+); move |(?:sits against|to|and) (\w+)(?:: the wire leaving it|\.\w+, which nothing is wired to|\.\w+ clears every component|\.\w+ sit too close to route apart)|(drawing) spans \d+x\d+, which is more than )/;
+
+/** Opt into `@schemd/core` 1.7.2+'s non-SVG fast-path; older cores in the peer range ignore it cleanly. */
+const NON_SVG = { render: false } as const;
+
+const same = (a: CircuitConnectivity, b: CircuitConnectivity): boolean =>
+	a.length === b.length && a.every((net, i) => net.length === b[i]!.length && net.every((t, j) => t === b[i]![j]));
 
 /**
  * The oracle (R-6.3): core must compile the emitted document and build from it the nets the TeX describes.
@@ -27,8 +34,9 @@ export function verify(circuit: Circuit, output: Emission, d: Diagnostics, begin
 			- (axis === 'y' && 'spec' in item && item.spec.kind === 'ground' ? 2 * GROUND : 0);
 	let problem: string | undefined, compiled: ReturnType<typeof compileSchematic> | undefined;
 	try {
-		compiled = compileSchematic(output.source, output.fence);
-		problem = connectivityDifference(circuit.expected, connectivityOf(buildNetlist(compiled.document)));
+		compiled = compileSchematic(output.source, { ...output.fence, ...NON_SVG });
+		const actual = connectivityOf(buildNetlist(compiled.document));
+		problem = same(circuit.expected, actual) ? undefined : connectivityDifference(circuit.expected, actual);
 	} catch (error) {
 		problem = String(error);
 		// A refusal is core's own error, thrown while the document compiles. Its message is the sentence, behind the line when it has one.

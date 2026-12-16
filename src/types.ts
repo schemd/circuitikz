@@ -5,7 +5,7 @@
  * changes this file changes the package's API and needs the maintainer's
  * review (see `.github/CODEOWNERS`); REQUIREMENTS.md §3 is the prose behind it.
  */
-import type { SchematicFence } from '@schemd/core';
+import type { SchematicFence, SchematicLabelMode } from '@schemd/core';
 
 /**
  * What a problem in the TeX source is about.
@@ -56,6 +56,8 @@ export interface ConvertCircuitikzOptions {
 	readonly strict?: boolean;
 	/** Longest TeX input accepted, in UTF-16 code units. */
 	readonly maxSourceLength?: number;
+	/** Label visibility written to the emitted fence (`'both'`, `'value'`, `'id'`, or `'none'`). */
+	readonly labels?: SchematicLabelMode;
 }
 
 /** Everything one conversion produces. */

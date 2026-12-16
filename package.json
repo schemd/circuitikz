@@ -1,6 +1,6 @@
 {
   "name": "@schemd/circuitikz",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Convert a strict subset of CircuiTikZ into schemd source, preserving circuit topology.",
   "homepage": "https://schemd.johnowolabiidogun.dev",
   "bugs": {

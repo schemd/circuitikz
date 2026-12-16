@@ -65,7 +65,7 @@ export function convertCircuitikz(source: string, options?: ConvertCircuitikzOpt
 				// The graph is built only from a path that resolved and parsed cleanly, so its findings are never cascades.
 				const circuit = failed() ? undefined : buildCircuit(segments, tree.span, diagnostics);
 				if (circuit !== undefined && !failed()) {
-					const output = emit(circuit, settings.title);
+					const output = emit(circuit, settings.title, settings.labels);
 					verify(circuit, output, diagnostics, tree.span);
 					if (!failed()) return { ok: true, ...output, diagnostics: diagnostics.sorted() };
 				}

@@ -41,7 +41,12 @@ const BUDGETS = [
 		   @schemd/core 1.5.0's 96-command math inventory, \:, \surd -> \sqrt and
 		   the 18 Unicode math symbols (exelearning/exelearning#2908) measures
 		   10433 B gzip / 9373 B brotli, +345 B gzip / +247 B brotli on the
-		   10088 B / 9126 B before them. */
+		   10088 B / 9126 B before them.
+		   0.2.0: converter optimizations (closure parser/nets, char lookup table,
+		   numeric graph keys, O(1) component map) plus options.labels, label-pos
+		   placement (l^=/l_=/a=/a^=/a_=), and core 1.7.2+ render: false opt-in
+		   measure 25316 B minified (-1889 B vs 0.1.0), 10610 B gzip / 9569 B brotli,
+		   fitting inside the unchanged 10.5 KiB / 9.5 KiB budgets. */
 		maxGzipBytes: 10.5 * 1024,
 		maxBrotliBytes: 9.5 * 1024
 	}

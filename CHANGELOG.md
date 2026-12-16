@@ -4,7 +4,39 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 `Verified`, `Performance`, `Documented`. Dates are npm publication dates; unpublished versions say
 `Unreleased`.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-15
+
+Adds sheet-level label visibility (`labels`), standard CircuiTikZ per-component label placement
+(`l^=`, `l_=`, `a=`, `a^=`, `a_=` → `label-pos`), non-SVG verification fast-path on `@schemd/core`
+`1.7.2+`, and converter speed and size optimizations while preserving `@schemd/core` `^1.5.0`
+compatibility.
+
+### Added
+
+- **Sheet-level label visibility (`labels` option on `ConvertCircuitikzOptions`).** Accepts
+  `'both' | 'value' | 'id' | 'none'` (default `'both'`, throwing `TypeError` on invalid values) and
+  emits `fence.labels` whenever the mode differs from `'both'`.
+- **Per-component label placement (`label-pos`) via standard CircuiTikZ syntax (R-4.4.2, R-5.3.2).**
+  `l^=` and `a^=` map to `label-pos` on the counter-clockwise side of the `\draw` segment's travel
+  direction (`top`/`right`/`bottom`/`left` for right/down/left/up), and `l_=`, `a=`, `a_=` map to
+  the clockwise side (`bottom`/`left`/`top`/`right`), independent of `invert` or `voltage dir`.
+  These five keys no longer emit presentation warnings and are accepted in `strict: true` mode.
+
+### Performance
+
+- **Non-SVG oracle fast-path on `@schemd/core` `1.7.2+` (R-6.3).** The internal verification pass
+  passes `render: false` to `compileSchematic` so `@schemd/core` `1.7.2+` skips SVG serialization
+  while still executing full parsing, placement, geometry validation, sheet measurement, and
+  orthogonal routing (older cores in the `^1.5.0` peer range ignore the option cleanly). Across the
+  30 conformance fixtures, `compileSchematic` drops from 62.3 µs to 41.6 µs/call in Node 26 (and
+  98.7 µs to 36.9 µs in Bun).
+- **Faster, smaller converter core.** Replaced `Parser` and `Nets` classes with local closures,
+  added a 128-byte lexer character-class table, lazy `Int32Array` brace-recovery tables, O(1)
+  component-alias lookup, numeric vertex/direction keys in `graph.ts`, ASCII fast-path in
+  `labels.ts`, and an O(N) canonical equality fast-path before `connectivityDifference`. Even with
+  the new `labels` and `label-pos` features, the minified bundle shrinks by 1,889 B (27,205 B →
+  25,316 B) while staying under the unchanged `10.5 KiB` gzip / `9.5 KiB` brotli-11 budgets
+  (10,610 B gzip / 9,569 B brotli-11).
 
 ### Verified
 

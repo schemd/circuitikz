@@ -127,13 +127,13 @@ describe('labels in to[...] (R-4.4.2, R-4.4.5)', () => {
 		expect(specOf(keys).spec?.label).toBe('one');
 	});
 
-	it.each(LABEL_KEYS.slice(2))('takes %s=text as the label, with a presentation warning, and refuses it in strict mode', (key) => {
-		expect(specOf(keyed(key, 'x'))).toEqual({ spec: expect.objectContaining({ label: 'x' }), diagnostics: [expect.objectContaining({ severity: 'warning', message: presentation(key) })] });
-		expect(specOf(keyed(key, 'x'), '', true).diagnostics.map((d) => d.severity)).toEqual(['error']);
-	});
-
-	it('takes l=text with no warning', () => {
-		expect(specOf('R,l=x').diagnostics).toEqual([]);
+	it.each([
+		['NAME', undefined], ['l', undefined],
+		['l^', 'ccw'], ['a^', 'ccw'],
+		['l_', 'cw'], ['a', 'cw'], ['a_', 'cw']
+	] as const)('takes %s=text with labelSide %s and no warning, even in strict mode', (key, labelSide) => {
+		expect(specOf(keyed(key, 'x'))).toEqual({ spec: expect.objectContaining({ label: 'x', labelSide }), diagnostics: [] });
+		expect(specOf(keyed(key, 'x'), '', true)).toEqual({ spec: expect.objectContaining({ label: 'x', labelSide }), diagnostics: [] });
 	});
 
 	it.each(['l', 'l_', 'a'])('refuses %s with no value, which carries no label', (key) => {

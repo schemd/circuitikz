@@ -9,12 +9,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
  * file that replaces a dependency; every other test runs the real `@schemd/core`, and
  * `tests/oracle.test.ts` gives the oracle real documents that are wrong.
  */
-const core = vi.hoisted(() => ({ compile: undefined as (() => unknown) | undefined, netlist: undefined as (() => unknown) | undefined, asked: {} as Record<string, number> }));
+const core = vi.hoisted(() => ({ compile: undefined as (() => unknown) | undefined, netlist: undefined as (() => unknown) | undefined, asked: {} as Record<string, number>, compileOptions: [] as unknown[] }));
 vi.mock('@schemd/core', async (original) => {
 	const real = await original<typeof import('@schemd/core')>();
 	// Every function core exports is counted by its name. Its error class stays itself: it is thrown, never called.
 	return Object.fromEntries(Object.entries(real).map(([name, value]) => [name, typeof value !== 'function' || name === 'SchematicSyntaxError' ? value : (...given: unknown[]) => {
 		core.asked[name] = (core.asked[name] ?? 0) + 1;
+		if (name === 'compileSchematic') core.compileOptions.push(given[1]);
 		const instead = name === 'compileSchematic' ? core.compile : name === 'buildNetlist' ? core.netlist : undefined;
 		return instead === undefined ? (value as (...all: unknown[]) => unknown)(...given) : instead();
 	}]));
@@ -36,6 +37,7 @@ afterEach(() => {
 	core.compile = undefined;
 	core.netlist = undefined;
 	core.asked = {};
+	core.compileOptions = [];
 });
 
 describe('what convertCircuitikz asks of core (R-6.3)', () => {
@@ -51,6 +53,7 @@ describe('what convertCircuitikz asks of core (R-6.3)', () => {
 		// The answer is pinned beside the count: a row counts the path its name says, and no other that asks as often.
 		const result = convertCircuitikz(input, options);
 		expect(core.asked).toEqual(asked);
+		if ('compileSchematic' in asked) expect(core.compileOptions).toEqual([expect.objectContaining({ render: false })]);
 		expect({ ok: result.ok, codes: result.diagnostics.map(({ code }) => code) }).toEqual(answer);
 	});
 

@@ -40,17 +40,17 @@ const mutants = [
 		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
 	},
 	{
-		name: 'a comment line is no paragraph break',
-		file: 'src/lexer.ts',
-		from: "comment = true;\n\t\t\tlineStart = false;",
+		name: "a comment line is no paragraph break",
+		file: "src/lexer.ts",
+		from: "comment = true; lineStart = false;",
 		to: "comment = true;",
 		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
 	},
 	{
-		name: 'the first line can be blank',
-		file: 'src/lexer.ts',
-		from: "let lineStart = true;",
-		to: "let lineStart = false;",
+		name: "the first line can be blank",
+		file: "src/lexer.ts",
+		from: "let space = false, comment = false, lineStart = true;",
+		to: "let space = false, comment = false, lineStart = false;",
 		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
 	},
 	{
@@ -61,72 +61,72 @@ const mutants = [
 		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
 	},
 	{
-		name: 'a paragraph break ends an option list',
-		file: 'src/parser.ts',
-		from: "token.value === '[' || token.value === '\\\\par' ||",
-		to: "token.value === '[' ||",
+		name: "a paragraph break ends an option list",
+		file: "src/parser.ts",
+		from: "v === '[' || v === '\\\\par' ||",
+		to: "v === '[' ||",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a paragraph break ends a coordinate',
-		file: 'src/parser.ts',
-		from: "!this.at('(') && !this.at('\\\\par') && !this.statementStart()) parts.push(this.take());\n\t\tconst last",
-		to: "!this.at('(') && !this.statementStart()) parts.push(this.take());\n\t\tconst last",
+		name: "a paragraph break ends a coordinate",
+		file: "src/parser.ts",
+		from: "!at('(') && !at(';') && !at('\\\\par') && !statementStart()",
+		to: "!at('(') && !at(';') && !statementStart()",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a paragraph break ends a name',
-		file: 'src/parser.ts',
-		from: "!this.at(';') && !this.at('\\\\par') && !this.statementStart()) parts.push(this.take());\n\t\tif (parts.length",
-		to: "!this.at(';') && !this.statementStart()) parts.push(this.take());\n\t\tif (parts.length",
+		name: "a paragraph break ends a name",
+		file: "src/parser.ts",
+		from: "while (!boundary() && !at(')') && !at('(') && !at(';') && !at('\\\\par') && !statementStart())",
+		to: "while (!boundary() && !at(')') && !at('(') && !at('\\\\par') && !statementStart())",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a paragraph break before the environment is skipped',
-		file: 'src/parser.ts',
-		from: "this.paragraphs();\n\t\tif (!this.delimiter",
-		to: "if (!this.delimiter",
+		name: "a paragraph break before the environment is skipped",
+		file: "src/parser.ts",
+		from: "paragraphs();\n\tif (!delimiter('\\\\begin'))",
+		to: "if (!delimiter('\\\\begin'))",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a paragraph break between statements is skipped',
-		file: 'src/parser.ts',
-		from: "if (this.accept('\\\\par')) continue;\n\t\t\tif (count",
+		name: "a paragraph break between statements is skipped",
+		file: "src/parser.ts",
+		from: "if (accept('\\\\par')) continue;\n\t\tif (count",
 		to: "if (count",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a paragraph break after the environment is skipped',
-		file: 'src/parser.ts',
-		from: "this.paragraphs();\n\t\tif (this.token.kind !== 'eof')",
-		to: "if (this.token.kind !== 'eof')",
+		name: "a paragraph break after the environment is skipped",
+		file: "src/parser.ts",
+		from: "cursor += 4; paragraphs();\n\tif (tok().kind !== 'eof')",
+		to: "cursor += 4;\n\tif (tok().kind !== 'eof')",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a paragraph break before ; is skipped',
-		file: 'src/parser.ts',
-		from: "this.paragraphs();\n\t\tif (this.accept(';'))",
-		to: "if (this.accept(';'))",
+		name: "a paragraph break before ; is skipped",
+		file: "src/parser.ts",
+		from: "paragraphs();\n\t\tif (accept(';'))",
+		to: "if (accept(';'))",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a paragraph break after \\draw is skipped',
-		file: 'src/parser.ts',
-		from: "start); return undefined; }\n\t\tthis.paragraphs();",
+		name: "a paragraph break after \\draw is skipped",
+		file: "src/parser.ts",
+		from: "start); return undefined; }\n\t\tparagraphs();",
 		to: "start); return undefined; }",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a paragraph break after \\draw options is skipped',
-		file: 'src/parser.ts',
-		from: "this.checkOptions(keys, false);\n\t\tthis.paragraphs();",
-		to: "this.checkOptions(keys, false);",
+		name: "a paragraph break after \\draw options is skipped",
+		file: "src/parser.ts",
+		from: "checkOptions(keys, false);\n\t\tparagraphs();",
+		to: "checkOptions(keys, false);",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a paragraph break inside a path is skipped',
-		file: 'src/parser.ts',
-		from: "if (this.accept('\\\\par')) continue;\n\t\t\tconst operation",
+		name: "a paragraph break inside a path is skipped",
+		file: "src/parser.ts",
+		from: "if (accept('\\\\par')) continue;\n\t\t\tconst operation",
 		to: "const operation",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
@@ -152,10 +152,10 @@ const mutants = [
 		tests: ['tests/lexer.test.ts', 'tests/frontend.test.ts']
 	},
 	{
-		name: 'a line end after a comment line still counts on the next line',
-		file: 'src/lexer.ts',
-		from: "comment = false;\n\t\t\tlineStart = true;",
-		to: "lineStart = true;",
+		name: "a line end after a comment line still counts on the next line",
+		file: "src/lexer.ts",
+		from: "comment = false; lineStart = true; lineOffset = cursor;",
+		to: "lineStart = true; lineOffset = cursor;",
 		tests: ['tests/lexer.test.ts']
 	},
 	{
@@ -166,10 +166,10 @@ const mutants = [
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'completed statements survive a missing environment end',
-		file: 'src/parser.ts',
-		from: "this.token); return { span, keys, statements }; }",
-		to: "this.token); return undefined; }",
+		name: "completed statements survive a missing environment end",
+		file: "src/parser.ts",
+		from: "tok()); return { span, keys, statements }; }",
+		to: "tok()); return undefined; }",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
@@ -292,206 +292,206 @@ const mutants = [
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: 'every reader stops before a draw or coordinate command',
-		file: 'src/parser.ts',
-		from: "return this.at('\\\\draw') || this.at('\\\\coordinate');",
-		to: "return this.at('\\\\draw');",
+		name: "every reader stops before a draw or coordinate command",
+		file: "src/parser.ts",
+		from: "const statementStart = (): boolean => at('\\\\draw') || at('\\\\coordinate');",
+		to: "const statementStart = (): boolean => at('\\\\draw');",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
 		name: "recovery stops before the next statement command",
-		file: 'src/parser.ts',
-		from: "if (this.statementStart() && !groups.at(-1)) return;",
+		file: "src/parser.ts",
+		from: "if (statementStart() && !groups[groups.length - 1]) return;",
 		to: "",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "a statement command inside a closed group does not end recovery",
-		file: 'src/parser.ts',
-		from: "if (this.statementStart() && !groups.at(-1)) return;",
-		to: "if (this.statementStart()) return;",
+		file: "src/parser.ts",
+		from: "if (statementStart() && !groups[groups.length - 1]) return;",
+		to: "if (statementStart()) return;",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "recovery ends at a semicolon at depth 0",
-		file: 'src/parser.ts',
-		from: "else if (token.value === ';' && groups.length === 0) return;",
+		file: "src/parser.ts",
+		from: "else if (v === ';' && groups.length === 0) return;",
 		to: "",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "recovery ignores semicolons inside braces, closed or not",
-		file: 'src/parser.ts',
-		from: "else if (token.value === ';' && groups.length === 0) return;",
-		to: "else if (token.value === ';') return;",
+		file: "src/parser.ts",
+		from: "else if (v === ';' && groups.length === 0) return;",
+		to: "else if (v === ';') return;",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "a closing brace ends its group",
-		file: 'src/parser.ts',
-		from: "else if (token.value === '}') groups.pop();",
+		file: "src/parser.ts",
+		from: "else if (v === '}') groups.pop();",
 		to: "",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "a brace no } closes is no group",
-		file: 'src/parser.ts',
-		from: "if (token.value === '{') groups.push(this.closes(this.cursor));",
-		to: "if (token.value === '{') groups.push(true);",
+		file: "src/parser.ts",
+		from: "if (v === '{') groups.push(closes(cursor));",
+		to: "if (v === '{') groups.push(true);",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "a brace a } closes is a group",
-		file: 'src/parser.ts',
-		from: "if (token.value === '{') groups.push(this.closes(this.cursor));",
-		to: "if (token.value === '{') groups.push(false);",
+		file: "src/parser.ts",
+		from: "if (v === '{') groups.push(closes(cursor));",
+		to: "if (v === '{') groups.push(false);",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "a brace closes when the level falls back to where it opened",
-		file: 'src/parser.ts',
-		from: "return this.lowest[at]! <= this.level[at]! - depth;",
-		to: "return this.lowest[at]! < this.level[at]! - depth;",
+		file: "src/parser.ts",
+		from: "return lowest![index]! <= level[index]! - depth;",
+		to: "return lowest![index]! < level[index]! - depth;",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "an opening brace raises the level",
-		file: 'src/parser.ts',
-		from: "level += token.value === '{' ? 1 :",
-		to: "level += token.value === '{' ? 0 :",
+		file: "src/parser.ts",
+		from: "if (v === '{') cur += 1;",
+		to: "if (v === '{') cur += 0;",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "a closing brace lowers the level",
-		file: 'src/parser.ts',
-		from: "token.value === '}' ? -1 : 0; return before;",
-		to: "token.value === '}' ? 0 : 0; return before;",
+		file: "src/parser.ts",
+		from: "else if (v === '}') cur -= 1;",
+		to: "else if (v === '}') cur -= 0;",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "the lowest level looks ahead to the environment end",
-		file: 'src/parser.ts',
-		from: "lowest[at] = Math.min(lowest[at]!, lowest[at + 1]!);",
-		to: "lowest[at] = lowest[at]!;",
+		file: "src/parser.ts",
+		from: "if (lowest[i + 1]! < lowest[i]!) lowest[i] = lowest[i + 1]!;",
+		to: "lowest[i] = lowest[i]!;",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "the lowest level stops at the environment end",
-		file: 'src/parser.ts',
-		from: "for (let at = tokens.findIndex((_, index) => this.boundary(index)) - 1;",
-		to: "for (let at = tokens.length - 2;",
+		file: "src/parser.ts",
+		from: "for (let i = end - 1; i >= 0; i -= 1)",
+		to: "for (let i = n - 2; i >= 0; i -= 1)",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "the innermost carried brace closes first",
-		file: 'src/parser.ts',
-		from: "(_, index) => this.closes(this.cursor, carried - index));",
-		to: "(_, index) => this.closes(this.cursor, index + 1));",
+		file: "src/parser.ts",
+		from: "groups.push(closes(cursor, open - i));",
+		to: "groups.push(closes(cursor, i + 1));",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "the next statement ends braces left open after node",
-		file: 'src/parser.ts',
-		from: "!this.at('\\\\par') && !this.boundary() && !(this.statementStart() && !this.closes(this.cursor))) {",
-		to: "!this.at('\\\\par') && !this.boundary() && true) {",
+		file: "src/parser.ts",
+		from: "!at('\\\\par') && !boundary() && !(statementStart() && !closes(cursor))) {",
+		to: "!at('\\\\par') && !boundary() && true) {",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "a command first in closed node text is text",
-		file: 'src/parser.ts',
-		from: "!this.at('\\\\par') && !this.boundary() && !(this.statementStart() && !this.closes(this.cursor))) {",
-		to: "!this.at('\\\\par') && !this.boundary() && !this.statementStart()) {",
+		file: "src/parser.ts",
+		from: "!at('\\\\par') && !boundary() && !(statementStart() && !closes(cursor))) {",
+		to: "!at('\\\\par') && !boundary() && !statementStart()) {",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "an option list hands its open braces to recovery",
-		file: 'src/parser.ts',
-		from: "this.carried = depth;",
+		file: "src/parser.ts",
+		from: "carried = depth;",
 		to: "",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "recovery reads the carried braces once",
-		file: 'src/parser.ts',
-		from: "this.carried = 0;",
-		to: "",
+		file: "src/parser.ts",
+		from: "const open = carried; carried = 0;",
+		to: "const open = carried;",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "text between the braces is refused",
-		file: 'src/parser.ts',
-		from: "refuseNode(this.diagnostics, 'Node text', this.token); this.cursor -= 1;",
-		to: "this.cursor -= 1;",
+		file: "src/parser.ts",
+		from: "refuseNode(diagnostics, 'Node text', tok()); cursor -= 1;",
+		to: "cursor -= 1;",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "recovery after node text starts back at its brace",
-		file: 'src/parser.ts',
-		from: "'Node text', this.token); this.cursor -= 1; return undefined;",
-		to: "'Node text', this.token); return undefined;",
+		file: "src/parser.ts",
+		from: "'Node text', tok()); cursor -= 1; return undefined;",
+		to: "'Node text', tok()); return undefined;",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "recovery after a body left open starts back at its brace",
-		file: 'src/parser.ts',
-		from: "if (!this.expect('}')) { this.cursor -= 1; return undefined; }",
-		to: "if (!this.expect('}')) { return undefined; }",
+		file: "src/parser.ts",
+		from: "if (!expect('}')) { cursor -= 1; return undefined; }",
+		to: "if (!expect('}')) { return undefined; }",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: 'a coordinate stops before the next statement command',
-		file: 'src/parser.ts',
-		from: "!this.at('(') && !this.at('\\\\par') && !this.statementStart())",
-		to: "!this.at('(') && !this.at('\\\\par'))",
+		name: "a coordinate stops before the next statement command",
+		file: "src/parser.ts",
+		from: "!at('(') && !at(';') && !at('\\\\par') && !statementStart()",
+		to: "!at('(') && !at(';') && !at('\\\\par')",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
-		name: 'a name stops before the next statement command',
-		file: 'src/parser.ts',
-		from: "!this.at(';') && !this.at('\\\\par') && !this.statementStart())",
-		to: "!this.at(';') && !this.at('\\\\par'))",
+		name: "a name stops before the next statement command",
+		file: "src/parser.ts",
+		from: "!at(')') && !at('(') && !at(';') && !at('\\\\par') && !statementStart()",
+		to: "!at(')') && !at(';') && !at('\\\\par') && !statementStart()",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
-		name: 'an option list stops before the next statement command',
-		file: 'src/parser.ts',
-		from: "depth === 0 && (token.value === ';' || this.statementStart())",
-		to: "depth === 0 && token.value === ';'",
+		name: "an option list stops before the next statement command",
+		file: "src/parser.ts",
+		from: "depth === 0 && (v === ';' || statementStart())",
+		to: "depth === 0 && v === ';'",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
-		name: 'a statement command inside option braces is option text',
-		file: 'src/parser.ts',
-		from: "depth === 0 && (token.value === ';' || this.statementStart())",
-		to: "(token.value === ';' && depth === 0 || this.statementStart())",
+		name: "a statement command inside option braces is option text",
+		file: "src/parser.ts",
+		from: "depth === 0 && (v === ';' || statementStart())",
+		to: "(v === ';' && depth === 0 || statementStart())",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: 'draw options are checked even when the statement fails',
-		file: 'src/parser.ts',
-		from: 'this.checkOptions(keys, false);',
-		to: '',
+		name: "draw options are checked even when the statement fails",
+		file: "src/parser.ts",
+		from: "checkOptions(keys, false);",
+		to: "",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
-		name: 'environment options are checked even when the document fails',
-		file: 'src/parser.ts',
-		from: 'this.checkOptions(keys, true);',
-		to: '',
+		name: "environment options are checked even when the document fails",
+		file: "src/parser.ts",
+		from: "checkOptions(keys, true);",
+		to: "",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
-		name: 'recovery stops at the next statement command',
-		file: 'src/parser.ts',
-		from: 'if (this.synced) { this.synced = false; return; }',
-		to: 'this.synced = false;',
+		name: "recovery stops at the next statement command",
+		file: "src/parser.ts",
+		from: "if (synced) { synced = false; return; }",
+		to: "synced = false;",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: 'empty option entries are ignored',
-		file: 'src/parser.ts',
-		from: 'if (parts.length === 0) { this.take(); if (token.value === \']\') return keys; continue; }',
-		to: 'if (parts.length === 0) { syntax(this.diagnostics, \'a non-empty option\', token); return undefined; }',
+		name: "empty option entries are ignored",
+		file: "src/parser.ts",
+		from: "if (parts.length === 0) { take(); if (v === ']') return keys; continue; }",
+		to: "if (parts.length === 0) { syntax(diagnostics, 'a non-empty option', token); return undefined; }",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
@@ -502,24 +502,24 @@ const mutants = [
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: 'strict option types are checked',
-		file: 'src/options.ts',
-		from: 'typeof value !== \'boolean\'',
-		to: 'false',
+		name: "strict option types are checked",
+		file: "src/options.ts",
+		from: "typeof v !== 'boolean'",
+		to: "false",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: 'title budget is inclusive',
-		file: 'src/options.ts',
-		from: 'value.length > 120',
-		to: 'value.length >= 120',
+		name: "title budget is inclusive",
+		file: "src/options.ts",
+		from: "v.length > 120",
+		to: "v.length >= 120",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
 		name: "recovery stops at the environment end",
-		file: 'src/parser.ts',
-		from: "private boundary(at = this.cursor): boolean { return this.tokens[at]!.kind === 'eof' || this.delimiter('\\\\end', at); }",
-		to: "private boundary(at = this.cursor): boolean { return this.tokens[at]!.kind === 'eof'; }",
+		file: "src/parser.ts",
+		from: "const boundary = (index = cursor): boolean => tokens[index]!.kind === 'eof' || delimiter('\\\\end', index);",
+		to: "const boundary = (index = cursor): boolean => tokens[index]!.kind === 'eof';",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
@@ -537,31 +537,31 @@ const mutants = [
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: 'component budget is inclusive',
-		file: 'src/parser.ts',
-		from: 'this.components === LIMITS.components',
-		to: 'this.components > LIMITS.components',
+		name: "component budget is inclusive",
+		file: "src/parser.ts",
+		from: "components === LIMITS.components",
+		to: "components > LIMITS.components",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: 'short is a wire rather than a component',
-		file: 'src/parser.ts',
-		from: "if (!parsed.some((key) => key.name === 'short') && !this.component(operation))",
-		to: "if (!this.component(operation))",
+		name: "short is a wire rather than a component",
+		file: "src/parser.ts",
+		from: "if (!parsed.some((key) => key.name === 'short') && !countComponent(operation))",
+		to: "if (!countComponent(operation))",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: 'component option order and word boundaries survive',
-		file: 'src/lexer.ts',
-		from: 'if (end >= 0 && token.start > end && token.joined !== true) parts.push(\' \');',
-		to: '',
+		name: "component option order and word boundaries survive",
+		file: "src/lexer.ts",
+		from: "if (end >= 0 && token.start > end && token.joined !== true) out += ' ';",
+		to: "",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: 'independent errors are retained',
-		file: 'src/parser.ts',
-		from: 'if (statement === undefined) this.recover();',
-		to: 'if (statement === undefined) { this.recover(); return undefined; }',
+		name: "independent errors are retained",
+		file: "src/parser.ts",
+		from: "if (item === undefined) recover();",
+		to: "if (item === undefined) { recover(); return undefined; }",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
@@ -572,10 +572,10 @@ const mutants = [
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: 'missing semicolons are not accepted at environment end',
-		file: 'src/parser.ts',
-		from: 'if (this.accept(\';\')) return true;',
-		to: 'if (this.accept(\';\') || this.boundary()) return true;',
+		name: "missing semicolons are not accepted at environment end",
+		file: "src/parser.ts",
+		from: "if (accept(';')) return true;",
+		to: "if (accept(';') || boundary()) return true;",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
@@ -593,10 +593,10 @@ const mutants = [
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: 'comments end at CR as well as LF',
-		file: 'src/lexer.ts',
-		from: "while (cursor < source.length && source[cursor] !== '\\r' && source[cursor] !== '\\n')",
-		to: "while (cursor < source.length && source[cursor] !== '\\n')",
+		name: "comments end at CR as well as LF",
+		file: "src/lexer.ts",
+		from: "while (cursor < len && source.charCodeAt(cursor) !== 13 && source.charCodeAt(cursor) !== 10)",
+		to: "while (cursor < len && source.charCodeAt(cursor) !== 10)",
 		tests: ['tests/lexer.test.ts']
 	},
 	{
@@ -607,10 +607,10 @@ const mutants = [
 		tests: ['tests/lexer.test.ts']
 	},
 	{
-		name: 'CRLF is one newline',
-		file: 'src/lexer.ts',
-		from: "c === '\\r' && source[cursor + 1] === '\\n' ? 2 : 1",
-		to: '1',
+		name: "CRLF is one newline",
+		file: "src/lexer.ts",
+		from: "code === 13 && source.charCodeAt(cursor + 1) === 10 ? 2 : 1",
+		to: "1",
 		tests: ['tests/lexer.test.ts']
 	},
 	{
@@ -649,24 +649,24 @@ const mutants = [
 		tests: ['tests/lexer.test.ts']
 	},
 	{
-		name: 'a junction is recognised by its kind',
-		file: 'src/topology.ts',
-		from: "netlist.nodes.filter((node) => node.kind === 'junction')",
-		to: "netlist.nodes.filter((node) => node.kind === 'port')",
+		name: "a junction is recognised by its kind",
+		file: "src/topology.ts",
+		from: "if (node.kind === 'junction') junctions.add(node.id);",
+		to: "if (node.kind === 'port') junctions.add(node.id);",
 		tests: ['tests/topology.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: 'junction terminals are left out of the circuit',
-		file: 'src/topology.ts',
-		from: 'net.terminals.filter((terminal) => !junctions.has(terminal.componentId))',
-		to: 'net.terminals.filter(() => true)',
+		name: "junction terminals are left out of the circuit",
+		file: "src/topology.ts",
+		from: "if (junctions.has(componentId)) continue;",
+		to: "",
 		tests: ['tests/topology.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: 'a terminal written twice on a net counts once',
-		file: 'src/topology.ts',
-		from: '.map((net) => [...new Set(net)].sort(compare))',
-		to: '.map((net) => [...net].sort(compare))',
+		name: "a terminal written twice on a net counts once",
+		file: "src/topology.ts",
+		from: ".map((net) => net.length === 1 ? [net[0]!] : [...new Set(net)].sort(compare))",
+		to: ".map((net) => [...net].sort(compare))",
 		tests: ['tests/topology.test.ts']
 	},
 	{
@@ -677,10 +677,10 @@ const mutants = [
 		tests: ['tests/topology.test.ts']
 	},
 	{
-		name: 'terminals sort by code unit, not locale',
-		file: 'src/topology.ts',
-		from: 'return left < right ? -1 : left > right ? 1 : 0;',
-		to: 'return left.localeCompare(right);',
+		name: "terminals sort by code unit, not locale",
+		file: "src/topology.ts",
+		from: "left < right ? -1 : left > right ? 1 : 0;",
+		to: "left.localeCompare(right);",
 		tests: ['tests/topology.test.ts']
 	},
 	{
@@ -719,17 +719,17 @@ const mutants = [
 		tests: ['tests/topology.test.ts']
 	},
 	{
-		name: 'a port that no connection reaches is a net of its own',
-		file: 'src/topology.ts',
-		from: 'nets.push([`${node.id}.${port}`])',
-		to: 'nets.push([])',
+		name: "a port that no connection reaches is a net of its own",
+		file: "src/topology.ts",
+		from: "if (!reached.has(key)) nets.push([key]);",
+		to: "if (!reached.has(key)) nets.push([]);",
 		tests: ['tests/topology.test.ts']
 	},
 	{
-		name: 'a port already on a net is not a second net',
-		file: 'src/topology.ts',
-		from: 'if (!reached.has(`${node.id}.${port}`))',
-		to: 'if (true)',
+		name: "a port already on a net is not a second net",
+		file: "src/topology.ts",
+		from: "if (!reached.has(key)) nets.push([key]);",
+		to: "if (true) nets.push([key]);",
 		tests: ['tests/topology.test.ts']
 	},
 	{
@@ -754,10 +754,10 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `only l takes a label without a warning`,
-		file: 'src/components.ts',
-		from: `if (key.name !== 'l') presentation(`,
-		to: `if (false) presentation(`,
+		name: "l^ and a^ place labels on the counter-clockwise side",
+		file: "src/components.ts",
+		from: "'l^': 'ccw', l_: 'cw', a: 'cw', 'a^': 'ccw', a_: 'cw'",
+		to: "'l^': 'cw', l_: 'cw', a: 'cw', 'a^': 'cw', a_: 'cw'",
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -880,17 +880,17 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `a presentation flag with a value is not presentation`,
-		file: 'src/components.ts',
-		from: `'o-o'].includes(key.name) && key.value === undefined`,
-		to: `'o-o'].includes(key.name)`,
+		name: "a presentation flag with a value is not presentation",
+		file: "src/components.ts",
+		from: "key.value === undefined ? BARE_PRESENTATION.has(key.name) :",
+		to: "BARE_PRESENTATION.has(key.name) || key.value !== undefined &&",
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `color and line width need a value`,
-		file: 'src/components.ts',
-		from: `['color', 'line width'].includes(key.name) && key.value !== undefined`,
-		to: `['color', 'line width'].includes(key.name)`,
+		name: "color and line width need a value",
+		file: "src/components.ts",
+		from: "key.name === 'color' || key.name === 'line width'",
+		to: "false",
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -901,38 +901,38 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `battery1 starts at its positive plate`,
-		file: 'src/components.ts',
-		from: `first: 'positive', last: 'negative'`,
-		to: `first: 'negative', last: 'positive'`,
+		name: "battery1 starts at its positive plate",
+		file: "src/components.ts",
+		from: "def('source', 'B', 'blue', 'battery', 'positive', 'negative', 'negative')",
+		to: "def('source', 'B', 'blue', 'battery', 'negative', 'positive', 'negative')",
 		tests: ['tests/components.test.ts', 'tests/graph.test.ts']
 	},
 	{
-		name: `each kind keeps its colour`,
-		file: 'src/components.ts',
-		from: `color: 'purple'`,
-		to: `color: 'amber'`,
+		name: "each kind keeps its colour",
+		file: "src/components.ts",
+		from: "def('inductor', 'L', 'purple')",
+		to: "def('inductor', 'L', 'amber')",
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `a diode is rose`,
-		file: 'src/components.ts',
-		from: `color: 'rose'`,
-		to: `color: 'amber'`,
+		name: "a diode is rose",
+		file: "src/components.ts",
+		from: "def('diode', 'D', 'rose', '', 'anode', 'cathode', 'anode')",
+		to: "def('diode', 'D', 'amber', '', 'anode', 'cathode', 'anode')",
 		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a diode starts at its anode`,
-		file: 'src/components.ts',
-		from: `first: 'anode', last: 'cathode'`,
-		to: `first: 'cathode', last: 'anode'`,
+		name: "a diode starts at its anode",
+		file: "src/components.ts",
+		from: "def('diode', 'D', 'rose', '', 'anode', 'cathode', 'anode')",
+		to: "def('diode', 'D', 'rose', '', 'cathode', 'anode', 'anode')",
 		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `core draws a diode from its anode`,
-		file: 'src/components.ts',
-		from: `canonical: 'anode' }`,
-		to: `canonical: 'cathode' }`,
+		name: "core draws a diode from its anode",
+		file: "src/components.ts",
+		from: "def('diode', 'D', 'rose', '', 'anode', 'cathode', 'anode')",
+		to: "def('diode', 'D', 'rose', '', 'anode', 'cathode', 'cathode')",
 		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -978,38 +978,38 @@ const mutants = [
 		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a switch is emerald`,
-		file: 'src/components.ts',
-		from: `color: 'emerald'`,
-		to: `color: 'amber'`,
+		name: "a switch is emerald",
+		file: "src/components.ts",
+		from: "def('switch', 'S', 'emerald', 'spst')",
+		to: "def('switch', 'S', 'amber', 'spst')",
 		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a switch is numbered with S`,
-		file: 'src/components.ts',
-		from: `prefix: 'S'`,
-		to: `prefix: 'R'`,
+		name: "a switch is numbered with S",
+		file: "src/components.ts",
+		from: "def('switch', 'S', 'emerald', 'spst')",
+		to: "def('switch', 'R', 'emerald', 'spst')",
 		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a switch starts at in`,
-		file: 'src/components.ts',
-		from: `first: 'in', last: 'out', canonical: 'in', variant: 'spst'`,
-		to: `first: 'out', last: 'in', canonical: 'in', variant: 'spst'`,
+		name: "a switch starts at in",
+		file: "src/components.ts",
+		from: "def('switch', 'S', 'emerald', 'spst')",
+		to: "def('switch', 'S', 'emerald', 'spst', 'out', 'in', 'in')",
 		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `core draws a switch from in`,
-		file: 'src/components.ts',
-		from: `canonical: 'in', variant: 'spst'`,
-		to: `canonical: 'out', variant: 'spst'`,
+		name: "core draws a switch from in",
+		file: "src/components.ts",
+		from: "def('switch', 'S', 'emerald', 'spst')",
+		to: "def('switch', 'S', 'emerald', 'spst', 'in', 'out', 'out')",
 		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a switch is a schemd spst`,
-		file: 'src/components.ts',
-		from: `variant: 'spst'`,
-		to: `variant: ''`,
+		name: "a switch is a schemd spst",
+		file: "src/components.ts",
+		from: "def('switch', 'S', 'emerald', 'spst')",
+		to: "def('switch', 'S', 'emerald', '')",
 		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -1090,17 +1090,17 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `{$...$} is math too`,
-		file: 'src/labels.ts',
-		from: `if (parts[0]?.value === '{'`,
-		to: `if (false`,
+		name: "{$...$} is math too",
+		file: "src/labels.ts",
+		from: "if (end >= 4 && tokens[0]!.value === '{'",
+		to: "if (false",
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `a lone $ is not math`,
-		file: 'src/labels.ts',
-		from: `&& parts.length > 1;`,
-		to: `;`,
+		name: "a lone $ is not math",
+		file: "src/labels.ts",
+		from: "let math = end - start > 1 &&",
+		to: "let math =",
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -1111,24 +1111,24 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `\\surd rewrites to \\sqrt in math only`,
-		file: 'src/labels.ts',
-		from: `else if (math && token.value === '\\\\surd') { output.push('\\\\sqrt'); word = true; }`,
-		to: `else if (token.value === '\\\\surd') { output.push('\\\\sqrt'); word = true; }`,
+		name: "\\surd rewrites to \\sqrt in math only",
+		file: "src/labels.ts",
+		from: "else if (math && token.value === '\\\\surd') { out += '\\\\sqrt'; word = true; }",
+		to: "else if (token.value === '\\\\surd') { out += '\\\\sqrt'; word = true; }",
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `\\surd separates from a following letter`,
-		file: 'src/labels.ts',
-		from: `else if (math && token.value === '\\\\surd') { output.push('\\\\sqrt'); word = true; }`,
-		to: `else if (math && token.value === '\\\\surd') { output.push('\\\\sqrt'); word = false; }`,
+		name: "\\surd separates from a following letter",
+		file: "src/labels.ts",
+		from: "else if (math && token.value === '\\\\surd') { out += '\\\\sqrt'; word = true; }",
+		to: "else if (math && token.value === '\\\\surd') { out += '\\\\sqrt'; word = false; }",
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `\\: is a math spacing escape`,
-		file: 'src/labels.ts',
-		from: `['\\\\,', '\\\\;', '\\\\:', '\\\\ ']`,
-		to: `['\\\\,', '\\\\;', '\\\\ ']`,
+		name: "\\: is a math spacing escape",
+		file: "src/labels.ts",
+		from: "',;: '.includes(token.value[1]!)",
+		to: "',; '.includes(token.value[1]!)",
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -1167,10 +1167,10 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `CRLF is one line end in a label`,
-		file: 'src/labels.ts',
-		from: `if (c === '\\r' && source[i + 1] === '\\n') i += 1;`,
-		to: ``,
+		name: "CRLF is one line end in a label",
+		file: "src/labels.ts",
+		from: "if (ch === 13 && source.charCodeAt(j + 1) === 10) j += 1;",
+		to: "",
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -1265,17 +1265,17 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `a blank ends a control word`,
-		file: 'src/labels.ts',
-		from: `if (space && !math) { word = false; output.push(' '); }`,
-		to: `if (space && !math) { output.push(' '); }`,
+		name: "a blank ends a control word",
+		file: "src/labels.ts",
+		from: "if (space && !math) { word = false; out += ' '; }",
+		to: "if (space && !math) { out += ' '; }",
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `a wire that closes a cycle adds no link`,
-		file: 'src/graph.ts',
-		from: `if (nets.join(from, to)) links.push(`,
-		to: `nets.join(from, to); links.push(`,
+		name: "a wire that closes a cycle adds no link",
+		file: "src/graph.ts",
+		from: "if (join(from, to)) links.push(",
+		to: "join(from, to); links.push(",
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -1307,24 +1307,24 @@ const mutants = [
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `the canvas limit is inclusive`,
-		file: 'src/graph.ts',
-		from: `if (width > SCHEMATIC_LIMITS.maximumBound`,
-		to: `if (width >= SCHEMATIC_LIMITS.maximumBound`,
+		name: "the canvas limit is inclusive",
+		file: "src/graph.ts",
+		from: "if (maxX - minX + 2 * MARGIN > SCHEMATIC_LIMITS.maximumBound",
+		to: "if (maxX - minX + 2 * MARGIN >= SCHEMATIC_LIMITS.maximumBound",
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `the canvas has a height limit`,
-		file: 'src/graph.ts',
-		from: `|| height > SCHEMATIC_LIMITS.maximumBound)`,
-		to: `)`,
+		name: "the canvas has a height limit",
+		file: "src/graph.ts",
+		from: "|| maxY - minY + 2 * MARGIN > SCHEMATIC_LIMITS.maximumBound)",
+		to: ")",
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `the margin is part of the canvas`,
-		file: 'src/graph.ts',
-		from: `const width = maxX - minX + 2 * MARGIN`,
-		to: `const width = maxX - minX`,
+		name: "the margin is part of the canvas",
+		file: "src/graph.ts",
+		from: "if (maxX - minX + 2 * MARGIN > SCHEMATIC_LIMITS.maximumBound",
+		to: "if (maxX - minX > SCHEMATIC_LIMITS.maximumBound",
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -1335,17 +1335,17 @@ const mutants = [
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `an overlap is found past a contained segment`,
-		file: 'src/graph.ts',
-		from: `high = Math.max(high, item.high);`,
-		to: `high = item.high;`,
+		name: "an overlap is found past a contained segment",
+		file: "src/graph.ts",
+		from: "if (item.high > high) high = item.high;",
+		to: "high = item.high;",
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `a reversed segment lies on the same line`,
-		file: 'src/graph.ts',
-		from: `if (dx < 0 || dx === 0 && dy < 0) { dx = -dx; dy = -dy; }`,
-		to: ``,
+		name: "a reversed segment lies on the same line",
+		file: "src/graph.ts",
+		from: "if (dx < 0) { dx = -dx; dy = -dy; }",
+		to: "",
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -1377,17 +1377,17 @@ const mutants = [
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `a chain runs the way its earliest wire was drawn`,
-		file: 'src/graph.ts',
-		from: `const earliest = wires.reduce((a, b) => a.edge.order < b.edge.order ? a : b);`,
-		to: `const earliest = wires[0]!;`,
+		name: "a chain runs the way its earliest wire was drawn",
+		file: "src/graph.ts",
+		from: "if (earliestWire === undefined || edge.order < earliestWire.order)",
+		to: "if (earliestWire === undefined)",
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `a direct junction contact follows the part's direction`,
-		file: 'src/graph.ts',
-		from: `forward = anchor.order < 0 ? other.start : true;`,
-		to: `forward = true;`,
+		name: "a direct junction contact follows the part's direction",
+		file: "src/graph.ts",
+		from: "anchor.order < 0 ? other.start : true;",
+		to: "true;",
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -1433,17 +1433,17 @@ const mutants = [
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `math spacing commands are spaces`,
-		file: 'src/labels.ts',
-		from: `if (math && ['\\\\,', '\\\\;', '\\\\:', '\\\\ '].includes(token.value)) { output.push(' '); word = false; }`,
-		to: `if (false) { output.push(' '); word = false; }`,
+		name: "math spacing commands are spaces",
+		file: "src/labels.ts",
+		from: "if (math && token.value.length === 2 && ',;: '.includes(token.value[1]!)) { out += ' '; word = false; }",
+		to: "if (false) { out += ' '; word = false; }",
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `a math space ends a control word`,
-		file: 'src/labels.ts',
-		from: `{ output.push(' '); word = false; }`,
-		to: `output.push(' ');`,
+		name: "a math space ends a control word",
+		file: "src/labels.ts",
+		from: "{ out += ' '; word = false; }",
+		to: "{ out += ' '; }",
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -1454,17 +1454,17 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `a control word is kept apart from the next letter`,
-		file: 'src/labels.ts',
-		from: `if (word && /[A-Za-z]/.test(c)) output.push('{}');`,
-		to: ``,
+		name: "a control word is kept apart from the next letter",
+		file: "src/labels.ts",
+		from: "if (word && ascii) out += '{}';",
+		to: "",
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `only an ASCII letter continues a control word`,
-		file: 'src/labels.ts',
-		from: `if (word && /[A-Za-z]/.test(c))`,
-		to: `if (word)`,
+		name: "only an ASCII letter continues a control word",
+		file: "src/labels.ts",
+		from: "if (word && ascii) out += '{}';",
+		to: "if (word) out += '{}';",
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -1475,10 +1475,10 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `a zero-length wire is no branch and no vertex`,
-		file: 'src/graph.ts',
-		from: `if ((segment.spec === undefined || segment.spec.kind === 'wire') && segment.from.x === segment.to.x && segment.from.y === segment.to.y) continue;`,
-		to: ``,
+		name: "a zero-length wire is no branch and no vertex",
+		file: "src/graph.ts",
+		from: "if ((spec === undefined || spec.kind === 'wire') && segment.from.x === segment.to.x && segment.from.y === segment.to.y) continue;",
+		to: "",
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -1510,10 +1510,10 @@ const mutants = [
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `an endpoint at the start of a segment is not inside it`,
-		file: 'src/graph.ts',
-		from: `if (group[middle]!.low < at)`,
-		to: `if (group[middle]!.low <= at)`,
+		name: "an endpoint at the start of a segment is not inside it",
+		file: "src/graph.ts",
+		from: "if (group[mid]!.low < at)",
+		to: "if (group[mid]!.low <= at)",
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -1588,24 +1588,24 @@ const mutants = [
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `a dropped cycle edge leaves no dead end`,
-		file: 'src/graph.ts',
-		from: `wire !== undefined && vertices[at]!.degree === 1 && !ambiguous && expected.has(nets.find(at)))`,
-		to: `wire !== undefined && !ambiguous && expected.has(nets.find(at)))`,
+		name: "a dropped cycle edge leaves no dead end",
+		file: "src/graph.ts",
+		from: "lastWire !== undefined && vertices[at]!.degree === 1 && !ambiguous && expected.has(find(at)))",
+		to: "lastWire !== undefined && !ambiguous && expected.has(find(at)))",
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `ambiguous geometry hides the stubs it leaves`,
-		file: 'src/graph.ts',
-		from: `vertices[at]!.degree === 1 && !ambiguous && expected.has(nets.find(at)))`,
-		to: `vertices[at]!.degree === 1 && expected.has(nets.find(at)))`,
+		name: "ambiguous geometry hides the stubs it leaves",
+		file: "src/graph.ts",
+		from: "vertices[at]!.degree === 1 && !ambiguous && expected.has(find(at)))",
+		to: "vertices[at]!.degree === 1 && expected.has(find(at)))",
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `a net of wires alone reports no stubs`,
-		file: 'src/graph.ts',
-		from: `&& !ambiguous && expected.has(nets.find(at)))`,
-		to: `&& !ambiguous)`,
+		name: "a net of wires alone reports no stubs",
+		file: "src/graph.ts",
+		from: "&& !ambiguous && expected.has(find(at)))",
+		to: "&& !ambiguous)",
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -1624,80 +1624,80 @@ const mutants = [
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `a half-unit midpoint is floored across`,
-		file: 'src/emitter.ts',
-		from: `x: Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN`,
-		to: `x: Math.ceil((a.x - minX + b.x - minX) / 2) + MARGIN`,
+		name: "a half-unit midpoint is floored across",
+		file: "src/emitter.ts",
+		from: "const x = Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN;",
+		to: "const x = Math.ceil((a.x - minX + b.x - minX) / 2) + MARGIN;",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a half-unit midpoint is floored down the page`,
-		file: 'src/emitter.ts',
-		from: `y: Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN`,
-		to: `y: Math.ceil((maxY - a.y + maxY - b.y) / 2) + MARGIN`,
+		name: "a half-unit midpoint is floored down the page",
+		file: "src/emitter.ts",
+		from: "const y = Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN;",
+		to: "const y = Math.ceil((maxY - a.y + maxY - b.y) / 2) + MARGIN;",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `the midpoint is floored after the y flip, not before`,
-		file: 'src/emitter.ts',
-		from: `y: Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN`,
-		to: `y: maxY - Math.floor((a.y + b.y) / 2) + MARGIN`,
+		name: "the midpoint is floored after the y flip, not before",
+		file: "src/emitter.ts",
+		from: "const y = Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN;",
+		to: "const y = maxY - Math.floor((a.y + b.y) / 2) + MARGIN;",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a part is measured from the left edge of the drawing`,
-		file: 'src/emitter.ts',
-		from: `x: Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN`,
-		to: `x: Math.floor((a.x + b.x) / 2) + MARGIN`,
+		name: "a part is measured from the left edge of the drawing",
+		file: "src/emitter.ts",
+		from: "const x = Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN;",
+		to: "const x = Math.floor((a.x + b.x) / 2) + MARGIN;",
 		tests: ['tests/emitter.test.ts']
 	},
 	{
-		name: `a part is 80 units inside the canvas`,
-		file: 'src/emitter.ts',
-		from: `x: Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN`,
-		to: `x: Math.floor((a.x - minX + b.x - minX) / 2)`,
+		name: "a part is 80 units inside the canvas",
+		file: "src/emitter.ts",
+		from: "const x = Math.floor((a.x - minX + b.x - minX) / 2) + MARGIN;",
+		to: "const x = Math.floor((a.x - minX + b.x - minX) / 2);",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a part is 80 units below the top of the canvas`,
-		file: 'src/emitter.ts',
-		from: `y: Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN`,
-		to: `y: Math.floor((maxY - a.y + maxY - b.y) / 2)`,
+		name: "a part is 80 units below the top of the canvas",
+		file: "src/emitter.ts",
+		from: "const y = Math.floor((maxY - a.y + maxY - b.y) / 2) + MARGIN;",
+		to: "const y = Math.floor((maxY - a.y + maxY - b.y) / 2);",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a part that starts at its other port is turned round`,
-		file: 'src/emitter.ts',
-		from: `const turn = part.first === part.spec.canonical ? 1 : -1;`,
-		to: `const turn = 1;`,
+		name: "a part that starts at its other port is turned round",
+		file: "src/emitter.ts",
+		from: "const orientation = DIRS[part.first === canonical ? dir : dir ^ 2]!;",
+		to: "const orientation = DIRS[dir]!;",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a part drawn leftward points left`,
-		file: 'src/emitter.ts',
-		from: `dx > 0 ? 'right' : dx < 0 ? 'left' :`,
-		to: `dx > 0 ? 'right' : dx < 0 ? 'right' :`,
+		name: "a part drawn leftward points left",
+		file: "src/emitter.ts",
+		from: "const dir = dx > 0 ? 0 : dx < 0 ? 2 : dy < 0 ? 1 : 3;",
+		to: "const dir = dx > 0 ? 0 : dx < 0 ? 0 : dy < 0 ? 1 : 3;",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a part drawn rightward points right`,
-		file: 'src/emitter.ts',
-		from: `dx > 0 ? 'right' : dx < 0 ? 'left' :`,
-		to: `dx > 0 ? 'left' : dx < 0 ? 'left' :`,
+		name: "a part drawn rightward points right",
+		file: "src/emitter.ts",
+		from: "const dir = dx > 0 ? 0 : dx < 0 ? 2 : dy < 0 ? 1 : 3;",
+		to: "const dir = dx > 0 ? 2 : dx < 0 ? 2 : dy < 0 ? 1 : 3;",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a part drawn toward smaller y points down the page`,
-		file: 'src/emitter.ts',
-		from: `dy < 0 ? 'down' : 'up'`,
-		to: `dy < 0 ? 'up' : 'down'`,
+		name: "a part drawn toward smaller y points down the page",
+		file: "src/emitter.ts",
+		from: "dy < 0 ? 1 : 3;",
+		to: "dy < 0 ? 3 : 1;",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `the default orientation is not written`,
-		file: 'src/emitter.ts',
-		from: `orientation === 'right' ? '' : \`orientation=\${orientation}\``,
-		to: `\`orientation=\${orientation}\``,
+		name: "the default orientation is not written",
+		file: "src/emitter.ts",
+		from: "if (orientation !== 'right') opts.push(`orientation=${orientation}`);",
+		to: "opts.push(`orientation=${orientation}`);",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -1715,45 +1715,45 @@ const mutants = [
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a battery says its type`,
-		file: 'src/emitter.ts',
-		from: `variant === '' ? '' : \`type=\${variant}\``,
-		to: `''`,
+		name: "a battery says its type",
+		file: "src/emitter.ts",
+		from: "if (variant !== '') opts.push(`type=${variant}`);",
+		to: "",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a part with no option has no brackets`,
-		file: 'src/emitter.ts',
-		from: `options.length === 0 ? '' : \` [\${options.join(' ')}]\``,
-		to: `\` [\${options.join(' ')}]\``,
+		name: "a part with no option has no brackets",
+		file: "src/emitter.ts",
+		from: "opts.length === 0 ? '' : ` [${opts.join(' ')}]`",
+		to: "` [${opts.join(' ')}]`",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a junction is measured from the left edge of the drawing`,
-		file: 'src/emitter.ts',
-		from: `vertex.x - circuit.bounds.minX + MARGIN`,
-		to: `vertex.x + MARGIN`,
+		name: "a junction is measured from the left edge of the drawing",
+		file: "src/emitter.ts",
+		from: "vertex.x - minX + MARGIN",
+		to: "vertex.x + MARGIN",
 		tests: ['tests/emitter.test.ts']
 	},
 	{
-		name: `a junction is flipped with the drawing`,
-		file: 'src/emitter.ts',
-		from: `circuit.bounds.maxY - vertex.y + MARGIN`,
-		to: `vertex.y + MARGIN`,
+		name: "a junction is flipped with the drawing",
+		file: "src/emitter.ts",
+		from: "maxY - vertex.y + MARGIN",
+		to: "vertex.y + MARGIN",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a junction is 80 units from the left edge of the canvas`,
-		file: 'src/emitter.ts',
-		from: `vertex.x - circuit.bounds.minX + MARGIN`,
-		to: `vertex.x - circuit.bounds.minX`,
+		name: "a junction is 80 units from the left edge of the canvas",
+		file: "src/emitter.ts",
+		from: "vertex.x - minX + MARGIN",
+		to: "vertex.x - minX",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `a junction is 80 units below the top of the canvas`,
-		file: 'src/emitter.ts',
-		from: `circuit.bounds.maxY - vertex.y + MARGIN`,
-		to: `circuit.bounds.maxY - vertex.y`,
+		name: "a junction is 80 units below the top of the canvas",
+		file: "src/emitter.ts",
+		from: "maxY - vertex.y + MARGIN",
+		to: "maxY - vertex.y",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -1869,17 +1869,17 @@ const mutants = [
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `the fence leaves the sheet for core to measure`,
-		file: 'src/emitter.ts',
-		from: `fence: { bounds: 'auto', title }`,
-		to: `fence: { title }`,
+		name: "the fence leaves the sheet for core to measure",
+		file: "src/emitter.ts",
+		from: "labels === 'both' ? { bounds: 'auto', title } : { bounds: 'auto', title, labels }",
+		to: "labels === 'both' ? { title } : { title, labels }",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: `the fence carries the title`,
-		file: 'src/emitter.ts',
-		from: `fence: { bounds: 'auto', title }`,
-		to: `fence: { bounds: 'auto', title: 'Converted CircuiTikZ circuit' }`,
+		name: "the fence carries the title",
+		file: "src/emitter.ts",
+		from: "labels === 'both' ? { bounds: 'auto', title } : { bounds: 'auto', title, labels }",
+		to: "{ bounds: 'auto', title: 'Converted CircuiTikZ circuit' }",
 		tests: ['tests/emitter.test.ts']
 	},
 	{
@@ -1890,17 +1890,17 @@ const mutants = [
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: 'the oracle compares the nets core builds with the ones the TeX describes',
-		file: 'src/verify.ts',
-		from: 'problem = connectivityDifference(',
-		to: 'problem = void connectivityDifference(',
+		name: "the oracle compares the nets core builds with the ones the TeX describes",
+		file: "src/verify.ts",
+		from: "problem = same(circuit.expected, actual) ? undefined : connectivityDifference(circuit.expected, actual);",
+		to: "problem = undefined;",
 		tests: ['tests/oracle.test.ts', 'tests/oracle-internal.test.ts']
 	},
 	{
-		name: 'core is asked to compile a document once',
-		file: 'src/verify.ts',
-		from: 'problem = connectivityDifference(',
-		to: 'compileSchematic(output.source, output.fence); problem = connectivityDifference(',
+		name: "core is asked to compile a document once",
+		file: "src/verify.ts",
+		from: "const actual = connectivityOf(buildNetlist(compiled.document));",
+		to: "compileSchematic(output.source, output.fence); const actual = connectivityOf(buildNetlist(compiled.document));",
 		tests: ['tests/oracle-internal.test.ts']
 	},
 	{
@@ -2136,16 +2136,16 @@ const mutants = [
 	},
 	{
 		name: "a node name after the options is refused, at its (",
-		file: 'src/parser.ts',
-		from: "if (named() || !this.expect('{'))",
-		to: "if (!this.expect('{'))",
+		file: "src/parser.ts",
+		from: "if (named() || !expect('{'))",
+		to: "if (!expect('{'))",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "a node with no options is no ground",
-		file: 'src/parser.ts',
-		from: "if (keys.length === 0 || this.at('at')) {",
-		to: "if (this.at('at')) {",
+		file: "src/parser.ts",
+		from: "if (keys.length === 0 || at('at')) {",
+		to: "if (at('at')) {",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
@@ -2171,29 +2171,29 @@ const mutants = [
 	},
 	{
 		name: "a blank line between the braces is a syntax error",
-		file: 'src/parser.ts',
-		from: "if (!this.at('}') && !this.at('\\\\par') && ",
-		to: "if (!this.at('}') && ",
+		file: "src/parser.ts",
+		from: "if (!at('}') && !at('\\\\par') && ",
+		to: "if (!at('}') && ",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
 		name: "a node placed with at after its options is refused at node",
-		file: 'src/parser.ts',
-		from: "keys.length === 0 || this.at('at')",
+		file: "src/parser.ts",
+		from: "keys.length === 0 || at('at')",
 		to: "keys.length === 0",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
 		name: "a ground counts against the components ceiling",
-		file: 'src/parser.ts',
-		from: "return this.component(node) ? {",
+		file: "src/parser.ts",
+		from: "return countComponent(node) ? {",
 		to: "return true ? {",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
 		name: "a path reads node[ground]{}",
-		file: 'src/parser.ts',
-		from: "if (this.at('node')) {",
+		file: "src/parser.ts",
+		from: "if (at('node')) {",
 		to: "if (false) {",
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
@@ -2248,9 +2248,9 @@ const mutants = [
 	},
 	{
 		name: "a ground has one terminal",
-		file: 'src/graph.ts',
-		from: "ground ? [[part.from, part.first, true] as const] : ",
-		to: "",
+		file: "src/graph.ts",
+		from: "if (!ground) addTerminal(part, index, part.to, part.last, false, false);",
+		to: "addTerminal(part, index, part.to, part.last, false, false);",
 		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -2269,9 +2269,9 @@ const mutants = [
 	},
 	{
 		name: "a ground is drawn slate",
-		file: 'src/components.ts',
-		from: "kind: 'ground', prefix: 'G', color: 'slate'",
-		to: "kind: 'ground', prefix: 'G', color: 'amber'",
+		file: "src/components.ts",
+		from: "def('ground', 'G', 'slate', '', 'in', 'in', 'in')",
+		to: "def('ground', 'G', 'amber', '', 'in', 'in', 'in')",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -2322,6 +2322,69 @@ const mutants = [
 		from: "grounded(named[1]) && !grounded(named[0])",
 		to: "grounded(named[1])",
 		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "l_, a and a_ place labels on the clockwise side",
+		file: "src/components.ts",
+		from: "l_: 'cw', a: 'cw', 'a^': 'ccw', a_: 'cw'",
+		to: "l_: 'ccw', a: 'ccw', 'a^': 'ccw', a_: 'ccw'",
+		tests: ['tests/components.test.ts', 'tests/emitter.test.ts']
+	},
+	{
+		name: "l leaves label-pos unset",
+		file: "src/components.ts",
+		from: "l: null, 'l^': 'ccw'",
+		to: "l: 'ccw', 'l^': 'ccw'",
+		tests: ['tests/components.test.ts', 'tests/emitter.test.ts']
+	},
+	{
+		name: "ccw and cw emit opposite label-pos sides",
+		file: "src/emitter.ts",
+		from: "SIDES[labelSide === 'ccw' ? dir : dir ^ 2]!",
+		to: "SIDES[labelSide === 'ccw' ? dir ^ 2 : dir]!",
+		tests: ['tests/emitter.test.ts', 'tests/oracle.test.ts']
+	},
+	{
+		name: "label-pos uses raw draw direction independent of invert",
+		file: "src/emitter.ts",
+		from: "if (labelSide !== undefined) opts.push(`label-pos=${SIDES[labelSide === 'ccw' ? dir : dir ^ 2]!}`);",
+		to: "if (labelSide !== undefined) opts.push(`label-pos=${SIDES[part.first === canonical ? dir : dir ^ 2]!}`);",
+		tests: ['tests/emitter.test.ts']
+	},
+	{
+		name: "labels option is validated against the four core modes",
+		file: "src/options.ts",
+		from: "if (typeof v !== 'string' || !LABEL_MODES.has(v))",
+		to: "if (false)",
+		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: "fence.labels is omitted for default both and emitted otherwise",
+		file: "src/emitter.ts",
+		from: "labels === 'both' ? { bounds: 'auto', title } : { bounds: 'auto', title, labels }",
+		to: "{ bounds: 'auto', title }",
+		tests: ['tests/emitter.test.ts', 'tests/oracle.test.ts']
+	},
+	{
+		name: "convertCircuitikz forwards the labels option to emit",
+		file: "src/convert.ts",
+		from: "emit(circuit, settings.title, settings.labels)",
+		to: "emit(circuit, settings.title)",
+		tests: ['tests/oracle.test.ts']
+	},
+	{
+		name: "oracle opts into core non-SVG compilation",
+		file: "src/verify.ts",
+		from: "const NON_SVG = { render: false } as const;",
+		to: "const NON_SVG = {} as const;",
+		tests: ['tests/oracle-internal.test.ts']
+	},
+	{
+		name: "same detects differing net lengths before skipping connectivityDifference",
+		file: "src/verify.ts",
+		from: "a.length === b.length && a.every((net, i) => net.length === b[i]!.length && net.every((t, j) => t === b[i]![j]))",
+		to: "a.length === b.length && a.every((net, i) => net.every((t, j) => t === b[i]![j]))",
+		tests: ['tests/oracle.test.ts']
 	}
 ];
 

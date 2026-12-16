@@ -283,7 +283,7 @@ describe('overlaps and endpoints inside a segment (R-5.1.7, R-5.1.8)', () => {
 	/** [a, b] then [c, d] along one line; they overlap exactly when they share more than a point. */
 	const intervals: [string, number, number, number, number][] = [
 		['disjoint', 0, 2, 3, 5], ['touching', 0, 2, 2, 4], ['overlapping', 0, 3, 2, 5], ['contained', 0, 5, 1, 3],
-		['equal', 0, 2, 0, 2], ['same start', 0, 2, 0, 4], ['same end', 0, 4, 2, 4], ['reversed', 2, 0, 3, 1]
+		['equal', 0, 2, 0, 2], ['same start', 0, 2, 0, 4], ['same end', 0, 4, 2, 4], ['reversed', 2, 0, 3, 1], ['opposite', 0, 2, 3, 1]
 	];
 	const lines: [string, (t: number) => string][] = [
 		['horizontal', (t) => `(${t},0)`], ['vertical', (t) => `(0,${t})`], ['diagonal', (t) => `(${t},${t})`], ['steep', (t) => `(${t},${2 * t})`]
