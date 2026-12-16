@@ -8,7 +8,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 Adds sheet-level label visibility (`labels`), standard CircuiTikZ per-component label placement
 (`l^=`, `l_=`, `a=`, `a^=`, `a_=` → `label-pos`), non-SVG verification fast-path on `@schemd/core`
-`1.7.2+`, and converter speed and size optimizations while preserving `@schemd/core` `^1.5.0`
+`1.8.0+`, and converter speed and size optimizations while preserving `@schemd/core` `^1.5.0`
 compatibility.
 
 ### Added
@@ -24,12 +24,11 @@ compatibility.
 
 ### Performance
 
-- **Non-SVG oracle fast-path on `@schemd/core` `1.7.2+` (R-6.3).** The internal verification pass
-  passes `render: false` to `compileSchematic` so `@schemd/core` `1.7.2+` skips SVG serialization
-  while still executing full parsing, placement, geometry validation, sheet measurement, and
-  orthogonal routing (older cores in the `^1.5.0` peer range ignore the option cleanly). Across the
-  30 conformance fixtures, `compileSchematic` drops from 62.3 µs to 41.6 µs/call in Node 26 (and
-  98.7 µs to 36.9 µs in Bun).
+- **Non-SVG verification (R-6.3).** With `@schemd/core` 1.8.0 or later, verification uses
+  `render: false` to skip SVG serialization. Parsing, placement, geometry validation, sheet
+  measurement and routing still run. Earlier versions in the `^1.5.0` peer range ignore the
+  option and render normally. See [the core benchmark](https://github.com/schemd/core/pull/34)
+  for the comparison across 30 conformance fixtures.
 - **Faster, smaller converter core.** Replaced `Parser` and `Nets` classes with local closures,
   added a 128-byte lexer character-class table, lazy `Int32Array` brace-recovery tables, O(1)
   component-alias lookup, numeric vertex/direction keys in `graph.ts`, ASCII fast-path in

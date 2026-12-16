@@ -490,7 +490,7 @@ port inventory: every port of a non-junction part that is on no net becomes a ne
 This changes the M0 behaviour of an exported function and needs a `Changed` entry (#2 §1).
 
 **R-6.3** Before returning an `ok` result, the converter compiles the document with
-`compileSchematic`, once (passing `render: false` so `@schemd/core` 1.7.2+ skips SVG markup
+`compileSchematic`, once (passing `render: false` so `@schemd/core` 1.8.0+ skips SVG markup
 serialization while still running full parsing, placement, geometry validation, and routing; older
 cores in the `^1.5.0` peer range ignore the extra option), and compares the two connectivities with
 `connectivityDifference`. Core

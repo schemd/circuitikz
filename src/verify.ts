@@ -15,7 +15,7 @@ import type { CircuitConnectivity } from './types.js';
  */
 const CROWDED = /^(?:No orthogonal route from )?(\w+)(?:\.\w+)? (?:overlaps (\w+) by (\d+) units? (\w+); move |(?:sits against|to|and) (\w+)(?:: the wire leaving it|\.\w+, which nothing is wired to|\.\w+ clears every component|\.\w+ sit too close to route apart)|(drawing) spans \d+x\d+, which is more than )/;
 
-/** Opt into `@schemd/core` 1.7.2+'s non-SVG fast-path; older cores in the peer range ignore it cleanly. */
+/** Core 1.8.0 and later skip SVG serialization. Earlier supported versions ignore this flag. */
 const NON_SVG = { render: false } as const;
 
 const same = (a: CircuitConnectivity, b: CircuitConnectivity): boolean =>
