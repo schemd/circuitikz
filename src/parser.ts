@@ -192,7 +192,7 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 				const parsed = options();
 				if (parsed === undefined) return undefined;
 				componentKeys = parsed;
-				if (!parsed.some((key) => key.name === 'short') && !countComponent(operation)) return undefined;
+				if (!parsed.some((key) => key.name === 'short' || key.name === 'open') && !countComponent(operation)) return undefined;
 			}
 			const operationSpan = through(operation, tokens[cursor - 1]!);
 			const pos = point(true);

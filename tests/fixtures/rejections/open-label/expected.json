@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "Labels or invert on open is not supported; use the documented CircuiTikZ subset instead.",
+    "line": 2,
+    "column": 25,
+    "endColumn": 40,
+    "severity": "error"
+  }
+]

@@ -411,6 +411,7 @@ describe('span-aware parser and resolver', () => {
 		expect(read(wrap(components(LIMITS.components))).diagnostics).toEqual([]);
 		expect(read(wrap(components(LIMITS.components + 1))).diagnostics.at(-1)?.message).toBe('The components limit is 512; split the circuit across several documents.');
 		expect(read(wrap('\\draw (0,0)' + ' to[short] (1,0)'.repeat(LIMITS.components + 1) + ';')).diagnostics).toEqual([]);
+		expect(read(wrap('\\draw (0,0)' + ' to[open] (1,0)'.repeat(LIMITS.components + 1) + ';')).diagnostics).toEqual([]);
 	});
 });
 

@@ -321,8 +321,9 @@ symbols core has none of, and are `unsupported` (R-4.3.2).
 `open` draws nothing between its two points (`tex/pgfcircbipoles.tex`, shape open), so it adds no part
 and no wire, and the parts on either side stay apart; eXeLearning's AI prompt lists it. A label or
 `invert` on it is `unsupported`, as on `short`, since nothing would show it; its usual `v=` waits for
-annotations (#59). A wire that leads only to an `open` ends unconnected and is refused (R-5.1.6) until
-external terminals are settled (#53).
+annotations (#59). Like `short`, it does not count against the components ceiling (R-2.5.3). A wire
+that leads only to an `open` ends unconnected and is refused (R-5.1.6) until external terminals are
+settled (#53).
 
 `lamp`, `bulb`, `fuse`, `ammeter` and `voltmeter` draw symmetric shapes (`tex/pgfcircbipoles.tex`, shapes
 ammeter, voltmeter, fuse, lamp and bulb), so their terminals follow the path like a resistor's. Core draws
@@ -517,13 +518,15 @@ straight below the point and its centre 126 below (#34). Its `in` is joined to t
 orthogonal connection (R-5.2.3), which core routes. From an unobstructed junction that is a straight
 lead 84 units long, but the point is not always an emitted junction, so the router may shorten or bend
 the wire: `\draw (0,0) node[ground]{} -- (2,0) node[ground]{};` joins the two grounds by a wire that
-rises 12 units from each. It is declared `[style=earth label-pos=right]`, which puts its designator
+rises 12 units from each. It is declared `[style=earth label-pos=right]`, or `[style=signal
+label-pos=right]` and `[style=chassis label-pos=right]` for `sground` and `cground`, which puts its designator
 right of its `in`. The converter never
 moves a ground: one that lands on another part is core's refusal, a `geometry` error at its `node`
 (R-6.5).
 
 **R-5.3.3** **IDs.** These are assigned in order of first appearance in the TeX. The prefix is per
-kind: `R`, `C`, `L`, `B` (battery), `D`, `S` (switch), `G` (ground) and `J` (junction). Each prefix
+kind: `R`, `C`, `L`, `B` (battery), `D`, `S` (switch), `E` (lamp), `F` (fuse), `P` (meter), `G`
+(ground) and `J` (junction); `E`, `F` and `P` follow IEC 81346-2. Each prefix
 counts from 1. An ID never depends on anything later in the file.
 
 **R-5.3.4** **Numbers.** Every emitted coordinate is an integer. Positions are exact, because
@@ -532,7 +535,8 @@ integer endpoints on each axis, after the y flip. That is the one place a half u
 test pins the direction it goes.
 
 **R-5.3.5** **Colours.** These are fixed per kind: resistor `#amber`, capacitor `#cyan`, inductor
-`#purple`, battery `#blue`, diode `#rose`, switch `#emerald`, ground and junction `#slate`. A
+`#purple`, battery `#blue`, diode `#rose`, switch `#emerald`, lamp (`load`) `#amber`, fuse
+(`protection`) `#rose`, meter `#slate`, ground and junction `#slate`. A
 connection takes the colour of the part it starts from.
 
 **R-5.3.6** **Layout of the document.** Components appear in order of first appearance, then

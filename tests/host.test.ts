@@ -21,3 +21,15 @@ it('an inherited standard on Object.prototype changes no conversion (R-2.2.1, R-
 	}
 	expect(polluted).toEqual(clean);
 });
+
+it('an inherited W on Object.prototype does not make to[rmeter, t=W] a meter (R-2.2.1, R-6.4)', () => {
+	Object.defineProperty(Object.prototype, 'W', { value: {}, writable: true, configurable: true });
+	let result;
+	try {
+		result = convertCircuitikz(input('rmeter, t=W'));
+	} finally {
+		delete (Object.prototype as { W?: unknown }).W;
+	}
+	expect(result.ok).toBe(false);
+	expect(result.diagnostics.map((d) => d.code)).toEqual(['unsupported']);
+});

@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "rmeter without t=A or t=V is not supported; use the documented CircuiTikZ subset instead.",
+    "line": 2,
+    "column": 13,
+    "endColumn": 38,
+    "severity": "error"
+  }
+]

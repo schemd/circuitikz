@@ -149,11 +149,16 @@ describe('rmeter with t=A or t=V (R-4.4.1, R-4.4.2)', () => {
 		expect(specOf('rmeter=$I_1$,t=A,invert').spec).toMatchObject({ label: 'I_1', inverted: true });
 	});
 
-	it.each([['rmeter', 1, 13, 'rmeter without t=A or t=V'], ['rmeter,t=W', 1, 13, 'rmeter without t=A or t=V'], ['rmeter,t=a', 1, 13, 'rmeter without t=A or t=V'],
-		['rmeter,t=$A$', 1, 13, 'rmeter without t=A or t=V'], ['rmeter,t=', 1, 13, 'rmeter without t=A or t=V']] as const)('refuses to[%s]', (keys, _l, _c, what) => {
+	// t=constructor and the like must not reach Object.prototype (R-6.4).
+	it.each(['rmeter', 'rmeter,t=W', 'rmeter,t=a', 'rmeter,t=$A$', 'rmeter,t=', 'rmeter,t=constructor', 'rmeter,t=toString',
+		'rmeter,t=valueOf', 'rmeter,t=hasOwnProperty', 'rmeter,t=__proto__'])('refuses to[%s] over the whole to[...]', (keys) => {
 		const { spec, diagnostics } = specOf(keys);
 		expect(spec).toBeUndefined();
-		expect(diagnostics.map((d) => d.message)).toEqual([unsupported(what)]);
+		expect(diagnostics).toEqual([{ code: 'unsupported', message: unsupported('rmeter without t=A or t=V'), line: 2, column: 13, endColumn: 17 + keys.length, severity: 'error' }]);
+	});
+
+	it('refuses t on to[R, rmeter, t=W], where R won the kind', () => {
+		expect(messages('R,rmeter,t=W')).toEqual([expected('exactly one component kind in to[...]'), unsupported('Option t')]);
 	});
 
 	it.each(['R,t=A', 'ammeter,t=A', 'voltmeter,t=V', 'lamp,t=V'])('refuses t on to[%s], which is not an rmeter', (keys) => {
@@ -490,7 +495,7 @@ describe('open (R-4.4.1)', () => {
 	});
 
 	it.each(['open=x', 'open,l=x', 'open,invert', 'open,a=x'])('refuses a label or invert on %s, which nothing would show', (keys) => {
-		expect(convertCircuitikz(wrap(keys)).diagnostics.map((d) => d.message)).toContain(unsupported('Labels or invert on open'));
+		expect(convertCircuitikz(wrap(keys)).diagnostics).toEqual([{ code: 'unsupported', message: unsupported('Labels or invert on open'), line: 2, column: 13, endColumn: 17 + keys.length, severity: 'error' }]);
 	});
 
 	it('connects nothing: the parts on either side of it stay apart', () => {

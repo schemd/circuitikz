@@ -546,7 +546,7 @@ const mutants = [
 	{
 		name: "short is a wire rather than a component",
 		file: "src/parser.ts",
-		from: "if (!parsed.some((key) => key.name === 'short') && !countComponent(operation))",
+		from: "if (!parsed.some((key) => key.name === 'short' || key.name === 'open') && !countComponent(operation))",
 		to: "if (!countComponent(operation))",
 		tests: ['tests/frontend.test.ts']
 	},
@@ -1316,22 +1316,22 @@ const mutants = [
 	{
 		name: `t=A is an ammeter and t=V a voltmeter`,
 		file: 'src/components.ts',
-		from: `{ A: AMMETER, V: VOLTMETER }`,
-		to: `{ A: VOLTMETER, V: AMMETER }`,
+		from: `text === 'A' ? AMMETER : text === 'V' ? VOLTMETER`,
+		to: `text === 'A' ? VOLTMETER : text === 'V' ? AMMETER`,
 		tests: ['tests/components.test.ts']
 	},
 	{
 		name: `t is read on an rmeter only`,
 		file: 'src/components.ts',
-		from: `keys.some((k) => k.name === 'rmeter')`,
-		to: `true`,
+		from: `if (t !== undefined && definition !== RMETER)`,
+		to: `if (false)`,
 		tests: ['tests/components.test.ts']
 	},
 	{
 		name: `a second t is refused`,
 		file: 'src/components.ts',
-		from: `text === undefined && keys.some`,
-		to: `keys.some`,
+		from: `&& t === undefined) t = key;`,
+		to: `) t = key;`,
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -1351,9 +1351,23 @@ const mutants = [
 	{
 		name: `an rmeter without t is refused`,
 		file: 'src/components.ts',
-		from: `definition = METERS[text ?? ''];`,
-		to: `definition = METERS[text ?? 'A'];`,
+		from: `? VOLTMETER : undefined;`,
+		to: `? VOLTMETER : AMMETER;`,
 		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `t is looked up in A and V only, not on Object.prototype`,
+		file: 'src/components.ts',
+		from: `definition = text === 'A' ? AMMETER : text === 'V' ? VOLTMETER : undefined;`,
+		to: `definition = ({ A: AMMETER, V: VOLTMETER })[text ?? ''];`,
+		tests: ['tests/components.test.ts', 'tests/host.test.ts']
+	},
+	{
+		name: `open is no component under the limit`,
+		file: 'src/parser.ts',
+		from: `|| key.name === 'open')`,
+		to: `)`,
+		tests: ['tests/frontend.test.ts']
 	},
 	{
 		name: `rmeter is a meter`,
