@@ -152,11 +152,13 @@ describe('smoke infrastructure', () => {
 		expect(workflow).toContain('run: bun run test:smoke');
 	});
 
-	it('runs, with these cases, on every operating system of the consumer matrix', async () => {
+	it('runs the smoke cases on all four consumer platforms under both Node versions', async () => {
 		// The import check compares paths, and only Windows spells them with backslashes: review on #18.
 		const workflow = await readFile(join(repository, '.github/workflows/ci.yml'), 'utf8');
-		const consumer = workflow.slice(workflow.indexOf('  consumer:'), workflow.indexOf('  verify:'));
-		expect(consumer).toContain('os: [ubuntu-latest, macos-latest, windows-latest]');
+		const consumer = workflow.slice(workflow.indexOf('  consumer:'), workflow.indexOf('  oldest-core:'));
+		expect(consumer).toContain('os: [ubuntu-latest, ubuntu-24.04-arm, macos-26-intel, windows-latest]');
+		expect(consumer).toContain('node: [24, 26]');
+		expect(consumer).toContain('run: bun run build');
 		expect(consumer).toContain('run: node scripts/smoke.mjs');
 		expect(consumer).toContain('run: bun run test -- smoke-infrastructure');
 		expect(consumer.indexOf('run: bun run build')).toBeLessThan(consumer.indexOf('run: node scripts/smoke.mjs'));

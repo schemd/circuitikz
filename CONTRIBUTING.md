@@ -117,8 +117,10 @@ span (R-7.1).
 
 After building, `node scripts/check-package.mjs` packs the package, installs that tarball into a
 temporary consumer, imports every public entry under Node and Bun, and compiles a TypeScript
-consumer. CI runs this on Linux, macOS, and Windows under Node 24 and 26. The required `Verify`
-job waits for every consumer case. Release tags must point to a commit already on `main`.
+consumer. CI runs this under Node 24 and 26 on Linux x64, Linux ARM64, macOS Intel, and
+Windows x64. The separate Linux ARM64 and Intel macOS jobs keep both platforms covered
+when GitHub's Apple Silicon runners are unavailable. The required `Verify` job waits for
+all eight cases. Release tags must point to a commit already on `main`.
 Publishing consumes the verified tarball; prereleases use npm's `next` tag.
 
 `bun.lock` holds the newest `@schemd/core` of the peer range, so every gate runs on that one. The
