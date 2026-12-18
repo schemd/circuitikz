@@ -4,36 +4,42 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 `Verified`, `Performance`, `Documented`. Dates are npm publication dates; unpublished versions say
 `Unreleased`.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-18
+
+This release adds voltage and current sources, European resistors, measuring instruments and
+more circuit elements. It retains the `@schemd/core` peer range of `^1.7.0`.
 
 ### Added
 
-- European resistors (#43): `european resistor` becomes `resistor [standard=iec]`, the IEC rectangle,
-  with the same ports. `\begin{circuitikz}[european resistors]` and `[american resistors]` set how
-  `R` and `resistor` are drawn, the last one winning, and American with neither, as in CircuiTikZ.
-  `american resistor` and `european resistor` always draw their own shape. `[european]` stays
-  unsupported, with a message pointing to `[european resistors]`, since core draws no IEC inductor.
-  Two conformance cases, one for each order of the styles, pin both overrides and `invert`.
-- Lamps, fuses and meters: `lamp` and `bulb` become `load [type=lamp]`, `fuse` becomes
-  `protection [type=fuse]`, and `ammeter` and `voltmeter` become `meter`s of that type, all
-  symmetric, with `in` at the start of the path. `rmeter` with `t=A` or `t=V`, the form
-  eXeLearning's AI prompt asks for, becomes the same meters; any other `t` is refused. eXeLearning's
-  prompt example (`to[battery1] … to[lamp] … to[switch]`) now converts; it is a conformance case, with
-  three more that put every new name in a circuit and invert each one.
-- `open`, which draws nothing, so the parts on either side stay apart; a label or `invert` on it is
-  refused. `node[sground]{}` and `node[cground]{}` become core's `signal` and `chassis` grounds,
-  hung as `node[ground]{}` is; the other ground shapes stay unsupported. One conformance case.
-- Voltage and current sources (#47): `V`, `sV`, `I`, `sI` and their long names become core's
-  `voltage-dc`, `voltage-ac`, `current-dc` and `current-ac` sources, with designators `V` and `I`.
-  They are positive at the start of the path, except `V` and `sV` under `voltage dir=old` or `RP`;
-  batteries reverse under `RP` or `EF`. Current sources ignore `voltage dir`. `V=$E$` and `I=$J$` keep the text as
-  the label; inverted, they are refused, as CircuiTikZ's arrow stays forward. Six conformance cases:
-  one ring of every source kind under each `voltage dir`, and every name inverted.
+- Convert DC and AC voltage sources (`V`, `sV`) and current sources (`I`, `sI`), including their
+  long names. The positive terminal starts the path by default. `voltage dir=old` and `RP`
+  reverse voltage sources, while `RP` and `EF` reverse batteries. Current sources ignore
+  `voltage dir`. A component's `invert` swaps its terminals. See [#47](https://github.com/schemd/circuitikz/issues/47).
+- Preserve the text of `V=$E$` and `I=$J$` as labels. The converter omits annotation arrows.
+  For an inverted source, use `to[V, invert, l=$E$]`. The shorthand with `invert` is rejected
+  because CircuiTikZ keeps the annotation arrow pointing forward.
+- Draw `european resistor` as an IEC rectangle. The last `european resistors` or
+  `american resistors` environment option selects the shape of `R` and `resistor`.
+  Explicit component names override that choice. Use `[european resistors]` for this
+  feature. The broader `[european]` option also changes inductors and remains unsupported.
+  See [#43](https://github.com/schemd/circuitikz/issues/43).
+- Convert `lamp`, `bulb`, `fuse`, `ammeter`, `voltmeter` and eXeLearning's round meters
+  (`rmeter, t=A` or `rmeter, t=V`). Other round-meter text produces a diagnostic.
+- Preserve an open circuit across `to[open]`. Labels and `invert` on an open segment
+  produce a diagnostic. Convert `node[sground]{}` and `node[cground]{}` to signal and
+  chassis grounds.
 
 ### Fixed
 
-- The `origin` of the `switch-closed-push-buttons` conformance case cited lines and keys only its
-  inverted twin uses.
+- Corrected the source attribution for the closed-switch and push-button conformance example.
+
+### Verified
+
+- Tested with `@schemd/core` 1.7.0 and 1.8.1. All 133 conformance and rejection fixtures
+  agree across Node.js, the browser bundle and the worker. The contract fuzzer passed
+  20,000 cases on each core version.
+- All 3,864 tests passed with full coverage. The mutation suite caught all 414 mutations.
+- The converter bundle measures 11,368 bytes gzip and 10,263 bytes Brotli with core external.
 
 ## [0.2.0] - 2026-12-15
 
