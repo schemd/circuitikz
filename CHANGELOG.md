@@ -26,7 +26,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 - Voltage and current sources (#47): `V`, `sV`, `I`, `sI` and their long names become core's
   `voltage-dc`, `voltage-ac`, `current-dc` and `current-ac` sources, with designators `V` and `I`.
   They are positive at the start of the path, except `V` and `sV` under `voltage dir=old` or `RP`;
-  `voltage dir` now turns batteries only, never a current source. `V=$E$` and `I=$J$` keep the text as
+  batteries reverse under `RP` or `EF`. Current sources ignore `voltage dir`. `V=$E$` and `I=$J$` keep the text as
   the label; inverted, they are refused, as CircuiTikZ's arrow stays forward. Six conformance cases:
   one ring of every source kind under each `voltage dir`, and every name inverted.
 

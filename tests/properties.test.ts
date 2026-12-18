@@ -195,6 +195,23 @@ describe('invert (R-8.4.4)', () => {
 		expect(nets(`${kind},invert`)).toEqual(sorted([['R1.in'], ['R1.out', `${id}.${last}`], [`${id}.${first}`, `${capacitor}.in`], [`${capacitor}.out`]]));
 	});
 
+	// #47's table: the terminal at the start of the path, before invert. RP is the one mode that sets both
+	// flags, so an inverted voltage source under it is where the two rules can interfere.
+	const VOLTAGES = ['V', 'vsource', 'voltage source', 'european voltage source', 'sV', 'vsourcesin', 'sinusoidal voltage source'];
+	const CURRENTS = ['I', 'isource', 'current source', 'european current source', 'sI', 'isourcesin', 'sinusoidal current source'];
+	const MODES = [['', false], ['[voltage dir=noold]', false], ['[voltage dir=old]', true], ['[voltage dir=RP]', true], ['[voltage dir=EF]', false]] as const;
+	it.each([...VOLTAGES, ...CURRENTS].flatMap((kind) => MODES.map(([env, flips]) => [kind, env, VOLTAGES.includes(kind) && flips ? 'negative' : 'positive'] as const)))(
+		'swaps the two terminals of to[%s] under %j, from #47\'s table', (kind, env, start) => {
+			const id = VOLTAGES.includes(kind) ? 'V1' : 'I1', end = start === 'positive' ? 'negative' : 'positive';
+			const nets = (keys: string) => {
+				const result = convertCircuitikz(wrap(`\\draw (0,0) to[R] (2,0) to[${keys}] (2,2) to[C] (0,2);`, env));
+				expect(result.diagnostics, keys).toEqual([]);
+				return sorted(connectivityOf(buildNetlist(compileSchematic(result.source!, result.fence!).document)));
+			};
+			expect(nets(kind)).toEqual(sorted([['R1.in'], ['R1.out', `${id}.${start}`], [`${id}.${end}`, 'C1.in'], ['C1.out']]));
+			expect(nets(`${kind},invert`)).toEqual(sorted([['R1.in'], ['R1.out', `${id}.${end}`], [`${id}.${start}`, 'C1.in'], ['C1.out']]));
+		});
+
 	it('swaps the two terminals of one part at a time in random circuits, and of nothing else', () => {
 		const seen = { parts: 0, polar: 0, changed: 0 };
 		for (let seed = 1; seed <= SEEDS; seed += 1) {

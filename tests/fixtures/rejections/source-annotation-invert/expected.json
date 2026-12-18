@@ -1,7 +1,7 @@
 [
   {
     "code": "unsupported",
-    "message": "Option invert on a source with V= or I= is not supported, as CircuiTikZ keeps that arrow forward; use l= for a plain label, as in to[I,invert,l=$J$].",
+    "message": "Option invert on a source with V= or I= is not supported, as CircuiTikZ keeps that arrow forward; keep the source kind and move the value to l= for a plain label.",
     "line": 2,
     "column": 13,
     "endColumn": 30,

@@ -145,7 +145,7 @@ export function partOf(keys: readonly Key[], source: string, styles: Styles, spa
 	const { kind, variant } = definition;
 	// #47: invert leaves the arrow of V= and I= pointing forward, which a label cannot show.
 	if (invert && annotated && kind === 'source' && variant !== 'battery') {
-		diagnostics.add('unsupported', 'Option invert on a source with V= or I= is not supported, as CircuiTikZ keeps that arrow forward; use l= for a plain label, as in to[I,invert,l=$J$].', span);
+		diagnostics.add('unsupported', 'Option invert on a source with V= or I= is not supported, as CircuiTikZ keeps that arrow forward; keep the source kind and move the value to l= for a plain label.', span);
 		return undefined;
 	}
 	if ((definition.kind === 'wire' || definition.kind === 'open') && (labelled || invert)) unsupported(diagnostics, `Labels or invert on ${definition.kind === 'wire' ? 'short wires' : 'open'}`, span);

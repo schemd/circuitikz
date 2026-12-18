@@ -1370,6 +1370,13 @@ const mutants = [
 		tests: ['tests/frontend.test.ts']
 	},
 	{
+		name: `invert swaps a voltage source under RP as anywhere else (#47)`,
+		file: 'src/components.ts',
+		from: `variant.startsWith('voltage') && styles.flipVoltages)`,
+		to: `variant.startsWith('voltage') && styles.flipVoltages && !(invert && styles.fixBatteries))`,
+		tests: ['tests/properties.test.ts']
+	},
+	{
 		name: `rmeter is a meter`,
 		file: 'src/components.ts',
 		from: `[['rmeter'], RMETER]`,
@@ -2921,8 +2928,8 @@ const mutants = [
 	{
 		name: "an inverted annotated source gives no part",
 		file: 'src/components.ts',
-		from: "to[I,invert,l=$J$].', span);\n\t\treturn undefined;",
-		to: "to[I,invert,l=$J$].', span);",
+		from: "a plain label.', span);\n\t\treturn undefined;",
+		to: "a plain label.', span);",
 		tests: ['tests/components.test.ts']
 	}
 ];

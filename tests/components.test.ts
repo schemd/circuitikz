@@ -294,7 +294,7 @@ describe('voltage and current sources (#47, R-4.4.3)', () => {
 		]);
 	});
 
-	const annotation = 'Option invert on a source with V= or I= is not supported, as CircuiTikZ keeps that arrow forward; use l= for a plain label, as in to[I,invert,l=$J$].';
+	const annotation = 'Option invert on a source with V= or I= is not supported, as CircuiTikZ keeps that arrow forward; keep the source kind and move the value to l= for a plain label.';
 	// Sirneij's renders on #47: invert leaves the V= and I= arrows pointing forward, so the label would point the wrong way.
 	it.each(['V=$E$,invert', 'invert,V=$E$', 'I=$J$,invert', 'sV=x,invert', 'sI=x,invert', 'vsource=E,invert', 'european current source=J,invert'])('refuses to[%s] at the to[...]', (keys) => {
 		const { spec, diagnostics } = specOf(keys);

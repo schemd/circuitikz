@@ -341,7 +341,7 @@ isource and isourcesin; names at lines 3939-3947, 3974-3978, 4047-4053 and 4069-
 given in R-4.4.3. Designators are `V` and `I`. `V=text` and `I=text` keep the text as the label;
 CircuiTikZ also draws a voltage or current arrow there, which is lost, as `battery1=text`'s is. Since that
 arrow stays forward under `invert`, an inverted `V=text` or `I=text` (any name of these four rows, with a
-value) is `unsupported`, with a message suggesting `l=` for a plain label (`to[I,invert,l=$J$]`).
+value) is `unsupported`, with a message that keeps the source kind and moves the value to `l=` for a plain label (`to[I,invert,l=$J$]`).
 The American sources (`american voltage source`, `american current source`, and the
 `[american voltages]` and `[american currents]` styles), the controlled sources (`cV`, `cI`…), which need
 control ports a `to[...]` cannot give, `dcvsource`, `dcisource`, the noise and other shaped sources, and
