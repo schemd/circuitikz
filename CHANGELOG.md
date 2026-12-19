@@ -4,6 +4,18 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 `Verified`, `Performance`, `Documented`. Dates are npm publication dates; unpublished versions say
 `Unreleased`.
 
+## [Unreleased]
+
+### Added
+
+- Publish a support matrix: for each of the 963 names CircuiTikZ 1.8.7 declares for `to[...]` and
+  `node[...]`, and for each option key, whether this release converts it exactly, converts it while
+  drawing something differently, refuses it by a decision, or has not assessed it yet. Each supported
+  name gives its schemd part, its terminals at the start and end of the path, what `voltage dir` and the
+  resistor styles change, `invert`, its label and the fixtures that test it. The README shows it as
+  tables, and each GitHub release attaches it as `support-matrix.json` with a `.sha256`. Nothing in the
+  npm package changes. See [#49](https://github.com/schemd/circuitikz/issues/49).
+
 ## [0.3.0] - 2026-12-18
 
 This release adds voltage and current sources, European resistors, measuring instruments and

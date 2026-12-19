@@ -1,0 +1,27 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex lines 1284-1285: C is a style for capacitor; lines 1881-1885: L is a style for inductor, and european inductor, american inductor and cute inductor are bipoles of their own; line 867: short; all symmetric, so their terminals follow the path; REQUIREMENTS.md R-4.4.1",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "The long names of the passive rows, which no other case uses: capacitor up from (0,0), inductor and american inductor to the right along the top, cute inductor down, european inductor back to the left, and short home to (0,0). CircuiTikZ draws each inductor in its own style; schemd draws them all as its coil, which changes no terminal.",
+  "connectivity": [
+    [
+      "C1.in",
+      "L4.out"
+    ],
+    [
+      "C1.out",
+      "L1.in"
+    ],
+    [
+      "L1.out",
+      "L2.in"
+    ],
+    [
+      "L2.out",
+      "L3.in"
+    ],
+    [
+      "L3.out",
+      "L4.in"
+    ]
+  ]
+}

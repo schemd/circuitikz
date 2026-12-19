@@ -774,6 +774,28 @@ resolves to `src/<dir>.ts` or `src/<dir>/index.ts`. Declaration files are not mo
 in Node.js 24 as a smoke test. From M2 on, the smoke test converts the issue example from the built
 files.
 
+### 8.7 Support matrix
+
+**R-8.7.1** `support/inventory.json` lists every name CircuiTikZ 1.8.7 (`be9cedb`) declares for
+`to[...]` and `node[...]`, with a reviewer's status for each: `exact`, `presentation` (converted with the
+same connections, but something visible is drawn differently or not at all, named in `limitations`),
+`rejected` (with the issue that decided it) or `unassessed`. It also lists the option keys, each with an
+example. `bun run support` derives `support/matrix.json` and the README block from it and from the
+converter: each supported name's part, its terminals at the start and end of the path, what each
+environment option changes, `invert` and its label come from converting it, never from a copy of the
+converter's table (#49).
+
+**R-8.7.2** `tests/support-matrix.test.mjs` fails when either output is stale, when the converter
+accepts a name the inventory does not support or refuses one it does, when an option does not behave
+as its status says, when a supported name has no conformance fixture, when a name is in two rows of the
+converter's table or is no CircuiTikZ 1.8.7 name, and when a part, type or terminal is missing from a
+core contract vendored under `support/core/<version>/`, or that contract does not match its `.sha256`,
+names another core or lies outside the peer range. Neither the inventory, the contracts nor the
+generator reach the package (R-2.1.2, R-8.5.1).
+
+**R-8.7.3** Each GitHub release attaches `support/matrix.json` as `support-matrix.json` with its
+`.sha256`, at `releases/download/v<version>/support-matrix.json`.
+
 ---
 
 ## 9. Process

@@ -38,6 +38,7 @@ bun run size             # after anything that could move bytes
 | `bun run size` | gzip and brotli-11 budgets | R-8.5 |
 | `bun run test:fuzz:contract` | Never throws, never hangs, spans in bounds, deterministic | R-8.3 |
 | `bun run test:smoke` | The built `dist` loads in Node.js, exports the public API, and bundles for a browser or worker with no host globals | R-8.6.2, R-2.2.2 |
+| `tests/support-matrix.test.mjs` | `support/matrix.json` and the README block are current, every supported name is reviewed and tested, and every part exists in the vendored core contracts | R-8.7 |
 
 ### Coverage is a floor
 
@@ -79,6 +80,16 @@ fixture regenerated without being read pins whatever the code happens to do.
 CircuiTikZ source (`tex/pgfcircbipoles.tex` and friends) and cite the file and shape in the pull
 request. `battery1`, for instance, draws its long plate at the start of its segment unless
 `voltage dir=RP` or `EF` is set. A guess from a rendered picture is not a citation.
+
+## The support matrix
+
+`support/inventory.json` holds a reviewer's status for every CircuiTikZ 1.8.7 name. When a pull
+request makes the converter accept a name, set that name to `exact`, or to `presentation` with what is
+not drawn as CircuiTikZ draws it, after comparing the two drawings. When it refuses a name by decision,
+set `rejected` with the issue. Then run `bun run support`, which rewrites `support/matrix.json` and the
+README block, and commit both; the tests fail until you do. The version bump of a release changes the
+matrix too. A newer core contract is vendored by hand, unchanged from the core release, under
+`support/core/<version>/`.
 
 ## Diagnostics
 
