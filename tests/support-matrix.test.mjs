@@ -37,7 +37,7 @@ describe('the support matrix', () => {
 
 		it('skips what a % comment hides, and reads past a ] inside braces', () => {
 			const uses = fixtureUses([{ id: 'c', tex: '% \\draw (0,0) to[zD] (2,0);\n\\draw (0,0) to[R, l={[x]}, invert] (2,0); % to[leD]\n\\draw (0,0) to[C, l=50\\%] (2,0);' }]);
-			expect(uses).toEqual({ 'to:R': ['c'], 'to:l': ['c'], 'to:invert': ['c'], 'to:C': ['c'] });
+			expect(uses).toEqual({ 'to:R': ['c'], 'to:l': ['c'], 'to:invert': ['c'], 'to:C': ['c'], 'to:R, l={[x]}': ['c'], 'to:invert, l={[x]}': ['c'], 'to:C, l=50\\%': ['c'] });
 		});
 	});
 
@@ -137,18 +137,19 @@ describe('the support matrix', () => {
 			expect(problems).toEqual([]);
 			expect(matrix.options.find((o) => o.scope === 'to' && o.example === 'R, thick')).toEqual({
 				scope: 'to', example: 'R, thick', status: 'presentation', treatment: real.inventory.options.find((o) => o.example === 'R, thick').treatment,
-				diagnostics: [expect.stringMatching(/thick/)]
+				emits: 'resistor, in → out', diagnostics: [expect.stringMatching(/thick/)]
 			});
 			expect(matrix.options.find((o) => o.scope === 'environment' && o.example === 'european')).toMatchObject({
 				status: 'rejected', decision: '#43', diagnostics: ['Option european is not supported, as schemd has no European inductor; use [european resistors].']
 			});
-			expect(matrix.options.find((o) => o.example === 'R, l^=x')).toEqual({ scope: 'to', example: 'R, l^=x', status: 'exact', treatment: expect.any(String) });
+			expect(matrix.options.find((o) => o.example === 'R, l^=x')).toEqual({ scope: 'to', example: 'R, l^=x', status: 'exact', treatment: expect.any(String), emits: 'resistor "x" [label-pos=top], in → out' });
+			expect(matrix.options.find((o) => o.example === 'voltage dir=old')).toMatchObject({ on: 'V', emits: 'source [type=voltage-dc], negative → positive' });
 		});
 
 		it.each([
 			[{ scope: 'to', example: 'R, l=y', status: 'exactt', treatment: 't' }, 'Option to[R, l=y] has status "exactt" in support/inventory.json; use exact, presentation or rejected.'],
 			[{ scope: 'to', example: 'R, l=y', status: 'unassessed', treatment: 't' }, 'Option to[R, l=y] has status "unassessed" in support/inventory.json; use exact, presentation or rejected.'],
-			[{ scope: 'nod', example: 'R, l=y', status: 'exact', treatment: 't' }, 'Option R, l=y has scope "nod" in support/inventory.json; use to, draw or environment.'],
+			[{ scope: 'nod', example: 'R, l=y', status: 'exact', treatment: 't' }, 'Option R, l=y has scope "nod" in support/inventory.json; use to, node, draw or environment.'],
 			[{ scope: 'to', example: 'R, l=y', status: 'exact' }, 'Option to[R, l=y] is exact in support/inventory.json, so it needs a treatment saying what the converter does.'],
 			[{ scope: 'to', example: 'R, v=y', status: 'rejected' }, 'Option to[R, v=y] is rejected in support/inventory.json, so it needs the decision that refused it.']
 		])('fail on a malformed rule %o', (rule, problem) => {
@@ -162,7 +163,7 @@ describe('the support matrix', () => {
 			['draw', 'thick', 'exact', /^Option \\draw\[thick\] is exact in support\/inventory\.json, but the converter gives a warning: /],
 			['to', 'R, l=x', 'presentation', /^Option to\[R, l=x\] is presentation in support\/inventory\.json, but the converter gives no warning\.$/]
 		])('fail when %s %s is said to be %s', (scope, example, status, message) => {
-			const options = real.inventory.options.map((o) => o.scope === scope && o.example === example ? { scope, example, status, ...(status === 'rejected' ? { decision: '#1' } : { treatment: 'x' }) } : o);
+			const options = real.inventory.options.map((o) => o.scope === scope && o.example === example ? { scope, example, status, ...(status === 'rejected' ? { decision: '#1' } : { treatment: 'x', emits: o.emits ?? 'x' }) } : o);
 			expect(buildMatrix(narrowed({ options }), { complete: false }).problems).toEqual([expect.stringMatching(message)]);
 		});
 	});
@@ -257,6 +258,150 @@ describe('the support matrix', () => {
 			it('when the peer range is not a caret range', () => {
 				expect(problemsOf(narrowed({ to: pick('to', 'R'), peer: '>=1.7.0' }))).toEqual(['The peer range of @schemd/core is ">=1.7.0"; the support matrix reads its floor from ^major.minor.patch alone.']);
 			});
+		});
+	});
+
+	describe('edge cases', () => {
+		const problemsOf = (repo, complete = false) => buildMatrix(repo, { complete }).problems;
+		/** The real converter, except that `fails(tex)` makes it refuse a source with error `boom`, and `rewrite` edits its output. */
+		const converter = ({ fails = () => false, rewrite = (source) => source } = {}) => (tex) => {
+			if (fails(tex)) return { ok: false, diagnostics: [{ severity: 'error', message: 'boom' }] };
+			const result = real.convert(tex);
+			return result.ok ? { ...result, source: rewrite(result.source) } : result;
+		};
+		const json = JSON.parse(real.contracts[0].json);
+		const contractOf = (version, change = (c) => c) => {
+			const text = JSON.stringify(change(structuredClone({ ...json, core: version })));
+			return { version, json: text, checksum: sha(text) };
+		};
+
+		describe('reading the fixtures', () => {
+			it('reads \\\\% as a line break before a comment, and \\$ as a dollar sign', () => {
+				expect(fixtureUses([{ id: 'a', tex: '\\draw (0,0) -- (1,0)\\\\% to[zD]\n;' }])).toEqual({});
+				expect(fixtureUses([{ id: 'b', tex: '\\draw (0,0) to[R, l=\\$10, invert] (2,0);' }])).toMatchObject({ 'to:R': ['b'], 'to:l': ['b'], 'to:invert': ['b'] });
+				expect(fixtureUses([{ id: 'c', tex: '\\draw (0,0) to[R, l=50\\\\\\%] (2,0); to[zD]' }])).toHaveProperty('to:zD');
+			});
+
+			it('records each name with each key=value of its list', () => {
+				expect(fixtureUses([{ id: 'd', tex: '\\draw (0,0) to[rmeter, t = V, l=x] (2,0);' }])).toMatchObject({ 'to:rmeter, t=V': ['d'], 'to:rmeter, l=x': ['d'] });
+			});
+		});
+
+		it('fails when an environment option makes the converter refuse a supported name', () => {
+			const convert = converter({ fails: (tex) => tex.includes('[voltage dir=RP]') && tex.includes('to[V]') });
+			expect(problemsOf(narrowed({ to: pick('to', 'V'), convert }))).toEqual([
+				'to[V] is presentation in support/inventory.json, but under \\begin{circuitikz}[voltage dir=RP] the converter refuses it: boom',
+				'Option \\begin{circuitikz}[voltage dir=RP] is exact in support/inventory.json, but the converter refuses it: boom'
+			]);
+		});
+
+		it('fails when the converter drops the text of NAME=text', () => {
+			const convert = converter({ rewrite: (source) => source.replace(' "x"', '') });
+			expect(problemsOf(narrowed({ to: pick('to', 'R'), convert, options: [] }))).toEqual(['to[R=x] is accepted, but the converter drops the text x.']);
+		});
+
+		it('records that NAME=text with invert is refused for a plain label too, and invert under each environment', () => {
+			const convert = converter({ fails: (tex) => tex.includes('R=x, invert') });
+			expect(entry(buildMatrix(narrowed({ to: pick('to', 'R'), convert }), { complete: false }).matrix, 'to', 'R').label).toEqual({ key: 'l', status: 'exact', invert: 'refused' });
+			const refusing = converter({ fails: (tex) => tex.includes('[european resistors]') && tex.includes('R, invert') });
+			expect(entry(buildMatrix(narrowed({ to: pick('to', 'R'), convert: refusing }), { complete: false }).matrix, 'to', 'R').environments).toEqual({ 'european resistors': { target: 'resistor [standard=iec]', invert: 'refused' } });
+		});
+
+		describe('on a core contract', () => {
+			const withContracts = (contracts, to = pick('to', 'R', 'V')) => narrowed({ to, contracts });
+
+			it('checks integer, number and text values, values allowed per type, and options it cannot read', () => {
+				const contract = contractOf('1.8.1', (c) => {
+					c.language.components.resistor.options.push({ name: 'count', type: 'integer', min: 1, max: 3 }, { name: 'gain', type: 'number', min: 0, max: 1 }, { name: 'tag', type: 'text', minLength: 2, maxLength: 3 }, { name: 'pins', type: 'pins', maxItems: 2 });
+					c.language.components.resistor.options.find((o) => o.name === 'standard').valuesByType = { potentiometer: ['ieee'] };
+					return c;
+				});
+				const convert = converter({ rewrite: (source) => source.replace(/^capacitor:C1 (at \([^)]*\)(?: #[a-z]+)?).*$/m, 'resistor:C1 $1 [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1]') });
+				expect(problemsOf(narrowed({ to: pick('to', 'C'), contracts: [contract], convert }))).toEqual([
+					'to[C] converts to resistor [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1], whose standard=iec core 1.8.1 does not accept.',
+					'to[C] converts to resistor [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1], whose count=0 core 1.8.1 does not accept.',
+					'to[C] converts to resistor [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1], whose tag=x core 1.8.1 does not accept.',
+					'to[C] converts to resistor [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1], whose pins=1 the support matrix cannot check (type pins).'
+				]);
+			});
+
+			it('fails when no terminal example matches the options the target sets', () => {
+				const contract = contractOf('1.8.1', (c) => {
+					c.terminals.byKind.source = c.terminals.byKind.source.filter((e) => e.options.type !== 'voltage-dc');
+					return c;
+				});
+				expect(problemsOf(withContracts([contract], pick('to', 'V')))).toEqual(['to[V] converts to source [type=voltage-dc], for which core 1.8.1 gives no terminal example.']);
+				const noIec = contractOf('1.8.1', (c) => {
+					c.terminals.byKind.resistor = c.terminals.byKind.resistor.filter((e) => e.options.standard !== 'iec');
+					return c;
+				});
+				const convert = converter({ rewrite: (source) => source.replace(/^capacitor:C1 (at \([^)]*\)(?: #[a-z]+)?).*$/m, 'resistor:C1 $1 [type=potentiometer standard=iec]') });
+				expect(problemsOf(narrowed({ to: pick('to', 'C'), contracts: [noIec], convert }))).toEqual(['to[C] converts to resistor [type=potentiometer standard=iec], for which core 1.8.1 gives no terminal example.']);
+			});
+
+			it('fails on a folder that is not a release version, and sorts the versions', () => {
+				expect(problemsOf(withContracts([contractOf('1.8.1-alpha.1')]))).toEqual(['support/core/1.8.1-alpha.1 is not a release version; name each folder major.minor.patch.']);
+				expect(buildMatrix(withContracts([contractOf('1.10.0'), contractOf('1.8.1'), contractOf('1.9.0')]), { complete: false }).matrix.core.contracts).toEqual(['1.8.1', '1.9.0', '1.10.0']);
+			});
+
+			it('checks an entry only against the contracts from its own minCore on', () => {
+				const old = contractOf('1.7.0', (c) => { delete c.language.components.resistor; return c; });
+				const to = { R: { ...real.inventory.to.R, minCore: '1.8.1' } };
+				const { matrix, problems } = buildMatrix(withContracts([old, real.contracts[0]], to), { complete: false });
+				expect(problems).toEqual([]);
+				expect(entry(matrix, 'to', 'R').minCore).toBe('1.8.1');
+				expect(problemsOf(withContracts([old, real.contracts[0]], pick('to', 'R')))).toEqual(['to[R] converts to resistor, which core 1.7.0 does not have.', 'to[R] converts to resistor [standard=iec], which core 1.7.0 does not have.']);
+			});
+
+			it.each([
+				['1.6.0', 'to[R] has minCore 1.6.0 in support/inventory.json, below the peer floor 1.7.0.'],
+				['1.9', 'to[R] has minCore "1.9" in support/inventory.json; use major.minor.patch.'],
+				['1.9.0', 'to[R] has minCore 1.9.0 in support/inventory.json, but support/core vendors no contract from 1.9.0 on to check it.']
+			])('fails on a minCore of %s', (minCore, problem) => {
+				expect(problemsOf(withContracts([real.contracts[0]], { R: { ...real.inventory.to.R, minCore } }))).toEqual([problem]);
+			});
+		});
+
+		it('fails on an empty with, and on a form no fixture uses', () => {
+			expect(problemsOf(narrowed({ to: { rmeter: { ...real.inventory.to.rmeter, with: [] } } }))).toEqual(['to[rmeter] has an empty with in support/inventory.json; list its forms or drop with.']);
+			const { 'to:rmeter, t=V': _, ...fixtures } = real.fixtures;
+			expect(problemsOf(narrowed({ to: pick('to', 'rmeter'), fixtures }))).toEqual(['to[rmeter, t=V] is exact, but no conformance fixture uses it.']);
+		});
+
+		describe('on the option rules', () => {
+			const rule = (scope, example) => real.inventory.options.find((o) => o.scope === scope && o.example === example);
+
+			it('fails when the converter emits something other than what a rule says', () => {
+				const convert = converter({ rewrite: (source) => source.replace(' [label-pos=top]', '') });
+				expect(problemsOf(narrowed({ options: [rule('to', 'R, l^=x')], convert }))).toEqual(['Option to[R, l^=x] is exact in support/inventory.json, which says it emits resistor "x" [label-pos=top], in → out, but the converter emits resistor "x", in → out.']);
+			});
+
+			it('needs what an accepted rule emits', () => {
+				const { emits: _, ...bare } = rule('to', 'R, l^=x');
+				expect(problemsOf(narrowed({ options: [bare] }))).toEqual(['Option to[R, l^=x] is exact in support/inventory.json, so it needs emits, the part the converter writes for it.']);
+			});
+
+			it('runs draw and environment rules on the part they name', () => {
+				expect(rule('environment', 'voltage dir=noold')).toMatchObject({ on: 'V', emits: 'source [type=voltage-dc], positive → negative' });
+				expect(rule('environment', 'european resistors, american resistors')).toMatchObject({ status: 'exact', emits: 'resistor, in → out' });
+				expect(problemsOf(narrowed({ options: [{ ...rule('environment', 'voltage dir=noold'), on: 'R' }] }))).toEqual(['Option \\begin{circuitikz}[voltage dir=noold] is exact in support/inventory.json, which says it emits source [type=voltage-dc], positive → negative, but the converter emits resistor, in → out.']);
+			});
+
+			it('fails on a rule listed twice', () => {
+				expect(problemsOf(narrowed({ options: [rule('to', 'R, l=x'), rule('to', 'R, l=x')] }))).toEqual(['Option to[R, l=x] is listed twice in support/inventory.json.']);
+			});
+
+			it('covers node options, which the converter refuses', () => {
+				const { matrix, problems } = buildMatrix(narrowed({ options: [rule('node', 'ground, mirror')] }), { complete: false });
+				expect(problems).toEqual([]);
+				expect(matrix.options).toEqual([{ scope: 'node', example: 'ground, mirror', status: 'rejected', decision: 'R-4.3.2', diagnostics: [expect.stringMatching(/^Node option mirror is not supported/)] }]);
+			});
+		});
+
+		it('shows the label of each form in the README when the forms differ', () => {
+			const convert = converter({ fails: (tex) => tex.includes('rmeter=x, t=V') });
+			const block = renderBlock(buildMatrix(narrowed({ to: pick('to', 'rmeter'), convert }), { complete: false }).matrix);
+			expect(block).toContain('| kept with `t=A`; refused with `t=V` |');
 		});
 	});
 

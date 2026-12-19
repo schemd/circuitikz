@@ -86,7 +86,9 @@ request. `battery1`, for instance, draws its long plate at the start of its segm
 `support/inventory.json` holds a reviewer's status for every CircuiTikZ 1.8.7 name. When a pull
 request makes the converter accept a name, set that name to `exact`, or to `presentation` with what is
 not drawn as CircuiTikZ draws it, after comparing the two drawings. When it refuses a name by decision,
-set `rejected` with the issue. Then run `bun run support`, which rewrites `support/matrix.json` and the
+set `rejected` with the issue. A name whose part needs a core newer than the peer floor gets a
+`minCore`, and is checked only against the contracts from that version on. A new option rule needs, once
+accepted, the part it `emits`. Then run `bun run support`, which rewrites `support/matrix.json` and the
 README block, and commit both; the tests fail until you do. The version bump of a release changes the
 matrix too. A newer core contract is vendored by hand, unchanged from the core release, under
 `support/core/<version>/`.

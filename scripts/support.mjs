@@ -32,48 +32,52 @@ const show = (scope, text) => scope === 'node' ? `node[${text}]` : scope === 'to
 const errorOf = (result) => result.diagnostics.find((d) => d.severity === 'error')?.message;
 const messagesOf = (result, severity) => result.diagnostics.filter((d) => d.severity === severity).map((d) => d.message);
 
-/** Split an option list at its top-level commas, as pgfkeys does: not inside braces or math. */
-function keysOf(list) {
-	const keys = [];
-	let depth = 0, math = false, current = '';
-	for (const char of `${list},`) {
-		if (char === ',' && depth === 0 && !math) { keys.push(current.split('=')[0].trim()); current = ''; continue; }
+/** The index of the first `stop` in `text` from `start` at the top level: not inside braces or math, where a `$` after
+ * an odd run of backslashes is a dollar sign, not math. */
+function topLevel(text, start, stop) {
+	let depth = 0, math = false, slashes = 0, at = start;
+	for (; at < text.length; at += 1) {
+		const char = text[at];
+		if (char === stop && depth === 0 && !math) break;
 		if (char === '{') depth += 1;
 		else if (char === '}') depth -= 1;
-		else if (char === '$') math = !math;
-		current += char;
+		else if (char === '$' && slashes % 2 === 0) math = !math;
+		slashes = char === '\\' ? slashes + 1 : 0;
 	}
-	return keys.filter((key) => key.length > 0);
+	return at;
 }
 
-/** Each `to[...]` and `node[...]` option list of a TeX source, as [scope, list], skipping what `%` comments out and
- * reading past a `]` inside braces or math. */
+/** The items of an option list, split at its top-level commas as pgfkeys does. */
+function itemsOf(list) {
+	const items = [];
+	for (let start = 0; start <= list.length;) {
+		const end = topLevel(list, start, ',');
+		items.push(list.slice(start, end).trim().replace(/\s*=\s*/, '='));
+		start = end + 1;
+	}
+	return items.filter((item) => item.length > 0);
+}
+
+/** Each `to[...]` and `node[...]` option list of a TeX source, as [scope, list], skipping what `%` comments out (a `%`
+ * after an even run of backslashes) and reading past a `]` inside braces or math. */
 function optionLists(tex) {
-	const text = tex.replace(/(^|[^\\])%.*$/gm, '$1');
-	const lists = [];
-	for (const match of text.matchAll(/\b(to|node)\[/g)) {
-		let depth = 0, math = false, end = match.index + match[0].length;
-		for (; end < text.length; end += 1) {
-			const char = text[end];
-			if (char === ']' && depth === 0 && !math) break;
-			if (char === '{') depth += 1;
-			else if (char === '}') depth -= 1;
-			else if (char === '$') math = !math;
-		}
-		lists.push([match[1], text.slice(match.index + match[0].length, end)]);
-	}
-	return lists;
+	const text = tex.replace(/(^|[^\\])((?:\\\\)*)%.*$/gm, '$1$2');
+	return [...text.matchAll(/\b(to|node)\[/g)].map((match) => {
+		const start = match.index + match[0].length;
+		return [match[1], text.slice(start, topLevel(text, start, ']'))];
+	});
 }
 
-/** Which fixtures use each `to[...]` and `node[...]` key, as `scope:key` → sorted fixture ids. */
+/** Which fixtures use each `to[...]` and `node[...]` key, as `scope:key` → sorted fixture ids, and each name with each
+ * key=value of its list, as `scope:name, key=value`. */
 export function fixtureUses(cases) {
 	const uses = {};
+	const add = (key, id) => { const found = (uses[key] ??= []); if (!found.includes(id)) found.push(id); };
 	for (const { id, tex } of cases) {
 		for (const [scope, list] of optionLists(tex)) {
-			for (const key of keysOf(list)) {
-				const found = (uses[`${scope}:${key}`] ??= []);
-				if (!found.includes(id)) found.push(id);
-			}
+			const items = itemsOf(list);
+			for (const item of items) add(`${scope}:${item.split('=')[0]}`, id);
+			for (const name of items.filter((item) => !item.includes('='))) for (const setting of items.filter((item) => item.includes('='))) add(`${scope}:${name}, ${setting}`, id);
 		}
 	}
 	return uses;
@@ -83,9 +87,9 @@ export function fixtureUses(cases) {
 function documentOf(source) {
 	const [declarations, connections = ''] = source.trimEnd().split('\n\n');
 	const parts = declarations.split('\n').map((line) => {
-		const [, kind, id, options = ''] = /^([a-z][a-z-]*):(\S+)(?: "(?:[^"\\]|\\.)*")? at \([^)]*\)(?: #[a-z]+)?(?: \[([^\]]*)\])?$/.exec(line);
+		const [, kind, id, label, options = ''] = /^([a-z][a-z-]*):(\S+)(?: ("(?:[^"\\]|\\.)*"))? at \([^)]*\)(?: #[a-z]+)?(?: \[([^\]]*)\])?$/.exec(line);
 		const kept = options.split(' ').filter((option) => option.length > 0 && !option.startsWith('orientation='));
-		return { id, target: kept.length > 0 ? `${kind} [${kept.join(' ')}]` : kind };
+		return { id, label, target: kept.length > 0 ? `${kind} [${kept.join(' ')}]` : kind };
 	});
 	const links = connections.split('\n').filter((line) => line.length > 0).map((line) => /^(\S+)\.(\S+) -> (\S+)\.(\S+)/.exec(line).slice(1));
 	/** The port of `id` on the connection that joins it to `other`. */
@@ -96,53 +100,71 @@ function documentOf(source) {
 	return { parts, port };
 }
 
-/** Convert one form in a small circuit and read its part and its terminals at the start and end of the path. */
-function probe(convert, scope, form, environment = '') {
-	if (scope === 'node') {
-		const result = convert(wrap(environment, `\\draw (0,0) node[${form}]{} to[R] (2,0);`));
-		if (!result.ok) return { error: errorOf(result), errors: messagesOf(result, 'error') };
-		const { parts, port } = documentOf(result.source);
-		return { target: parts[0].target, terminals: [port(parts[0].id, parts[1].id)] };
-	}
-	const result = convert(wrap(environment, `\\draw (0,0) to[R] (0,2) to[${form}] (2,2) to[R] (2,0);`));
-	if (!result.ok) return { error: errorOf(result), errors: messagesOf(result, 'error') };
+/** Convert one form in a small circuit and read its part, its label and its terminals at the start and end of the path,
+ * with the diagnostics. */
+function probe(convert, scope, form, environment = '', draw = '') {
+	const command = draw ? `\\draw[${draw}]` : '\\draw';
+	const node = scope === 'node';
+	const result = convert(wrap(environment, node ? `${command} (0,0) node[${form}]{} to[R] (2,0);` : `${command} (0,0) to[R] (0,2) to[${form}] (2,2) to[R] (2,0);`));
+	const warnings = messagesOf(result, 'warning');
+	if (!result.ok) return { error: errorOf(result), errors: messagesOf(result, 'error'), warnings };
 	const { parts, port } = documentOf(result.source);
-	if (parts.length === 2) return { target: port(parts[0].id, parts[1].id) === undefined ? 'nothing' : 'wire', terminals: [] };
+	if (node) return { target: parts[0].target, label: parts[0].label, terminals: [port(parts[0].id, parts[1].id)], warnings };
+	if (parts.length === 2) return { target: port(parts[0].id, parts[1].id) === undefined ? 'nothing' : 'wire', terminals: [], warnings };
 	const [first, middle, last] = parts;
-	return { target: middle.target, terminals: [port(middle.id, first.id), port(middle.id, last.id)] };
+	return { target: middle.target, label: middle.label, terminals: [port(middle.id, first.id), port(middle.id, last.id)], warnings };
 }
 
-/** What one form converts to, under every environment option the inventory marks exact. */
-function describe(repo, scope, name, form, labelKey) {
+/** What `invert` does to a form whose terminals are `terminals`. */
+const invertOf = (inverted, terminals) => inverted.error !== undefined ? 'refused' : JSON.stringify(inverted.terminals) === JSON.stringify([...terminals].reverse()) ? 'swaps' : 'keeps';
+
+/** A probe as one line: the part with its label and options, then its terminals. */
+const emitted = (found) => `${found.label === undefined ? found.target : found.target.replace(/^\S+/, (kind) => `${kind} ${found.label}`)}${found.terminals.length > 0 ? `, ${found.terminals.join(' → ')}` : ''}`;
+
+/** What one form converts to, with `invert`, with `NAME=text` and under every environment option the inventory marks
+ * exact. A refusal comes back as `error`, with the environment it was under; a label whose text is lost is a problem. */
+function describe(repo, scope, name, form, labelKey, problems) {
 	const text = form ? `${name}, ${form}` : name;
 	const base = probe(repo.convert, scope, text);
 	if (base.error !== undefined) return base;
 	const described = { target: base.target, terminals: base.terminals };
+	const node = scope === 'node';
+	if (!node) described.invert = invertOf(probe(repo.convert, scope, `${text}, invert`), base.terminals);
 	const environments = {};
 	for (const option of repo.inventory.options) {
 		if (option.scope !== 'environment' || option.status !== 'exact') continue;
 		const changed = probe(repo.convert, scope, text, option.example);
+		if (changed.error !== undefined) return { ...changed, under: option.example };
 		const difference = {};
 		if (changed.target !== base.target) difference.target = changed.target;
 		if (JSON.stringify(changed.terminals) !== JSON.stringify(base.terminals)) difference.terminals = changed.terminals;
+		const invert = node ? undefined : invertOf(probe(repo.convert, scope, `${text}, invert`, option.example), changed.terminals);
+		if (invert !== described.invert) difference.invert = invert;
 		if (Object.keys(difference).length > 0) environments[option.example] = difference;
 	}
 	if (Object.keys(environments).length > 0) described.environments = Object.fromEntries(Object.entries(environments).sort(([a], [b]) => a < b ? -1 : 1));
-	if (scope === 'node') return described;
-	const inverted = probe(repo.convert, scope, `${text}, invert`);
-	described.invert = inverted.error !== undefined ? 'refused' : JSON.stringify(inverted.terminals) === JSON.stringify([...base.terminals].reverse()) ? 'swaps' : 'keeps';
+	if (node) return described;
 	const labelled = repo.convert(wrap('', `\\draw (0,0) to[${name}=x${form ? `, ${form}` : ''}] (2,0);`));
-	if (!labelled.ok) described.label = { key: labelKey, status: 'rejected', diagnostics: messagesOf(labelled, 'error') };
-	else if (ARROWS[labelKey[0]] === undefined) described.label = { key: labelKey, status: 'exact' };
-	else {
-		described.label = { key: labelKey, status: 'presentation', note: `CircuiTikZ draws the text with a ${ARROWS[labelKey[0]]} arrow; only the text is kept.` };
-		if (!repo.convert(wrap('', `\\draw (0,0) to[${name}=x, invert${form ? `, ${form}` : ''}] (2,0);`)).ok) described.label.invert = 'refused';
-	}
+	if (!labelled.ok) { described.label = { key: labelKey, status: 'rejected', diagnostics: messagesOf(labelled, 'error') }; return described; }
+	if (!/ "x" /.test(labelled.source)) problems.push(`${show(scope, `${name}=x${form ? `, ${form}` : ''}`)} is accepted, but the converter drops the text x.`);
+	described.label = ARROWS[labelKey[0]] === undefined ? { key: labelKey, status: 'exact' } : { key: labelKey, status: 'presentation', note: `CircuiTikZ draws the text with a ${ARROWS[labelKey[0]]} arrow; only the text is kept.` };
+	if (!repo.convert(wrap('', `\\draw (0,0) to[${name}=x, invert${form ? `, ${form}` : ''}] (2,0);`)).ok) described.label.invert = 'refused';
 	return described;
 }
 
+const RELEASE = /^\d+\.\d+\.\d+$/;
 const versionOf = (text) => text.split('.').map(Number);
-const atLeast = (a, b) => { for (let i = 0; i < 3; i += 1) if (a[i] !== b[i]) return a[i] > b[i]; return true; };
+/** Compare two major.minor.patch versions: negative, zero or positive. */
+const compare = (a, b) => { const [x, y] = [versionOf(a), versionOf(b)]; for (let i = 0; i < 3; i += 1) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+
+/** Whether `value` is one `option` of a core contract accepts on a part whose type is `type`; undefined when the support
+ * matrix cannot check that type of option. */
+function accepts(option, value, type) {
+	if (option.type === 'enum') return (option.valuesByType?.[type] ?? option.values).includes(value);
+	if (option.type === 'integer' || option.type === 'number') return (option.type === 'integer' ? /^\d+$/ : /^\d+(?:\.\d+)?$/).test(value) && Number(value) >= option.min && Number(value) <= option.max;
+	if (option.type === 'text') return value.length >= option.minLength && (option.maxLength === undefined || value.length <= option.maxLength);
+	return undefined;
+}
 
 /** Every problem a target has against one core contract. */
 function targetProblems(where, target, terminals, contract) {
@@ -155,14 +177,19 @@ function targetProblems(where, target, terminals, contract) {
 	const options = Object.fromEntries(list.split(' ').filter((o) => o.length > 0).map((o) => o.split('=')));
 	for (const [name, value] of Object.entries(options)) {
 		const option = component.options.find((o) => o.name === name);
-		if (option === undefined || (option.type === 'enum' && !option.values.includes(value))) problems.push(`${where} converts to ${target}, whose ${name}=${value} ${against} does not accept.`);
+		const accepted = option === undefined ? false : accepts(option, value, options.type);
+		if (accepted === undefined) problems.push(`${where} converts to ${target}, whose ${name}=${value} the support matrix cannot check (type ${option.type}).`);
+		else if (!accepted) problems.push(`${where} converts to ${target}, whose ${name}=${value} ${against} does not accept.`);
 	}
+	// Core gives terminal examples one option at a time: each option the target sets that an example varies needs its own.
 	const examples = contract.terminals.byKind[kind] ?? [];
 	const keys = new Set(examples.flatMap((e) => Object.keys(e.options)));
-	const wanted = JSON.stringify(Object.fromEntries(Object.entries(options).filter(([name]) => keys.has(name)).sort()));
-	const example = examples.find((e) => JSON.stringify(Object.fromEntries(Object.entries(e.options).sort())) === wanted) ?? examples.find((e) => Object.keys(e.options).length === 0);
+	const set = Object.keys(options).filter((name) => keys.has(name));
+	const matching = examples.filter((e) => Object.entries(e.options).every(([name, value]) => options[name] === value) && (set.length === 0 || Object.keys(e.options).length > 0));
+	const covered = set.every((name) => matching.some((e) => Object.hasOwn(e.options, name)));
+	if (terminals.length > 0 && (matching.length === 0 || !covered)) return [...problems, `${where} converts to ${target}, for which ${against} gives no terminal example.`];
 	for (const terminal of terminals) {
-		if (example === undefined || !(example.ports.includes(terminal) || Object.hasOwn(example.aliases, terminal))) problems.push(`${where} converts to ${target}, whose terminal ${terminal} ${against} does not have.`);
+		if (!matching.every((e) => e.ports.includes(terminal) || Object.hasOwn(e.aliases, terminal))) problems.push(`${where} converts to ${target}, whose terminal ${terminal} ${against} does not have.`);
 	}
 	return problems;
 }
@@ -180,10 +207,11 @@ export function buildMatrix(repo, { complete }) {
 	const contracts = [];
 	for (const { version, json, checksum } of repo.contracts) {
 		const where = `support/core/${version}`;
+		if (!RELEASE.test(version)) { problems.push(`${where} is not a release version; name each folder major.minor.patch.`); continue; }
 		if (createHash('sha256').update(json).digest('hex') !== checksum) { problems.push(`${where}/schemd-contract.json does not match its .sha256; vendor both files unchanged from the core release.`); continue; }
 		const contract = JSON.parse(json);
 		if (contract.core !== version) { problems.push(`${where}/schemd-contract.json is the contract of core ${contract.core}; vendor it under support/core/${contract.core}.`); continue; }
-		if (floor !== undefined && (versionOf(version)[0] !== versionOf(floor)[0] || !atLeast(versionOf(version), versionOf(floor)))) { problems.push(`${where} is outside the peer range ${repo.peer} of @schemd/core.`); continue; }
+		if (floor !== undefined && (versionOf(version)[0] !== versionOf(floor)[0] || compare(version, floor) < 0)) { problems.push(`${where} is outside the peer range ${repo.peer} of @schemd/core.`); continue; }
 		contracts.push(contract);
 	}
 
@@ -204,12 +232,20 @@ export function buildMatrix(repo, { complete }) {
 				entries.push(status === 'rejected' ? { scope, name, status, decision: review.decision, diagnostics: refused } : { scope, name, status });
 				continue;
 			}
+			if (review.with?.length === 0) { problems.push(`${where} has an empty with in support/inventory.json; list its forms or drop with.`); continue; }
+			const minCore = review.minCore ?? floor;
+			if (review.minCore !== undefined) {
+				const wrong = !RELEASE.test(minCore) ? `has minCore ${JSON.stringify(minCore)} in support/inventory.json; use major.minor.patch.`
+					: floor !== undefined && compare(minCore, floor) < 0 ? `has minCore ${minCore} in support/inventory.json, below the peer floor ${floor}.`
+					: !contracts.some((c) => compare(c.core, minCore) >= 0) ? `has minCore ${minCore} in support/inventory.json, but support/core vendors no contract from ${minCore} on to check it.` : undefined;
+				if (wrong !== undefined) { problems.push(`${where} ${wrong}`); continue; }
+			}
 			const forms = review.with ?? [''];
-			const described = forms.map((form) => describe(repo, scope, name, form, review.label));
+			const described = forms.map((form) => describe(repo, scope, name, form, review.label, problems));
 			const refused = described.find((d) => d.error !== undefined);
-			if (refused !== undefined) { problems.push(`${said}, but the converter refuses it: ${refused.error}`); continue; }
+			if (refused !== undefined) { problems.push(`${said}, but ${refused.under === undefined ? '' : `under ${show('environment', refused.under)} `}the converter refuses it: ${refused.error}`); continue; }
 			const missing = new Set();
-			for (const contract of contracts) {
+			for (const contract of contracts.filter((c) => minCore === undefined || compare(c.core, minCore) >= 0)) {
 				for (const d of described) {
 					for (const problem of targetProblems(where, d.target, d.terminals, contract)) missing.add(problem);
 					for (const changed of Object.values(d.environments ?? {})) for (const problem of targetProblems(where, changed.target ?? d.target, changed.terminals ?? d.terminals, contract)) missing.add(problem);
@@ -218,11 +254,12 @@ export function buildMatrix(repo, { complete }) {
 			problems.push(...missing);
 			const fixtures = repo.fixtures[`${scope}:${name}`] ?? [];
 			if (fixtures.length === 0) problems.push(`${where} is ${status}, but no conformance fixture uses it.`);
+			for (const form of forms.filter((f) => f !== '' && repo.fixtures[`${scope}:${name}, ${f}`] === undefined)) problems.push(`${show(scope, `${name}, ${form}`)} is ${status}, but no conformance fixture uses it.`);
 			const entry = { scope, name, status };
 			if (review.limitations !== undefined) entry.limitations = review.limitations;
 			entry.aliases = [];
 			Object.assign(entry, review.with === undefined ? described[0] : { with: Object.fromEntries(forms.map((form, i) => [form, described[i]])) });
-			entry.minCore = floor;
+			entry.minCore = minCore;
 			entry.fixtures = fixtures;
 			entries.push(entry);
 		}
@@ -232,25 +269,30 @@ export function buildMatrix(repo, { complete }) {
 	const behaviour = (e) => JSON.stringify([e.scope, e.status, e.limitations, e.target, e.terminals, e.environments, e.invert, e.label, e.with]);
 	for (const entry of entries) if (entry.aliases !== undefined) entry.aliases = entries.filter((other) => other !== entry && other.aliases !== undefined && behaviour(other) === behaviour(entry)).map((other) => other.name);
 
-	const options = [];
+	const options = [], rules = new Set();
 	for (const option of repo.inventory.options) {
 		const { scope, example, status } = option;
-		if (!['to', 'draw', 'environment'].includes(scope)) { problems.push(`Option ${example} has scope ${JSON.stringify(scope)} in support/inventory.json; use to, draw or environment.`); continue; }
+		if (!['to', 'node', 'draw', 'environment'].includes(scope)) { problems.push(`Option ${example} has scope ${JSON.stringify(scope)} in support/inventory.json; use to, node, draw or environment.`); continue; }
+		if (rules.has(show(scope, example))) { problems.push(`Option ${show(scope, example)} is listed twice in support/inventory.json.`); continue; }
+		rules.add(show(scope, example));
 		if (!['exact', 'presentation', 'rejected'].includes(status)) { problems.push(`Option ${show(scope, example)} has status ${JSON.stringify(status)} in support/inventory.json; use exact, presentation or rejected.`); continue; }
 		const where = `Option ${show(scope, example)} is ${status} in support/inventory.json`;
 		if (status === 'rejected' ? typeof option.decision !== 'string' : typeof option.treatment !== 'string') {
 			problems.push(status === 'rejected' ? `${where}, so it needs the decision that refused it.` : `${where}, so it needs a treatment saying what the converter does.`);
 			continue;
 		}
-		const input = scope === 'to' ? wrap('', `\\draw (0,0) to[${example}] (2,0);`) : scope === 'draw' ? wrap('', `\\draw[${example}] (0,0) to[R] (2,0);`) : wrap(example, '\\draw (0,0) to[R] (2,0);');
-		const result = repo.convert(input);
-		const warning = messagesOf(result, 'warning')[0];
-		if (status === 'rejected' ? result.ok : !result.ok) { problems.push(result.ok ? `${where}, but the converter accepts it.` : `${where}, but the converter refuses it: ${errorOf(result)}`); continue; }
+		if (status !== 'rejected' && typeof option.emits !== 'string') { problems.push(`${where}, so it needs emits, the part the converter writes for it.`); continue; }
+		const on = option.on ?? 'R';
+		const result = scope === 'to' || scope === 'node' ? probe(repo.convert, scope, example) : scope === 'draw' ? probe(repo.convert, 'to', on, '', example) : probe(repo.convert, 'to', on, example);
+		const [warning] = result.warnings;
+		if (status === 'rejected' ? result.error === undefined : result.error !== undefined) { problems.push(result.error === undefined ? `${where}, but the converter accepts it.` : `${where}, but the converter refuses it: ${result.error}`); continue; }
 		if (status === 'exact' && warning !== undefined) { problems.push(`${where}, but the converter gives a warning: ${warning}`); continue; }
 		if (status === 'presentation' && warning === undefined) { problems.push(`${where}, but the converter gives no warning.`); continue; }
+		if (status !== 'rejected' && emitted(result) !== option.emits) { problems.push(`${where}, which says it emits ${option.emits}, but the converter emits ${emitted(result)}.`); continue; }
 		const out = { scope, example, status };
-		if (status === 'rejected') out.decision = option.decision; else out.treatment = option.treatment;
-		if (status !== 'exact') out.diagnostics = messagesOf(result, status === 'rejected' ? 'error' : 'warning');
+		if (option.on !== undefined) out.on = option.on;
+		if (status === 'rejected') out.decision = option.decision; else Object.assign(out, { treatment: option.treatment, emits: option.emits });
+		if (status !== 'exact') out.diagnostics = status === 'rejected' ? result.errors : result.warnings;
 		options.push(out);
 	}
 
@@ -270,7 +312,7 @@ export function buildMatrix(repo, { complete }) {
 	const counts = Object.fromEntries(STATUSES.map((status) => [status, entries.filter((e) => e.status === status).length]));
 	const matrix = {
 		format: 1, converter: repo.version, upstream: repo.inventory.upstream,
-		core: { peer: repo.peer, contracts: contracts.map((c) => c.core).sort((a, b) => atLeast(versionOf(a), versionOf(b)) ? 1 : -1) },
+		core: { peer: repo.peer, contracts: contracts.map((c) => c.core).sort(compare) },
 		counts, entries, options
 	};
 	return { matrix, problems };
@@ -317,7 +359,8 @@ export function renderBlock(matrix) {
 		const target = forms.map(([form, d]) => `${code(d.target)}${form ? ` with ${code(form)}` : ''}`).join('; ');
 		const terminals = forms.map(([, d]) => ends(d.terminals)).filter((t, i, all) => all.indexOf(t) === i).join('; ');
 		const environments = Object.entries(first.environments ?? {}).map(([env, change]) => `${code(env)}: ${[change.target && code(change.target), change.terminals && ends(change.terminals)].filter(Boolean).join(', ')}`).join('; ');
-		const label = forms.map(([, d]) => d.label).filter(Boolean).map((l) => l.status === 'exact' ? 'kept' : l.status === 'rejected' ? 'refused' : `text only${l.invert === 'refused' ? '; refused with `invert`' : ''}`)[0] ?? '—';
+		const labels = forms.filter(([, d]) => d.label !== undefined).map(([form, { label: l }]) => [form, `${l.status === 'exact' ? 'kept' : l.status === 'rejected' ? 'refused' : 'text only'}${l.invert === 'refused' ? '; refused with `invert`' : ''}`]);
+		const label = labels.length === 0 ? '—' : labels.every(([, text]) => text === labels[0][1]) ? labels[0][1] : labels.map(([form, text]) => `${text} with ${code(form)}`).join('; ');
 		const names = group.map((e) => show(e.scope, e.name)).map(code).join(', ');
 		rows.push(`| ${names} | ${first.status} | ${target} | ${terminals} | ${environments} | ${label} | ${cell((first.limitations ?? []).join(' '))} |`);
 	}
@@ -328,7 +371,7 @@ export function renderBlock(matrix) {
 		START,
 		'<!-- Generated by `bun run support` from support/inventory.json and the converter; edit those, not this block. -->',
 		'',
-		`Every name CircuiTikZ ${matrix.upstream.version} (${code(matrix.upstream.revision)}) declares, as this release converts it, checked against @schemd/core ${matrix.core.contracts.join(', ')}. **exact** converts and draws as CircuiTikZ does. **presentation** converts with the same connections, but something visible is drawn differently or not at all. **rejected** is refused by a decision in the issue named. **unassessed** is refused because nobody has reviewed it yet.`,
+		`Every name CircuiTikZ ${matrix.upstream.version} (${code(matrix.upstream.revision)}) declares, as this release converts it, checked against @schemd/core ${matrix.core.contracts.join(', ')}. **exact** converts and draws as CircuiTikZ does. **presentation** converts with the same connections, but something visible is drawn differently or not at all. **rejected** is refused by a decision in the issue named. **unassessed** is refused because nobody has reviewed it yet. The status is the part's own drawing; what happens to ${code('NAME=text')} is in its own column, so an **exact** part can still lose the arrow CircuiTikZ draws for its text, or refuse the text with ${code('invert')}. Each name's ${code('invert')}, ${code('minCore')} and ${code('fixtures')} are in support/matrix.json only.`,
 		'',
 		'| Status | `to[...]` names | `node[...]` shapes |',
 		'| --- | --- | --- |',

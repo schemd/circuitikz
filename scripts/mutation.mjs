@@ -2,7 +2,8 @@
  * The mutation gate.
  *
  * Coverage says a line ran; it does not say a test would notice the line being
- * wrong. Each mutant below is a precise substitution in `src` plus the suites
+ * wrong. Each mutant below is a precise substitution in `src`
+ * (or in the support matrix's generator) plus the suites
  * that must fail once it is applied, and is named for the *property* it
  * breaks. A surviving mutant fails the gate.
  *
@@ -2931,6 +2932,342 @@ const mutants = [
 		from: "a plain label.', span);\n\t\treturn undefined;",
 		to: "a plain label.', span);",
 		tests: ['tests/components.test.ts']
+	},
+	{
+		name: "support matrix: the inventory is kept sorted",
+		file: 'scripts/support.mjs',
+		from: "if (i > 0 && !(names[i - 1] < name))",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a supported name needs a fixture",
+		file: 'scripts/support.mjs',
+		from: "if (fixtures.length === 0) problems.push",
+		to: "if (false) problems.push",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: each form of a name needs a fixture",
+		file: 'scripts/support.mjs',
+		from: "forms.filter((f) => f !== '' && repo.fixtures[`${scope}:${name}, ${f}`] === undefined)",
+		to: "[]",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an environment that changes the part is recorded",
+		file: 'scripts/support.mjs',
+		from: "if (changed.target !== base.target) difference.target",
+		to: "if (false) difference.target",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an environment that changes the terminals is recorded",
+		file: 'scripts/support.mjs',
+		from: "if (JSON.stringify(changed.terminals) !== JSON.stringify(base.terminals)) difference.terminals",
+		to: "if (false) difference.terminals",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an environment that changes invert is recorded",
+		file: 'scripts/support.mjs',
+		from: "if (invert !== described.invert) difference.invert = invert;",
+		to: "",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an environment the converter refuses is a problem",
+		file: 'scripts/support.mjs',
+		from: "if (changed.error !== undefined) return { ...changed, under: option.example };",
+		to: "",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: invert swaps only reversed terminals",
+		file: 'scripts/support.mjs',
+		from: "JSON.stringify([...terminals].reverse()) ? 'swaps' : 'keeps'",
+		to: "JSON.stringify(terminals) ? 'swaps' : 'keeps'",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a contract of another major is outside the peer range",
+		file: 'scripts/support.mjs',
+		from: "versionOf(version)[0] !== versionOf(floor)[0] ||",
+		to: "",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a contract below the floor is outside the peer range",
+		file: 'scripts/support.mjs',
+		from: "|| compare(version, floor) < 0)",
+		to: ")",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a contract folder is a release version",
+		file: 'scripts/support.mjs',
+		from: "if (!RELEASE.test(version)) {",
+		to: "if (false) {",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: contracts sort by version",
+		file: 'scripts/support.mjs',
+		from: "contracts.map((c) => c.core).sort(compare)",
+		to: "contracts.map((c) => c.core).sort()",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: aliases share their environments",
+		file: 'scripts/support.mjs',
+		from: "e.limitations, e.target, e.terminals, e.environments,",
+		to: "e.limitations, e.target, e.terminals,",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: aliases share their status",
+		file: 'scripts/support.mjs',
+		from: "JSON.stringify([e.scope, e.status, e.limitations,",
+		to: "JSON.stringify([e.scope,",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a suffixed v or i label is an arrow",
+		file: 'scripts/support.mjs',
+		from: "ARROWS[labelKey[0]] === undefined ?",
+		to: "ARROWS[labelKey] === undefined ?",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a label that loses its text is a problem",
+		file: 'scripts/support.mjs',
+		from: "if (!/ \"x\" /.test(labelled.source)) problems.push",
+		to: "if (false) problems.push",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: NAME=text refused with invert is recorded",
+		file: 'scripts/support.mjs',
+		from: "if (!repo.convert(wrap('', `\\\\draw (0,0) to[${name}=x, invert",
+		to: "if (false && !repo.convert(wrap('', `\\\\draw (0,0) to[${name}=x, invert",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a % after a line break is a comment",
+		file: 'scripts/support.mjs',
+		from: "(^|[^\\\\])((?:\\\\\\\\)*)%.*$",
+		to: "(^|[^\\\\])%.*$",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an escaped $ is no math",
+		file: 'scripts/support.mjs',
+		from: "else if (char === '$' && slashes % 2 === 0) math = !math;",
+		to: "else if (char === '\\x24') math = !math;",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a ] inside braces does not end an option list",
+		file: 'scripts/support.mjs',
+		from: "if (char === stop && depth === 0 && !math) break;",
+		to: "if (char === stop) break;",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a name with its key=value is recorded",
+		file: 'scripts/support.mjs',
+		from: "for (const setting of items.filter((item) => item.includes('='))) add(",
+		to: "for (const setting of []) add(",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an option rule has a known scope",
+		file: 'scripts/support.mjs',
+		from: "if (!['to', 'node', 'draw', 'environment'].includes(scope))",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an option rule is listed once",
+		file: 'scripts/support.mjs',
+		from: "if (rules.has(show(scope, example))) {",
+		to: "if (false) {",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an option rule has a known status",
+		file: 'scripts/support.mjs',
+		from: "if (!['exact', 'presentation', 'rejected'].includes(status))",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an option rule says why",
+		file: 'scripts/support.mjs',
+		from: "typeof option.decision !== 'string' : typeof option.treatment !== 'string'",
+		to: "false : false",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an accepted option rule says what it emits",
+		file: 'scripts/support.mjs',
+		from: "if (status !== 'rejected' && typeof option.emits !== 'string')",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an option rule emits what it says",
+		file: 'scripts/support.mjs',
+		from: "if (status !== 'rejected' && emitted(result) !== option.emits)",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an environment rule runs on its part",
+		file: 'scripts/support.mjs',
+		from: "const on = option.on ?? 'R';",
+		to: "const on = 'R';",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an exact option rule gives no warning",
+		file: 'scripts/support.mjs',
+		from: "if (status === 'exact' && warning !== undefined)",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a presentation option rule gives a warning",
+		file: 'scripts/support.mjs',
+		from: "if (status === 'presentation' && warning === undefined)",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an unassessed name the converter accepts is a problem",
+		file: 'scripts/support.mjs',
+		from: "if (refused === undefined) { problems.push(`${said}, but the converter accepts it; review it.`); continue; }",
+		to: "",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a name in two rows is a problem",
+		file: 'scripts/support.mjs',
+		from: "if (seen.has(where)) problems.push",
+		to: "if (false) problems.push",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a contract matches its checksum",
+		file: 'scripts/support.mjs',
+		from: "!== checksum)",
+		to: "=== 'x')",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a contract is the core it is filed under",
+		file: 'scripts/support.mjs',
+		from: "if (contract.core !== version)",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a terminal is in every matching example",
+		file: 'scripts/support.mjs',
+		from: "if (!matching.every((e) => e.ports.includes(terminal) || Object.hasOwn(e.aliases, terminal)))",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: each terminal option needs its example",
+		file: 'scripts/support.mjs',
+		from: "if (terminals.length > 0 && (matching.length === 0 || !covered))",
+		to: "if (terminals.length > 0 && matching.length === 0)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an enum value is one of its values for the type",
+		file: 'scripts/support.mjs',
+		from: "(option.valuesByType?.[type] ?? option.values).includes(value)",
+		to: "option.values.includes(value)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an integer is in its range",
+		file: 'scripts/support.mjs',
+		from: "&& Number(value) >= option.min && Number(value) <= option.max",
+		to: "",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a text value has its length",
+		file: 'scripts/support.mjs',
+		from: "return value.length >= option.minLength &&",
+		to: "return true ||",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an entry is checked from its minCore on",
+		file: 'scripts/support.mjs',
+		from: "contracts.filter((c) => minCore === undefined || compare(c.core, minCore) >= 0)",
+		to: "contracts",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a minCore below the floor is a problem",
+		file: 'scripts/support.mjs',
+		from: ": floor !== undefined && compare(minCore, floor) < 0 ?",
+		to: ": false ?",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an empty with is a problem",
+		file: 'scripts/support.mjs',
+		from: "if (review.with?.length === 0) {",
+		to: "if (false) {",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: the orientation is no option of the part",
+		file: 'scripts/support.mjs',
+		from: "!option.startsWith('orientation=')",
+		to: "true",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a stray file is no contract or fixture",
+		file: 'scripts/support.mjs',
+		from: ".filter((e) => e.isDirectory())",
+		to: "",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: the README shows the label of each form",
+		file: 'scripts/support.mjs',
+		from: "labels.every(([, text]) => text === labels[0][1]) ? labels[0][1] :",
+		to: "",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: the README answers a form of a name",
+		file: 'scripts/support.mjs',
+		from: "found.with?.[form] ?? found",
+		to: "found.with?.['t=V'] ?? found",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: --check finds a stale README",
+		file: 'scripts/support.mjs',
+		from: "if (updated !== readme) stale.push",
+		to: "if (false) stale.push",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: --check finds a stale matrix",
+		file: 'scripts/support.mjs',
+		from: "if (json !== await readFile",
+		to: "if (false && json !== await readFile",
+		tests: ['tests/support-matrix.test.mjs']
 	}
 ];
 
@@ -2950,8 +3287,9 @@ if (names.size !== mutants.length) throw new Error('Two mutants share a name; ea
 
 const sandbox = await mkdtemp(join(tmpdir(), 'schemd-circuitikz-mutation-'));
 try {
-	for (const path of ['src', 'tests']) await cp(join(root, path), join(sandbox, path), { recursive: true });
-	for (const path of ['package.json', 'tsconfig.json', 'vitest.config.ts']) await cp(join(root, path), join(sandbox, path));
+	/* The support matrix's generator and what its tests read: the inventory, the contracts, the README and the workflow. */
+	for (const path of ['src', 'tests', 'scripts', 'support', '.github']) await cp(join(root, path), join(sandbox, path), { recursive: true });
+	for (const path of ['package.json', 'tsconfig.json', 'vitest.config.ts', 'README.md']) await cp(join(root, path), join(sandbox, path));
 	await symlink(join(root, 'node_modules'), join(sandbox, 'node_modules'), 'dir');
 	const survivors = [];
 	const baseline = await runSuites(sandbox, [...new Set(mutants.flatMap((mutant) => mutant.tests))]);

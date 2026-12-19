@@ -779,18 +779,22 @@ files.
 **R-8.7.1** `support/inventory.json` lists every name CircuiTikZ 1.8.7 (`be9cedb`) declares for
 `to[...]` and `node[...]`, with a reviewer's status for each: `exact`, `presentation` (converted with the
 same connections, but something visible is drawn differently or not at all, named in `limitations`),
-`rejected` (with the issue that decided it) or `unassessed`. It also lists the option keys, each with an
-example. `bun run support` derives `support/matrix.json` and the README block from it and from the
+`rejected` (with the issue that decided it) or `unassessed`, and, for a name that needs a newer core
+than the peer floor, its `minCore`. It also lists the option keys, each with an example, and for each
+accepted one the part it `emits`, run on the part named in `on` (a resistor if none). `bun run support` derives `support/matrix.json` and the README block from it and from the
 converter: each supported name's part, its terminals at the start and end of the path, what each
 environment option changes, `invert` and its label come from converting it, never from a copy of the
 converter's table (#49).
 
 **R-8.7.2** `tests/support-matrix.test.mjs` fails when either output is stale, when the converter
-accepts a name the inventory does not support or refuses one it does, when an option does not behave
-as its status says, when a supported name has no conformance fixture, when a name is in two rows of the
+accepts a name the inventory does not support or refuses one it does, also under an environment option,
+when a label loses its text, when an option does not behave as its status says or emits another part,
+or is listed twice, when a supported name or one of its forms has no conformance fixture, when a name is in two rows of the
 converter's table or is no CircuiTikZ 1.8.7 name, and when a part, type or terminal is missing from a
-core contract vendored under `support/core/<version>/`, or that contract does not match its `.sha256`,
-names another core or lies outside the peer range. Neither the inventory, the contracts nor the
+core contract vendored under `support/core/<version>/` from the name's `minCore` on, or when a value is
+one that contract does not accept, or that contract does not match its `.sha256`, names another core,
+is no release version or lies outside the peer range. `scripts/mutation.mjs` holds mutants of the
+generator too. Neither the inventory, the contracts nor the
 generator reach the package (R-2.1.2, R-8.5.1).
 
 **R-8.7.3** Each GitHub release attaches `support/matrix.json` as `support-matrix.json` with its
