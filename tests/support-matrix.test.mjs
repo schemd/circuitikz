@@ -140,7 +140,7 @@ describe('the support matrix', () => {
 				emits: 'resistor, in → out', diagnostics: [expect.stringMatching(/thick/)]
 			});
 			expect(matrix.options.find((o) => o.scope === 'environment' && o.example === 'european')).toMatchObject({
-				status: 'rejected', decision: '#43', diagnostics: ['Option european is not supported, as schemd has no European inductor; use [european resistors].']
+				status: 'rejected', decision: '#52', diagnostics: ['Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors].']
 			});
 			expect(matrix.options.find((o) => o.example === 'R, l^=x')).toEqual({ scope: 'to', example: 'R, l^=x', status: 'exact', treatment: expect.any(String), emits: 'resistor "x" [label-pos=top], in → out' });
 			expect(matrix.options.find((o) => o.example === 'voltage dir=old')).toMatchObject({ on: 'V', emits: 'source [type=voltage-dc], negative → positive' });
@@ -450,7 +450,7 @@ describe('the support matrix', () => {
 		it('answers the four forms #49 asks about, and one name that is not CircuiTikZ at all', () => {
 			expect(block).toContain('| `to[R]` | exact | `resistor`, `in` → `out` |');
 			expect(block).toContain('| `to[european resistor]` | exact | `resistor [standard=iec]`, `in` → `out` |');
-			expect(block).toContain('| `\\begin{circuitikz}[european]` | rejected (#43) | Option european is not supported, as schemd has no European inductor; use [european resistors]. |');
+			expect(block).toContain('| `\\begin{circuitikz}[european]` | rejected (#52) | Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors]. |');
 			expect(block).toContain('| `to[vR]` | unassessed | Not reviewed yet; the converter refuses it. |');
 			expect(block).toContain('| `to[Resistor]` | not in CircuiTikZ 1.8.7 | No entry; the converter refuses it. |');
 			expect(block).toContain('| `to[rmeter, t=A]` | exact | `meter [type=ammeter]`, `in` → `out` |');

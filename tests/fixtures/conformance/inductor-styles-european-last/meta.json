@@ -1,0 +1,31 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex lines 1403-1410: american inductors, cute inductors and european inductors are styles that set the inductor choice, so of several the last one wins; lines 1865-1885: L and inductor draw the European rectangle when the choice is european, the cute coil when it is cute and the American coil otherwise, and american inductor, cute inductor and european inductor always draw their own shape; tex/circuitikz.sty line 360: cute inductors is the default; tex/pgfcircpath.tex: inverted turns the shape round (xscale -1); REQUIREMENTS.md R-4.1.2, R-4.4.1, R-4.4.2",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "Two inductor styles on the environment, american first: european inductors is the one in force, so L and inductor draw as core's standard=iec inductor. The explicit cute inductor and american inductor override the environment and draw core's coil; the explicit european inductor draws the shape the environment chose anyway. A ring right, up, left and down: inductor, the european inductor and the closing american inductor are inverted, so the standard rides with the part and invert swaps only its terminals. L5's label sits on the IEC rectangle as on any other.",
+  "connectivity": [
+    [
+      "L1.in",
+      "L6.in"
+    ],
+    [
+      "L1.out",
+      "L2.in"
+    ],
+    [
+      "L2.out",
+      "L3.out"
+    ],
+    [
+      "L3.in",
+      "L4.out"
+    ],
+    [
+      "L4.in",
+      "L5.in"
+    ],
+    [
+      "L5.out",
+      "L6.out"
+    ]
+  ]
+}

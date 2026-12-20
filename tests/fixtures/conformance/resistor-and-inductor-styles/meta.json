@@ -1,0 +1,19 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex lines 110-114 and 1403-1410: the resistor and inductor styles are separate choices, each set by its own keys; lines 880-882 and 1865-1885: R and L draw the European shape their style chose; line 867: short; REQUIREMENTS.md R-4.1.2, R-4.4.1, R-5.3.2",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "Both European styles on one environment: R and L each draw core's IEC symbol with its own standard=iec, and the capacitor, which neither style touches, stays as it is. The inductor goes down with l_, so its label sits on the clockwise side of the path, left of a downward part; short closes the loop back to (0,0).",
+  "connectivity": [
+    [
+      "R1.out",
+      "L1.in"
+    ],
+    [
+      "L1.out",
+      "C1.in"
+    ],
+    [
+      "C1.out",
+      "R1.in"
+    ]
+  ]
+}

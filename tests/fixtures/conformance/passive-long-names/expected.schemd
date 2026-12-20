@@ -2,7 +2,7 @@ capacitor:C1 at (80, 180) #cyan [orientation=up]
 inductor:L1 at (180, 80) #purple
 inductor:L2 at (380, 80) #purple
 inductor:L3 at (480, 180) #purple [orientation=down]
-inductor:L4 at (380, 280) #purple [orientation=left]
+inductor:L4 at (380, 280) #purple [standard=iec orientation=left]
 
 C1.out -> L1.in #cyan [ortho]
 L1.out -> L2.in #purple [ortho]

@@ -20,21 +20,25 @@ const direction = (key: Key): number => key.name === 'voltage dir' && key.value 
 const RESISTORS = ['american resistors', 'european resistors'];
 const resistors = (key: Key): number => key.value === undefined ? RESISTORS.indexOf(key.name) : -1;
 
+/** CircuiTikZ's three inductor styles, pgfcircbipoles.tex lines 1408-1410, taken bare as the resistor styles are. */
+const INDUCTORS = ['american inductors', 'cute inductors', 'european inductors'];
+const inductors = (key: Key): number => key.value === undefined ? INDUCTORS.indexOf(key.name) : -1;
+
 /** What an environment's options set. pgfkeys runs the keys in order, so the last one of each kind wins. With no voltage dir,
  * everything is drawn as after noold (R-4.4.3): RP and EF turn batteries round, old and RP turn V and sV round (#47).
- * With no resistor style, R is American (R-4.4.1). */
+ * With no resistor style, R is American; with no inductor style, L is cute, circuitikz.sty line 360 (R-4.4.1). */
 export function stylesOf(keys: readonly Key[]): Styles {
 	const last = (choose: (key: Key) => number, otherwise: number): number => keys.map(choose).filter((choice) => choice >= 0).at(-1) ?? otherwise;
 	const voltage = last(direction, 3);
-	return { fixBatteries: voltage < 2, flipVoltages: voltage % 2 === 0, european: last(resistors, 0) === 1 };
+	return { fixBatteries: voltage < 2, flipVoltages: voltage % 2 === 0, european: last(resistors, 0) === 1, europeanInductors: last(inductors, 1) === 2 };
 }
 
 /** Only keys explicitly listed in R-4.4.2 can be ignored with a warning; voltage dir is read on the environment only (R-4.1.2). */
 function keysOf(keys: readonly Key[], diagnostics: Diagnostics, environment: boolean): void {
 	for (const key of keys) {
-		if (environment && (direction(key) >= 0 || resistors(key) >= 0)) continue;
-		// [european] also sets European inductors, which core cannot draw (R-4.1.2).
-		if (environment && key.name === 'european') diagnostics.add('unsupported', 'Option european is not supported, as schemd has no European inductor; use [european resistors].', key.span);
+		if (environment && (direction(key) >= 0 || resistors(key) >= 0 || inductors(key) >= 0)) continue;
+		// [european] also sets logic ports and surge arresters, so it waits until every family it sets has a mapping (R-4.1.2, #52).
+		if (environment && key.name === 'european') diagnostics.add('unsupported', 'Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors].', key.span);
 		else if (!presentationKey(key, diagnostics)) unsupported(diagnostics, `Option ${key.name}`, key.span);
 	}
 }

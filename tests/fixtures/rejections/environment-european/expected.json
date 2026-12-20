@@ -1,7 +1,7 @@
 [
   {
     "code": "unsupported",
-    "message": "Option european is not supported, as schemd has no European inductor; use [european resistors].",
+    "message": "Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors].",
     "line": 1,
     "column": 20,
     "endColumn": 28,

@@ -15,6 +15,11 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   resistor styles change, `invert`, its label and the fixtures that test it. The README shows it as
   tables, and each GitHub release attaches it as `support-matrix.json` with a `.sha256`. Nothing in the
   npm package changes. See [#49](https://github.com/schemd/circuitikz/issues/49).
+- Convert European inductors: `european inductor`, and `L` and `inductor` under
+  `\begin{circuitikz}[european inductors]`, become core's IEC inductor (`inductor [standard=iec]`).
+  `[american inductors]` and `[cute inductors]` keep the coil; of several styles the last wins.
+  `[european]` stays refused and now suggests `[european resistors, european inductors]`. See
+  [#52](https://github.com/schemd/circuitikz/issues/52).
 
 ### Changed
 
