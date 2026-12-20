@@ -1042,6 +1042,13 @@ const mutants = [
 		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
+		name: `cute inductors is one of the inductor styles, so it can win over european inductors`,
+		file: 'src/convert.ts',
+		from: `const INDUCTORS = ['american inductors', 'cute inductors', 'european inductors'];`,
+		to: `const INDUCTORS = ['american inductors', 'european inductors'];`,
+		tests: ['tests/conformance.test.ts', 'tests/rejections.test.ts']
+	},
+	{
 		name: `european inductors draws L and inductor IEC`,
 		file: 'src/components.ts',
 		from: `definition === INDUCTOR && styles.europeanInductors ? IEC_INDUCTOR : definition`,
@@ -1095,7 +1102,7 @@ const mutants = [
 		file: 'src/convert.ts',
 		from: `key.value === undefined ? INDUCTORS.indexOf(key.name) : -1`,
 		to: `INDUCTORS.indexOf(key.name)`,
-		tests: ['tests/components.test.ts']
+		tests: ['tests/components.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: `inductor styles are accepted on the environment`,
