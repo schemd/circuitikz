@@ -3095,6 +3095,13 @@ const mutants = [
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
+		name: "benchmark: an unmapped case that converts still counts as a failure",
+		file: 'scripts/benchmark.mjs',
+		from: "const counted = rows.filter((row) => row.status !== 'excluded');",
+		to: "const counted = rows.filter((row) => row.status !== 'excluded' && row.status !== 'unreviewed');",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
 		name: "benchmark: blockers are sorted by count",
 		file: 'scripts/benchmark.mjs',
 		from: "b.count - a.count || compare(a.message, b.message)",

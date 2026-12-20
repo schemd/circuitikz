@@ -1,0 +1,52 @@
+{
+	"source": "https://github.com/circuitikz/circuitikz/blob/be9cedbddae5a793c394961a8c50a2b671a8adf9/doc/circuitikzmanual.tex#L9260",
+	"licence": "LPPL-1.3c",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "passive",
+	"split": "dev",
+	"reviewed": "Rendered with \\usepackage[siunitx]{circuitikz}, the manual's package options without RPvoltages, which the environment cannot carry. Each \\draw starts at a shared point, (0,0) or (5,0), so the four resistors drawn from it meet there.",
+	"connectivity": [
+		[
+			"R1.in",
+			"R2.in",
+			"R3.in",
+			"R4.in"
+		],
+		[
+			"R1.out"
+		],
+		[
+			"R2.out"
+		],
+		[
+			"R3.out"
+		],
+		[
+			"R4.out"
+		],
+		[
+			"R5.in",
+			"R6.in",
+			"R7.in",
+			"R8.in"
+		],
+		[
+			"R5.out"
+		],
+		[
+			"R6.out"
+		],
+		[
+			"R7.out"
+		],
+		[
+			"R8.out"
+		],
+		[
+			"R9.in"
+		],
+		[
+			"R9.out"
+		]
+	]
+}

@@ -1,0 +1,11 @@
+\begin{circuitikz}[american]
+   \ctikzset{bipoles/vsourceam/inner plus={\tiny $+$}}
+   \ctikzset{bipoles/vsourceam/inner minus={\tiny $-$}}
+   \draw (0,0) to[V, l_=$V$] ++(0,3)
+   to[R=\SI{5}{\ohm}] ++(3,0)
+   to[V, invert,
+   bipoles/vsourceam/inner plus={\color{red}\tiny $\oplus$},
+   bipoles/vsourceam/inner minus={\color{blue}\tiny $\ominus$},
+   bipoles/vsourceam/margin=0.5]
+   ++(0,-3) to[short, -*] (0,0) node[ground]{};
+\end{circuitikz}

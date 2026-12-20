@@ -1,0 +1,159 @@
+{
+	"split": "splitOf in scripts/benchmark.mjs: the SHA-256 of the input with CRLF read as LF, trailing blanks removed from each line and from the end, and one final newline; the case is in holdout when the hash's first 32 bits, as an unsigned integer, are 0 mod 5.",
+	"manual": {
+		"source": "https://github.com/circuitikz/circuitikz/blob/be9cedbddae5a793c394961a8c50a2b671a8adf9/doc/circuitikzmanual.tex",
+		"environments": 494,
+		"order": "Each family's dev environments, sorted by the SHA-256 of their normalised input, as hex.",
+		"ranksRead": {
+			"passive": [
+				0,
+				119
+			],
+			"source": [
+				0,
+				56
+			],
+			"analog": [
+				0,
+				39
+			],
+			"digital": [
+				0,
+				39
+			]
+		},
+		"notCompiledAlone": {
+			"passive": [
+				89,
+				1308,
+				1342,
+				1546,
+				4663,
+				6936,
+				8746,
+				9294,
+				9918,
+				10190,
+				10228,
+				10407,
+				10549
+			],
+			"source": [
+				10164
+			],
+			"analog": [
+				827,
+				840,
+				11767
+			],
+			"digital": [
+				1121,
+				1136,
+				7847,
+				7866,
+				7887,
+				7964
+			]
+		},
+		"nearCopies": {
+			"535": [
+				546,
+				559,
+				572,
+				586,
+				600
+			],
+			"623": [
+				698,
+				713
+			],
+			"1411": [
+				1425,
+				11659
+			],
+			"6215": [
+				6222
+			],
+			"7719": [
+				10937,
+				11004,
+				11017,
+				11034
+			],
+			"7731": [
+				7744
+			],
+			"10137": [
+				11214
+			],
+			"10961": [
+				10981,
+				10991
+			]
+		}
+	},
+	"exe": {
+		"source": "https://github.com/exelearning/exelearning/blob/9b78c91c8f989d5207adccd122c8fdbd7501011e/public/app/common/common_edition.js#L1135",
+		"runs": {
+			"run1-run4": "Claude Sonnet 5.5",
+			"run5-run8": "Claude Haiku 5.5"
+		},
+		"circuits": 40,
+		"nearCopies": {
+			"run1-1": [
+				"run1-3",
+				"run2-1",
+				"run3-3",
+				"run8-1"
+			],
+			"run1-2": [
+				"run1-5",
+				"run2-2",
+				"run3-2"
+			],
+			"run1-4": [
+				"run2-3"
+			],
+			"run3-4": [
+				"run5-4",
+				"run7-4",
+				"run8-4"
+			],
+			"run3-5": [
+				"run6-4"
+			],
+			"run4-1": [
+				"run4-3"
+			],
+			"run5-1": [
+				"run7-1",
+				"run8-2"
+			],
+			"run5-2": [
+				"run7-2"
+			],
+			"run5-5": [
+				"run8-3"
+			]
+		},
+		"holdout": 4,
+		"excluded": [
+			{
+				"id": "run6-1",
+				"reason": "The labels l=R_1 and l=R_2 put _ outside math, so CircuiTikZ stops with \"Missing $ inserted\"."
+			},
+			{
+				"id": "run6-2",
+				"reason": "The labels l=R_1 and l=R_2 put _ outside math, so CircuiTikZ stops with \"Missing $ inserted\"."
+			},
+			{
+				"id": "run6-3",
+				"reason": "lD is not a CircuiTikZ name (the LED is leD), so CircuiTikZ stops on an unknown key; the eXeLearning prompt lists lD."
+			},
+			{
+				"id": "run7-3",
+				"reason": "lD is not a CircuiTikZ name (the LED is leD), so CircuiTikZ stops on an unknown key; the eXeLearning prompt lists lD."
+			}
+		]
+	}
+}

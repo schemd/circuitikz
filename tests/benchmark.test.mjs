@@ -218,6 +218,15 @@ describe('the benchmark', () => {
 					.toEqual(['blank has no connectivity, so it must list its unmapped names or say why it is excluded.']);
 			});
 
+			it('on a case with unmapped parts that converts, which until then counts as a failure', () => {
+				const unmapped = benchCase('unmapped', wrap('\\draw (0,0) to[vR] (2,0);'), { connectivity: null, unmapped: ['vR'] });
+				const converts = benchCase('loop', LOOP, { connectivity: null, unmapped: ['battery1'] });
+				expect(buildReport([unmapped]).report.headline.dev).toEqual({ passed: 0, total: 1, rate: 0, wilson: [0, 0.7935] });
+				const { report, problems } = buildReport([converts]);
+				expect(report.headline.dev).toEqual({ passed: 0, total: 1, rate: 0, wilson: [0, 0.7935] });
+				expect(problems).toEqual(['loop converts, so write the connectivity read on its render in place of unmapped.']);
+			});
+
 			it('on a case that converts without nets', () => {
 				expect(problemsOf([benchCase('loop', LOOP, { connectivity: null, unmapped: ['battery1'] })]))
 					.toEqual(['loop converts, so write the connectivity read on its render in place of unmapped.']);
@@ -241,6 +250,21 @@ describe('the benchmark', () => {
 			const lines = [];
 			expect(await main(repository, ['--check'], (line) => lines.push(line))).toBe(0);
 			expect(lines).toEqual(['benchmark/baseline.json is up to date.']);
+		});
+
+		it('records every excluded case with its reason, and none of the near copies it dropped, in benchmark/manifest.json', async () => {
+			const manifest = JSON.parse(await readFile(join(repository, 'benchmark', 'manifest.json'), 'utf8'));
+			const cases = await loadBenchmark(repository);
+			const excluded = cases.filter((c) => c.meta.excluded !== undefined).map((c) => ({ id: c.id, reason: c.meta.excluded }));
+			expect(manifest.exe.excluded).toEqual(excluded);
+			const ids = new Set(cases.map((c) => c.id));
+			const dropped = [
+				...Object.values(manifest.manual.nearCopies).flat().map((line) => `manual-l${line}`),
+				...Object.values(manifest.exe.nearCopies).flat(),
+				...Object.values(manifest.manual.notCompiledAlone).flat().map((line) => `manual-l${line}`)
+			];
+			expect(dropped.filter((id) => ids.has(id))).toEqual([]);
+			for (const [kept] of Object.entries(manifest.manual.nearCopies)) expect(ids.has(`manual-l${kept}`)).toBe(true);
 		});
 
 		it('has no case under tests/fixtures, src or the package', async () => {

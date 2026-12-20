@@ -7,7 +7,7 @@
  *
  * Each case is benchmark/<family>/<id>/ with `input.tex`, the environment exactly as found, and `meta.json`: where it
  * came from, its licence, the CircuiTikZ it was reviewed against, its family and split, what the reviewer read, and
- * `connectivity`, the nets written from the render with R-5.3.3's IDs. A case whose parts have no schemd kind lists them
+ * `connectivity`, the nets written from the render with R-5.3.3's IDs. A case with parts unmapped in @schemd/circuitikz (no agreed R-4.4.1 mapping yet) lists them
  * in `unmapped` instead, and an input CircuiTikZ itself cannot draw says why in `excluded`.
  *
  * A case passes only when it converts and core's netlist of the result has the reviewed nets. Refusals and geometry

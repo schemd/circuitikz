@@ -1,0 +1,32 @@
+{
+	"source": "https://github.com/circuitikz/circuitikz/blob/be9cedbddae5a793c394961a8c50a2b671a8adf9/doc/circuitikzmanual.tex#L11236",
+	"licence": "LPPL-1.3c",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered with \\usepackage[siunitx]{circuitikz}, the manual's package options without RPvoltages, which the environment cannot carry. Every edge is a drawn line, dashed or not, so each joins its ends: R1 to R2, R3 to R4, and the arrow from (a) to the start of sV.",
+	"connectivity": [
+		[
+			"R1.in"
+		],
+		[
+			"R1.out",
+			"R2.in"
+		],
+		[
+			"R2.out",
+			"R3.in"
+		],
+		[
+			"R3.out",
+			"R4.in",
+			"V1.positive"
+		],
+		[
+			"R4.out"
+		],
+		[
+			"V1.negative"
+		]
+	]
+}

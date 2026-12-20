@@ -8,11 +8,11 @@
 		],
 		"dev": {
 			"passed": 0,
-			"total": 38,
+			"total": 46,
 			"rate": 0,
 			"wilson": [
 				0,
-				0.0918
+				0.0771
 			]
 		},
 		"holdout": {
@@ -26,11 +26,11 @@
 		"passive": {
 			"dev": {
 				"passed": 0,
-				"total": 9,
+				"total": 15,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.2992
+					0.2039
 				]
 			},
 			"holdout": {
@@ -43,11 +43,11 @@
 		"source": {
 			"dev": {
 				"passed": 0,
-				"total": 10,
+				"total": 12,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.2775
+					0.2425
 				]
 			},
 			"holdout": {
@@ -111,9 +111,9 @@
 	},
 	"coverage": {
 		"names": {
-			"recognised": 132,
-			"total": 166,
-			"rate": 0.7952
+			"recognised": 157,
+			"total": 193,
+			"rate": 0.8135
 		},
 		"unrecognised": [
 			{
@@ -225,11 +225,19 @@
 				"count": 1
 			},
 			{
+				"name": "spring",
+				"count": 1
+			},
+			{
 				"name": "toggle switch",
 				"count": 1
 			},
 			{
 				"name": "vR",
+				"count": 1
+			},
+			{
+				"name": "viscoe",
 				"count": 1
 			}
 		]
@@ -249,7 +257,7 @@
 	"blockers": [
 		{
 			"message": "This coordinate form is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 14,
+			"count": 16,
 			"cases": [
 				"manual-l2293",
 				"manual-l2787",
@@ -260,11 +268,47 @@
 				"manual-l6215",
 				"manual-l6365",
 				"manual-l6990",
+				"manual-l7045",
+				"manual-l7155",
 				"manual-l7364",
 				"manual-l7416",
 				"manual-l7532",
 				"manual-l7589",
 				"manual-l8859"
+			]
+		},
+		{
+			"message": "\\ctikzset is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 12,
+			"cases": [
+				"manual-l10057",
+				"manual-l11539",
+				"manual-l3054",
+				"manual-l3197",
+				"manual-l5351",
+				"manual-l5671",
+				"manual-l623",
+				"manual-l6441",
+				"manual-l7155",
+				"manual-l7532",
+				"manual-l8017",
+				"manual-l8313"
+			]
+		},
+		{
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it.",
+			"count": 10,
+			"cases": [
+				"manual-l11539",
+				"manual-l11626",
+				"manual-l2787",
+				"manual-l3054",
+				"manual-l3597",
+				"manual-l3666",
+				"manual-l3770",
+				"manual-l5370",
+				"manual-l7364",
+				"manual-l7416"
 			]
 		},
 		{
@@ -284,42 +328,50 @@
 			]
 		},
 		{
-			"message": "Expected one supported component kind in to[...]; correct the statement before converting it.",
-			"count": 9,
-			"cases": [
-				"manual-l11626",
-				"manual-l2787",
-				"manual-l3054",
-				"manual-l3597",
-				"manual-l3666",
-				"manual-l3770",
-				"manual-l5370",
-				"manual-l7364",
-				"manual-l7416"
-			]
-		},
-		{
-			"message": "\\ctikzset is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 8,
 			"cases": [
-				"manual-l3054",
-				"manual-l5351",
-				"manual-l5671",
-				"manual-l623",
-				"manual-l6441",
-				"manual-l7532",
-				"manual-l8017",
-				"manual-l8313"
+				"manual-l10057",
+				"manual-l11236",
+				"manual-l11703",
+				"manual-l3197",
+				"manual-l3597",
+				"manual-l3666",
+				"manual-l535",
+				"manual-l9260"
 			]
 		},
 		{
-			"message": "Option american is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option v is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 6,
+			"cases": [
+				"manual-l10057",
+				"manual-l10137",
+				"manual-l11539",
+				"manual-l11626",
+				"manual-l3597",
+				"manual-l3666"
+			]
+		},
+		{
+			"message": "Option red is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 5,
+			"cases": [
+				"manual-l11171",
+				"manual-l5883",
+				"manual-l7045",
+				"manual-l7155",
+				"manual-l7364"
+			]
+		},
+		{
+			"message": "Option i is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 4,
 			"cases": [
-				"manual-l11703",
-				"manual-l3597",
-				"manual-l3666",
-				"manual-l535"
+				"manual-l10057",
+				"manual-l10137",
+				"manual-l11626",
+				"manual-l3597"
 			]
 		},
 		{
@@ -333,13 +385,12 @@
 			]
 		},
 		{
-			"message": "Option v is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 4,
+			"message": "Label command \\ohm is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 3,
 			"cases": [
-				"manual-l10137",
+				"manual-l10961",
 				"manual-l11626",
-				"manual-l3597",
-				"manual-l3666"
+				"manual-l3197"
 			]
 		},
 		{
@@ -349,15 +400,6 @@
 				"manual-l3666",
 				"manual-l5883",
 				"manual-l6365"
-			]
-		},
-		{
-			"message": "Option i is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 3,
-			"cases": [
-				"manual-l10137",
-				"manual-l11626",
-				"manual-l3597"
 			]
 		},
 		{
@@ -402,14 +444,6 @@
 			]
 		},
 		{
-			"message": "Label command \\ohm is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 2,
-			"cases": [
-				"manual-l10961",
-				"manual-l11626"
-			]
-		},
-		{
 			"message": "Node option anchor is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
 			"count": 2,
 			"cases": [
@@ -442,11 +476,19 @@
 			]
 		},
 		{
-			"message": "Option red is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option blue is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 2,
 			"cases": [
-				"manual-l5883",
-				"manual-l7364"
+				"manual-l7045",
+				"manual-l7155"
+			]
+		},
+		{
+			"message": "Option l2_ is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"manual-l10057",
+				"manual-l9260"
 			]
 		},
 		{
@@ -485,6 +527,34 @@
 			"count": 1,
 			"cases": [
 				"manual-l2293"
+			]
+		},
+		{
+			"message": "Expected exactly one label-bearing option; correct the statement before converting it.",
+			"count": 1,
+			"cases": [
+				"manual-l10057"
+			]
+		},
+		{
+			"message": "Label character { is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3197"
+			]
+		},
+		{
+			"message": "Label character } is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3197"
+			]
+		},
+		{
+			"message": "Label command \\SI is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3197"
 			]
 		},
 		{
@@ -558,6 +628,13 @@
 			]
 		},
 		{
+			"message": "Node option cute spdt up is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 1,
+			"cases": [
+				"manual-l7045"
+			]
+		},
+		{
 			"message": "Node option dipchip is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
 			"count": 1,
 			"cases": [
@@ -621,6 +698,20 @@
 			]
 		},
 		{
+			"message": "Node option rotary switch <- is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 1,
+			"cases": [
+				"manual-l7155"
+			]
+		},
+		{
+			"message": "Node option rotary switch is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 1,
+			"cases": [
+				"manual-l7155"
+			]
+		},
+		{
 			"message": "Node option tgate is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
 			"count": 1,
 			"cases": [
@@ -677,6 +768,13 @@
 			]
 		},
 		{
+			"message": "Option a2 is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l9260"
+			]
+		},
+		{
 			"message": "Option amp is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -691,10 +789,66 @@
 			]
 		},
 		{
+			"message": "Option bipole annotation append style is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l10057"
+			]
+		},
+		{
+			"message": "Option bipole current append style is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l10057"
+			]
+		},
+		{
+			"message": "Option bipole flow style is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l10057"
+			]
+		},
+		{
+			"message": "Option bipole label style is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l10057"
+			]
+		},
+		{
+			"message": "Option bipole voltage style is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l10057"
+			]
+		},
+		{
 			"message": "Option bipoles/jumper/shape is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
 				"manual-l7364"
+			]
+		},
+		{
+			"message": "Option bipoles/vsourceam/inner minus is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3197"
+			]
+		},
+		{
+			"message": "Option bipoles/vsourceam/inner plus is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3197"
+			]
+		},
+		{
+			"message": "Option bipoles/vsourceam/margin is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3197"
 			]
 		},
 		{
@@ -730,6 +884,55 @@
 			"count": 1,
 			"cases": [
 				"manual-l2293"
+			]
+		},
+		{
+			"message": "Option f>^ is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l10057"
+			]
+		},
+		{
+			"message": "Option green is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l7155"
+			]
+		},
+		{
+			"message": "Option i^ is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l10057"
+			]
+		},
+		{
+			"message": "Option l2 halign is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l9260"
+			]
+		},
+		{
+			"message": "Option l2 is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l9260"
+			]
+		},
+		{
+			"message": "Option l2 valign is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l9260"
+			]
+		},
+		{
+			"message": "Option l2^ is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l9260"
 			]
 		},
 		{
@@ -838,6 +1041,13 @@
 			]
 		},
 		{
+			"message": "Option spring is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l11539"
+			]
+		},
+		{
 			"message": "Option tert is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -852,10 +1062,24 @@
 			]
 		},
 		{
+			"message": "Option v< is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l10057"
+			]
+		},
+		{
 			"message": "Option v^ is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
 				"manual-l10137"
+			]
+		},
+		{
+			"message": "Option viscoe is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l11539"
 			]
 		},
 		{
@@ -887,6 +1111,13 @@
 			]
 		},
 		{
+			"message": "edge is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l11236"
+			]
+		},
+		{
 			"message": "{ is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -914,6 +1145,14 @@
 	],
 	"cases": [
 		{
+			"id": "manual-l10057",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
 			"id": "manual-l10137",
 			"family": "passive",
 			"split": "dev",
@@ -936,6 +1175,30 @@
 			"status": "refused",
 			"code": "unsupported",
 			"message": "Label character < is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "manual-l11171",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option red is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "manual-l11236",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "manual-l11539",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\ctikzset is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
 			"id": "manual-l11626",
@@ -1016,6 +1279,14 @@
 			"status": "refused",
 			"code": "unsupported",
 			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "manual-l3197",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
 			"id": "manual-l3597",
@@ -1146,6 +1417,22 @@
 			"message": "This coordinate form is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
+			"id": "manual-l7045",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option cute spdt up is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "manual-l7155",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\ctikzset is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
 			"id": "manual-l7364",
 			"family": "passive",
 			"split": "dev",
@@ -1216,6 +1503,14 @@
 			"status": "refused",
 			"code": "unsupported",
 			"message": "Node option dipchip is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "manual-l9260",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
 			"id": "run1-1",

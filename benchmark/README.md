@@ -29,9 +29,14 @@ baseline is a commit of its own, whose diff shows what moved.
 
 The nets name parts by R-5.3.3's rule, the kind prefix and the order of first appearance in the TeX.
 They name terminals by R-4.4.1's table, so they are written from the TeX and its render alone, never
-from converter output. An isolated terminal is a net of its own. A case with a part that has no schemd
-kind cannot name its terminals: it has `connectivity: null` and lists those parts in `unmapped`. Such
-a case counts as a failure. The run fails as soon as it converts, so that its nets get written. An
+from converter output. An isolated terminal is a net of its own.
+
+A part can be unmapped in `@schemd/circuitikz`: it has no agreed R-4.4.1 mapping and R-5.3.3 terminal
+rule yet, even when `@schemd/core` draws something like it (core 1.9.0 has transistors, ports,
+transformers, variable resistors and meters). A case with an unmapped part cannot name its terminals. It
+has `connectivity: null` and lists those parts in `unmapped`, and it counts as a failure in the
+denominator. The run fails as soon as `convertCircuitikz` returns `ok: true` for it, until its nets
+are written from the CircuiTikZ render. An
 input that CircuiTikZ itself cannot draw has `excluded` with the reason, and stays out of every
 denominator.
 
@@ -66,13 +71,17 @@ Visual differences are not measured yet.
 
 ## This set
 
+`benchmark/manifest.json` records how it was chosen: the split function, the ranks read, the near
+copies dropped, the inputs that do not compile alone, and the excluded cases with their reasons. A test
+checks it against the cases.
+
 The first slice holds `dev` cases only. The holdout cases found so far, and TeX.SE answers, come in
 the second pull request.
 
 | Family | Source | `dev` cases | Notes |
 | --- | --- | --- | --- |
-| `passive` | CircuiTikZ manual | 9 | 1 with nets, 8 `unmapped` |
-| `source` | CircuiTikZ manual | 10 | 3 with nets, 7 `unmapped` |
+| `passive` | CircuiTikZ manual | 15 | 4 with nets, 11 `unmapped` |
+| `source` | CircuiTikZ manual | 12 | 5 with nets, 7 `unmapped` |
 | `analog` | CircuiTikZ manual | 12 | 12 `unmapped` |
 | `digital` | CircuiTikZ manual | 7 | 7 `unmapped` |
 | `exe` | eXeLearning's prompt | 19 | 15 scored, 4 `excluded` |
@@ -86,13 +95,14 @@ taken.
 
 A pattern sorted each one into a family: logic ports go to `digital`, then transistors and
 amplifiers go to `analog`, then sources go to `source`, and the rest go to `passive`. Within each
-family, the `dev` environments were read in hash order:
+family, the `dev` environments were read in hash order, every one of them within these ranks:
 
-- `passive`: ranks 0-39, then the environments with two components and a wire, from ranks 40-119.
-- `source`: ranks 0-11, then the environments with two components and a wire, from ranks 12-56.
+- `passive`: ranks 0-119.
+- `source`: ranks 0-56.
 - `analog` and `digital`: ranks 0-39.
 
-Each one was rendered alone with `\usepackage[siunitx]{circuitikz}`. Those are the manual's own
+No pattern picks among them. Circuits joined only by a shared point, a named node or an `edge` count
+like any other. Each one was rendered alone with `\usepackage[siunitx]{circuitikz}`. Those are the manual's own
 package options without `RPvoltages`, which changes polarity and which an environment cannot carry.
 
 - **Included:** every environment that draws a circuit, meaning at least two components joined by a
@@ -106,9 +116,11 @@ package options without `RPvoltages`, which changes polarity and which an enviro
   - L10961 over L10981 and L10991;
   - L623 over L698 and L713;
   - L7719 over L10937, L11004, L11017 and L11034;
-  - L7731 over L7744.
+  - L7731 over L7744;
+  - L10137 over L11214.
 - **Not compiled alone:** these need definitions from elsewhere in the manual, and were skipped:
-  - `passive`: L89, L1546, L4663 and L9294;
+  - `passive`: L89, L1308, L1342, L1546, L4663, L6936, L8746, L9294, L9918, L10190, L10228, L10407
+    and L10549;
   - `source`: L10164;
   - `analog`: L827, L840 and L11767;
   - `digital`: L1121, L1136, L7847, L7866, L7887 and L7964.
@@ -131,8 +143,7 @@ Each run gave five circuits, 40 in all. The case `runK-N` is line N of run K.
 - **Near copies:** 17 were dropped, keeping the earlier run:
   - `run1-3`, `run1-5`, `run2-1`, `run2-2`, `run2-3`, `run3-2`, `run3-3`, `run4-3` and `run5-4`;
   - `run6-4`, `run7-1`, `run7-2`, `run7-4`, `run8-1`, `run8-2`, `run8-3` and `run8-4`.
-- **Holdout:** 4 of the 23 left hash to `holdout` and wait for the second pull request: `run1-2`,
-  `run4-1`, `run4-2` and `run5-1`.
+- **Holdout:** 4 of the 23 left hash to `holdout` and wait for the second pull request.
 - **Excluded:** 4 of the 19 `dev` cases are `excluded`, because CircuiTikZ stops on them:
   - two use `l=R_1` outside math;
   - two use `lD`, which the prompt lists as the LED but which is no CircuiTikZ name (the LED is

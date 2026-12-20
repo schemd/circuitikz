@@ -805,8 +805,11 @@ generator reach the package (R-2.1.2, R-8.5.1).
 **R-8.8.1** `benchmark/<family>/<id>/` holds whole circuits found outside this repository, each with
 its input exactly as found and a `meta.json` that records its source, licence, the CircuiTikZ it was
 reviewed against, its family, its split and the nets read on its render, named by R-5.3.3 and R-4.4.1
-(#48). A case whose parts have no schemd kind lists them in `unmapped` instead, and an input CircuiTikZ
-cannot draw says why in `excluded`. `benchmark/README.md` gives the inclusion criteria and the counts.
+(#48). A case whose parts are unmapped in `@schemd/circuitikz`, with no agreed R-4.4.1 mapping and
+R-5.3.3 terminal rule, lists them in `unmapped` instead, counts as a failure, and fails the run once it
+converts. An input CircuiTikZ cannot draw says why in `excluded`. `benchmark/manifest.json` records
+the split, the ranks read, the near copies dropped, the inputs that do not compile alone and the
+excluded cases with their reasons; `benchmark/README.md` gives the inclusion criteria and the counts.
 
 **R-8.8.2** `bun run benchmark` scores every case and writes `benchmark/baseline.json`. A case passes
 only when it converts and core's netlist of the result has the reviewed nets; refusals, geometry errors,
