@@ -16,6 +16,12 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   tables, and each GitHub release attaches it as `support-matrix.json` with a `.sha256`. Nothing in the
   npm package changes. See [#49](https://github.com/schemd/circuitikz/issues/49).
 
+### Changed
+
+- Require `@schemd/core` 1.9.0 or later (peer range `^1.9.0`, was `^1.7.0`): the European inductor
+  is drawn with core's IEC inductor, which older cores refuse. See
+  [#52](https://github.com/schemd/circuitikz/issues/52).
+
 ## [0.3.0] - 2026-12-18
 
 This release adds voltage and current sources, European resistors, measuring instruments and

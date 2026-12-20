@@ -43,8 +43,9 @@ These hold for every commit on `main`.
 ### 2.1 Dependencies
 
 **R-2.1.1** `package.json` has no `dependencies`, `optionalDependencies` or `bundleDependencies`.
-`@schemd/core` is the single `peerDependency`, with the same range as its `devDependency`: `^1.7.0`,
-the first release with the switch types `spst-closed` and `pushbutton-nc`, and a `pushbutton` drawn as
+`@schemd/core` is the single `peerDependency`, with the same range as its `devDependency`: `^1.9.0`,
+the first release to accept `standard=iec` on a fixed `inductor`, which the European inductor needs
+(R-4.4.1, #52). 1.7.0 was the first with the switch types `spst-closed` and `pushbutton-nc`, and a `pushbutton` drawn as
 one rather than as `spst` (R-4.4.1, #42). 1.5.0 was the first to accept `label-pos`, which a ground is
 emitted with (R-5.3.2), and 1.4.0 the first to measure the sheet from the drawing (R-5.3.1).
 *Enforced by `tests/packaging.test.ts`.*
@@ -435,7 +436,7 @@ character, `{`/`}` grouping included, is an `unsupported` error naming the chara
 
 **R-4.5.4** A part with no label is emitted with no label, so only its designator is drawn (#2 §2).
 `@schemd/core` has accepted such a declaration since 1.2.0
-([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.7.0`. A junction
+([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.9.0`. A junction
 is also emitted without a label.
 
 ---
@@ -569,8 +570,7 @@ This changes the M0 behaviour of an exported function and needs a `Changed` entr
 
 **R-6.3** Before returning an `ok` result, the converter compiles the document with
 `compileSchematic`, once (passing `render: false` so `@schemd/core` 1.8.0+ skips SVG markup
-serialization while still running full parsing, placement, geometry validation, and routing; older
-cores in the `^1.7.0` peer range ignore the extra option), and compares the two connectivities with
+serialization while still running full parsing, placement, geometry validation, and routing), and compares the two connectivities with
 `connectivityDifference`. Core
 refuses a document by throwing a `SchematicSyntaxError`. Any refusal that R-6.5 does not translate,
 any other throw and any difference turns the result into a single `internal` error. Its message
