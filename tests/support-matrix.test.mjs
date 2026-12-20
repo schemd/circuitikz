@@ -398,6 +398,39 @@ describe('the support matrix', () => {
 			});
 		});
 
+		describe('after approval', () => {
+			it('catches a converter that ignores voltage dir=noold, through the old, noold rule', () => {
+				const convert = converter();
+				const ignoring = (tex) => convert(tex.replace(/,? ?voltage dir=noold/, ''));
+				const rules = real.inventory.options.filter((o) => o.scope === 'environment' && o.example.includes('voltage dir='));
+				expect(problemsOf(narrowed({ options: rules, convert: ignoring }))).toEqual(['Option \\begin{circuitikz}[voltage dir=old, voltage dir=noold] is exact in support/inventory.json, which says it emits source [type=voltage-dc], positive → negative, but the converter emits source [type=voltage-dc], negative → positive.']);
+			});
+
+			it('reads no to[...] inside the text of another option list', () => {
+				expect(fixtureUses([{ id: 'a', tex: '\\draw (0,0) to[R, l=a\\\\\\% to[zD]] (2,0) to[C, l={50\\% to[leD]}] (4,0);' }])).toEqual({ 'to:R': ['a'], 'to:l': ['a'], 'to:R, l=a\\\\\\% to[zD': ['a'], 'to:C': ['a'], 'to:C, l={50\\% to[leD]}': ['a'] });
+			});
+
+			it('reads a quoted option value with a space as one value', () => {
+				const contract = contractOf('1.8.1', (c) => {
+					c.language.components.resistor.options.push({ name: 'tag', type: 'text', minLength: 1, maxLength: 3 });
+					return c;
+				});
+				const convert = converter({ rewrite: (source) => source.replace(/^capacitor:C1 (at \([^)]*\)(?: #[a-z]+)?).*$/m, 'resistor:C1 $1 [tag="a b"]') });
+				const { matrix, problems } = buildMatrix(narrowed({ to: pick('to', 'C'), contracts: [contract], convert, options: [] }), { complete: false });
+				expect(problems).toEqual([]);
+				expect(entry(matrix, 'to', 'C').target).toBe('resistor [tag="a b"]');
+			});
+
+			it('takes a terminal any matching example has, as examples vary one option at a time', () => {
+				const contract = contractOf('1.8.1', (c) => {
+					c.terminals.byKind.resistor = c.terminals.byKind.resistor.map((e) => e.options.type === 'potentiometer' ? { ...e, ports: [...e.ports, 'wiper'] } : e);
+					return c;
+				});
+				const convert = converter({ rewrite: (source) => source.replace(/^capacitor:C1 (at \([^)]*\)(?: #[a-z]+)?).*$/m, 'resistor:C1 $1 [type=potentiometer standard=iec]').replace('C1.out', 'C1.wiper') });
+				expect(problemsOf(narrowed({ to: pick('to', 'C'), contracts: [contract], convert, options: [] }))).toEqual([]);
+			});
+		});
+
 		it('shows the label of each form in the README when the forms differ', () => {
 			const convert = converter({ fails: (tex) => tex.includes('rmeter=x, t=V') });
 			const block = renderBlock(buildMatrix(narrowed({ to: pick('to', 'rmeter'), convert }), { complete: false }).matrix);

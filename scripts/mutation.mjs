@@ -3063,7 +3063,7 @@ const mutants = [
 		name: "support matrix: an escaped $ is no math",
 		file: 'scripts/support.mjs',
 		from: "else if (char === '$' && slashes % 2 === 0) math = !math;",
-		to: "else if (char === '\\x24') math = !math;",
+		to: "else if (char === '$') math = !math;",
 		tests: ['tests/support-matrix.test.mjs']
 	},
 	{
@@ -3172,9 +3172,9 @@ const mutants = [
 		tests: ['tests/support-matrix.test.mjs']
 	},
 	{
-		name: "support matrix: a terminal is in every matching example",
+		name: "support matrix: a terminal is in a matching example",
 		file: 'scripts/support.mjs',
-		from: "if (!matching.every((e) => e.ports.includes(terminal) || Object.hasOwn(e.aliases, terminal)))",
+		from: "if (!matching.some((e) => e.ports.includes(terminal) || Object.hasOwn(e.aliases, terminal)))",
 		to: "if (false)",
 		tests: ['tests/support-matrix.test.mjs']
 	},
@@ -3202,8 +3202,8 @@ const mutants = [
 	{
 		name: "support matrix: a text value has its length",
 		file: 'scripts/support.mjs',
-		from: "return value.length >= option.minLength &&",
-		to: "return true ||",
+		from: ".length >= option.minLength && (option.maxLength",
+		to: ".length >= 0 || (option.maxLength",
 		tests: ['tests/support-matrix.test.mjs']
 	},
 	{
@@ -3268,6 +3268,27 @@ const mutants = [
 		from: "if (json !== await readFile",
 		to: "if (false && json !== await readFile",
 		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an option list's text is skipped",
+		file: 'scripts/support.mjs',
+		from: "pattern.lastIndex = end;",
+		to: "",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a quoted value keeps its spaces",
+		file: 'scripts/support.mjs',
+		from: "list.match(/[^\\s=]+=(?:\"(?:[^\"\\\\]|\\\\.)*\"|\\S*)|\\S+/g)",
+		to: "list.match(/\\S+/g)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a quoted text value is measured without its quotes",
+		file: 'scripts/support.mjs',
+		from: "value.startsWith('\"') ? JSON.parse(value) : value",
+		to: "value",
+		tests: ['tests/support-matrix.test.mjs']
 	}
 ];
 
@@ -3302,7 +3323,7 @@ try {
 		if (first < 0 || original.indexOf(mutant.from, first + mutant.from.length) >= 0) {
 			throw new Error(`Mutation target must occur exactly once: ${mutant.name}`);
 		}
-		await writeFile(path, original.replace(mutant.from, mutant.to));
+		await writeFile(path, original.replace(mutant.from, () => mutant.to));
 		let result;
 		try {
 			result = await runSuites(sandbox, mutant.tests);

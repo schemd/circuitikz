@@ -62,10 +62,13 @@ function itemsOf(list) {
  * after an even run of backslashes) and reading past a `]` inside braces or math. */
 function optionLists(tex) {
 	const text = tex.replace(/(^|[^\\])((?:\\\\)*)%.*$/gm, '$1$2');
-	return [...text.matchAll(/\b(to|node)\[/g)].map((match) => {
-		const start = match.index + match[0].length;
-		return [match[1], text.slice(start, topLevel(text, start, ']'))];
-	});
+	const lists = [], pattern = /\b(to|node)\[/g;
+	for (let match; (match = pattern.exec(text)) !== null;) {
+		const start = match.index + match[0].length, end = topLevel(text, start, ']');
+		lists.push([match[1], text.slice(start, end)]);
+		pattern.lastIndex = end;
+	}
+	return lists;
 }
 
 /** Which fixtures use each `to[...]` and `node[...]` key, as `scope:key` → sorted fixture ids, and each name with each
@@ -83,12 +86,15 @@ export function fixtureUses(cases) {
 	return uses;
 }
 
+/** The options of an emitted part, `name=value` each, where a quoted value may hold spaces. */
+const optionsOf = (list) => list.match(/[^\s=]+=(?:"(?:[^"\\]|\\.)*"|\S*)|\S+/g) ?? [];
+
 /** The parts of an emitted document, in order, and its connections. */
 function documentOf(source) {
 	const [declarations, connections = ''] = source.trimEnd().split('\n\n');
 	const parts = declarations.split('\n').map((line) => {
 		const [, kind, id, label, options = ''] = /^([a-z][a-z-]*):(\S+)(?: ("(?:[^"\\]|\\.)*"))? at \([^)]*\)(?: #[a-z]+)?(?: \[([^\]]*)\])?$/.exec(line);
-		const kept = options.split(' ').filter((option) => option.length > 0 && !option.startsWith('orientation='));
+		const kept = optionsOf(options).filter((option) => !option.startsWith('orientation='));
 		return { id, label, target: kept.length > 0 ? `${kind} [${kept.join(' ')}]` : kind };
 	});
 	const links = connections.split('\n').filter((line) => line.length > 0).map((line) => /^(\S+)\.(\S+) -> (\S+)\.(\S+)/.exec(line).slice(1));
@@ -162,7 +168,7 @@ const compare = (a, b) => { const [x, y] = [versionOf(a), versionOf(b)]; for (le
 function accepts(option, value, type) {
 	if (option.type === 'enum') return (option.valuesByType?.[type] ?? option.values).includes(value);
 	if (option.type === 'integer' || option.type === 'number') return (option.type === 'integer' ? /^\d+$/ : /^\d+(?:\.\d+)?$/).test(value) && Number(value) >= option.min && Number(value) <= option.max;
-	if (option.type === 'text') return value.length >= option.minLength && (option.maxLength === undefined || value.length <= option.maxLength);
+	if (option.type === 'text') return (value = value.startsWith('"') ? JSON.parse(value) : value).length >= option.minLength && (option.maxLength === undefined || value.length <= option.maxLength);
 	return undefined;
 }
 
@@ -174,14 +180,15 @@ function targetProblems(where, target, terminals, contract) {
 	const against = `core ${contract.core}`;
 	if (component === undefined) return [`${where} converts to ${target}, which ${against} does not have.`];
 	const problems = [];
-	const options = Object.fromEntries(list.split(' ').filter((o) => o.length > 0).map((o) => o.split('=')));
+	const options = Object.fromEntries(optionsOf(list).map((o) => { const at = o.indexOf('='); return [o.slice(0, at), o.slice(at + 1)]; }));
 	for (const [name, value] of Object.entries(options)) {
 		const option = component.options.find((o) => o.name === name);
 		const accepted = option === undefined ? false : accepts(option, value, options.type);
 		if (accepted === undefined) problems.push(`${where} converts to ${target}, whose ${name}=${value} the support matrix cannot check (type ${option.type}).`);
 		else if (!accepted) problems.push(`${where} converts to ${target}, whose ${name}=${value} ${against} does not accept.`);
 	}
-	// Core gives terminal examples one option at a time: each option the target sets that an example varies needs its own.
+	// Core gives terminal examples one option at a time: each option the target sets that an example varies needs its own,
+	// and a terminal any of them has is the part's.
 	const examples = contract.terminals.byKind[kind] ?? [];
 	const keys = new Set(examples.flatMap((e) => Object.keys(e.options)));
 	const set = Object.keys(options).filter((name) => keys.has(name));
@@ -189,7 +196,7 @@ function targetProblems(where, target, terminals, contract) {
 	const covered = set.every((name) => matching.some((e) => Object.hasOwn(e.options, name)));
 	if (terminals.length > 0 && (matching.length === 0 || !covered)) return [...problems, `${where} converts to ${target}, for which ${against} gives no terminal example.`];
 	for (const terminal of terminals) {
-		if (!matching.every((e) => e.ports.includes(terminal) || Object.hasOwn(e.aliases, terminal))) problems.push(`${where} converts to ${target}, whose terminal ${terminal} ${against} does not have.`);
+		if (!matching.some((e) => e.ports.includes(terminal) || Object.hasOwn(e.aliases, terminal))) problems.push(`${where} converts to ${target}, whose terminal ${terminal} ${against} does not have.`);
 	}
 	return problems;
 }

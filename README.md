@@ -286,6 +286,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) declares, as this release converts it, c
 | `\begin{circuitikz}[voltage dir=noold]` | exact | Sets which end of a battery or voltage source is positive (R-4.4.3). |
 | `\begin{circuitikz}[voltage dir=RP]` | exact | Sets which end of a battery or voltage source is positive (R-4.4.3). |
 | `\begin{circuitikz}[voltage dir=EF]` | exact | Sets which end of a battery or voltage source is positive (R-4.4.3). |
+| `\begin{circuitikz}[voltage dir=old, voltage dir=noold]` | exact | voltage dir=noold after voltage dir=old sets the default direction again (R-4.4.3). |
 | `\begin{circuitikz}[voltage dir=right]` | rejected | #47 |
 | `\begin{circuitikz}[european resistors]` | exact | Draws R and resistor as IEC resistors (R-4.4.1). |
 | `\begin{circuitikz}[american resistors]` | exact | Draws R and resistor as American resistors, the default (R-4.4.1). |
