@@ -34,7 +34,7 @@ const messagesOf = (result, severity) => result.diagnostics.filter((d) => d.seve
 
 /** The index of the first `stop` in `text` from `start` at the top level: not inside braces or math, where a `$` after
  * an odd run of backslashes is a dollar sign, not math. */
-function topLevel(text, start, stop) {
+export function topLevel(text, start, stop) {
 	let depth = 0, math = false, slashes = 0, at = start;
 	for (; at < text.length; at += 1) {
 		const char = text[at];
@@ -48,7 +48,7 @@ function topLevel(text, start, stop) {
 }
 
 /** The items of an option list, split at its top-level commas as pgfkeys does. */
-function itemsOf(list) {
+export function itemsOf(list) {
 	const items = [];
 	for (let start = 0; start <= list.length;) {
 		const end = topLevel(list, start, ',');

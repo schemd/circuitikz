@@ -1,0 +1,7 @@
+\begin{circuitikz}
+        \draw (0,0) node[dipchip,
+          num pins=8, no topmark,
+          external pins width=0.0](C){IC1};
+        \draw (C.pin 1) -- ++(-0.5,0) to[R]
+          ++(0,-1.5) node[ground]{};
+    \end{circuitikz}

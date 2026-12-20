@@ -1,0 +1,8 @@
+\begin{circuitikz} \draw
+  (1,0) node[not port] (not1)  {}
+  (3,0) node[not port] (not2)  {}
+  (0,0) -- (not1.in)
+  (not2.in) -- (not1.out)
+  ++(0,-1) node[ground] {} to[C] (not1.out)
+  (not2.out) -| (4,1) -| (0,0)
+;\end{circuitikz}

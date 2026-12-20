@@ -39,6 +39,7 @@ bun run size             # after anything that could move bytes
 | `bun run test:fuzz:contract` | Never throws, never hangs, spans in bounds, deterministic | R-8.3 |
 | `bun run test:smoke` | The built `dist` loads in Node.js, exports the public API, and bundles for a browser or worker with no host globals | R-8.6.2, R-2.2.2 |
 | `tests/support-matrix.test.mjs` | `support/matrix.json` and the README block are current, every supported name is reviewed and tested, and every part exists in the vendored core contracts | R-8.7 |
+| `tests/benchmark.test.mjs` | `benchmark/baseline.json` is current, and every case is split by its hash, unique, and controlled | R-8.8 |
 
 ### Coverage is a floor
 
@@ -92,6 +93,13 @@ accepted, the part it `emits`. Then run `bun run support`, which rewrites `suppo
 README block, and commit both; the tests fail until you do. The version bump of a release changes the
 matrix too. A newer core contract is vendored by hand, unchanged from the core release, under
 `support/core/<version>/`.
+
+## The benchmark
+
+A change that moves a result of `benchmark/` makes `tests/benchmark.test.mjs` fail. Run `bun run
+benchmark` and commit `benchmark/baseline.json` with the change, so the diff shows what moved. When a
+change makes a case with `unmapped` parts convert, replace `unmapped` with the nets read on its
+CircuiTikZ render, never with converter output. New cases follow `benchmark/README.md`.
 
 ## Diagnostics
 

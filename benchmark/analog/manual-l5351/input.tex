@@ -1,0 +1,11 @@
+\begin{circuitikz}[ ]
+    \ctikzset{tripoles/nmosd/depletion color=gray}
+    \draw (0,2) to[R] ++(2,0) node[nmosd, anchor=G]{};
+    \ctikzset{tripoles/pmosd/depletion color=none}
+    \draw[color=red] (0,0) to[R] ++(2,0)
+        node[pmosd, anchor=G]{};
+    \ctikzset{tripoles/pmosd/depletion color=
+        {cyan!50!white}}
+    \draw[color=blue] (0,-2) to[R] ++(2,0)
+        node[pmosd, anchor=G, bulk]{};
+\end{circuitikz}

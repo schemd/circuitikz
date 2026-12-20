@@ -1,0 +1,9 @@
+\begin{circuitikz}[scale=1.4]\draw
+  (0,0) to[C, l=10<\micro\farad>] (0,2) -- (0,3)
+        to[R, l=2.2<\kilo\ohm>] (4,3) -- (4,2)
+        to[L, l=12<\milli\henry>, i=$i_1$,v=b] (4,0) -- (0,0)
+  (4,2) to[D*, color=red] (2,0)
+  (0,2) to[R, l=1<\kilo\ohm>, *-] (2,2)
+        to[cV, i=1, -*, v=$\SI{.3}{\kilo\ohm}\, i_1$] (4,2)
+  (2,0) to[I, i=1<\milli\ampere>, *-*] (2,2)
+;\end{circuitikz}

@@ -1,0 +1,8 @@
+\begin{circuitikz}[scale=1.4]
+    \ctikzset{sources/scale=1.5}
+    \draw (0,0) to[oosourcetrans,
+        prim=zig, sec=xdelta, o-] ++(2,0)
+    to[oosourcetrans, prim=delta, sec=wye,-o] ++(0,-2)
+    to[ooosource, prim=eyw, sec=zig, tert=delta] (0,0)
+    to[oosourceatrans, prim=wye, -*] ++(0,-2);
+\end{circuitikz}

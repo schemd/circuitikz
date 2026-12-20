@@ -800,6 +800,23 @@ generator reach the package (R-2.1.2, R-8.5.1).
 **R-8.7.3** Each GitHub release attaches `support/matrix.json` as `support-matrix.json` with its
 `.sha256`, at `releases/download/v<version>/support-matrix.json`.
 
+### 8.8 Compatibility benchmark
+
+**R-8.8.1** `benchmark/<family>/<id>/` holds whole circuits found outside this repository, each with
+its input exactly as found and a `meta.json` that records its source, licence, the CircuiTikZ it was
+reviewed against, its family, its split and the nets read on its render, named by R-5.3.3 and R-4.4.1
+(#48). A case whose parts have no schemd kind lists them in `unmapped` instead, and an input CircuiTikZ
+cannot draw says why in `excluded`. `benchmark/README.md` gives the inclusion criteria and the counts.
+
+**R-8.8.2** `bun run benchmark` scores every case and writes `benchmark/baseline.json`. A case passes
+only when it converts and core's netlist of the result has the reviewed nets; refusals, geometry errors,
+mismatches and `unmapped` cases stay in the denominator. It reports the rate of the `passive`, `source`,
+`analog` and `digital` families with a Wilson 95% interval, each family's rate (`exe` apart), construct
+coverage, mismatches, negative controls and blockers. The split is the SHA-256 of the normalised input,
+one case in five held out. `tests/benchmark.test.mjs` fails when the baseline is stale, when a split is
+not the hash's, on a near copy, on a negative control that keeps the reviewed nets, and on a case that
+converts without nets. Nothing under `benchmark/` reaches the package (R-2.1.2).
+
 ---
 
 ## 9. Process

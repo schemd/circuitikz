@@ -1,0 +1,142 @@
+# Compatibility benchmark
+
+How often a whole circuit, found outside this repository, converts with the connectivity a reviewer
+read on its CircuiTikZ render ([#48](https://github.com/schemd/circuitikz/issues/48)). The conformance
+fixtures under `tests/fixtures/` pin exact output for regression; this set measures, and nothing in it
+is chosen by what the converter does today.
+
+```sh
+bun run benchmark           # rewrites benchmark/baseline.json
+bun run benchmark --check   # fails if it is stale, or on any problem with a case
+```
+
+`tests/benchmark.test.mjs` runs the check, so CI fails when a change moves a result. Changing the
+baseline is a commit of its own, whose diff shows what moved.
+
+## A case
+
+`benchmark/<family>/<id>/` holds:
+
+- `input.tex`: the environment exactly as found.
+- `meta.json`:
+  - `source`: where it came from;
+  - `licence`;
+  - `upstream`: the CircuiTikZ it was reviewed against;
+  - `family`: `passive`, `source`, `analog`, `digital` or `exe`;
+  - `split`: `dev` or `holdout`;
+  - `reviewed`: how it was rendered and anything the reviewer noted;
+  - `connectivity`: the nets read on the render.
+
+The nets name parts by R-5.3.3's rule, the kind prefix and the order of first appearance in the TeX.
+They name terminals by R-4.4.1's table, so they are written from the TeX and its render alone, never
+from converter output. An isolated terminal is a net of its own. A case with a part that has no schemd
+kind cannot name its terminals: it has `connectivity: null` and lists those parts in `unmapped`. Such
+a case counts as a failure. The run fails as soon as it converts, so that its nets get written. An
+input that CircuiTikZ itself cannot draw has `excluded` with the reason, and stays out of every
+denominator.
+
+## Scoring
+
+- **Pass:** the case converts, and core's netlist of the result has the reviewed nets.
+- **Kept in the denominator:** refusals, geometry errors, mismatches and cases with `unmapped`
+  parts.
+- **Negative controls:** every passing case gets a control, made by turning `invert` on its first
+  source, diode or meter. If the converter accepts the control, its nets must differ, and a control
+  that keeps the nets fails the run. A control the converter refuses (`V=` with `invert`, for
+  instance) is listed in `baseline.json` and does not fail the run.
+- **The split:** the SHA-256 of the input, with line endings and trailing blanks normalised. One case
+  in five, by the first 32 bits, is in `holdout`. No one picks it, and adding a case moves no other.
+- **Near copies:** two cases with the same multiset of `to[...]` names and the same nets count as
+  one; the earlier case is kept. The run fails on a near copy.
+
+`baseline.json` reports:
+
+- **`headline`:** over `passive`, `source`, `analog` and `digital`, with numerator, denominator,
+  rate and the Wilson 95% interval, for each split.
+- **`families`:** each family's rate, `exe` included. The `exe` family is kept out of the headline.
+- **`coverage`:** the share of `to[...]` names the converter knows, and the names it does not.
+- **`mismatches`:** cases that convert with other nets. They are never counted as a pass.
+- **`controls`:** how many controls were caught, and which ones were refused.
+- **`blockers`:** every error message, sorted by the number of cases it stops.
+- **`excluded`:** the excluded cases, each with its reason.
+- **`cases`:** each `dev` case's result. Holdout cases are counted, never listed, and their failures
+  are not copied into fixtures.
+
+Visual differences are not measured yet.
+
+## This set
+
+The first slice holds `dev` cases only. The holdout cases found so far, and TeX.SE answers, come in
+the second pull request.
+
+| Family | Source | `dev` cases | Notes |
+| --- | --- | --- | --- |
+| `passive` | CircuiTikZ manual | 9 | 1 with nets, 8 `unmapped` |
+| `source` | CircuiTikZ manual | 10 | 3 with nets, 7 `unmapped` |
+| `analog` | CircuiTikZ manual | 12 | 12 `unmapped` |
+| `digital` | CircuiTikZ manual | 7 | 7 `unmapped` |
+| `exe` | eXeLearning's prompt | 19 | 15 scored, 4 `excluded` |
+
+### The CircuiTikZ manual
+
+These cases come from `doc/circuitikzmanual.tex` at
+[`be9cedb`](https://github.com/circuitikz/circuitikz/tree/be9cedbddae5a793c394961a8c50a2b671a8adf9),
+CircuiTikZ 1.8.7. Every `circuitikz` environment of the manual (494) was hashed, and its split was
+taken.
+
+A pattern sorted each one into a family: logic ports go to `digital`, then transistors and
+amplifiers go to `analog`, then sources go to `source`, and the rest go to `passive`. Within each
+family, the `dev` environments were read in hash order:
+
+- `passive`: ranks 0-39, then the environments with two components and a wire, from ranks 40-119.
+- `source`: ranks 0-11, then the environments with two components and a wire, from ranks 12-56.
+- `analog` and `digital`: ranks 0-39.
+
+Each one was rendered alone with `\usepackage[siunitx]{circuitikz}`. Those are the manual's own
+package options without `RPvoltages`, which changes polarity and which an environment cannot carry.
+
+- **Included:** every environment that draws a circuit, meaning at least two components joined by a
+  wire. Galleries of symbols, anchor and dimension drawings, block diagrams and plots are left out.
+  The reviewer then set each case's family by the parts it draws.
+- **Near copies:** the same circuit drawn in other colours or sizes. The one earliest in the manual
+  is kept:
+  - L535 over L546, L559, L572, L586 and L600;
+  - L1411 over L1425 and L11659;
+  - L6215 over L6222;
+  - L10961 over L10981 and L10991;
+  - L623 over L698 and L713;
+  - L7719 over L10937, L11004, L11017 and L11034;
+  - L7731 over L7744.
+- **Not compiled alone:** these need definitions from elsewhere in the manual, and were skipped:
+  - `passive`: L89, L1546, L4663 and L9294;
+  - `source`: L10164;
+  - `analog`: L827, L840 and L11767;
+  - `digital`: L1121, L1136, L7847, L7866, L7887 and L7964.
+
+The manual is © 2007-2026 Massimo Redaelli, 2013-2026 Stefan Erhardt, 2015-2026 Stefan Lindner and
+2018-2026 Romano Giannetti. It may be distributed and/or modified under the LaTeX Project Public
+License and/or the GNU Public License. These excerpts are distributed unchanged under the
+[LPPL 1.3c](https://www.latex-project.org/lppl/lppl-1-3c/).
+
+### eXeLearning's prompt
+
+eXeLearning's circuits iDevice offers an AI prompt
+([`common_edition.js` line 1135](https://github.com/exelearning/exelearning/blob/9b78c91c8f989d5207adccd122c8fdbd7501011e/public/app/common/common_edition.js#L1135))
+for users to paste into a chat model. Here it was run word for word, with no other context, eight
+times: four with Claude Sonnet 5.5 (`run1`-`run4`) and four with Claude Haiku 5.5 (`run5`-`run8`).
+Each run gave five circuits, 40 in all. The case `runK-N` is line N of run K.
+
+- **Not copied:** none of the 40 reproduces either example circuit the prompt shows. No file from
+  eXeLearning is committed, and these circuits are contributed under this package's MIT licence.
+- **Near copies:** 17 were dropped, keeping the earlier run:
+  - `run1-3`, `run1-5`, `run2-1`, `run2-2`, `run2-3`, `run3-2`, `run3-3`, `run4-3` and `run5-4`;
+  - `run6-4`, `run7-1`, `run7-2`, `run7-4`, `run8-1`, `run8-2`, `run8-3` and `run8-4`.
+- **Holdout:** 4 of the 23 left hash to `holdout` and wait for the second pull request: `run1-2`,
+  `run4-1`, `run4-2` and `run5-1`.
+- **Excluded:** 4 of the 19 `dev` cases are `excluded`, because CircuiTikZ stops on them:
+  - two use `l=R_1` outside math;
+  - two use `lD`, which the prompt lists as the LED but which is no CircuiTikZ name (the LED is
+    `leD`).
+
+These are model-generated circuits, not circuits found in the wild. They are kept out of the headline
+and reported as their own family.

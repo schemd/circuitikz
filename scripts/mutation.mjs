@@ -2934,6 +2934,167 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
+		name: "benchmark: one case in five is held out",
+		file: 'scripts/benchmark.mjs',
+		from: "% 5 === 0 ? 'holdout'",
+		to: "% 4 === 0 ? 'holdout'",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the split ignores trailing blanks",
+		file: 'scripts/benchmark.mjs',
+		from: ".map((line) => line.trimEnd())",
+		to: "",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the split reads 32 bits of the hash",
+		file: 'scripts/benchmark.mjs',
+		from: ".digest('hex').slice(0, 8)",
+		to: ".digest('hex').slice(0, 7)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the interval is the 95% one",
+		file: 'scripts/benchmark.mjs',
+		from: "const z = 1.96,",
+		to: "const z = 2,",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: no interval with nothing to count",
+		file: 'scripts/benchmark.mjs',
+		from: "if (total === 0) return null;",
+		to: "if (total === 0) return [0, 0];",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a meter is polar",
+		file: 'scripts/benchmark.mjs',
+		from: "['source', 'diode', 'meter'].includes(d.kind)",
+		to: "['source', 'diode'].includes(d.kind)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a control takes invert off a part that has it",
+		file: 'scripts/benchmark.mjs',
+		from: "items.includes('invert') ? items.filter((item) => item !== 'invert') : [...items, 'invert']",
+		to: "[...items, 'invert']",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a name is the first key the converter knows",
+		file: 'scripts/benchmark.mjs',
+		from: "items.find((item) => KNOWN.has(keyOf(item))) ?? items[0]",
+		to: "items[0]",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a case without nets is unreviewed",
+		file: 'scripts/benchmark.mjs',
+		from: "status: 'unreviewed' }, errors };",
+		to: "status: 'pass' }, errors };",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a wrong connection is a mismatch",
+		file: 'scripts/benchmark.mjs',
+		from: "if (difference !== undefined) return",
+		to: "if (false) return",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a control that keeps the nets has passed",
+		file: 'scripts/benchmark.mjs',
+		from: "=== undefined ? 'passed' : 'caught'",
+		to: "=== undefined ? 'caught' : 'caught'",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the eXe family is not in the headline",
+		file: 'scripts/benchmark.mjs',
+		from: "const HEADLINE = ['passive', 'source', 'analog', 'digital'];",
+		to: "const HEADLINE = ['passive', 'source', 'analog', 'digital', 'exe'];",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a case sits in its family's folder",
+		file: 'scripts/benchmark.mjs',
+		from: "if (family !== meta.family) return",
+		to: "if (false) return",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: every field is required",
+		file: 'scripts/benchmark.mjs',
+		from: "const missing = FIELDS.find(",
+		to: "const missing = [].find(",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the split is the hash's",
+		file: 'scripts/benchmark.mjs',
+		from: "if (meta.split !== splitOf(input)) return",
+		to: "if (false) return",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a case without nets says why",
+		file: 'scripts/benchmark.mjs',
+		from: "&& !(meta.unmapped?.length > 0)",
+		to: "&& false",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a case that converts needs nets",
+		file: 'scripts/benchmark.mjs',
+		from: "if (row.status === 'unreviewed') problems.push(",
+		to: "if (false) problems.push(",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a control that passes fails the run",
+		file: 'scripts/benchmark.mjs',
+		from: "if (row.control === 'passed') problems.push(",
+		to: "if (false) problems.push(",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a near copy fails the run",
+		file: 'scripts/benchmark.mjs',
+		from: "if (seen.has(key)) problems.push",
+		to: "if (false) problems.push",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: an excluded case is in no denominator",
+		file: 'scripts/benchmark.mjs',
+		from: "const counted = rows.filter((row) => row.status !== 'excluded');",
+		to: "const counted = rows;",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the holdout is counted, never listed",
+		file: 'scripts/benchmark.mjs',
+		from: "rows.filter((row) => row.split === 'dev' && row.status !== 'excluded')",
+		to: "rows.filter((row) => row.status !== 'excluded')",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: blockers are sorted by count",
+		file: 'scripts/benchmark.mjs',
+		from: "b.count - a.count || compare(a.message, b.message)",
+		to: "compare(a.message, b.message)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a stale baseline fails the check",
+		file: 'scripts/benchmark.mjs',
+		from: "const fresh = json ===",
+		to: "const fresh = true || json ===",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
 		name: "support matrix: the inventory is kept sorted",
 		file: 'scripts/support.mjs',
 		from: "if (i > 0 && !(names[i - 1] < name))",
@@ -3309,7 +3470,7 @@ if (names.size !== mutants.length) throw new Error('Two mutants share a name; ea
 const sandbox = await mkdtemp(join(tmpdir(), 'schemd-circuitikz-mutation-'));
 try {
 	/* The support matrix's generator and what its tests read: the inventory, the contracts, the README and the workflow. */
-	for (const path of ['src', 'tests', 'scripts', 'support', '.github']) await cp(join(root, path), join(sandbox, path), { recursive: true });
+	for (const path of ['src', 'tests', 'scripts', 'support', 'benchmark', '.github']) await cp(join(root, path), join(sandbox, path), { recursive: true });
 	for (const path of ['package.json', 'tsconfig.json', 'vitest.config.ts', 'README.md']) await cp(join(root, path), join(sandbox, path));
 	await symlink(join(root, 'node_modules'), join(sandbox, 'node_modules'), 'dir');
 	const survivors = [];

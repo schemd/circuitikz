@@ -1,0 +1,10 @@
+{
+	"source": "Claude Haiku 5.5, run 2, line 1, given the prompt at https://github.com/exelearning/exelearning/blob/9b78c91c8f989d5207adccd122c8fdbd7501011e/public/app/common/common_edition.js#L1135 word for word, with no other context.",
+	"licence": "MIT",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "exe",
+	"split": "dev",
+	"reviewed": "Rendered with \\usepackage{circuitikz}; the render stops.",
+	"connectivity": null,
+	"excluded": "The labels l=R_1 and l=R_2 put _ outside math, so CircuiTikZ stops with \"Missing $ inserted\"."
+}

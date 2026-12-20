@@ -1,0 +1,18 @@
+\begin{circuitikz}
+    \ctikzset{transistors/arrow pos=end}
+    \draw (0,0) node[bjtpnp, xscale=-1](Q1){%
+        \scalebox{-1}[1]{Q1}};
+    \draw (Q1.B) node[bjtpnp, anchor=B, collectors=2]
+        (Q2){Q2} (Q1.B) node[circ]{};
+    \draw (Q1.E) node[circ]{} node[vcc]{} (Q2.E)
+        node[vcc]{} (Q1.E) -| (Q1.B);
+    \draw (Q1.C) to[R, l_=$R_0$, f=$I_0$] ++(0,-3.5)
+        node[ground](GND){};
+    \draw (Q2.C) -- ++(0,-0.5) coordinate(a);
+    \draw (Q2.C1) -- ++(1,0) coordinate(b) -- (b|-a);
+    \draw (a) ++(0,-0.1) node[flowarrow, rotate=-90,
+        anchor=west]{\rotatebox{90}{$I_0$}};
+    \draw (b|-a) ++(0,-0.1) node[flowarrow, rotate=-90,
+        anchor=west]{\rotatebox{90}{$I_0$}};
+    \path (b) ++(0.5,0); % bounding box adjust
+\end{circuitikz}

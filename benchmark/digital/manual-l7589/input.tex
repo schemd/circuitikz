@@ -1,0 +1,12 @@
+\begin{circuitikz}
+\draw (0,3) node[american and port] (A)  {P1};
+\begin{scope}
+    \ctikzset{tripoles/american or port/height=1.6}
+    \draw (A.out) -- ++(0.5,0)
+    node[american or port,
+    number inputs=5,
+    anchor=in 1] (B)  {P2};
+\end{scope}
+\draw (0,1.5) node[american or port] (C)  {P3};
+\draw (C.out) |- (B.in 2);
+\end{circuitikz}

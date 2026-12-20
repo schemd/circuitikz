@@ -15,6 +15,11 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   resistor styles change, `invert`, its label and the fixtures that test it. The README shows it as
   tables, and each GitHub release attaches it as `support-matrix.json` with a `.sha256`. Nothing in the
   npm package changes. See [#49](https://github.com/schemd/circuitikz/issues/49).
+- Measure compatibility with a benchmark of whole circuits found outside this repository: the
+  CircuiTikZ manual, and circuits from eXeLearning's AI prompt as a family of their own.
+  `bun run benchmark` scores each one against the nets read on its CircuiTikZ render and writes
+  `benchmark/baseline.json`. Nothing in the npm package changes. See
+  [#48](https://github.com/schemd/circuitikz/issues/48).
 
 ## [0.3.0] - 2026-12-18
 

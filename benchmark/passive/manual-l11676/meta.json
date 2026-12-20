@@ -1,0 +1,13 @@
+{
+	"source": "https://github.com/circuitikz/circuitikz/blob/be9cedbddae5a793c394961a8c50a2b671a8adf9/doc/circuitikzmanual.tex#L11676",
+	"licence": "LPPL-1.3c",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "passive",
+	"split": "dev",
+	"reviewed": "Rendered with \\usepackage[siunitx]{circuitikz}, the manual's package options without RPvoltages, which the environment cannot carry.",
+	"connectivity": null,
+	"unmapped": [
+		"transformer",
+		"pD"
+	]
+}

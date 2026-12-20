@@ -1,0 +1,33 @@
+{
+	"source": "https://github.com/circuitikz/circuitikz/blob/be9cedbddae5a793c394961a8c50a2b671a8adf9/doc/circuitikzmanual.tex#L11642",
+	"licence": "LPPL-1.3c",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered with \\usepackage[siunitx]{circuitikz}, the manual's package options without RPvoltages, which the environment cannot carry.",
+	"connectivity": [
+		[
+			"G1.in",
+			"V1.positive",
+			"R1.out",
+			"C2.out",
+			"I1.positive"
+		],
+		[
+			"V1.negative",
+			"C1.in",
+			"L1.in"
+		],
+		[
+			"C1.out",
+			"R1.in",
+			"R2.in"
+		],
+		[
+			"R2.out",
+			"C2.in",
+			"I1.negative",
+			"L1.out"
+		]
+	]
+}

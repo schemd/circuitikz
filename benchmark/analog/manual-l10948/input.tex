@@ -1,0 +1,8 @@
+\begin{circuitikz} \draw
+  (0,0) node[pnp, color=blue](pnp2){q1}
+  (pnp2.B) node[pnp, xscale=-1, anchor=B, color=brown](pnp1){\ctikzflipx{q2}}
+  (pnp1.C) node[npn, anchor=C, color=green](npn1){q3}
+  (pnp2.C) node[npn, xscale=-1, anchor=C, color=magenta](npn2){\ctikzflipx{q4}}
+  (pnp1.E) -- (pnp2.E)  (npn1.E) -- (npn2.E)
+  (pnp1.B) node[circ]{} |- (pnp2.C) node[circ]{}
+;\end{circuitikz}

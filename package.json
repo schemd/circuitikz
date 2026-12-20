@@ -40,6 +40,7 @@
     "prepack": "bun run build",
     "release:check": "bun run check && bun run test:coverage && bun run test:mutation && bun run test:fuzz:contract && bun run test:smoke && bun run size",
     "size": "node scripts/check-bundle-size.mjs",
+    "benchmark": "bun scripts/benchmark.mjs",
     "support": "bun scripts/support.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

@@ -1,0 +1,7 @@
+\begin{circuitikz}[ ]
+    \ctikzset{logic ports=ieee,
+    logic ports/fill=yellow}
+    \draw (0,0) to[inline not] ++(2,0)
+    to[inline double tgate, name=P] ++(3,0)
+    (P.bnotgate) |- ++(-3,1);
+\end{circuitikz}

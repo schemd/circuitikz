@@ -1,0 +1,7 @@
+\begin{circuitikz}[scale=0.8]
+    \draw (0,0) to[open solder jumper, l=J1] ++(2,0)
+        to[closed solder jumper, l_=J2, name=J2] ++(2,0)
+        to[right double solder jumper, l=J3,
+            name=J3] ++(2,0);
+    \draw (J3.tap down) -- ++(0,-1) node[ocirc]{};
+\end{circuitikz}

@@ -1,0 +1,11 @@
+\begin{circuitikz}[european]
+    \draw (0,0) to[battery2, l=E] ++(0,4.5)
+        -- ++(2,0) coordinate(tmp)
+        to[vR, l2_=$P_1$ and \SI{10}{\kohm}, mirror,
+            invert, name=P]
+        (0,0-|tmp) -- (0,0);
+    \draw (0,0-|tmp) -- ++(1.5,0)
+        to[R=$R_1$, -*] ++(0,2) coordinate(p)
+        |- (P.wiper);
+    \draw (p) to[rmeterwa, t=V] (tmp-|p) -- (tmp);
+\end{circuitikz}
