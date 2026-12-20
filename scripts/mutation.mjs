@@ -3076,8 +3076,22 @@ const mutants = [
 	{
 		name: "benchmark: the holdout is counted, never listed",
 		file: 'scripts/benchmark.mjs',
-		from: "rows.filter((row) => row.split === 'dev' && row.status !== 'excluded')",
-		to: "rows.filter((row) => row.status !== 'excluded')",
+		from: "const dev = rows.filter((row) => row.split === 'dev');",
+		to: "const dev = rows;",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a holdout failure is no blocker",
+		file: 'scripts/benchmark.mjs',
+		from: "if (row.split === 'dev') for (const message",
+		to: "for (const message",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: to [ with a space is a component too",
+		file: 'scripts/benchmark.mjs',
+		from: "/\\bto\\s*\\[/g",
+		to: "/\\bto\\[/g",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{

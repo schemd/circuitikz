@@ -56,6 +56,8 @@ describe('the benchmark', () => {
 		it('lists the first key of each to[...], ignoring a label value and spaces', () => {
 			expect(namesOf(wrap('\\draw (0,0) to[ V=12 V ] (0,2) to[R, l=$a,b$] (2,2) to[short] (2,0);'))).toEqual(['V', 'R', 'short']);
 			expect(namesOf(wrap('\\draw (0,0) to[invert, D] (2,0) to[vR, l=x] (2,2);'))).toEqual(['D', 'vR']);
+			// TikZ allows a space before the bracket, and the manual writes it.
+			expect(namesOf(wrap('\\draw (0,0) to [sV] (0,2) to\t[R] (2,2);'))).toEqual(['sV', 'R']);
 		});
 	});
 
@@ -74,6 +76,7 @@ describe('the benchmark', () => {
 			expect(controlOf(wrap('\\draw (0,0) to[V=12 V] (0,2);'))).toBe(wrap('\\draw (0,0) to[V=12 V, invert] (0,2);'));
 			expect(controlOf(wrap('\\draw (0,0) to[rmeter, t=A] (0,2);'))).toBe(wrap('\\draw (0,0) to[rmeter, t=A, invert] (0,2);'));
 			expect(controlOf(wrap('\\draw (0,0) to[zD] (0,2);'))).toBe(wrap('\\draw (0,0) to[zD, invert] (0,2);'));
+			expect(controlOf(wrap('\\draw (0,0) to [V=1] (0,2);'))).toBe(wrap('\\draw (0,0) to [V=1, invert] (0,2);'));
 		});
 
 		it('has nothing to turn in a circuit of symmetric parts', () => {
@@ -134,7 +137,7 @@ describe('the benchmark', () => {
 		});
 
 		it('lists every error message as a blocker, by count and then by message, with the cases it stops', () => {
-			const another = benchCase('refused-2', wrap('\\draw (0,0) to[C, v=$v$] (2,0);'), { connectivity: [['C1.in'], ['C1.out']] });
+			const another = benchCase('refused-2', wrap('\\draw (0,0) to[L, v=$v$] (2,0);'), { connectivity: [['L1.in'], ['L1.out']] });
 			const { report } = buildReport([refused, unmapped, another]);
 			expect(report.blockers).toEqual([
 				{ message: 'Option v is not supported; use the documented CircuiTikZ subset instead.', count: 2, cases: ['refused', 'refused-2'] },
@@ -164,6 +167,24 @@ describe('the benchmark', () => {
 			expect(problems).toEqual([]);
 			expect(report.cases.map((c) => c.id)).toEqual(['loop']);
 			expect(report.headline.holdout).toEqual({ passed: 1, total: 1, rate: 1, wilson: [0.2065, 1] });
+		});
+
+		it('names no holdout case, and quotes none of its failures', () => {
+			const held = (tex, overrides) => {
+				const found = Array.from({ length: 200 }, (_, k) => tex(k)).find((t) => splitOf(t) === 'holdout');
+				return benchCase(`held-${found.length}`, found, overrides);
+			};
+			const refusedHeld = held((k) => wrap(`\\draw (0,0) to[R, v=$v_{${k}}$] (2,0);`), { connectivity: [['R1.in'], ['R1.out']] });
+			const wrongHeld = held((k) => wrap(`\\draw (0,0) to[battery1] (0,2) to[R=${k}] (2,2) to[lamp] (2,0) -- (0,0);`), { connectivity: [['B1.positive', 'R1.in'], ['R1.out', 'E1.in'], ['E1.out', 'B1.negative']] });
+			const refusedControl = held((k) => wrap(`\\draw (0,0) to[V=$E_{${k}}$] (0,2) to[C] (2,2) -- (2,0) -- (0,0);`), { connectivity: [['V1.negative', 'C1.in'], ['C1.out', 'V1.positive']] });
+			const excludedHeld = held((k) => wrap(`\\draw (0,0) to[lD=${k}] (2,0);`), { connectivity: null, excluded: 'lD' });
+			const { report, problems } = buildReport([refusedHeld, wrongHeld, refusedControl, excludedHeld]);
+			expect(problems).toEqual([]);
+			expect(report.headline.holdout.total).toBe(3);
+			expect(report.blockers).toEqual([]);
+			expect(report.mismatches).toEqual([]);
+			expect(report.controls).toEqual({ caught: 0, refused: [], passed: [] });
+			expect(report.excluded).toEqual([]);
 		});
 
 		it('lists the topology mismatches and the controls apart from the rate', () => {

@@ -111,11 +111,15 @@
 	},
 	"coverage": {
 		"names": {
-			"recognised": 119,
-			"total": 149,
-			"rate": 0.7987
+			"recognised": 132,
+			"total": 166,
+			"rate": 0.7952
 		},
 		"unrecognised": [
+			{
+				"name": "rmeterwa",
+				"count": 3
+			},
 			{
 				"name": "inline not",
 				"count": 2
@@ -126,10 +130,6 @@
 			},
 			{
 				"name": "pD",
-				"count": 2
-			},
-			{
-				"name": "rmeterwa",
 				"count": 2
 			},
 			{
@@ -146,6 +146,10 @@
 			},
 			{
 				"name": "Tr",
+				"count": 1
+			},
+			{
+				"name": "V<",
 				"count": 1
 			},
 			{
@@ -170,6 +174,14 @@
 			},
 			{
 				"name": "dcvsource",
+				"count": 1
+			},
+			{
+				"name": "generic",
+				"count": 1
+			},
+			{
+				"name": "iloop",
 				"count": 1
 			},
 			{

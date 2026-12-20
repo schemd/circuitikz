@@ -57,7 +57,7 @@ export function wilson(passed, total) {
 /** Each `to[...]` of a source as [start, end, items]; `start` and `end` bound the list inside the brackets.
  * ponytail: a `to[` inside a `%` comment counts too; the inputs are read whole, so none has been seen. */
 function toLists(tex) {
-	const lists = [], pattern = /\bto\[/g;
+	const lists = [], pattern = /\bto\s*\[/g;
 	for (let match; (match = pattern.exec(tex)) !== null;) {
 		const start = match.index + match[0].length, end = topLevel(tex, start, ']');
 		lists.push([start, end, itemsOf(tex.slice(start, end))]);
@@ -88,7 +88,7 @@ const errorsOf = (result) => result.diagnostics.filter((d) => d.severity === 'er
 function evaluate(benchCase, deps) {
 	const { id, family, input, meta } = benchCase;
 	const row = { id, family, split: meta.split };
-	if (meta.excluded !== undefined) return { row: { ...row, status: 'excluded' }, errors: [] };
+	if (meta.excluded !== undefined) return { row: { ...row, status: 'excluded', reason: meta.excluded }, errors: [] };
 	const result = deps.convert(input);
 	const errors = errorsOf(result);
 	if (!result.ok) return { row: { ...row, status: 'refused', code: errors[0].code, message: errors[0].message }, errors };
@@ -135,7 +135,7 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 		rows.push(row);
 		if (row.status === 'unreviewed') problems.push(`${row.id} converts, so write the connectivity read on its render in place of unmapped.`);
 		if (row.control === 'passed') problems.push(`${row.id}: its negative control, with invert turned on its first polar part, still has the reviewed nets.`);
-		for (const message of new Set(errors.map((error) => error.message))) blockers.set(message, [...(blockers.get(message) ?? []), row.id]);
+		if (row.split === 'dev') for (const message of new Set(errors.map((error) => error.message))) blockers.set(message, [...(blockers.get(message) ?? []), row.id]);
 		if (benchCase.meta.connectivity !== null && row.status !== 'excluded') {
 			const key = `${[...namesOf(benchCase.input)].sort(compare).join('\n')}\n\n${JSON.stringify(canonical(benchCase.meta.connectivity))}`;
 			if (seen.has(key)) problems.push(`${row.id} repeats ${seen.get(key)}: the same to[...] names and the same nets.`);
@@ -143,6 +143,8 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 		}
 	}
 	const counted = rows.filter((row) => row.status !== 'excluded');
+	// The holdout is counted, never listed: no id, error or difference of it reaches the report.
+	const dev = rows.filter((row) => row.split === 'dev');
 	const bySplit = (split, families) => rate(counted.filter((row) => row.split === split && families.includes(row.family)));
 	const names = cases.filter((c) => c.meta.excluded === undefined).flatMap((c) => namesOf(c.input));
 	const unrecognised = new Map();
@@ -154,15 +156,15 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 			names: { recognised: names.length - [...unrecognised.values()].reduce((a, b) => a + b, 0), total: names.length, rate: names.length === 0 ? null : round(1 - [...unrecognised.values()].reduce((a, b) => a + b, 0) / names.length) },
 			unrecognised: [...unrecognised].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || compare(a.name, b.name))
 		},
-		mismatches: rows.filter((row) => row.status === 'mismatch').map(({ id, difference }) => ({ id, difference })).sort((a, b) => compare(a.id, b.id)),
+		mismatches: dev.filter((row) => row.status === 'mismatch').map(({ id, difference }) => ({ id, difference })).sort((a, b) => compare(a.id, b.id)),
 		controls: {
-			caught: rows.filter((row) => row.control === 'caught').length,
-			refused: rows.filter((row) => row.control === 'refused').map((row) => row.id).sort(compare),
-			passed: rows.filter((row) => row.control === 'passed').map((row) => row.id).sort(compare)
+			caught: dev.filter((row) => row.control === 'caught').length,
+			refused: dev.filter((row) => row.control === 'refused').map((row) => row.id).sort(compare),
+			passed: dev.filter((row) => row.control === 'passed').map((row) => row.id).sort(compare)
 		},
 		blockers: [...blockers].map(([message, ids]) => ({ message, count: ids.length, cases: ids.sort(compare) })).sort((a, b) => b.count - a.count || compare(a.message, b.message)),
-		excluded: cases.filter((c) => c.meta.excluded !== undefined).map((c) => ({ id: c.id, reason: c.meta.excluded })).sort((a, b) => compare(a.id, b.id)),
-		cases: rows.filter((row) => row.split === 'dev' && row.status !== 'excluded').sort((a, b) => compare(a.id, b.id))
+		excluded: dev.filter((row) => row.status === 'excluded').map(({ id, reason }) => ({ id, reason })).sort((a, b) => compare(a.id, b.id)),
+		cases: dev.filter((row) => row.status !== 'excluded').map(({ reason, ...row }) => row).sort((a, b) => compare(a.id, b.id))
 	};
 	return { report, problems };
 }
