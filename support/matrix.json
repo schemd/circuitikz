@@ -1030,6 +1030,7 @@
 		{"scope":"environment","example":"american inductors","status":"exact","on":"L","treatment":"Draws L and inductor as American inductors, plain coils (R-4.4.1).","emits":"inductor, in → out"},
 		{"scope":"environment","example":"cute inductors","status":"exact","on":"L","treatment":"Draws L and inductor as core's coil, the default; the looped coil is the presentation L and inductor already note (R-4.4.1).","emits":"inductor, in → out"},
 		{"scope":"environment","example":"european inductors, american inductors","status":"exact","on":"L","treatment":"american inductors after european inductors draws L and inductor as American inductors again (R-4.4.1).","emits":"inductor, in → out"},
+		{"scope":"environment","example":"european inductors, cute inductors","status":"exact","on":"L","treatment":"cute inductors after european inductors draws L and inductor as core's coil again (R-4.4.1).","emits":"inductor, in → out"},
 		{"scope":"environment","example":"european","status":"rejected","decision":"#52","diagnostics":["Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors]."]},
 		{"scope":"environment","example":"fixbatteries","status":"rejected","decision":"#7","diagnostics":["Option fixbatteries is not supported; use the documented CircuiTikZ subset instead."]},
 		{"scope":"environment","example":"american voltages","status":"rejected","decision":"#54","diagnostics":["Option american voltages is not supported; use the documented CircuiTikZ subset instead."]},

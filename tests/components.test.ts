@@ -456,7 +456,8 @@ describe('european and american resistors (R-4.1.2, R-4.4.1)', () => {
 
 	// CircuiTikZ ignores a value on these styles, and stops on any other spelling; the subset takes the bare key.
 	it.each([['european resistors=x', 'european resistors', 38], ['american resistors={}', 'american resistors', 38], ['European resistors', 'European resistors', 38],
-		['european resistor', 'european resistor', 37], ['american', 'american', 28], ['european inductor', 'european inductor', 37]])(
+		['european resistor', 'european resistor', 37], ['american', 'american', 28], ['european inductor', 'european inductor', 37],
+		['european=true', 'european', 28], ['european={}', 'european', 28]])(
 		'refuses [%s] at the key', (key, name, end) => {
 			expect(refused(`\\begin{circuitikz}[${key}]\n\\draw (0,0) to[R] (2,0);\n\\end{circuitikz}`)).toEqual([['unsupported', unsupported(`Option ${name}`), 1, 20, end]]);
 		});
@@ -502,6 +503,8 @@ describe('european, american and cute inductors (R-4.1.2, R-4.4.1)', () => {
 	it('keeps the resistor and inductor styles apart', () => {
 		expect(convertCircuitikz(wrap('R', '[european inductors]')).source!.split('\n')[0]).toBe('resistor:R1 at (180, 80) #amber');
 		expect(inductor('L', '[european resistors]')).toBe('inductor:L1 at (180, 80) #purple');
+		expect(inductor('european inductor', '[european resistors]')).toBe('inductor:L1 at (180, 80) #purple [standard=iec]');
+		expect(convertCircuitikz(wrap('european resistor', '[european inductors]')).source!.split('\n')[0]).toBe('resistor:R1 at (180, 80) #amber [standard=iec]');
 	});
 
 	it('keeps no style from one conversion to the next', () => {
@@ -509,7 +512,7 @@ describe('european, american and cute inductors (R-4.1.2, R-4.4.1)', () => {
 		expect(inductor('L')).toBe('inductor:L1 at (180, 80) #purple');
 	});
 
-	it.each([['european inductors=x', 'european inductors', 38], ['cute inductors={}', 'cute inductors', 34], ['European inductors', 'European inductors', 38]])(
+	it.each([['european inductors=x', 'european inductors', 38], ['american inductors=true', 'american inductors', 38], ['cute inductors={}', 'cute inductors', 34], ['European inductors', 'European inductors', 38]])(
 		'refuses [%s] at the key', (key, name, end) => {
 			expect(refused(`\\begin{circuitikz}[${key}]\n\\draw (0,0) to[L] (2,0);\n\\end{circuitikz}`)).toEqual([['unsupported', unsupported(`Option ${name}`), 1, 20, end]]);
 		});

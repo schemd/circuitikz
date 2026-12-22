@@ -1009,15 +1009,15 @@ const mutants = [
 	{
 		name: `[european] points to [european resistors, european inductors]`,
 		file: 'src/convert.ts',
-		from: `if (environment && key.name === 'european') diagnostics.add(`,
+		from: `if (environment && key.name === 'european' && key.value === undefined) diagnostics.add(`,
 		to: `if (false) diagnostics.add(`,
 		tests: ['tests/components.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: `the pointer to the european styles is only on the environment`,
 		file: 'src/convert.ts',
-		from: `if (environment && key.name === 'european') diagnostics.add(`,
-		to: `if (key.name === 'european') diagnostics.add(`,
+		from: `if (environment && key.name === 'european' && key.value === undefined) diagnostics.add(`,
+		to: `if (key.name === 'european' && key.value === undefined) diagnostics.add(`,
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -1035,18 +1035,18 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
+		name: `[european] with a value is refused as any other key`,
+		file: 'src/convert.ts',
+		from: `if (environment && key.name === 'european' && key.value === undefined) diagnostics.add(`,
+		to: `if (environment && key.name === 'european') diagnostics.add(`,
+		tests: ['tests/components.test.ts']
+	},
+	{
 		name: `the European inductor is IEC`,
 		file: 'src/components.ts',
 		from: `{ ...INDUCTOR, standard: 'iec' }`,
 		to: `{ ...INDUCTOR, standard: 'ansi' }`,
 		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
-	},
-	{
-		name: `cute inductors is one of the inductor styles, so it can win over european inductors`,
-		file: 'src/convert.ts',
-		from: `const INDUCTORS = ['american inductors', 'cute inductors', 'european inductors'];`,
-		to: `const INDUCTORS = ['american inductors', 'european inductors'];`,
-		tests: ['tests/conformance.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: `european inductors draws L and inductor IEC`,
@@ -1095,7 +1095,7 @@ const mutants = [
 		file: 'src/convert.ts',
 		from: `const INDUCTORS = ['american inductors', 'cute inductors', 'european inductors'];`,
 		to: `const INDUCTORS = ['american inductors', '', 'european inductors'];`,
-		tests: ['tests/components.test.ts']
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
 	},
 	{
 		name: `an inductor style takes no value`,

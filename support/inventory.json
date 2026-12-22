@@ -1028,6 +1028,7 @@
 		{"scope": "environment", "example": "american inductors", "on": "L", "status": "exact", "treatment": "Draws L and inductor as American inductors, plain coils (R-4.4.1).", "emits": "inductor, in → out"},
 		{"scope": "environment", "example": "cute inductors", "on": "L", "status": "exact", "treatment": "Draws L and inductor as core's coil, the default; the looped coil is the presentation L and inductor already note (R-4.4.1).", "emits": "inductor, in → out"},
 		{"scope": "environment", "example": "european inductors, american inductors", "on": "L", "status": "exact", "treatment": "american inductors after european inductors draws L and inductor as American inductors again (R-4.4.1).", "emits": "inductor, in → out"},
+		{"scope": "environment", "example": "european inductors, cute inductors", "on": "L", "status": "exact", "treatment": "cute inductors after european inductors draws L and inductor as core's coil again (R-4.4.1).", "emits": "inductor, in → out"},
 		{"scope": "environment", "example": "european", "status": "rejected", "decision": "#52"},
 		{"scope": "environment", "example": "fixbatteries", "status": "rejected", "decision": "#7"},
 		{"scope": "environment", "example": "american voltages", "status": "rejected", "decision": "#54"},

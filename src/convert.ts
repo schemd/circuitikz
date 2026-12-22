@@ -38,7 +38,7 @@ function keysOf(keys: readonly Key[], diagnostics: Diagnostics, environment: boo
 	for (const key of keys) {
 		if (environment && (direction(key) >= 0 || resistors(key) >= 0 || inductors(key) >= 0)) continue;
 		// [european] also sets logic ports and surge arresters, so it waits until every family it sets has a mapping (R-4.1.2, #52).
-		if (environment && key.name === 'european') diagnostics.add('unsupported', 'Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors].', key.span);
+		if (environment && key.name === 'european' && key.value === undefined) diagnostics.add('unsupported', 'Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors].', key.span);
 		else if (!presentationKey(key, diagnostics)) unsupported(diagnostics, `Option ${key.name}`, key.span);
 	}
 }

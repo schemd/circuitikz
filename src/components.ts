@@ -16,7 +16,7 @@ export interface Definition {
 	readonly last: string;
 	readonly canonical: string;
 	readonly variant: string;
-	/** Core's drawing standard, `iec` for CircuiTikZ's European resistor (R-4.4.1). Always an own property,
+	/** Core's drawing standard, `iec` for CircuiTikZ's European resistor and inductor (R-4.4.1). Always an own property,
 	 * so a `standard` on the host's Object.prototype is never read in its place (R-2.2.1). */
 	readonly standard: 'iec' | undefined;
 }

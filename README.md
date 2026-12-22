@@ -300,6 +300,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) declares, as this release converts it, c
 | `\begin{circuitikz}[american inductors]` | exact | Draws L and inductor as American inductors, plain coils (R-4.4.1). |
 | `\begin{circuitikz}[cute inductors]` | exact | Draws L and inductor as core's coil, the default; the looped coil is the presentation L and inductor already note (R-4.4.1). |
 | `\begin{circuitikz}[european inductors, american inductors]` | exact | american inductors after european inductors draws L and inductor as American inductors again (R-4.4.1). |
+| `\begin{circuitikz}[european inductors, cute inductors]` | exact | cute inductors after european inductors draws L and inductor as core's coil again (R-4.4.1). |
 | `\begin{circuitikz}[european]` | rejected | #52 |
 | `\begin{circuitikz}[fixbatteries]` | rejected | #7 |
 | `\begin{circuitikz}[american voltages]` | rejected | #54 |
