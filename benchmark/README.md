@@ -33,11 +33,13 @@ from converter output. An isolated terminal is a net of its own.
 
 A part can be unmapped in `@schemd/circuitikz`: it has no agreed R-4.4.1 mapping and R-5.3.3 terminal
 rule yet, even when `@schemd/core` draws something like it (core 1.9.0 has transistors, ports,
-transformers, variable resistors and meters). A case with an unmapped part cannot name its terminals. It
+transformers and variable resistors). `ammeter`, `voltmeter` and `rmeter` are mapped; other meters, such
+as `rmeterwa` and `oscope`, are not. A case with an unmapped part cannot name its terminals. It
 has `connectivity: null` and lists those parts in `unmapped`, and it counts as a failure in the
 denominator. The run fails as soon as `convertCircuitikz` returns `ok: true` for it, until its nets
-are written from the CircuiTikZ render. An
-input that CircuiTikZ itself cannot draw has `excluded` with the reason, and stays out of every
+are written from the CircuiTikZ render.
+
+An input that CircuiTikZ itself cannot draw has `excluded` with the reason, and stays out of every
 denominator.
 
 ## Scoring
