@@ -883,15 +883,15 @@ const mutants = [
 	{
 		name: `voltage dir is refused off the environment`,
 		file: 'src/convert.ts',
-		from: `if (environment && (direction(key) >= 0 || resistors(key) >= 0)) continue;`,
-		to: `if ((direction(key) >= 0 || resistors(key) >= 0)) continue;`,
+		from: `if (environment && (direction(key) >= 0 || resistors(key) >= 0 || inductors(key) >= 0)) continue;`,
+		to: `if ((direction(key) >= 0 || resistors(key) >= 0 || inductors(key) >= 0)) continue;`,
 		tests: ['tests/components.test.ts']
 	},
 	{
 		name: `an unknown voltage dir choice is refused`,
 		file: 'src/convert.ts',
-		from: `if (environment && (direction(key) >= 0 || resistors(key) >= 0)) continue;`,
-		to: `if (environment && (key.name === 'voltage dir' || resistors(key) >= 0)) continue;`,
+		from: `if (environment && (direction(key) >= 0 || resistors(key) >= 0 || inductors(key) >= 0)) continue;`,
+		to: `if (environment && (key.name === 'voltage dir' || resistors(key) >= 0 || inductors(key) >= 0)) continue;`,
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -1007,17 +1007,108 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `[european] points to [european resistors]`,
+		name: `[european] points to [european resistors, european inductors]`,
 		file: 'src/convert.ts',
-		from: `if (environment && key.name === 'european') diagnostics.add(`,
+		from: `if (environment && key.name === 'european' && key.value === undefined) diagnostics.add(`,
 		to: `if (false) diagnostics.add(`,
 		tests: ['tests/components.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: `the pointer to [european resistors] is only on the environment`,
+		name: `the pointer to the european styles is only on the environment`,
 		file: 'src/convert.ts',
-		from: `if (environment && key.name === 'european') diagnostics.add(`,
-		to: `if (key.name === 'european') diagnostics.add(`,
+		from: `if (environment && key.name === 'european' && key.value === undefined) diagnostics.add(`,
+		to: `if (key.name === 'european' && key.value === undefined) diagnostics.add(`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `european inductor is a kind`,
+		file: 'src/components.ts',
+		from: `[['european inductor'], IEC_INDUCTOR],`,
+		to: ``,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `american and cute inductors ignore the environment's style`,
+		file: 'src/components.ts',
+		from: `[['american inductor', 'cute inductor'], { ...INDUCTOR }],`,
+		to: `[['american inductor', 'cute inductor'], INDUCTOR],`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `[european] with a value is refused as any other key`,
+		file: 'src/convert.ts',
+		from: `if (environment && key.name === 'european' && key.value === undefined) diagnostics.add(`,
+		to: `if (environment && key.name === 'european') diagnostics.add(`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `the European inductor is IEC`,
+		file: 'src/components.ts',
+		from: `{ ...INDUCTOR, standard: 'iec' }`,
+		to: `{ ...INDUCTOR, standard: 'ansi' }`,
+		tests: ['tests/components.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `european inductors draws L and inductor IEC`,
+		file: 'src/components.ts',
+		from: `definition === INDUCTOR && styles.europeanInductors ? IEC_INDUCTOR : definition`,
+		to: `definition`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `european inductors draws only inductors IEC`,
+		file: 'src/components.ts',
+		from: `definition === INDUCTOR && styles.europeanInductors ? IEC_INDUCTOR : definition`,
+		to: `styles.europeanInductors ? IEC_INDUCTOR : definition`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `the environment's inductor style is read`,
+		file: 'src/convert.ts',
+		from: `europeanInductors: last(inductors, 1) === 2`,
+		to: `europeanInductors: false`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `the last inductor style wins`,
+		file: 'src/convert.ts',
+		from: `europeanInductors: last(inductors, 1) === 2`,
+		to: `europeanInductors: keys.map(inductors).includes(2)`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `with no inductor style, L is cute`,
+		file: 'src/convert.ts',
+		from: `europeanInductors: last(inductors, 1) === 2`,
+		to: `europeanInductors: last(inductors, 2) === 2`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `american and cute inductors are styles`,
+		file: 'src/convert.ts',
+		from: `const INDUCTORS = ['american inductors', 'cute inductors', 'european inductors'];`,
+		to: `const INDUCTORS = ['', 'cute inductors', 'european inductors'];`,
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: `cute inductors is a style`,
+		file: 'src/convert.ts',
+		from: `const INDUCTORS = ['american inductors', 'cute inductors', 'european inductors'];`,
+		to: `const INDUCTORS = ['american inductors', '', 'european inductors'];`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `an inductor style takes no value`,
+		file: 'src/convert.ts',
+		from: `key.value === undefined ? INDUCTORS.indexOf(key.name) : -1`,
+		to: `INDUCTORS.indexOf(key.name)`,
+		tests: ['tests/components.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: `inductor styles are accepted on the environment`,
+		file: 'src/convert.ts',
+		from: `|| resistors(key) >= 0 || inductors(key) >= 0)) continue;`,
+		to: `|| resistors(key) >= 0)) continue;`,
 		tests: ['tests/components.test.ts']
 	},
 	{

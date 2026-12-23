@@ -6,7 +6,7 @@ import { textOf } from './lexer.js';
 export type LabelSide = 'ccw' | 'cw';
 
 /** What the environment's options set for the whole circuit (R-4.1.2). */
-export interface Styles { readonly fixBatteries: boolean; readonly flipVoltages: boolean; readonly european: boolean }
+export interface Styles { readonly fixBatteries: boolean; readonly flipVoltages: boolean; readonly european: boolean; readonly europeanInductors: boolean }
 
 export interface Definition {
 	readonly kind: string;
@@ -16,7 +16,7 @@ export interface Definition {
 	readonly last: string;
 	readonly canonical: string;
 	readonly variant: string;
-	/** Core's drawing standard, `iec` for CircuiTikZ's European resistor (R-4.4.1). Always an own property,
+	/** Core's drawing standard, `iec` for CircuiTikZ's European resistor and inductor (R-4.4.1). Always an own property,
 	 * so a `standard` on the host's Object.prototype is never read in its place (R-2.2.1). */
 	readonly standard: 'iec' | undefined;
 }
@@ -34,6 +34,12 @@ const def = (kind: string, prefix: string, color: string, variant = '', first = 
  * (pgfcircbipoles.tex lines 113-114 and 881-882). Core draws the European one as `standard=iec`. */
 const RESISTOR = def('resistor', 'R', 'amber');
 const IEC: Definition = { ...RESISTOR, standard: 'iec' };
+
+/** CircuiTikZ draws `L` and `inductor` in the environment's last inductor style, cute with none; `american inductor`,
+ * `cute inductor` and `european inductor` always draw their own shape (pgfcircbipoles.tex lines 1865-1885). Core draws
+ * the European one, a filled rectangle, as `standard=iec` from 1.9.0 on, and both coils as its one inductor. */
+const INDUCTOR = def('inductor', 'L', 'purple');
+const IEC_INDUCTOR: Definition = { ...INDUCTOR, standard: 'iec' };
 
 /** CircuiTikZ draws a diode's triangle from the start of its path to its end,
  * with the bar at the end (pgfcircbipoles.tex, \pgf@circ@basicdiodeshape), and
@@ -64,7 +70,10 @@ export const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] 
 	[['american resistor'], { ...RESISTOR }],
 	[['european resistor'], IEC],
 	[['C', 'capacitor'], def('capacitor', 'C', 'cyan')],
-	[['L', 'inductor', 'american inductor', 'cute inductor', 'european inductor'], def('inductor', 'L', 'purple')],
+	[['L', 'inductor'], INDUCTOR],
+	// Their own object, so the environment's style never reaches them.
+	[['american inductor', 'cute inductor'], { ...INDUCTOR }],
+	[['european inductor'], IEC_INDUCTOR],
 	[['battery1', 'battery', 'battery2'], source('B', 'battery')],
 	// The European sources (lines 3939-3947, 3974-3978 and their current twins), symmetric: #47 settled the terminal at
 	// the start, positive unless voltage dir=old or RP turns V and sV round; I and sI ignore voltage dir.
@@ -149,5 +158,6 @@ export function partOf(keys: readonly Key[], source: string, styles: Styles, spa
 		return undefined;
 	}
 	if ((definition.kind === 'wire' || definition.kind === 'open') && (labelled || invert)) unsupported(diagnostics, `Labels or invert on ${definition.kind === 'wire' ? 'short wires' : 'open'}`, span);
-	return { ...(definition === RESISTOR && styles.european ? IEC : definition), label, labelSide, inverted: invert !== (variant === 'battery' ? styles.fixBatteries : variant.startsWith('voltage') && styles.flipVoltages) };
+	const styled = definition === RESISTOR && styles.european ? IEC : definition === INDUCTOR && styles.europeanInductors ? IEC_INDUCTOR : definition;
+	return { ...styled, label, labelSide, inverted: invert !== (variant === 'battery' ? styles.fixBatteries : variant.startsWith('voltage') && styles.flipVoltages) };
 }

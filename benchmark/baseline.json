@@ -880,7 +880,7 @@
 			]
 		},
 		{
-			"message": "Option european is not supported, as schemd has no European inductor; use [european resistors].",
+			"message": "Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors].",
 			"count": 1,
 			"cases": [
 				"manual-l2293"
@@ -1254,7 +1254,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Option european is not supported, as schemd has no European inductor; use [european resistors]."
+			"message": "Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors]."
 		},
 		{
 			"id": "manual-l250",

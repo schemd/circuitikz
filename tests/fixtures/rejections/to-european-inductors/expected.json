@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "Option european inductors is not supported; use the documented CircuiTikZ subset instead.",
+    "line": 2,
+    "column": 19,
+    "endColumn": 37,
+    "severity": "error"
+  }
+]

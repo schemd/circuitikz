@@ -431,7 +431,7 @@ describe('european and american resistors (R-4.1.2, R-4.4.1)', () => {
 		expect(inverted).toBe(`resistor:R1 at (180, 80) #amber [${iec ? 'standard=iec ' : ''}orientation=left]`);
 	});
 
-	it.each(['C', 'L', 'european inductor', 'battery1', 'D', 'nos'])('leaves to[%s] as it is under [european resistors]', (keys) => {
+	it.each(['C', 'L', 'battery1', 'D', 'nos'])('leaves to[%s] as it is under [european resistors]', (keys) => {
 		const plain = convertCircuitikz(wrap(keys));
 		expect(convertCircuitikz(wrap(keys, '[european resistors]'))).toEqual(plain);
 		expect(plain.source).not.toContain('standard');
@@ -448,15 +448,16 @@ describe('european and american resistors (R-4.1.2, R-4.4.1)', () => {
 		expect(result.sourceMap[0]).toEqual({ schemdLine: 1, line: 4, column: 3, endColumn: 14 });
 	});
 
-	// [european] also sets inductors, which core 1.8 cannot draw IEC (R-4.1.2).
-	it('refuses [european], pointing to [european resistors]', () => {
+	// [european] also sets logic ports and surge arresters, so it stays refused until every family it sets has a mapping (#52).
+	it('refuses [european], pointing to [european resistors, european inductors]', () => {
 		expect(refused('\\begin{circuitikz}[european]\n\\draw (0,0) to[R] (2,0);\n\\end{circuitikz}')).toEqual([['unsupported',
-			'Option european is not supported, as schemd has no European inductor; use [european resistors].', 1, 20, 28]]);
+			'Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors].', 1, 20, 28]]);
 	});
 
 	// CircuiTikZ ignores a value on these styles, and stops on any other spelling; the subset takes the bare key.
 	it.each([['european resistors=x', 'european resistors', 38], ['american resistors={}', 'american resistors', 38], ['European resistors', 'European resistors', 38],
-		['european resistor', 'european resistor', 37], ['american', 'american', 28], ['european inductors', 'european inductors', 38]])(
+		['european resistor', 'european resistor', 37], ['american', 'american', 28], ['european inductor', 'european inductor', 37],
+		['european=true', 'european', 28], ['european={}', 'european', 28]])(
 		'refuses [%s] at the key', (key, name, end) => {
 			expect(refused(`\\begin{circuitikz}[${key}]\n\\draw (0,0) to[R] (2,0);\n\\end{circuitikz}`)).toEqual([['unsupported', unsupported(`Option ${name}`), 1, 20, end]]);
 		});
@@ -472,6 +473,55 @@ describe('european and american resistors (R-4.1.2, R-4.4.1)', () => {
 	it('refuses european on a \\draw as any other key', () => {
 		expect(refused('\\begin{circuitikz}\n\\draw[european] (0,0) to[R] (2,0);\n\\end{circuitikz}'))
 			.toEqual([['unsupported', unsupported('Option european'), 2, 7, 15]]);
+	});
+});
+
+describe('european, american and cute inductors (R-4.1.2, R-4.4.1)', () => {
+	const inductor = (keys: string, env = '') => {
+		const result = convertCircuitikz(wrap(keys, env));
+		expect(result.diagnostics.filter((d) => d.severity === 'error'), `${env} ${keys}`).toEqual([]);
+		return result.source!.split('\n')[0];
+	};
+	const refused = (source: string) => convertCircuitikz(source).diagnostics.map((d) => [d.code, d.message, d.line, d.column, d.endColumn]);
+
+	// tectonic: L and inductor draw what the last inductor style set, cute with none (circuitikz.sty line 360); the explicit
+	// names always draw their own shape (pgfcircbipoles.tex lines 1403-1410 and 1865-1885).
+	const ENVS: [string, boolean][] = [
+		['', false], ['[european inductors]', true], ['[american inductors]', false], ['[cute inductors]', false],
+		['[european inductors,american inductors]', false], ['[american inductors,european inductors]', true],
+		['[european inductors,cute inductors]', false], ['[cute inductors,european inductors]', true],
+		['[european inductors,european resistors]', true], ['[european resistors,american resistors,european inductors]', true],
+		['[european inductors,thick,american resistors]', true], ['[european inductors,voltage dir=RP,american inductors]', false]
+	];
+	it.each(ENVS.flatMap(([env, european]) => [
+		['L', env, european], ['inductor', env, european], ['european inductor', env, true], ['american inductor', env, false], ['cute inductor', env, false]
+	] as [string, string, boolean][]))('to[%s] under %j is IEC: %s', (keys, env, iec) => {
+		expect(inductor(keys, env)).toBe(`inductor:L1 at (180, 80) #purple${iec ? ' [standard=iec]' : ''}`);
+		expect(inductor(`${keys},invert`, env)).toBe(`inductor:L1 at (180, 80) #purple [${iec ? 'standard=iec ' : ''}orientation=left]`);
+	});
+
+	it('keeps the resistor and inductor styles apart', () => {
+		expect(convertCircuitikz(wrap('R', '[european inductors]')).source!.split('\n')[0]).toBe('resistor:R1 at (180, 80) #amber');
+		expect(inductor('L', '[european resistors]')).toBe('inductor:L1 at (180, 80) #purple');
+		expect(inductor('european inductor', '[european resistors]')).toBe('inductor:L1 at (180, 80) #purple [standard=iec]');
+		expect(convertCircuitikz(wrap('european resistor', '[european inductors]')).source!.split('\n')[0]).toBe('resistor:R1 at (180, 80) #amber [standard=iec]');
+	});
+
+	it('keeps no style from one conversion to the next', () => {
+		expect(inductor('L', '[european inductors]')).toContain('standard=iec');
+		expect(inductor('L')).toBe('inductor:L1 at (180, 80) #purple');
+	});
+
+	it.each([['european inductors=x', 'european inductors', 38], ['american inductors=true', 'american inductors', 38], ['cute inductors={}', 'cute inductors', 34], ['European inductors', 'European inductors', 38]])(
+		'refuses [%s] at the key', (key, name, end) => {
+			expect(refused(`\\begin{circuitikz}[${key}]\n\\draw (0,0) to[L] (2,0);\n\\end{circuitikz}`)).toEqual([['unsupported', unsupported(`Option ${name}`), 1, 20, end]]);
+		});
+
+	it('takes the styles only on the environment', () => {
+		expect(refused('\\begin{circuitikz}\n\\draw[european inductors] (0,0) to[L] (2,0);\n\\end{circuitikz}'))
+			.toEqual([['unsupported', unsupported('Option european inductors'), 2, 7, 25]]);
+		expect(refused('\\begin{circuitikz}\n\\draw (0,0) to[L,american inductors] (2,0);\n\\end{circuitikz}'))
+			.toEqual([['unsupported', unsupported('Option american inductors'), 2, 18, 36]]);
 	});
 });
 

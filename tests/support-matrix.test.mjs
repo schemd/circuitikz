@@ -50,7 +50,7 @@ describe('the support matrix', () => {
 			expect(entry(matrix, 'to', 'R')).toEqual({
 				scope: 'to', name: 'R', status: 'exact', aliases: ['resistor'], target: 'resistor', terminals: ['in', 'out'],
 				environments: { 'european resistors': { target: 'resistor [standard=iec]' } }, invert: 'swaps', label: { key: 'l', status: 'exact' },
-				minCore: '1.7.0', fixtures: real.fixtures['to:R']
+				minCore: '1.9.0', fixtures: real.fixtures['to:R']
 			});
 		});
 
@@ -109,7 +109,7 @@ describe('the support matrix', () => {
 		it('gives a ground node its part and its one terminal', () => {
 			expect(entry(matrix, 'node', 'ground')).toEqual({
 				scope: 'node', name: 'ground', status: 'exact', aliases: [], target: 'ground [style=earth label-pos=right]', terminals: ['in'],
-				minCore: '1.7.0', fixtures: real.fixtures['node:ground']
+				minCore: '1.9.0', fixtures: real.fixtures['node:ground']
 			});
 		});
 	});
@@ -140,7 +140,7 @@ describe('the support matrix', () => {
 				emits: 'resistor, in → out', diagnostics: [expect.stringMatching(/thick/)]
 			});
 			expect(matrix.options.find((o) => o.scope === 'environment' && o.example === 'european')).toMatchObject({
-				status: 'rejected', decision: '#43', diagnostics: ['Option european is not supported, as schemd has no European inductor; use [european resistors].']
+				status: 'rejected', decision: '#52', diagnostics: ['Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors].']
 			});
 			expect(matrix.options.find((o) => o.example === 'R, l^=x')).toEqual({ scope: 'to', example: 'R, l^=x', status: 'exact', treatment: expect.any(String), emits: 'resistor "x" [label-pos=top], in → out' });
 			expect(matrix.options.find((o) => o.example === 'voltage dir=old')).toMatchObject({ on: 'V', emits: 'source [type=voltage-dc], negative → positive' });
@@ -219,36 +219,36 @@ describe('the support matrix', () => {
 			const json = JSON.parse(contract.json);
 
 			it('whose checksum does not match', () => {
-				expect(problemsOf(withContract({ json: `${contract.json} ` }))).toEqual(['support/core/1.8.1/schemd-contract.json does not match its .sha256; vendor both files unchanged from the core release.']);
+				expect(problemsOf(withContract({ json: `${contract.json} ` }))).toEqual(['support/core/1.9.0/schemd-contract.json does not match its .sha256; vendor both files unchanged from the core release.']);
 			});
 
 			it('that names another core', () => {
 				const text = JSON.stringify({ ...json, core: '1.8.2' });
-				expect(problemsOf(withContract({ json: text, checksum: sha(text) }))).toEqual(['support/core/1.8.1/schemd-contract.json is the contract of core 1.8.2; vendor it under support/core/1.8.2.']);
+				expect(problemsOf(withContract({ json: text, checksum: sha(text) }))).toEqual(['support/core/1.9.0/schemd-contract.json is the contract of core 1.8.2; vendor it under support/core/1.8.2.']);
 			});
 
 			it.each(['1.6.9', '2.0.0'])('outside the peer range, %s', (version) => {
 				const text = JSON.stringify({ ...json, core: version });
-				expect(problemsOf(withContract({ version, json: text, checksum: sha(text) }))).toEqual([`support/core/${version} is outside the peer range ^1.7.0 of @schemd/core.`]);
+				expect(problemsOf(withContract({ version, json: text, checksum: sha(text) }))).toEqual([`support/core/${version} is outside the peer range ^1.9.0 of @schemd/core.`]);
 			});
 
 			it('without the target kind', () => {
 				const { resistor: _, ...components } = json.language.components;
 				const text = JSON.stringify({ ...json, language: { ...json.language, components } });
-				expect(problemsOf(withContract({ json: text, checksum: sha(text) }))).toEqual(['to[R] converts to resistor, which core 1.8.1 does not have.', 'to[R] converts to resistor [standard=iec], which core 1.8.1 does not have.']);
+				expect(problemsOf(withContract({ json: text, checksum: sha(text) }))).toEqual(['to[R] converts to resistor, which core 1.9.0 does not have.', 'to[R] converts to resistor [standard=iec], which core 1.9.0 does not have.']);
 			});
 
 			it('without the target type', () => {
 				const source = json.language.components.source;
 				const options = source.options.map((o) => o.name === 'type' ? { ...o, values: o.values.filter((v) => v !== 'voltage-dc') } : o);
 				const text = JSON.stringify({ ...json, language: { ...json.language, components: { ...json.language.components, source: { ...source, options } } } });
-				expect(problemsOf(withContract({ json: text, checksum: sha(text) }))).toEqual(['to[V] converts to source [type=voltage-dc], whose type=voltage-dc core 1.8.1 does not accept.']);
+				expect(problemsOf(withContract({ json: text, checksum: sha(text) }))).toEqual(['to[V] converts to source [type=voltage-dc], whose type=voltage-dc core 1.9.0 does not accept.']);
 			});
 
 			it('without the terminal', () => {
 				const byKind = { ...json.terminals.byKind, resistor: json.terminals.byKind.resistor.map((t) => ({ ...t, ports: ['in'], aliases: {} })) };
 				const text = JSON.stringify({ ...json, terminals: { ...json.terminals, byKind } });
-				expect(problemsOf(withContract({ json: text, checksum: sha(text) }))).toEqual(['to[R] converts to resistor, whose terminal out core 1.8.1 does not have.', 'to[R] converts to resistor [standard=iec], whose terminal out core 1.8.1 does not have.']);
+				expect(problemsOf(withContract({ json: text, checksum: sha(text) }))).toEqual(['to[R] converts to resistor, whose terminal out core 1.9.0 does not have.', 'to[R] converts to resistor [standard=iec], whose terminal out core 1.9.0 does not have.']);
 			});
 
 			it('when there is none', () => {
@@ -311,52 +311,52 @@ describe('the support matrix', () => {
 			const withContracts = (contracts, to = pick('to', 'R', 'V')) => narrowed({ to, contracts });
 
 			it('checks integer, number and text values, values allowed per type, and options it cannot read', () => {
-				const contract = contractOf('1.8.1', (c) => {
+				const contract = contractOf('1.9.0', (c) => {
 					c.language.components.resistor.options.push({ name: 'count', type: 'integer', min: 1, max: 3 }, { name: 'gain', type: 'number', min: 0, max: 1 }, { name: 'tag', type: 'text', minLength: 2, maxLength: 3 }, { name: 'pins', type: 'pins', maxItems: 2 });
 					c.language.components.resistor.options.find((o) => o.name === 'standard').valuesByType = { potentiometer: ['ieee'] };
 					return c;
 				});
 				const convert = converter({ rewrite: (source) => source.replace(/^capacitor:C1 (at \([^)]*\)(?: #[a-z]+)?).*$/m, 'resistor:C1 $1 [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1]') });
 				expect(problemsOf(narrowed({ to: pick('to', 'C'), contracts: [contract], convert }))).toEqual([
-					'to[C] converts to resistor [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1], whose standard=iec core 1.8.1 does not accept.',
-					'to[C] converts to resistor [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1], whose count=0 core 1.8.1 does not accept.',
-					'to[C] converts to resistor [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1], whose tag=x core 1.8.1 does not accept.',
+					'to[C] converts to resistor [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1], whose standard=iec core 1.9.0 does not accept.',
+					'to[C] converts to resistor [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1], whose count=0 core 1.9.0 does not accept.',
+					'to[C] converts to resistor [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1], whose tag=x core 1.9.0 does not accept.',
 					'to[C] converts to resistor [type=potentiometer standard=iec count=0 gain=0.5 tag=x pins=1], whose pins=1 the support matrix cannot check (type pins).'
 				]);
 			});
 
 			it('fails when no terminal example matches the options the target sets', () => {
-				const contract = contractOf('1.8.1', (c) => {
+				const contract = contractOf('1.9.0', (c) => {
 					c.terminals.byKind.source = c.terminals.byKind.source.filter((e) => e.options.type !== 'voltage-dc');
 					return c;
 				});
-				expect(problemsOf(withContracts([contract], pick('to', 'V')))).toEqual(['to[V] converts to source [type=voltage-dc], for which core 1.8.1 gives no terminal example.']);
-				const noIec = contractOf('1.8.1', (c) => {
+				expect(problemsOf(withContracts([contract], pick('to', 'V')))).toEqual(['to[V] converts to source [type=voltage-dc], for which core 1.9.0 gives no terminal example.']);
+				const noIec = contractOf('1.9.0', (c) => {
 					c.terminals.byKind.resistor = c.terminals.byKind.resistor.filter((e) => e.options.standard !== 'iec');
 					return c;
 				});
 				const convert = converter({ rewrite: (source) => source.replace(/^capacitor:C1 (at \([^)]*\)(?: #[a-z]+)?).*$/m, 'resistor:C1 $1 [type=potentiometer standard=iec]') });
-				expect(problemsOf(narrowed({ to: pick('to', 'C'), contracts: [noIec], convert }))).toEqual(['to[C] converts to resistor [type=potentiometer standard=iec], for which core 1.8.1 gives no terminal example.']);
+				expect(problemsOf(narrowed({ to: pick('to', 'C'), contracts: [noIec], convert }))).toEqual(['to[C] converts to resistor [type=potentiometer standard=iec], for which core 1.9.0 gives no terminal example.']);
 			});
 
 			it('fails on a folder that is not a release version, and sorts the versions', () => {
-				expect(problemsOf(withContracts([contractOf('1.8.1-alpha.1')]))).toEqual(['support/core/1.8.1-alpha.1 is not a release version; name each folder major.minor.patch.']);
-				expect(buildMatrix(withContracts([contractOf('1.10.0'), contractOf('1.8.1'), contractOf('1.9.0')]), { complete: false }).matrix.core.contracts).toEqual(['1.8.1', '1.9.0', '1.10.0']);
+				expect(problemsOf(withContracts([contractOf('1.9.0-alpha.1')]))).toEqual(['support/core/1.9.0-alpha.1 is not a release version; name each folder major.minor.patch.']);
+				expect(buildMatrix(withContracts([contractOf('1.9.10'), contractOf('1.9.0'), contractOf('1.9.2')]), { complete: false }).matrix.core.contracts).toEqual(['1.9.0', '1.9.2', '1.9.10']);
 			});
 
 			it('checks an entry only against the contracts from its own minCore on', () => {
-				const old = contractOf('1.7.0', (c) => { delete c.language.components.resistor; return c; });
-				const to = { R: { ...real.inventory.to.R, minCore: '1.8.1' } };
-				const { matrix, problems } = buildMatrix(withContracts([old, real.contracts[0]], to), { complete: false });
+				const old = contractOf('1.9.0', (c) => { delete c.language.components.resistor; return c; }), newer = contractOf('1.9.1');
+				const to = { R: { ...real.inventory.to.R, minCore: '1.9.1' } };
+				const { matrix, problems } = buildMatrix(withContracts([old, newer], to), { complete: false });
 				expect(problems).toEqual([]);
-				expect(entry(matrix, 'to', 'R').minCore).toBe('1.8.1');
-				expect(problemsOf(withContracts([old, real.contracts[0]], pick('to', 'R')))).toEqual(['to[R] converts to resistor, which core 1.7.0 does not have.', 'to[R] converts to resistor [standard=iec], which core 1.7.0 does not have.']);
+				expect(entry(matrix, 'to', 'R').minCore).toBe('1.9.1');
+				expect(problemsOf(withContracts([old, newer], pick('to', 'R')))).toEqual(['to[R] converts to resistor, which core 1.9.0 does not have.', 'to[R] converts to resistor [standard=iec], which core 1.9.0 does not have.']);
 			});
 
 			it.each([
-				['1.6.0', 'to[R] has minCore 1.6.0 in support/inventory.json, below the peer floor 1.7.0.'],
+				['1.6.0', 'to[R] has minCore 1.6.0 in support/inventory.json, below the peer floor 1.9.0.'],
 				['1.9', 'to[R] has minCore "1.9" in support/inventory.json; use major.minor.patch.'],
-				['1.9.0', 'to[R] has minCore 1.9.0 in support/inventory.json, but support/core vendors no contract from 1.9.0 on to check it.']
+				['1.10.0', 'to[R] has minCore 1.10.0 in support/inventory.json, but support/core vendors no contract from 1.10.0 on to check it.']
 			])('fails on a minCore of %s', (minCore, problem) => {
 				expect(problemsOf(withContracts([real.contracts[0]], { R: { ...real.inventory.to.R, minCore } }))).toEqual([problem]);
 			});
@@ -411,7 +411,7 @@ describe('the support matrix', () => {
 			});
 
 			it('reads a quoted option value with a space as one value', () => {
-				const contract = contractOf('1.8.1', (c) => {
+				const contract = contractOf('1.9.0', (c) => {
 					c.language.components.resistor.options.push({ name: 'tag', type: 'text', minLength: 1, maxLength: 3 });
 					return c;
 				});
@@ -422,7 +422,7 @@ describe('the support matrix', () => {
 			});
 
 			it('takes a terminal any matching example has, as examples vary one option at a time', () => {
-				const contract = contractOf('1.8.1', (c) => {
+				const contract = contractOf('1.9.0', (c) => {
 					c.terminals.byKind.resistor = c.terminals.byKind.resistor.map((e) => e.options.type === 'potentiometer' ? { ...e, ports: [...e.ports, 'wiper'] } : e);
 					return c;
 				});
@@ -450,7 +450,7 @@ describe('the support matrix', () => {
 		it('answers the four forms #49 asks about, and one name that is not CircuiTikZ at all', () => {
 			expect(block).toContain('| `to[R]` | exact | `resistor`, `in` → `out` |');
 			expect(block).toContain('| `to[european resistor]` | exact | `resistor [standard=iec]`, `in` → `out` |');
-			expect(block).toContain('| `\\begin{circuitikz}[european]` | rejected (#43) | Option european is not supported, as schemd has no European inductor; use [european resistors]. |');
+			expect(block).toContain('| `\\begin{circuitikz}[european]` | rejected (#52) | Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors]. |');
 			expect(block).toContain('| `to[vR]` | unassessed | Not reviewed yet; the converter refuses it. |');
 			expect(block).toContain('| `to[Resistor]` | not in CircuiTikZ 1.8.7 | No entry; the converter refuses it. |');
 			expect(block).toContain('| `to[rmeter, t=A]` | exact | `meter [type=ammeter]`, `in` → `out` |');
@@ -486,7 +486,7 @@ describe('the support matrix', () => {
 		it('lists every name of the inventory once', () => {
 			expect(matrix.entries.length).toBe(Object.keys(real.inventory.to).length + Object.keys(real.inventory.node).length);
 			expect(matrix.upstream).toEqual({ package: 'circuitikz', version: '1.8.7', revision: 'be9cedb' });
-			expect(matrix.core).toEqual({ peer: '^1.7.0', contracts: ['1.8.1'] });
+			expect(matrix.core).toEqual({ peer: '^1.9.0', contracts: ['1.9.0'] });
 		});
 
 		it('is support/matrix.json, so that file is never stale; run bun run support after a change', async () => {
@@ -592,10 +592,10 @@ describe('the support matrix', () => {
 		it('reports a contract without its .sha256 as a problem', async () => {
 			const directory = await scratch();
 			try {
-				await rm(join(directory, 'support/core/1.8.1/schemd-contract.json.sha256'));
+				await rm(join(directory, 'support/core/1.9.0/schemd-contract.json.sha256'));
 				const lines = [];
 				expect(await main(directory, ['--check'], (line) => lines.push(line))).toBe(1);
-				expect(lines).toEqual(['support/core/1.8.1/schemd-contract.json does not match its .sha256; vendor both files unchanged from the core release.']);
+				expect(lines).toEqual(['support/core/1.9.0/schemd-contract.json does not match its .sha256; vendor both files unchanged from the core release.']);
 			} finally { await rm(directory, { force: true, recursive: true }); }
 		});
 

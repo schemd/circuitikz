@@ -1,0 +1,13 @@
+inductor:L1 at (180, 280) #purple
+inductor:L2 at (380, 280) #purple
+inductor:L3 at (480, 180) #purple [orientation=down]
+inductor:L4 at (380, 80) #purple [standard=iec]
+inductor:L5 "L_5" at (180, 80) #purple [orientation=left]
+inductor:L6 at (80, 180) #purple [orientation=up]
+
+L1.in -> L6.in #purple [ortho]
+L1.out -> L2.in #purple [ortho]
+L2.out -> L3.out #purple [ortho]
+L3.in -> L4.out #purple [ortho]
+L4.in -> L5.in #purple [ortho]
+L5.out -> L6.out #purple [ortho]

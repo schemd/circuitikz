@@ -145,7 +145,7 @@ describe('declarations (R-4.4.1, R-4.5.4, R-5.3.3, R-5.3.5)', () => {
 		['C', 'capacitor:C1 at (180, 80) #cyan'], ['capacitor', 'capacitor:C1 at (180, 80) #cyan'],
 		['L', 'inductor:L1 at (180, 80) #purple'], ['inductor', 'inductor:L1 at (180, 80) #purple'],
 		['american inductor', 'inductor:L1 at (180, 80) #purple'], ['cute inductor', 'inductor:L1 at (180, 80) #purple'],
-		['european inductor', 'inductor:L1 at (180, 80) #purple'],
+		['european inductor', 'inductor:L1 at (180, 80) #purple [standard=iec]'],
 		// The positive plate is at the start, on the left: core's battery has it on the right, so it is turned round.
 		['battery1', 'source:B1 at (180, 80) #blue [type=battery orientation=left]']
 	])('declares to[%s] as %s', (alias, line) => {

@@ -5,14 +5,14 @@
     "": {
       "name": "@schemd/circuitikz",
       "devDependencies": {
-        "@schemd/core": "^1.7.0",
+        "@schemd/core": "^1.9.0",
         "@vitest/coverage-v8": "^5.1.2",
         "typescript": "^7.0.2",
         "vite": "^8.4.1",
         "vitest": "^5.1.2",
       },
       "peerDependencies": {
-        "@schemd/core": "^1.7.0",
+        "@schemd/core": "^1.9.0",
       },
     },
   },
@@ -69,7 +69,7 @@
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.0.1", "", {}, "sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw=="],
 
-    "@schemd/core": ["@schemd/core@1.8.1", "", {}, "sha512-EJbloANP90qxnqluDy2rTjjdvvswOkKkR2K1ZMVXsdr5SMFVROsX9kuDo6FQ+GOcFhqZgVLolz91Zo8bf2hOsA=="],
+    "@schemd/core": ["@schemd/core@1.9.0", "", {}, "sha512-PG9U05w6FVQf1rtstlcS0kICGO0a6SJi4G1N03mCevb6JJ7iBaFebnZwhljj0Kf/begOC9aPKjeX6JszDu0z5g=="],
 
     "@types/chai": ["@types/chai@5.2.3", "", { "dependencies": { "@types/deep-eql": "*", "assertion-error": "^2.0.1" } }, "sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA=="],
 
