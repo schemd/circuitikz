@@ -3193,6 +3193,20 @@ const mutants = [
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
+		name: "benchmark: a wire written as to[short] makes no other circuit",
+		file: 'scripts/benchmark.mjs',
+		from: "namesOf(benchCase.input).filter((name) => name !== 'short').sort(compare)",
+		to: "namesOf(benchCase.input).sort(compare)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the holdout's unknown names are counted, never named",
+		file: 'scripts/benchmark.mjs',
+		from: "unknownIn(cases.filter((c) => c.meta.split === 'dev'))",
+		to: "unknownIn(cases)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
 		name: "benchmark: blockers are sorted by count",
 		file: 'scripts/benchmark.mjs',
 		from: "b.count - a.count || compare(a.message, b.message)",

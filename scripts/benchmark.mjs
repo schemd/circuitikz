@@ -137,8 +137,10 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 		if (row.control === 'passed') problems.push(`${row.id}: its negative control, with invert turned on its first polar part, still has the reviewed nets.`);
 		if (row.split === 'dev') for (const message of new Set(errors.map((error) => error.message))) blockers.set(message, [...(blockers.get(message) ?? []), row.id]);
 		if (benchCase.meta.connectivity !== null && row.status !== 'excluded') {
-			const key = `${[...namesOf(benchCase.input)].sort(compare).join('\n')}\n\n${JSON.stringify(canonical(benchCase.meta.connectivity))}`;
-			if (seen.has(key)) problems.push(`${row.id} repeats ${seen.get(key)}: the same to[...] names and the same nets.`);
+			// to[short] is the wire -- draws, so it is no name of its own. The names stay CircuiTikZ's: folding them by the
+			// converter's table would let the converter decide what the benchmark counts.
+			const key = `${namesOf(benchCase.input).filter((name) => name !== 'short').sort(compare).join('\n')}\n\n${JSON.stringify(canonical(benchCase.meta.connectivity))}`;
+			if (seen.has(key)) problems.push(`${row.id} repeats ${seen.get(key)}: the same to[...] names, wires aside, and the same nets.`);
 			else seen.set(key, row.id);
 		}
 	}
@@ -146,14 +148,15 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 	// The holdout is counted, never listed: no id, error or difference of it reaches the report.
 	const dev = rows.filter((row) => row.split === 'dev');
 	const bySplit = (split, families) => rate(counted.filter((row) => row.split === split && families.includes(row.family)));
-	const names = cases.filter((c) => c.meta.excluded === undefined).flatMap((c) => namesOf(c.input));
+	const unknownIn = (list) => list.filter((c) => c.meta.excluded === undefined).flatMap((c) => namesOf(c.input)).filter((name) => !KNOWN.has(name));
+	const names = cases.filter((c) => c.meta.excluded === undefined).flatMap((c) => namesOf(c.input)), unknown = unknownIn(cases).length;
 	const unrecognised = new Map();
-	for (const name of names.filter((name) => !KNOWN.has(name))) unrecognised.set(name, (unrecognised.get(name) ?? 0) + 1);
+	for (const name of unknownIn(cases.filter((c) => c.meta.split === 'dev'))) unrecognised.set(name, (unrecognised.get(name) ?? 0) + 1);
 	const report = {
 		headline: { families: HEADLINE, dev: bySplit('dev', HEADLINE), holdout: bySplit('holdout', HEADLINE) },
 		families: Object.fromEntries(FAMILIES.map((family) => [family, { dev: bySplit('dev', [family]), holdout: bySplit('holdout', [family]) }])),
 		coverage: {
-			names: { recognised: names.length - [...unrecognised.values()].reduce((a, b) => a + b, 0), total: names.length, rate: names.length === 0 ? null : round(1 - [...unrecognised.values()].reduce((a, b) => a + b, 0) / names.length) },
+			names: { recognised: names.length - unknown, total: names.length, rate: names.length === 0 ? null : round(1 - unknown / names.length) },
 			unrecognised: [...unrecognised].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || compare(a.name, b.name))
 		},
 		mismatches: dev.filter((row) => row.status === 'mismatch').map(({ id, difference }) => ({ id, difference })).sort((a, b) => compare(a.id, b.id)),

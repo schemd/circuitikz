@@ -1,5 +1,6 @@
 {
 	"split": "splitOf in scripts/benchmark.mjs: the SHA-256 of the input with CRLF read as LF, trailing blanks removed from each line and from the end, and one final newline; the case is in holdout when the hash's first 32 bits, as an unsigned integer, are 0 mod 5.",
+	"nearCopy": "The same to[...] names and the same reviewed nets as an earlier case. to[short] is no name: it draws the wire -- draws. Names are CircuiTikZ's own and are never folded by the converter's table. A case without nets is compared by the reviewer.",
 	"manual": {
 		"source": "https://github.com/circuitikz/circuitikz/blob/be9cedbddae5a793c394961a8c50a2b671a8adf9/doc/circuitikzmanual.tex",
 		"environments": 494,
@@ -84,6 +85,7 @@
 				7744
 			],
 			"10137": [
+				11171,
 				11214
 			],
 			"10961": [
@@ -104,26 +106,27 @@
 				"run1-3",
 				"run2-1",
 				"run3-3",
+				"run4-1",
+				"run4-3",
 				"run8-1"
 			],
 			"run1-2": [
 				"run1-5",
 				"run2-2",
-				"run3-2"
+				"run3-2",
+				"run4-2"
 			],
 			"run1-4": [
 				"run2-3"
 			],
 			"run3-4": [
+				"run4-4",
 				"run5-4",
 				"run7-4",
 				"run8-4"
 			],
 			"run3-5": [
 				"run6-4"
-			],
-			"run4-1": [
-				"run4-3"
 			],
 			"run5-1": [
 				"run7-1",
@@ -136,7 +139,7 @@
 				"run8-3"
 			]
 		},
-		"holdout": 4,
+		"holdout": 2,
 		"excluded": [
 			{
 				"id": "run6-1",

@@ -55,13 +55,18 @@ denominator.
   in five, by the first 32 bits, is in `holdout`. No one picks it, and adding a case moves no other.
 - **Near copies:** two cases with the same multiset of `to[...]` names and the same nets count as
   one; the earlier case is kept. The run fails on a near copy.
+  - `to[short]` is not a name here, because it draws the wire `--` draws.
+  - The names are CircuiTikZ's own, never folded by the converter's table, so `battery2` is not
+    `battery1`.
+  - A case without nets cannot be compared this way; the reviewer compares those.
 
 `baseline.json` reports:
 
 - **`headline`:** over `passive`, `source`, `analog` and `digital`, with numerator, denominator,
   rate and the Wilson 95% interval, for each split.
 - **`families`:** each family's rate, `exe` included. The `exe` family is kept out of the headline.
-- **`coverage`:** the share of `to[...]` names the converter knows, and the names it does not.
+- **`coverage`:** the share of `to[...]` names the converter knows, and the names it does not, listed
+  for `dev` cases only.
 - **`mismatches`:** cases that convert with other nets. They are never counted as a pass.
 - **`controls`:** how many controls were caught, and which ones were refused.
 - **`blockers`:** every error message, sorted by the number of cases it stops.
@@ -82,11 +87,11 @@ the second pull request.
 
 | Family | Source | `dev` cases | Notes |
 | --- | --- | --- | --- |
-| `passive` | CircuiTikZ manual | 15 | 4 with nets, 11 `unmapped` |
+| `passive` | CircuiTikZ manual | 14 | 3 with nets, 11 `unmapped` |
 | `source` | CircuiTikZ manual | 12 | 5 with nets, 7 `unmapped` |
 | `analog` | CircuiTikZ manual | 12 | 12 `unmapped` |
 | `digital` | CircuiTikZ manual | 7 | 7 `unmapped` |
-| `exe` | eXeLearning's prompt | 19 | 15 scored, 4 `excluded` |
+| `exe` | eXeLearning's prompt | 18 | 14 scored, 4 `excluded` |
 
 ### The CircuiTikZ manual
 
@@ -119,7 +124,7 @@ package options without `RPvoltages`, which changes polarity and which an enviro
   - L623 over L698 and L713;
   - L7719 over L10937, L11004, L11017 and L11034;
   - L7731 over L7744;
-  - L10137 over L11214.
+  - L10137 over L11171 and L11214, which only add a wire between the same two resistors.
 - **Not compiled alone:** these need definitions from elsewhere in the manual, and were skipped:
   - `passive`: L89, L1308, L1342, L1546, L4663, L6936, L8746, L9294, L9918, L10190, L10228, L10407
     and L10549;
@@ -142,11 +147,13 @@ Each run gave five circuits, 40 in all. The case `runK-N` is line N of run K.
 
 - **Not copied:** none of the 40 reproduces either example circuit the prompt shows. No file from
   eXeLearning is committed, and these circuits are contributed under this package's MIT licence.
-- **Near copies:** 17 were dropped, keeping the earlier run:
-  - `run1-3`, `run1-5`, `run2-1`, `run2-2`, `run2-3`, `run3-2`, `run3-3`, `run4-3` and `run5-4`;
-  - `run6-4`, `run7-1`, `run7-2`, `run7-4`, `run8-1`, `run8-2`, `run8-3` and `run8-4`.
-- **Holdout:** 4 of the 23 left hash to `holdout` and wait for the second pull request.
-- **Excluded:** 4 of the 19 `dev` cases are `excluded`, because CircuiTikZ stops on them:
+- **Near copies:** 20 were dropped, keeping the earlier run:
+  - `run1-3`, `run1-5`, `run2-1`, `run2-2`, `run2-3`, `run3-2`, `run3-3`, `run4-1`, `run4-2` and
+    `run4-3`;
+  - `run4-4`, `run5-4`, `run6-4`, `run7-1`, `run7-2`, `run7-4`, `run8-1`, `run8-2`, `run8-3` and
+    `run8-4`.
+- **Holdout:** 2 of the 20 left hash to `holdout` and wait for the second pull request.
+- **Excluded:** 4 of the 18 `dev` cases are `excluded`, because CircuiTikZ stops on them:
   - two use `l=R_1` outside math;
   - two use `lD`, which the prompt lists as the LED but which is no CircuiTikZ name (the LED is
     `leD`).

@@ -178,9 +178,12 @@ describe('the benchmark', () => {
 			const wrongHeld = held((k) => wrap(`\\draw (0,0) to[battery1] (0,2) to[R=${k}] (2,2) to[lamp] (2,0) -- (0,0);`), { connectivity: [['B1.positive', 'R1.in'], ['R1.out', 'E1.in'], ['E1.out', 'B1.negative']] });
 			const refusedControl = held((k) => wrap(`\\draw (0,0) to[V=$E_{${k}}$] (0,2) to[C] (2,2) -- (2,0) -- (0,0);`), { connectivity: [['V1.negative', 'C1.in'], ['C1.out', 'V1.positive']] });
 			const excludedHeld = held((k) => wrap(`\\draw (0,0) to[lD=${k}] (2,0);`), { connectivity: null, excluded: 'lD' });
-			const { report, problems } = buildReport([refusedHeld, wrongHeld, refusedControl, excludedHeld]);
+			const unknownHeld = held((k) => wrap(`\\draw (0,0) to[vR=${k}] (2,0) to[R] (4,0) to[R] (6,0);`), { connectivity: null, unmapped: ['vR'] });
+			const { report, problems } = buildReport([refusedHeld, wrongHeld, refusedControl, excludedHeld, unknownHeld]);
 			expect(problems).toEqual([]);
-			expect(report.headline.holdout.total).toBe(3);
+			expect(report.headline.holdout.total).toBe(4);
+			// Its names are counted, and the one the converter does not know is not named.
+			expect(report.coverage).toEqual({ names: { recognised: 8, total: 9, rate: 0.8889 }, unrecognised: [] });
 			expect(report.blockers).toEqual([]);
 			expect(report.mismatches).toEqual([]);
 			expect(report.controls).toEqual({ caught: 0, refused: [], passed: [] });
@@ -240,7 +243,19 @@ describe('the benchmark', () => {
 
 			it('on a near copy: the same to[...] names and the same nets as an earlier case', () => {
 				const again = benchCase('loop-again', wrap('\\draw (0,0) to[battery1, l=6 V] (0,2) to[R=1 k] (2,2) -- (2,0) -- (0,0);'));
-				expect(problemsOf([benchCase('loop', LOOP), again])).toEqual(['loop-again repeats loop: the same to[...] names and the same nets.']);
+				expect(problemsOf([benchCase('loop', LOOP), again])).toEqual(['loop-again repeats loop: the same to[...] names, wires aside, and the same nets.']);
+			});
+
+			// to[short] draws the wire -- draws, so it is no name of its own.
+			it('on a near copy that only writes a wire as to[short]', () => {
+				const shorted = benchCase('loop-short', wrap('\\draw (0,0) to[battery1] (0,2) to[R] (2,2) to[short] (2,0) to [short] (0,0);'));
+				expect(problemsOf([benchCase('loop', LOOP), shorted])).toEqual(['loop-short repeats loop: the same to[...] names, wires aside, and the same nets.']);
+			});
+
+			// The names are CircuiTikZ's, never folded by the converter's own table: battery2 draws another symbol.
+			it('not on the same nets under another CircuiTikZ name', () => {
+				const twoCells = benchCase('loop-two-cells', wrap('\\draw (0,0) to[battery2] (0,2) to[R] (2,2) -- (2,0) -- (0,0);'));
+				expect(problemsOf([benchCase('loop', LOOP), twoCells])).toEqual([]);
 			});
 		});
 	});

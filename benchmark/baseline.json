@@ -8,11 +8,11 @@
 		],
 		"dev": {
 			"passed": 0,
-			"total": 46,
+			"total": 45,
 			"rate": 0,
 			"wilson": [
 				0,
-				0.0771
+				0.0787
 			]
 		},
 		"holdout": {
@@ -26,11 +26,11 @@
 		"passive": {
 			"dev": {
 				"passed": 0,
-				"total": 15,
+				"total": 14,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.2039
+					0.2153
 				]
 			},
 			"holdout": {
@@ -93,11 +93,11 @@
 		},
 		"exe": {
 			"dev": {
-				"passed": 15,
-				"total": 15,
+				"passed": 14,
+				"total": 14,
 				"rate": 1,
 				"wilson": [
-					0.7961,
+					0.7847,
 					1
 				]
 			},
@@ -111,9 +111,9 @@
 	},
 	"coverage": {
 		"names": {
-			"recognised": 157,
-			"total": 193,
-			"rate": 0.8135
+			"recognised": 150,
+			"total": 186,
+			"rate": 0.8065
 		},
 		"unrecognised": [
 			{
@@ -244,7 +244,7 @@
 	},
 	"mismatches": [],
 	"controls": {
-		"caught": 10,
+		"caught": 9,
 		"refused": [
 			"run2-4",
 			"run2-5",
@@ -354,17 +354,6 @@
 			]
 		},
 		{
-			"message": "Option red is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 5,
-			"cases": [
-				"manual-l11171",
-				"manual-l5883",
-				"manual-l7045",
-				"manual-l7155",
-				"manual-l7364"
-			]
-		},
-		{
 			"message": "Option i is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 4,
 			"cases": [
@@ -382,6 +371,16 @@
 				"manual-l3770",
 				"manual-l7364",
 				"manual-l7416"
+			]
+		},
+		{
+			"message": "Option red is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 4,
+			"cases": [
+				"manual-l5883",
+				"manual-l7045",
+				"manual-l7155",
+				"manual-l7364"
 			]
 		},
 		{
@@ -1177,14 +1176,6 @@
 			"message": "Label character < is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
-			"id": "manual-l11171",
-			"family": "passive",
-			"split": "dev",
-			"status": "refused",
-			"code": "unsupported",
-			"message": "Option red is not supported; use the documented CircuiTikZ subset instead."
-		},
-		{
 			"id": "manual-l11236",
 			"family": "source",
 			"split": "dev",
@@ -1560,13 +1551,6 @@
 			"split": "dev",
 			"status": "pass",
 			"control": "refused"
-		},
-		{
-			"id": "run4-4",
-			"family": "exe",
-			"split": "dev",
-			"status": "pass",
-			"control": "caught"
 		},
 		{
 			"id": "run4-5",
