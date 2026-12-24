@@ -11,10 +11,10 @@ const vitest = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'node_modu
  *
  * `passed` when every test passed, `killed` when any test failed, `timeout`
  * when the run outlived `limit` or every failing test only ran out of time,
- * which a busy machine can cause by itself. So a test that sets no limit has a
- * third of `limit` in place of vitest's 5 seconds: more time, and still less
- * than the run, which must outlive a test that waits for ever to report the
- * wrong results beside it. A run in which a file failed to
+ * which a busy machine can cause by itself. A test that sets no limit has a
+ * ninth of `limit`: vitest's own 5 seconds by default, more in a longer run,
+ * and little enough for a run to outlive several tests that wait for ever and
+ * report the wrong results beside them. A run in which a file failed to
  * load, no test ran, vitest wrote no report, or vitest failed with every test
  * passing proves nothing, and throws. The verdict comes from the structure of
  * the JSON report and the name of an error, never from its wording.
@@ -35,7 +35,7 @@ export async function runSuites(cwd, tests, { limit = 45_000, cache } = {}) {
 	try {
 		const reportPath = join(directory, 'report.json');
 		const { error, output } = await new Promise((done) => {
-			execFile(process.execPath, [vitest, 'run', ...tests, '--reporter=json', `--outputFile=${reportPath}`, `--testTimeout=${limit / 3}`], {
+			execFile(process.execPath, [vitest, 'run', ...tests, '--reporter=json', `--outputFile=${reportPath}`, `--testTimeout=${limit / 9}`], {
 				cwd: cwd instanceof URL ? fileURLToPath(cwd) : cwd,
 				env: { ...process.env, FORCE_COLOR: '0', VITEST_FS_MODULE_CACHE_PATH: cache ?? join(directory, 'cache') },
 				encoding: 'utf8',

@@ -28,14 +28,11 @@ describe('mutation verdicts', { timeout: 30_000 }, () => {
 		expect(await runSuites(fixtures, files)).toMatchObject({ verdict: 'timeout' });
 	});
 
-	// Vitest gives a test 5 seconds unless it sets its own limit, and a good test can need more on a busy machine.
-	it('holds a test that sets no limit of its own to the limit of the run', async () => {
-		expect(await runSuites(new URL('./short-limit/', fixtures), ['slow.test.mjs'])).toMatchObject({ verdict: 'passed' });
-	});
-
-	// The run has to outlive a test that waits for ever, or the wrong results beside it are never reported.
-	it('counts a failing test beside one that waits for ever as a kill', async () => {
-		expect(await runSuites(fixtures, ['waits.test.mjs', 'asserts.test.mjs'], { limit: 12_000 })).toMatchObject({ verdict: 'killed' });
+	// Several tests that wait for ever have to fit in a run, or it ends with no report of the wrong results beside them. A run
+	// that is alone has a longer limit, and its tests with it: a good test can need more than vitest's 5 seconds.
+	it.each([[45_000, 5_000], [300_000, 33_333]])('gives a test that sets no limit a ninth of the run: %i ms, %i ms', async (limit, share) => {
+		const { output } = await runSuites(fixtures, ['limit.test.mjs'], { limit });
+		expect(Number(/says its limit: Error: ([\d.]+) ms/.exec(output)?.[1])).toBeCloseTo(share, -1);
 	});
 
 	// The gate stops on a baseline that is not green, and this is all it can say about why.

@@ -706,7 +706,7 @@ a copy of the repository with a module cache of its own, and the results come in
 A mutant is killed when any of its tests fails. A run that outlives its time limit, or in which every
 failing test only ran out of time, is a timeout: once the other runs have ended the mutant is tried
 again alone, with a longer limit, and a second timeout counts as killed and is reported as one. A test
-that sets no limit has a third of its run's. A run in which a file fails to load, no test runs, vitest
+that sets no limit has a ninth of its run's. A run in which a file fails to load, no test runs, vitest
 writes no report, or vitest fails while every test passes proves nothing and stops the gate.
 *`tests/mutation-run.test.mjs` checks these verdicts, and `tests/mutation-parallel.test.mjs` how the
 mutants are shared out.*
