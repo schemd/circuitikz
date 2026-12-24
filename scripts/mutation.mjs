@@ -3580,10 +3580,17 @@ const mutants = [
 		tests: ['tests/mutation-run.test.mjs']
 	},
 	{
-		name: "mutation gate: a test with no limit of its own has the run's",
+		name: "mutation gate: a test with no limit of its own has more than vitest's",
 		file: 'scripts/mutation-run.mjs',
-		from: ", `--testTimeout=${limit}`",
+		from: ", `--testTimeout=${limit / 3}`",
 		to: "",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a run outlives a test that waits for ever",
+		file: 'scripts/mutation-run.mjs',
+		from: "--testTimeout=${limit / 3}",
+		to: "--testTimeout=${limit}",
 		tests: ['tests/mutation-run.test.mjs']
 	},
 	{

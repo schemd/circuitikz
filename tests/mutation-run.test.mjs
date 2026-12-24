@@ -33,6 +33,11 @@ describe('mutation verdicts', { timeout: 30_000 }, () => {
 		expect(await runSuites(new URL('./short-limit/', fixtures), ['slow.test.mjs'])).toMatchObject({ verdict: 'passed' });
 	});
 
+	// The run has to outlive a test that waits for ever, or the wrong results beside it are never reported.
+	it('counts a failing test beside one that waits for ever as a kill', async () => {
+		expect(await runSuites(fixtures, ['waits.test.mjs', 'asserts.test.mjs'], { limit: 12_000 })).toMatchObject({ verdict: 'killed' });
+	});
+
 	// The gate stops on a baseline that is not green, and this is all it can say about why.
 	it('names each test that failed, and why', async () => {
 		const { output } = await runSuites(fixtures, ['times-out.test.mjs', 'asserts.test.mjs', 'passes.test.mjs']);

@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { tryMutants } from '../scripts/mutation-run.mjs';
+
+// Nothing here waits for a process or a clock, so a test still waiting after two seconds waits for ever.
+vi.setConfig({ testTimeout: 2_000 });
 
 /*
  * How the mutation gate shares its mutants out (R-8.2.1, #75). The attempts here end when the test says so, which makes any
