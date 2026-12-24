@@ -11,7 +11,8 @@ const vitest = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'node_modu
  *
  * `passed` when every test passed, `killed` when any test failed, `timeout`
  * when the run outlived `limit` or every failing test only ran out of time,
- * which a busy machine can cause by itself. A run in which a file failed to
+ * which a busy machine can cause by itself. So `limit` is also the limit of
+ * each test that sets none, in place of vitest's 5 seconds. A run in which a file failed to
  * load, no test ran, vitest wrote no report, or vitest failed with every test
  * passing proves nothing, and throws. The verdict comes from the structure of
  * the JSON report and the name of an error, never from its wording.
@@ -32,7 +33,7 @@ export async function runSuites(cwd, tests, { limit = 45_000, cache } = {}) {
 	try {
 		const reportPath = join(directory, 'report.json');
 		const { error, output } = await new Promise((done) => {
-			execFile(process.execPath, [vitest, 'run', ...tests, '--reporter=json', `--outputFile=${reportPath}`], {
+			execFile(process.execPath, [vitest, 'run', ...tests, '--reporter=json', `--outputFile=${reportPath}`, `--testTimeout=${limit}`], {
 				cwd: cwd instanceof URL ? fileURLToPath(cwd) : cwd,
 				env: { ...process.env, FORCE_COLOR: '0', VITEST_FS_MODULE_CACHE_PATH: cache ?? join(directory, 'cache') },
 				encoding: 'utf8',
@@ -50,12 +51,13 @@ export async function runSuites(cwd, tests, { limit = 45_000, cache } = {}) {
 		if (report.numTotalTests === 0 || unloaded.length > 0) {
 			throw new Error(`The run proves nothing: ${unloaded.length > 0 ? `${unloaded.join(', ')} failed to load` : 'no test ran'}.\n${output}`);
 		}
-		const failures = report.testResults.flatMap((file) => file.assertionResults).filter((test) => test.status === 'failed');
+		const failures = report.testResults.flatMap((file) => file.assertionResults.map((test) => ({ ...test, file: file.name }))).filter((test) => test.status === 'failed');
 		const slow = failures.filter((test) => test.failureMessages.every((message) => message.startsWith('TestTimeoutError')));
 		const verdict = failures.length === 0 ? 'passed' : slow.length === failures.length ? 'timeout' : 'killed';
 		/* An unhandled rejection fails the run without failing a test, so the report alone says passed. */
 		if (verdict === 'passed' && error !== null) throw new Error(`The run proves nothing: vitest exited with ${error.code}, yet no test failed.\n${output}`);
-		return { verdict, output };
+		const named = failures.map((test) => `FAILED  ${test.file} > ${test.fullName}: ${test.failureMessages[0]?.split('\n')[0]}`).sort();
+		return { verdict, output: [output, ...named].join('\n') };
 	} finally {
 		await rm(directory, { recursive: true, force: true });
 	}

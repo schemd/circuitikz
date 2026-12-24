@@ -28,6 +28,20 @@ describe('mutation verdicts', { timeout: 30_000 }, () => {
 		expect(await runSuites(fixtures, files)).toMatchObject({ verdict: 'timeout' });
 	});
 
+	// Vitest gives a test 5 seconds unless it sets its own limit, and a good test can need more on a busy machine.
+	it('holds a test that sets no limit of its own to the limit of the run', async () => {
+		expect(await runSuites(new URL('./short-limit/', fixtures), ['slow.test.mjs'])).toMatchObject({ verdict: 'passed' });
+	});
+
+	// The gate stops on a baseline that is not green, and this is all it can say about why.
+	it('names each test that failed, and why', async () => {
+		const { output } = await runSuites(fixtures, ['times-out.test.mjs', 'asserts.test.mjs', 'passes.test.mjs']);
+		expect(output.split('\n').filter((line) => line.startsWith('FAILED'))).toEqual([
+			expect.stringMatching(/^FAILED {2}.*asserts\.test\.mjs > .+: AssertionError/),
+			expect.stringMatching(/^FAILED {2}.*times-out\.test\.mjs > never settles: TestTimeoutError/)
+		]);
+	});
+
 	it('reports a run that outlives its limit as a timeout', async () => {
 		expect(await runSuites(fixtures, ['hangs.test.mjs'], { limit: 1_500 })).toMatchObject({ verdict: 'timeout' });
 	});

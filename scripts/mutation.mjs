@@ -3580,6 +3580,20 @@ const mutants = [
 		tests: ['tests/mutation-run.test.mjs']
 	},
 	{
+		name: "mutation gate: a test with no limit of its own has the run's",
+		file: 'scripts/mutation-run.mjs',
+		from: ", `--testTimeout=${limit}`",
+		to: "",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a run names the tests that failed",
+		file: 'scripts/mutation-run.mjs',
+		from: "[output, ...named].join('\\n')",
+		to: "output",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
 		name: "mutation gate: a run that outlives its limit is a timeout",
 		file: 'scripts/mutation-run.mjs',
 		from: "if (error?.killed) return { verdict: 'timeout', output };",
