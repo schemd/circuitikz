@@ -68,8 +68,9 @@ export async function runSuites(cwd, tests, { limit = 45_000, cache } = {}) {
  * `report` hears each verdict in that order too, so two logs can be compared.
  * A timeout may only say that the other runs kept the machine busy, so it is
  * reported as `again`: once every other attempt has ended the mutant is tried
- * alone, and that result stands. An attempt that throws stops the gate, after
- * the attempts under way have finished with their sandboxes.
+ * alone, which `attempt` hears as its third argument, and that result stands.
+ * An attempt that throws stops the gate, after the attempts under way have
+ * finished with their sandboxes.
  */
 export async function tryMutants(mutants, sandboxes, attempt, report) {
 	const results = [];
@@ -90,7 +91,7 @@ export async function tryMutants(mutants, sandboxes, attempt, report) {
 	if (failed !== undefined) throw failed.reason;
 	for (const [index, { verdict }] of results.entries()) {
 		if (verdict !== 'timeout') continue;
-		results[index] = await attempt(mutants[index], sandboxes[0]);
+		results[index] = await attempt(mutants[index], sandboxes[0], true);
 		report(mutants[index], results[index].verdict);
 	}
 	return results;

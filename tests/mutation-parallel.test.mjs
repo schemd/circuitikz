@@ -11,7 +11,7 @@ const tick = () => new Promise((resolve) => setImmediate(resolve));
 /** Start the gate over `mutants` with `sandboxes` workers: `started` and `reported` are its two logs. */
 function start(mutants, sandboxes) {
 	const open = new Map(), started = [], reported = [];
-	const attempt = (mutant, sandbox) => new Promise((resolve, reject) => { started.push(`${mutant} in ${sandbox}`); open.set(mutant, { resolve, reject }); });
+	const attempt = (mutant, sandbox, alone) => new Promise((resolve, reject) => { started.push(`${mutant} in ${sandbox}${alone ? ', alone' : ''}`); open.set(mutant, { resolve, reject }); });
 	const settle = async (mutant, how, value) => { const { [how]: call } = open.get(mutant); open.delete(mutant); call(value); await tick(); };
 	const result = tryMutants(mutants, sandboxes, attempt, (mutant, verdict) => reported.push(`${mutant} ${verdict}`));
 	const state = { over: false };
@@ -74,6 +74,8 @@ describe('a timeout', () => {
 		await gate.end('c');
 		expect(gate.running()).toEqual(['a']);
 		expect(gate.reported).toEqual(['a again', 'b killed', 'c killed']);
+		// The attempt is told that it is alone, so that it can wait longer.
+		expect(gate.started).toEqual(['a in one', 'b in two', 'c in one', 'a in one, alone']);
 		await gate.end('a', verdict);
 		expect(gate.reported).toEqual(['a again', 'b killed', 'c killed', `a ${verdict}`]);
 		expect((await gate.result).map((result) => result.verdict)).toEqual([verdict, 'killed', 'killed']);

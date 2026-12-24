@@ -3624,8 +3624,15 @@ const mutants = [
 	{
 		name: "mutation gate: a mutant tried again is alone",
 		file: 'scripts/mutation-run.mjs',
-		from: "results[index] = await attempt(mutants[index], sandboxes[0]);\n\t\treport(mutants[index], results[index].verdict);",
-		to: "attempt(mutants[index], sandboxes[0]).then((result) => { results[index] = result; report(mutants[index], result.verdict); });",
+		from: "results[index] = await attempt(mutants[index], sandboxes[0], true);\n\t\treport(mutants[index], results[index].verdict);",
+		to: "attempt(mutants[index], sandboxes[0], true).then((result) => { results[index] = result; report(mutants[index], result.verdict); });",
+		tests: ['tests/mutation-parallel.test.mjs']
+	},
+	{
+		name: "mutation gate: a mutant tried again knows it is alone",
+		file: 'scripts/mutation-run.mjs',
+		from: "attempt(mutants[index], sandboxes[0], true)",
+		to: "attempt(mutants[index], sandboxes[0])",
 		tests: ['tests/mutation-parallel.test.mjs']
 	},
 	{
@@ -4020,13 +4027,14 @@ async function fill(sandbox) {
 	for (const path of ['package.json', 'tsconfig.json', 'vitest.config.ts', 'README.md']) await cp(join(root, path), join(sandbox, path));
 	await symlink(join(root, 'node_modules'), join(sandbox, 'node_modules'), 'dir');
 }
-const suites = (sandbox, tests) => runSuites(sandbox, tests, { cache: join(sandbox, '.vitest-cache') });
+/* A run that is alone has nothing to hold up and no second try, so only one that hangs should reach its limit. */
+const suites = (sandbox, tests, alone) => runSuites(sandbox, tests, { limit: alone ? 300_000 : 45_000, cache: join(sandbox, '.vitest-cache') });
 
-async function attempt(mutant, sandbox) {
+async function attempt(mutant, sandbox, alone = false) {
 	const path = join(sandbox, mutant.file), original = originals.get(mutant.file);
 	await writeFile(path, original.replace(mutant.from, () => mutant.to));
 	try {
-		return await suites(sandbox, mutant.tests);
+		return await suites(sandbox, mutant.tests, alone);
 	} finally {
 		await writeFile(path, original);
 	}
@@ -4037,7 +4045,7 @@ const sandboxes = [];
 try {
 	for (let i = 0; i < availableParallelism(); i++) sandboxes.push(await mkdtemp(join(tmpdir(), 'schemd-circuitikz-mutation-')));
 	await Promise.all(sandboxes.map(fill));
-	const baseline = await suites(sandboxes[0], [...new Set(mutants.flatMap((mutant) => mutant.tests))]);
+	const baseline = await suites(sandboxes[0], [...new Set(mutants.flatMap((mutant) => mutant.tests))], true);
 	if (baseline.verdict !== 'passed') throw new Error(`Mutation baseline is not green (${baseline.verdict}); fix the tests first.\n${baseline.output}`);
 
 	const results = await tryMutants(mutants, sandboxes, attempt, (mutant, verdict) => console[verdict === 'passed' ? 'error' : 'log'](`${LINES[verdict]}  ${mutant.name}`));
