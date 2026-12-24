@@ -3,6 +3,8 @@
 Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
 [schemd](https://schemd.johnowolabiidogun.dev) source, preserving circuit topology.
 
+[CircuiTikZ converter and supported syntax](https://schemd.johnowolabiidogun.dev/packages/circuitikz) · [Circuit connectivity](https://schemd.johnowolabiidogun.dev/docs/latest/netlist) · [Circuit playground](https://schemd.johnowolabiidogun.dev/playground)
+
 - **Topology, not pixels:** every successful conversion is compiled with `@schemd/core` and checked
   against the TeX's netlist before returning.
 - **No silent drops:** anything outside the documented subset is rejected with a diagnostic at its

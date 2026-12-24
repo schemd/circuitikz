@@ -1,8 +1,8 @@
 {
   "name": "@schemd/circuitikz",
   "version": "0.3.0",
-  "description": "Convert a strict subset of CircuiTikZ into schemd source, preserving circuit topology.",
-  "homepage": "https://schemd.johnowolabiidogun.dev",
+  "description": "Convert a supported subset of CircuiTikZ from LaTeX to schemd circuit diagrams with connectivity checks.",
+  "homepage": "https://schemd.johnowolabiidogun.dev/packages/circuitikz",
   "bugs": {
     "url": "https://github.com/schemd/circuitikz/issues"
   },
@@ -66,8 +66,10 @@
     "circuitikz",
     "tikz",
     "latex",
+    "circuit-diagram",
     "schematic",
-    "converter"
+    "converter",
+    "svg"
   ],
   "license": "MIT"
 }
