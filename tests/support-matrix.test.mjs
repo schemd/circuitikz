@@ -282,6 +282,11 @@ describe('the support matrix', () => {
 				expect(fixtureUses([{ id: 'c', tex: '\\draw (0,0) to[R, l=50\\\\\\%] (2,0); to[zD]' }])).toHaveProperty('to:zD');
 			});
 
+			it('reads a list after a space, and a node\'s wherever it stands, but no \\to', () => {
+				expect(fixtureUses([{ id: 'e', tex: '\\draw (0,0) to [zD] (2,0); \\node (G) at (2,0) [ground] {}; $a \\to[leD]$' }])).toEqual({ 'to:zD': ['e'], 'node:ground': ['e'] });
+				expect(fixtureUses([{ id: 'f', tex: '\\draw (0,0) to[R] (2,0) [zD] -- (3,0) node[left] (leD) {};' }])).toEqual({ 'to:R': ['f'], 'node:left': ['f'] });
+			});
+
 			it('records each name with each key=value of its list', () => {
 				expect(fixtureUses([{ id: 'd', tex: '\\draw (0,0) to[rmeter, t = V, l=x] (2,0);' }])).toMatchObject({ 'to:rmeter, t=V': ['d'], 'to:rmeter, l=x': ['d'] });
 			});

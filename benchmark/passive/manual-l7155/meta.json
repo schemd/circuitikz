@@ -7,6 +7,9 @@
 	"reviewed": "Rendered with \\usepackage[siunitx]{circuitikz}, the manual's package options without RPvoltages, which the environment cannot carry.",
 	"connectivity": null,
 	"unmapped": [
-		"rotary switch"
+		"rotary switch",
+		"rotary switch <-",
+		"rotary switch -",
+		"rotary switch ->"
 	]
 }

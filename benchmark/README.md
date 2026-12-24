@@ -25,7 +25,13 @@ baseline is a commit of its own, whose diff shows what moved.
   - `family`: `passive`, `source`, `analog`, `digital` or `exe`;
   - `split`: `dev` or `holdout`;
   - `reviewed`: how it was rendered and anything the reviewer noted;
-  - `connectivity`: the nets read on the render.
+  - `connectivity`: the nets read on the render, or `null` beside one of the two fields below;
+  - `unmapped`: the parts without a mapping, when there are any;
+  - `excluded`: why the input is not scored, when CircuiTikZ cannot draw it.
+
+A case has nets, `unmapped` or `excluded`, and never two of them. The run fails on a case that has none or
+several, on nets that are not lists of terminals such as `R1.in`, and on a terminal written twice. A case
+that fails one of these checks is not scored, and counts in no figure.
 
 The nets name parts by R-5.3.3's rule, the kind prefix and the order of first appearance in the TeX.
 They name terminals by R-4.4.1's table, so they are written from the TeX and its render alone, never
@@ -36,8 +42,12 @@ rule yet, even when `@schemd/core` draws something like it (core 1.9.0 has trans
 transformers and variable resistors). `ammeter`, `voltmeter` and `rmeter` are mapped; other meters, such
 as `rmeterwa` and `oscope`, are not. A case with an unmapped part cannot name its terminals. It
 has `connectivity: null` and lists those parts in `unmapped`, and it counts as a failure in the
-denominator. The run fails as soon as `convertCircuitikz` returns `ok: true` for it, until its nets
-are written from the CircuiTikZ render.
+denominator. The run fails if the list names a part the circuit does not draw, or leaves out one it draws
+that `support/inventory.json` has. The inventory still lacks the names CircuiTikZ defines as styles, such
+as `and port`, `flipflop JK` or `rotary switch <-`. The run cannot tell one of those from an option such as
+`left`, so it neither counts it nor warns when the list leaves it out: the reviewer has to list it. The run
+also fails as soon as `convertCircuitikz` returns `ok: true` for the case, until its nets are written from
+the CircuiTikZ render.
 
 An input that CircuiTikZ itself cannot draw has `excluded` with the reason, and stays out of every
 denominator.
@@ -47,17 +57,22 @@ denominator.
 - **Pass:** the case converts, and core's netlist of the result has the reviewed nets.
 - **Kept in the denominator:** refusals, geometry errors, mismatches and cases with `unmapped`
   parts.
-- **Negative controls:** every passing case gets a control, made by turning `invert` on its first
-  source, diode or meter. If the converter accepts the control, its nets must differ, and a control
-  that keeps the nets fails the run. A control the converter refuses (`V=` with `invert`, for
-  instance) is listed in `baseline.json` and does not fail the run.
+- **Negative controls:** every passing case with a source, a diode or a meter gets a control, made by
+  turning `invert` on one of them. The candidates are each of those parts in order, and then each with its
+  value moved from the name to `l=`, because the converter refuses `invert` beside `V=` and `I=`. The
+  first candidate the converter accepts is the control: its nets must differ, and a control that keeps
+  the nets fails the run. If it refuses them all, the control is `refused`, which does not fail the run.
 - **The split:** the SHA-256 of the input, with line endings and trailing blanks normalised. One case
   in five, by the first 32 bits, is in `holdout`. No one picks it, and adding a case moves no other.
-- **Near copies:** two cases with the same multiset of `to[...]` names and the same nets count as
-  one; the earlier case is kept. The run fails on a near copy.
-  - `to[short]` is not a name here, because it draws the wire `--` draws.
+- **Parts:** the CircuiTikZ name in each `to[...]` and `node[...]`, outside `%` comments.
+  - It is the first key `support/inventory.json` or the case's `unmapped` has, so `to[color=red, vR]` is
+    a `vR`, and `node[left]` is no part.
+  - `short` and `open` are no parts: one is the wire `--` draws, and the other draws nothing. Nor are the
+    poles, `circ`, `ocirc` and the like, which `*-*` also draws.
   - The names are CircuiTikZ's own, never folded by the converter's table, so `battery2` is not
-    `battery1`.
+    `battery1`, and `sground` is not `ground`.
+- **Near copies:** two cases with the same multiset of parts and the same nets count as one; the earlier
+  case is kept. The run fails on a near copy.
   - A case without nets cannot be compared this way; the reviewer compares those.
 
 `baseline.json` reports:
@@ -65,10 +80,11 @@ denominator.
 - **`headline`:** over `passive`, `source`, `analog` and `digital`, with numerator, denominator,
   rate and the Wilson 95% interval, for each split.
 - **`families`:** each family's rate, `exe` included. The `exe` family is kept out of the headline.
-- **`coverage`:** the share of `to[...]` names the converter knows, and the names it does not, listed
-  for `dev` cases only.
+- **`coverage`:** the share of the parts drawn that the converter maps, and the ones it does not, for the
+  headline families and for `exe` apart. Excluded cases are left out. The names are listed for `dev` alone.
 - **`mismatches`:** cases that convert with other nets. They are never counted as a pass.
-- **`controls`:** how many controls were caught, and which ones were refused.
+- **`controls`:** how many were caught, and which were refused or passed. Those are listed for `dev`
+  alone; `holdout` has the three counts.
 - **`blockers`:** every error message, sorted by the number of cases it stops.
 - **`excluded`:** the excluded cases, each with its reason.
 - **`cases`:** each `dev` case's result. Holdout cases are counted, never listed, and their failures

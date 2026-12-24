@@ -110,149 +110,294 @@
 		}
 	},
 	"coverage": {
-		"names": {
-			"recognised": 150,
-			"total": 186,
-			"rate": 0.8065
-		},
-		"unrecognised": [
-			{
-				"name": "rmeterwa",
-				"count": 3
+		"headline": {
+			"dev": {
+				"recognised": 106,
+				"total": 196,
+				"rate": 0.5408,
+				"unrecognised": [
+					{
+						"name": "node[npn]",
+						"count": 6
+					},
+					{
+						"name": "node[vcc]",
+						"count": 4
+					},
+					{
+						"name": "node[pnp]",
+						"count": 3
+					},
+					{
+						"name": "node[transformer]",
+						"count": 3
+					},
+					{
+						"name": "to[rmeterwa]",
+						"count": 3
+					},
+					{
+						"name": "node[american or port]",
+						"count": 2
+					},
+					{
+						"name": "node[and port]",
+						"count": 2
+					},
+					{
+						"name": "node[bjtpnp]",
+						"count": 2
+					},
+					{
+						"name": "node[cute spdt up]",
+						"count": 2
+					},
+					{
+						"name": "node[flipflop JK]",
+						"count": 2
+					},
+					{
+						"name": "node[flowarrow]",
+						"count": 2
+					},
+					{
+						"name": "node[nand port]",
+						"count": 2
+					},
+					{
+						"name": "node[not port]",
+						"count": 2
+					},
+					{
+						"name": "node[op amp]",
+						"count": 2
+					},
+					{
+						"name": "node[pmosd]",
+						"count": 2
+					},
+					{
+						"name": "node[waves]",
+						"count": 2
+					},
+					{
+						"name": "to[inline not]",
+						"count": 2
+					},
+					{
+						"name": "to[oosourcetrans]",
+						"count": 2
+					},
+					{
+						"name": "to[pD]",
+						"count": 2
+					},
+					{
+						"name": "node[american and port]",
+						"count": 1
+					},
+					{
+						"name": "node[dipchip]",
+						"count": 1
+					},
+					{
+						"name": "node[elmech]",
+						"count": 1
+					},
+					{
+						"name": "node[inst amp ra]",
+						"count": 1
+					},
+					{
+						"name": "node[jump crossing]",
+						"count": 1
+					},
+					{
+						"name": "node[nigbt]",
+						"count": 1
+					},
+					{
+						"name": "node[nmosd]",
+						"count": 1
+					},
+					{
+						"name": "node[oscopeshape]",
+						"count": 1
+					},
+					{
+						"name": "node[rotary switch ->]",
+						"count": 1
+					},
+					{
+						"name": "node[rotary switch -]",
+						"count": 1
+					},
+					{
+						"name": "node[rotary switch <-]",
+						"count": 1
+					},
+					{
+						"name": "node[rotary switch]",
+						"count": 1
+					},
+					{
+						"name": "node[tgate]",
+						"count": 1
+					},
+					{
+						"name": "node[triode]",
+						"count": 1
+					},
+					{
+						"name": "node[vee]",
+						"count": 1
+					},
+					{
+						"name": "node[xnor port]",
+						"count": 1
+					},
+					{
+						"name": "to[D*]",
+						"count": 1
+					},
+					{
+						"name": "to[Tnmosd]",
+						"count": 1
+					},
+					{
+						"name": "to[Tpmosd]",
+						"count": 1
+					},
+					{
+						"name": "to[Tr]",
+						"count": 1
+					},
+					{
+						"name": "to[V<]",
+						"count": 1
+					},
+					{
+						"name": "to[amp]",
+						"count": 1
+					},
+					{
+						"name": "to[cI]",
+						"count": 1
+					},
+					{
+						"name": "to[cV]",
+						"count": 1
+					},
+					{
+						"name": "to[closed jumper]",
+						"count": 1
+					},
+					{
+						"name": "to[closed solder jumper]",
+						"count": 1
+					},
+					{
+						"name": "to[dcvsource]",
+						"count": 1
+					},
+					{
+						"name": "to[generic]",
+						"count": 1
+					},
+					{
+						"name": "to[iloop]",
+						"count": 1
+					},
+					{
+						"name": "to[inline double tgate]",
+						"count": 1
+					},
+					{
+						"name": "to[loudspeaker]",
+						"count": 1
+					},
+					{
+						"name": "to[mic]",
+						"count": 1
+					},
+					{
+						"name": "to[ooosource]",
+						"count": 1
+					},
+					{
+						"name": "to[oosourceatrans]",
+						"count": 1
+					},
+					{
+						"name": "to[open jumper]",
+						"count": 1
+					},
+					{
+						"name": "to[open solder jumper]",
+						"count": 1
+					},
+					{
+						"name": "to[oscope]",
+						"count": 1
+					},
+					{
+						"name": "to[pR]",
+						"count": 1
+					},
+					{
+						"name": "to[right double solder jumper]",
+						"count": 1
+					},
+					{
+						"name": "to[spring]",
+						"count": 1
+					},
+					{
+						"name": "to[toggle switch]",
+						"count": 1
+					},
+					{
+						"name": "to[vR]",
+						"count": 1
+					},
+					{
+						"name": "to[viscoe]",
+						"count": 1
+					}
+				]
 			},
-			{
-				"name": "inline not",
-				"count": 2
-			},
-			{
-				"name": "oosourcetrans",
-				"count": 2
-			},
-			{
-				"name": "pD",
-				"count": 2
-			},
-			{
-				"name": "D*",
-				"count": 1
-			},
-			{
-				"name": "Tnmosd",
-				"count": 1
-			},
-			{
-				"name": "Tpmosd",
-				"count": 1
-			},
-			{
-				"name": "Tr",
-				"count": 1
-			},
-			{
-				"name": "V<",
-				"count": 1
-			},
-			{
-				"name": "amp",
-				"count": 1
-			},
-			{
-				"name": "cI",
-				"count": 1
-			},
-			{
-				"name": "cV",
-				"count": 1
-			},
-			{
-				"name": "closed jumper",
-				"count": 1
-			},
-			{
-				"name": "closed solder jumper",
-				"count": 1
-			},
-			{
-				"name": "dcvsource",
-				"count": 1
-			},
-			{
-				"name": "generic",
-				"count": 1
-			},
-			{
-				"name": "iloop",
-				"count": 1
-			},
-			{
-				"name": "inline double tgate",
-				"count": 1
-			},
-			{
-				"name": "loudspeaker",
-				"count": 1
-			},
-			{
-				"name": "mic",
-				"count": 1
-			},
-			{
-				"name": "ooosource",
-				"count": 1
-			},
-			{
-				"name": "oosourceatrans",
-				"count": 1
-			},
-			{
-				"name": "open jumper",
-				"count": 1
-			},
-			{
-				"name": "open solder jumper",
-				"count": 1
-			},
-			{
-				"name": "oscope",
-				"count": 1
-			},
-			{
-				"name": "pR",
-				"count": 1
-			},
-			{
-				"name": "right double solder jumper",
-				"count": 1
-			},
-			{
-				"name": "spring",
-				"count": 1
-			},
-			{
-				"name": "toggle switch",
-				"count": 1
-			},
-			{
-				"name": "vR",
-				"count": 1
-			},
-			{
-				"name": "viscoe",
-				"count": 1
+			"holdout": {
+				"recognised": 0,
+				"total": 0,
+				"rate": null
 			}
-		]
+		},
+		"exe": {
+			"dev": {
+				"recognised": 42,
+				"total": 42,
+				"rate": 1,
+				"unrecognised": []
+			},
+			"holdout": {
+				"recognised": 0,
+				"total": 0,
+				"rate": null
+			}
+		}
 	},
 	"mismatches": [],
 	"controls": {
-		"caught": 9,
-		"refused": [
-			"run2-4",
-			"run2-5",
-			"run3-1",
-			"run3-5",
-			"run4-5"
-		],
-		"passed": []
+		"dev": {
+			"caught": 14,
+			"refused": [],
+			"passed": []
+		},
+		"holdout": {
+			"caught": 0,
+			"refused": 0,
+			"passed": 0
+		}
 	},
 	"blockers": [
 		{
@@ -1522,21 +1667,21 @@
 			"family": "exe",
 			"split": "dev",
 			"status": "pass",
-			"control": "refused"
+			"control": "caught"
 		},
 		{
 			"id": "run2-5",
 			"family": "exe",
 			"split": "dev",
 			"status": "pass",
-			"control": "refused"
+			"control": "caught"
 		},
 		{
 			"id": "run3-1",
 			"family": "exe",
 			"split": "dev",
 			"status": "pass",
-			"control": "refused"
+			"control": "caught"
 		},
 		{
 			"id": "run3-4",
@@ -1550,14 +1695,14 @@
 			"family": "exe",
 			"split": "dev",
 			"status": "pass",
-			"control": "refused"
+			"control": "caught"
 		},
 		{
 			"id": "run4-5",
 			"family": "exe",
 			"split": "dev",
 			"status": "pass",
-			"control": "refused"
+			"control": "caught"
 		},
 		{
 			"id": "run5-2",

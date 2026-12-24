@@ -58,15 +58,21 @@ export function itemsOf(list) {
 	return items.filter((item) => item.length > 0);
 }
 
-/** Each `to[...]` and `node[...]` option list of a TeX source, as [scope, list], skipping what `%` comments out (a `%`
- * after an even run of backslashes) and reading past a `]` inside braces or math. */
-function optionLists(tex) {
-	const text = tex.replace(/(^|[^\\])((?:\\\\)*)%.*$/gm, '$1$2');
-	const lists = [], pattern = /\b(to|node)\[/g;
-	for (let match; (match = pattern.exec(text)) !== null;) {
-		const start = match.index + match[0].length, end = topLevel(text, start, ']');
-		lists.push([match[1], text.slice(start, end)]);
-		pattern.lastIndex = end;
+/** Each `to[...]` and `node[...]` option list of a TeX source, as `{ scope, start, end, items }`, where `start` and `end`
+ * bound the list inside its brackets. A node's lists may follow its name and its `at (...)`, and `\to` is an arrow. What a
+ * `%` comments out (a `%` after an even run of backslashes) is blanked, not cut, so both bounds hold in `tex` itself. */
+export function optionLists(tex) {
+	const text = tex.replace(/(^|[^\\])((?:\\\\)*)(%.*)$/gm, (_, before, slashes, comment) => before + slashes + ' '.repeat(comment.length));
+	const lists = [], word = /(?<!\\)\bto(?=\s*\[)|\bnode\b/g;
+	for (let match; (match = word.exec(text)) !== null;) {
+		const open = /\s*(?:at\s*)?([[(])/y;
+		open.lastIndex = word.lastIndex;
+		for (let next; (next = open.exec(text)) !== null;) {
+			const start = open.lastIndex, end = topLevel(text, start, next[1] === '[' ? ']' : ')');
+			if (next[1] === '[') lists.push({ scope: match[0], start, end, items: itemsOf(text.slice(start, end)) });
+			open.lastIndex = word.lastIndex = end + 1;
+			if (match[0] === 'to') break;
+		}
 	}
 	return lists;
 }
@@ -77,8 +83,7 @@ export function fixtureUses(cases) {
 	const uses = {};
 	const add = (key, id) => { const found = (uses[key] ??= []); if (!found.includes(id)) found.push(id); };
 	for (const { id, tex } of cases) {
-		for (const [scope, list] of optionLists(tex)) {
-			const items = itemsOf(list);
+		for (const { scope, items } of optionLists(tex)) {
 			for (const item of items) add(`${scope}:${item.split('=')[0]}`, id);
 			for (const name of items.filter((item) => !item.includes('='))) for (const setting of items.filter((item) => item.includes('='))) add(`${scope}:${name}, ${setting}`, id);
 		}

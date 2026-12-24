@@ -1,6 +1,6 @@
 {
 	"split": "splitOf in scripts/benchmark.mjs: the SHA-256 of the input with CRLF read as LF, trailing blanks removed from each line and from the end, and one final newline; the case is in holdout when the hash's first 32 bits, as an unsigned integer, are 0 mod 5.",
-	"nearCopy": "The same to[...] names and the same reviewed nets as an earlier case. to[short] is no name: it draws the wire -- draws. Names are CircuiTikZ's own and are never folded by the converter's table. A case without nets is compared by the reviewer.",
+	"nearCopy": "The same parts, by the names in to[...] and node[...], and the same reviewed nets as an earlier case. short, open and the poles are no parts: they draw a wire, nothing or a dot. Names are CircuiTikZ's own and are never folded by the converter's table. A case without nets is compared by the reviewer.",
 	"manual": {
 		"source": "https://github.com/circuitikz/circuitikz/blob/be9cedbddae5a793c394961a8c50a2b671a8adf9/doc/circuitikzmanual.tex",
 		"environments": 494,

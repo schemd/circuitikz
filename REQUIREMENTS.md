@@ -813,7 +813,8 @@ its input exactly as found and a `meta.json` that records its source, licence, t
 reviewed against, its family, its split and the nets read on its render, named by R-5.3.3 and R-4.4.1
 (#48). A case whose parts are unmapped in `@schemd/circuitikz`, with no agreed R-4.4.1 mapping and
 R-5.3.3 terminal rule, lists them in `unmapped` instead, counts as a failure, and fails the run once it
-converts. An input CircuiTikZ cannot draw says why in `excluded`. `benchmark/manifest.json` records
+converts. An input CircuiTikZ cannot draw says why in `excluded`. A case has exactly one of the three, and
+one with a malformed `meta.json` fails the run and is not scored. `benchmark/manifest.json` records
 the split, the ranks read, the near copies dropped, the inputs that do not compile alone and the
 excluded cases with their reasons; `benchmark/README.md` gives the inclusion criteria and the counts.
 
@@ -821,10 +822,13 @@ excluded cases with their reasons; `benchmark/README.md` gives the inclusion cri
 only when it converts and core's netlist of the result has the reviewed nets; refusals, geometry errors,
 mismatches and `unmapped` cases stay in the denominator. It reports the rate of the `passive`, `source`,
 `analog` and `digital` families with a Wilson 95% interval, each family's rate (`exe` apart), construct
-coverage, mismatches, negative controls and blockers. The split is the SHA-256 of the normalised input,
-one case in five held out. `tests/benchmark.test.mjs` fails when the baseline is stale, when a split is
-not the hash's, on a near copy, on a negative control that keeps the reviewed nets, and on a case that
-converts without nets. Nothing under `benchmark/` reaches the package (R-2.1.2).
+coverage, mismatches, negative controls and blockers. Coverage is the share of the parts drawn, by
+`to[...]` and by `node[...]`, that the converter maps, with `exe` apart; two cases with the same parts and
+the same nets are near copies. A wire, an `open` and a pole are no parts. The holdout is counted, never
+named. The split is the SHA-256 of the normalised input, one case in five held out.
+`tests/benchmark.test.mjs` fails when the baseline is stale, when a split is not the hash's, on a near
+copy, on a negative control that keeps the reviewed nets, and on a case that converts without nets.
+Nothing under `benchmark/` reaches the package (R-2.1.2).
 
 ---
 

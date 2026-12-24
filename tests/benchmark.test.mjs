@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { buildReport, controlOf, loadBenchmark, main, namesOf, normalise, scoreCase, splitOf, wilson } from '../scripts/benchmark.mjs';
+import { buildReport, controlsOf, loadBenchmark, main, normalise, partsOf, scoreCase, splitOf, wilson } from '../scripts/benchmark.mjs';
 
 /*
  * The compatibility benchmark (#48): how often a whole circuit found outside this repository survives conversion with
@@ -52,35 +52,118 @@ describe('the benchmark', () => {
 		it('is absent with nothing to count', () => expect(wilson(0, 0)).toBeNull());
 	});
 
-	describe('the names of a circuit', () => {
-		it('lists the first key of each to[...], ignoring a label value and spaces', () => {
-			expect(namesOf(wrap('\\draw (0,0) to[ V=12 V ] (0,2) to[R, l=$a,b$] (2,2) to[short] (2,0);'))).toEqual(['V', 'R', 'short']);
-			expect(namesOf(wrap('\\draw (0,0) to[invert, D] (2,0) to[vR, l=x] (2,2);'))).toEqual(['D', 'vR']);
+	describe('the parts of a circuit', () => {
+		const parts = (body, unmapped) => partsOf(wrap(body), unmapped);
+
+		it('names each to[...] by its component, ignoring a label value and spaces', () => {
+			expect(parts('\\draw (0,0) to[ V=12 V ] (0,2) to[R, l=$a,b$] (2,2) to[C] (2,0);')).toEqual(['to[V]', 'to[R]', 'to[C]']);
+			expect(parts('\\draw (0,0) to[invert, D] (2,0) to[vR, l=x] (2,2);')).toEqual(['to[D]', 'to[vR]']);
 			// TikZ allows a space before the bracket, and the manual writes it.
-			expect(namesOf(wrap('\\draw (0,0) to [sV] (0,2) to\t[R] (2,2);'))).toEqual(['sV', 'R']);
+			expect(parts('\\draw (0,0) to [sV] (0,2) to\t[R] (2,2);')).toEqual(['to[sV]', 'to[R]']);
+		});
+
+		it('finds the component behind a style, a label or a pole key, known to the converter or not', () => {
+			expect(parts('\\draw (0,0) to[color=red, vR] (2,0) to[*-*, pR] (4,0) to[l=$R_1$, vR] (6,0);')).toEqual(['to[vR]', 'to[pR]', 'to[vR]']);
+			expect(parts('\\draw (0,0) to[color=red, R] (2,0) to[o-o, lamp] (4,0);')).toEqual(['to[R]', 'to[lamp]']);
+		});
+
+		it('names nothing in a to[...] that only bends a wire', () => {
+			expect(parts('\\draw (0,0) to[out=60, in=120] (2,0) to[bend left] (4,0) to[] (6,0) to[R] (8,0);')).toEqual(['to[R]']);
+			// A key of Object.prototype is no CircuiTikZ name.
+			expect(parts('\\draw (0,0) to[constructor] (2,0) node[toString]{};')).toEqual([]);
+		});
+
+		it('skips what a % comment hides, but not after \\%', () => {
+			expect(parts('% \\draw (0,0) to[V] (2,0) node[npn]{};\n\\draw (0,0) to[R] (2,0); % to[C]')).toEqual(['to[R]']);
+			expect(parts('\\draw (0,0) to[R, l=50\\%] (2,0) to[C] (4,0);')).toEqual(['to[R]', 'to[C]']);
+			expect(parts('\\draw (0,0) to[R] (2,0) \\\\% to[C] (4,0)\n;')).toEqual(['to[R]']);
+			expect(parts('\\draw (0,0) to% the resistor\n[R, % its value\n l=x] (2,0);')).toEqual(['to[R]']);
+		});
+
+		it('stops at the end of a list that is never closed', () => {
+			expect(partsOf('to[R] node (Q)[npn')).toEqual(['to[R]', 'node[npn]']);
+			expect(partsOf('to[R] node at (0,0')).toEqual(['to[R]']);
+		});
+
+		it('takes \\to for the arrow it is', () => {
+			expect(parts('\\draw (0,0) to[C] (2,0); \\node at (1,1) {$x \\to[R] y$};')).toEqual(['to[C]']);
+		});
+
+		it('names each node[...] by its shape, wherever its options stand', () => {
+			expect(parts('\\draw (0,0) node[ground]{} to[R] (2,0) node[npn, anchor=B](Q1){};')).toEqual(['node[ground]', 'to[R]', 'node[npn]']);
+			expect(parts('\\node[op amp] (U1) at (2,0) {}; \\node (Q2) at (4,0) [pnp] {}; \\node (Q3) [nmos] {};')).toEqual(['node[op amp]', 'node[pnp]', 'node[nmos]']);
+			expect(parts('\\node[xscale=-1] (Q1) at (0,0) [npn] {}; \\node at ($(a)!.5!(b)$) [pmos] {}; \\node at (0,{sin(30)}) [njfet] {};')).toEqual(['node[npn]', 'node[pmos]', 'node[njfet]']);
+		});
+
+		it('names no node that only holds text, and reads no further than the node', () => {
+			expect(parts('\\draw (0,0) to[R] (2,0) node[left, font=\\tiny]{$x$} node{y}; \\draw[npn] (0,0) -- (1,0);')).toEqual(['to[R]']);
+			expect(parts('\\tikzset{every node/.style={font=\\tiny}} \\draw (0,0) node{$x$} [npn] to[R] (2,0);')).toEqual(['to[R]']);
+			// The name of a node is no shape, a list after a coordinate is the path's, and what a label holds is its text.
+			expect(parts('\\draw (0,0) node[left] (npn) {$x$} to[R] (2,0) [lamp] -- (3,0);')).toEqual(['to[R]']);
+			expect(parts('\\draw (0,0) to[R, l={a to[C] node[npn]{}}] (2,0);')).toEqual(['to[R]']);
+		});
+
+		it('takes a name support/inventory.json lacks from the case\'s own unmapped', () => {
+			const body = '\\draw (0,0) node[and port](A){} to[Tnmosd, n=T] (2,0) node[rotary switch <-=8 in 120 wiper 40]{};';
+			expect(parts(body)).toEqual([]);
+			expect(parts(body, ['and port', 'Tnmosd', 'rotary switch <-'])).toEqual(['node[and port]', 'to[Tnmosd]', 'node[rotary switch <-]']);
+		});
+
+		// to[short] is the wire -- draws, open draws nothing (R-4.4.1), and a pole is what -o or *-* draws at a point.
+		it('counts no wire, no open and no pole as a part', () => {
+			expect(parts('\\draw (0,0) to[short, -o] (2,0) to [short] (4,0) to[open, v=$v$] (6,0) to[R] (8,0);')).toEqual(['to[R]']);
+			expect(parts('\\draw (0,0) node[circ]{} -- (1,0) node[ocirc](A){} node[diamondpole]{} node[odiamondpole]{} node[squarepole]{} node[osquarepole]{} node[rectjoinfill]{};')).toEqual([]);
 		});
 	});
 
 	describe('the negative control', () => {
-		it('adds invert to the first polar part, leaving the parts before it alone', () => {
-			expect(controlOf(wrap('\\draw (0,0) to[R] (2,0) to[battery1, l=9 V] (2,2) to[D] (0,2);')))
-				.toBe(wrap('\\draw (0,0) to[R] (2,0) to[battery1, l=9 V, invert] (2,2) to[D] (0,2);'));
+		const controls = (body) => controlsOf(wrap(body));
+		const wrapped = (...bodies) => bodies.map((body) => wrap(body));
+
+		it('turns each polar part in order, one at a time, leaving the others alone', () => {
+			expect(controls('\\draw (0,0) to[R] (2,0) to[battery1] (2,2) to[D] (0,2);')).toEqual(wrapped(
+				'\\draw (0,0) to[R] (2,0) to[battery1, invert] (2,2) to[D] (0,2);',
+				'\\draw (0,0) to[R] (2,0) to[battery1] (2,2) to[D, invert] (0,2);'
+			));
 		});
 
 		it('takes invert off when the part already has it', () => {
-			expect(controlOf(wrap('\\draw (0,0) to[D, invert] (2,0);'))).toBe(wrap('\\draw (0,0) to[D] (2,0);'));
-			expect(controlOf(wrap('\\draw (0,0) to[ invert , D] (2,0);'))).toBe(wrap('\\draw (0,0) to[D] (2,0);'));
+			expect(controls('\\draw (0,0) to[D, invert] (2,0);')).toEqual(wrapped('\\draw (0,0) to[D] (2,0);'));
+			expect(controls('\\draw (0,0) to[ invert , D] (2,0);')).toEqual(wrapped('\\draw (0,0) to[D] (2,0);'));
 		});
 
 		it('turns a source, a diode or a meter, by any name', () => {
-			expect(controlOf(wrap('\\draw (0,0) to[V=12 V] (0,2);'))).toBe(wrap('\\draw (0,0) to[V=12 V, invert] (0,2);'));
-			expect(controlOf(wrap('\\draw (0,0) to[rmeter, t=A] (0,2);'))).toBe(wrap('\\draw (0,0) to[rmeter, t=A, invert] (0,2);'));
-			expect(controlOf(wrap('\\draw (0,0) to[zD] (0,2);'))).toBe(wrap('\\draw (0,0) to[zD, invert] (0,2);'));
-			expect(controlOf(wrap('\\draw (0,0) to [V=1] (0,2);'))).toBe(wrap('\\draw (0,0) to [V=1, invert] (0,2);'));
+			expect(controls('\\draw (0,0) to[V] (0,2);')).toEqual(wrapped('\\draw (0,0) to[V, invert] (0,2);'));
+			expect(controls('\\draw (0,0) to[european current source] (0,2);')).toEqual(wrapped('\\draw (0,0) to[european current source, invert] (0,2);'));
+			expect(controls('\\draw (0,0) to[rmeter, t=A] (0,2);')).toEqual(wrapped('\\draw (0,0) to[rmeter, t=A, invert] (0,2);'));
+			expect(controls('\\draw (0,0) to[zD] (0,2);')).toEqual(wrapped('\\draw (0,0) to[zD, invert] (0,2);'));
+			expect(controls('\\draw (0,0) to [sI] (0,2);')).toEqual(wrapped('\\draw (0,0) to [sI, invert] (0,2);'));
+		});
+
+		// The converter refuses invert beside V= and I= (#47), so the value moves to l=, which is a plain label.
+		it('offers a value on the name as l= too, after every part as it is written', () => {
+			expect(controls('\\draw (0,0) to[V=12 V] (0,2) to[D] (2,2);')).toEqual(wrapped(
+				'\\draw (0,0) to[V=12 V, invert] (0,2) to[D] (2,2);',
+				'\\draw (0,0) to[V=12 V] (0,2) to[D, invert] (2,2);',
+				'\\draw (0,0) to[V, l=12 V, invert] (0,2) to[D] (2,2);'
+			));
+			expect(controls('\\draw (0,0) to[I=$a,b=c$, color=red] (0,2);')).toEqual(wrapped(
+				'\\draw (0,0) to[I=$a,b=c$, color=red, invert] (0,2);',
+				'\\draw (0,0) to[I, l=$a,b=c$, color=red, invert] (0,2);'
+			));
+		});
+
+		it('never turns what a % comment hides, and keeps every character around the part it turns', () => {
+			expect(controls('% to[V] and \\draw (0,0) to[D] (2,0);\n\\draw (0,0) to[battery1] (0,2); % to[D]')).toEqual(wrapped(
+				'% to[V] and \\draw (0,0) to[D] (2,0);\n\\draw (0,0) to[battery1, invert] (0,2); % to[D]'
+			));
+			expect(controls('\\draw (0,0) to[battery1, % the cell, to[D]\n l=9 V] (0,2);')).toEqual(wrapped('\\draw (0,0) to[battery1, l=9 V, invert] (0,2);'));
+			expect(controls('\\node at (1,1) {$x \\to[V] y$}; \\draw (0,0) to[D] (2,0);')).toEqual(wrapped('\\node at (1,1) {$x \\to[V] y$}; \\draw (0,0) to[D, invert] (2,0);'));
 		});
 
 		it('has nothing to turn in a circuit of symmetric parts', () => {
-			expect(controlOf(wrap('\\draw (0,0) to[R] (2,0) to[lamp] (2,2) to[nos] (0,2) to[C] (0,0);'))).toBeUndefined();
+			expect(controls('\\draw (0,0) to[R] (2,0) to[lamp] (2,2) to[nos] (0,2) to[C] (0,0);')).toEqual([]);
+			expect(scoreCase(benchCase('plain', wrap('\\draw (0,0) to[R] (2,0);'), { connectivity: [['R1.in'], ['R1.out']] }))).not.toHaveProperty('control');
 		});
 	});
 
@@ -106,18 +189,35 @@ describe('the benchmark', () => {
 			expect(scoreCase(benchCase('loop', LOOP, { connectivity: null, unmapped: ['battery1'] }))).toEqual({ id: 'loop', family: 'passive', split: 'dev', status: 'unreviewed' });
 		});
 
-		it('reports a control that still has the case\'s nets', () => {
-			const tex = wrap('\\draw (0,0) to[battery1] (0,2) -- (2,2) to[battery1] (2,0) -- (0,0);');
-			const nets = [['B1.negative', 'B2.positive'], ['B2.negative', 'B1.positive']];
-			const same = { convert: () => ({ ok: true, source: 'x', fence: {}, diagnostics: [] }), connectivity: () => nets };
-			expect(scoreCase(benchCase('pair', tex, { connectivity: nets }), same).control).toBe('passed');
+		/** The converter and core stood in for: each input in turn gets the next outcome, `null` for a refusal or its nets. */
+		const outcomes = (...list) => ({
+			convert: () => { const nets = list.shift(); return nets === null ? { ok: false, diagnostics: [{ severity: 'error', code: 'unsupported', message: 'no' }] } : { ok: true, source: nets, fence: {}, diagnostics: [] }; },
+			connectivity: (result) => result.source
+		});
+		const TURNED = [['B1.positive', 'R1.in'], ['R1.out', 'B1.negative']];
+		const TWO = wrap('\\draw (0,0) to[battery1] (0,2) to[D] (2,2) -- (2,0) -- (0,0);');
+
+		it('reports a control that still has the case\'s nets, even when a later one would not', () => {
+			expect(scoreCase(benchCase('pair', TWO), outcomes(LOOP_NETS, LOOP_NETS, TURNED)).control).toBe('passed');
 		});
 
-		it('reports a control that the converter refuses', () => {
-			const tex = wrap('\\draw (0,0) to[V=$E$] (0,2) to[R] (2,2) -- (2,0) -- (0,0);');
-			expect(scoreCase(benchCase('label', tex, { connectivity: [['V1.negative', 'R1.in'], ['R1.out', 'V1.positive']] }))).toEqual({
-				id: 'label', family: 'passive', split: splitOf(tex), status: 'pass', control: 'refused'
-			});
+		it('tries the next control while the converter refuses one, and reports a refusal only when it refuses them all', () => {
+			expect(scoreCase(benchCase('pair', TWO), outcomes(LOOP_NETS, null, TURNED)).control).toBe('caught');
+			expect(scoreCase(benchCase('pair', TWO), outcomes(LOOP_NETS, null, LOOP_NETS)).control).toBe('passed');
+			expect(scoreCase(benchCase('pair', TWO), outcomes(LOOP_NETS, null, null)).control).toBe('refused');
+		});
+
+		it('catches a source with its value on the name by its other polar part, or by moving the value to l=', () => {
+			const diode = wrap('\\draw (0,0) to[V=5 V] (0,3) to[D] (3,3) to[R] (3,0) -- (0,0);');
+			expect(scoreCase(benchCase('diode', diode, { connectivity: [['V1.negative', 'D1.anode'], ['D1.cathode', 'R1.in'], ['R1.out', 'V1.positive']] })).control).toBe('caught');
+			for (const [name, from, to] of [['V', 'V1.negative', 'V1.positive'], ['I', 'I1.negative', 'I1.positive']]) {
+				const alone = wrap(`\\draw (0,0) to[${name}=$x$] (0,2) to[R] (2,2) -- (2,0) -- (0,0);`);
+				expect(scoreCase(benchCase('alone', alone, { connectivity: [[from, 'R1.in'], ['R1.out', to]] })).control).toBe('caught');
+			}
+		});
+
+		it('is not misled by a component inside a % comment', () => {
+			expect(scoreCase(benchCase('commented', wrap('% \\draw (0,0) to[V] (0,2);\n\\draw (0,0) to[battery1] (0,2) to[R] (2,2) -- (2,0) -- (0,0);'))).control).toBe('caught');
 		});
 	});
 
@@ -125,7 +225,7 @@ describe('the benchmark', () => {
 		const exe = benchCase('exe-lamp', wrap('\\draw (0,0) to[battery1, l=9 V] (0,2) to[lamp] (2,2) -- (2,0) -- (0,0);'), { family: 'exe', connectivity: [['B1.negative', 'E1.in'], ['E1.out', 'B1.positive']] });
 		const refused = benchCase('refused', wrap('\\draw (0,0) to[R, v=$v$] (2,0);'), { connectivity: [['R1.in'], ['R1.out']] });
 		const unmapped = benchCase('unmapped', wrap('\\draw (0,0) to[vR] (2,0);'), { family: 'source', connectivity: null, unmapped: ['vR'] });
-		const excluded = benchCase('invalid', wrap('\\draw (0,0) to[lD] (2,0);'), { family: 'exe', connectivity: null, excluded: 'lD is not a CircuiTikZ 1.8.7 name; the render stops on it.' });
+		const excluded = benchCase('invalid', wrap('\\draw (0,0) to[lD] (2,0) to[R] (4,0);'), { family: 'exe', connectivity: null, excluded: 'lD is not a CircuiTikZ 1.8.7 name; the render stops on it.' });
 
 		it('gives the headline over the four families, and every family its own rate', () => {
 			const { report, problems } = buildReport([benchCase('loop', LOOP), refused, unmapped, exe, excluded]);
@@ -152,10 +252,43 @@ describe('the benchmark', () => {
 			expect(report.families.exe.dev.total).toBe(1);
 		});
 
-		it('measures construct coverage over every to[...] name the cases use', () => {
-			const { report } = buildReport([benchCase('loop', LOOP), unmapped, excluded]);
-			// The excluded case's lD is not counted: it is no CircuiTikZ name at all.
-			expect(report.coverage).toEqual({ names: { recognised: 2, total: 3, rate: 0.6667 }, unrecognised: [{ name: 'vR', count: 1 }] });
+		describe('coverage', () => {
+			const none = { recognised: 0, total: 0, rate: null };
+			const npn = benchCase('npn', wrap('\\draw (0,0) to[R] (2,0) node[npn, anchor=B](Q){} (Q.E) node[ground]{};'), { family: 'analog', connectivity: null, unmapped: ['npn'] });
+
+			it('is the share of the parts drawn, to[...] and node[...], that the converter maps', () => {
+				const { report, problems } = buildReport([benchCase('loop', LOOP), unmapped, npn]);
+				expect(problems).toEqual([]);
+				expect(report.coverage.headline).toEqual({
+					dev: { recognised: 4, total: 6, rate: 0.6667, unrecognised: [{ name: 'node[npn]', count: 1 }, { name: 'to[vR]', count: 1 }] }, holdout: none
+				});
+			});
+
+			it('keeps the eXe family apart, and leaves out an excluded case', () => {
+				const { report } = buildReport([unmapped, exe, excluded]);
+				expect(report.coverage).toEqual({
+					headline: { dev: { recognised: 0, total: 1, rate: 0, unrecognised: [{ name: 'to[vR]', count: 1 }] }, holdout: none },
+					exe: { dev: { recognised: 2, total: 2, rate: 1, unrecognised: [] }, holdout: none }
+				});
+			});
+
+			it('counts no wire, however it is written', () => {
+				const shorted = benchCase('shorted', wrap('\\draw (0,0) to[battery1] (0,2) to[R] (2,2) to[short] (2,0) to[short, -*] (0,0);'));
+				expect(buildReport([shorted]).report.coverage.headline.dev).toEqual({ recognised: 2, total: 2, rate: 1, unrecognised: [] });
+			});
+
+			it('counts a name once for each part, most used first and then by name', () => {
+				const many = benchCase('many', wrap('\\draw (0,0) to[vR] (2,0) to[pR] (4,0) to[vR] (6,0) node[npn]{};'), { connectivity: null, unmapped: ['vR', 'pR', 'npn'] });
+				expect(buildReport([many]).report.coverage.headline.dev.unrecognised).toEqual([{ name: 'to[vR]', count: 2 }, { name: 'node[npn]', count: 1 }, { name: 'to[pR]', count: 1 }]);
+			});
+
+			it('leaves out a case that is not scored', () => {
+				const bad = benchCase('bad', wrap('\\draw (0,0) to[vR] (2,0) to[R] (4,0);'), { connectivity: undefined });
+				const { report, problems } = buildReport([benchCase('loop', LOOP), bad]);
+				expect(problems).toHaveLength(1);
+				expect(report.coverage.headline.dev).toEqual({ recognised: 2, total: 2, rate: 1, unrecognised: [] });
+				expect(report.headline.dev.total).toBe(1);
+			});
 		});
 
 		it('shows each dev case, but only counts for the holdout', () => {
@@ -176,17 +309,18 @@ describe('the benchmark', () => {
 			};
 			const refusedHeld = held((k) => wrap(`\\draw (0,0) to[R, v=$v_{${k}}$] (2,0);`), { connectivity: [['R1.in'], ['R1.out']] });
 			const wrongHeld = held((k) => wrap(`\\draw (0,0) to[battery1] (0,2) to[R=${k}] (2,2) to[lamp] (2,0) -- (0,0);`), { connectivity: [['B1.positive', 'R1.in'], ['R1.out', 'E1.in'], ['E1.out', 'B1.negative']] });
-			const refusedControl = held((k) => wrap(`\\draw (0,0) to[V=$E_{${k}}$] (0,2) to[C] (2,2) -- (2,0) -- (0,0);`), { connectivity: [['V1.negative', 'C1.in'], ['C1.out', 'V1.positive']] });
+			const caughtControl = held((k) => wrap(`\\draw (0,0) to[V=$E_{${k}}$] (0,2) to[C] (2,2) -- (2,0) -- (0,0);`), { connectivity: [['V1.negative', 'C1.in'], ['C1.out', 'V1.positive']] });
 			const excludedHeld = held((k) => wrap(`\\draw (0,0) to[lD=${k}] (2,0);`), { connectivity: null, excluded: 'lD' });
 			const unknownHeld = held((k) => wrap(`\\draw (0,0) to[vR=${k}] (2,0) to[R] (4,0) to[R] (6,0);`), { connectivity: null, unmapped: ['vR'] });
-			const { report, problems } = buildReport([refusedHeld, wrongHeld, refusedControl, excludedHeld, unknownHeld]);
+			const { report, problems } = buildReport([refusedHeld, wrongHeld, caughtControl, excludedHeld, unknownHeld]);
 			expect(problems).toEqual([]);
 			expect(report.headline.holdout.total).toBe(4);
-			// Its names are counted, and the one the converter does not know is not named.
-			expect(report.coverage).toEqual({ names: { recognised: 8, total: 9, rate: 0.8889 }, unrecognised: [] });
+			// Its parts are counted, and the one the converter does not map is not named.
+			expect(report.coverage.headline).toEqual({ dev: { recognised: 0, total: 0, rate: null, unrecognised: [] }, holdout: { recognised: 8, total: 9, rate: 0.8889 } });
 			expect(report.blockers).toEqual([]);
 			expect(report.mismatches).toEqual([]);
-			expect(report.controls).toEqual({ caught: 0, refused: [], passed: [] });
+			expect(report.controls).toEqual({ dev: { caught: 0, refused: [], passed: [] }, holdout: { caught: 1, refused: 0, passed: 0 } });
+			expect(JSON.stringify(report)).not.toContain('held-');
 			expect(report.excluded).toEqual([]);
 		});
 
@@ -194,7 +328,16 @@ describe('the benchmark', () => {
 			const wrong = benchCase('wrong', LOOP, { connectivity: [['B1.positive', 'R1.in'], ['R1.out', 'B1.negative']] });
 			const { report } = buildReport([wrong, benchCase('loop', LOOP)]);
 			expect(report.mismatches).toEqual([{ id: 'wrong', difference: 'B1.negative should be on the net {B1.negative, R1.out}, but is on {B1.negative, R1.in}.' }]);
-			expect(report.controls).toEqual({ caught: 1, refused: [], passed: [] });
+			expect(report.controls).toEqual({ dev: { caught: 1, refused: [], passed: [] }, holdout: { caught: 0, refused: 0, passed: 0 } });
+		});
+
+		it('names a dev control that is refused or passes, and only counts one of the holdout', () => {
+			const held = Array.from({ length: 50 }, (_, k) => wrap(`\\draw (0,0) to[battery1] (0,2) to[R=${k}] (2,2) -- (2,0) -- (0,0);`)).find((tex) => splitOf(tex) === 'holdout');
+			const ok = { ok: true, source: 'x', fence: {}, diagnostics: [] };
+			const onlyAsWritten = { convert: (tex) => tex.includes('invert') ? { ok: false, diagnostics: [{ severity: 'error', code: 'unsupported', message: 'no' }] } : ok, connectivity: () => LOOP_NETS };
+			const cases = [benchCase('loop', LOOP), benchCase('held', held.replace('to[C]', 'to[R]'))];
+			expect(buildReport(cases, onlyAsWritten).report.controls).toEqual({ dev: { caught: 0, refused: ['loop'], passed: [] }, holdout: { caught: 0, refused: 1, passed: 0 } });
+			expect(buildReport(cases, { convert: () => ok, connectivity: () => LOOP_NETS }).report.controls).toEqual({ dev: { caught: 0, refused: [], passed: ['loop'] }, holdout: { caught: 0, refused: 0, passed: 1 } });
 		});
 
 		describe('fails the run', () => {
@@ -214,11 +357,67 @@ describe('the benchmark', () => {
 				expect(problemsOf([benchCase('odd', LOOP, { family: 'mixed' })])).toEqual(['odd has family mixed; use one of passive, source, analog, digital, exe.']);
 				const bare = benchCase('bare', LOOP); delete bare.meta.licence;
 				expect(problemsOf([bare])).toEqual(['bare has no licence in its meta.json.']);
+				expect(problemsOf([benchCase('blank', LOOP, { licence: ' ' })])).toEqual(['blank has no licence in its meta.json.']);
 			});
 
 			it('on a case without nets that says neither what has no mapping nor why it is excluded', () => {
 				expect(problemsOf([benchCase('blank', wrap('\\draw (0,0) to[vR] (2,0);'), { connectivity: null })]))
 					.toEqual(['blank has no connectivity, so it must list its unmapped names or say why it is excluded.']);
+			});
+
+			const NO_NETS = 'has no nets in its connectivity: write null, or each net as a list of terminals such as R1.in, none of them twice.';
+			it.each([
+				['left out', undefined], ['a string', 'R1.in'], ['an object', {}], ['with no net', []], ['with an empty net', [['R1.in'], []]], ['with a net that is no list', ['R1.in', 'R1.out']],
+				['with a terminal that is no text', [[1, 'R1.out']]], ['with a part and no terminal', [['R1'], ['R1.out']]], ['with a terminal and no part', [['.in'], ['R1.out']]],
+				['with a terminal on two nets', [['R1.in', 'B1.negative'], ['R1.in', 'B1.positive']]], ['with a terminal twice on a net', [['R1.in', 'R1.in'], ['R1.out']]]
+			])('on a connectivity %s', (_, connectivity) => {
+				const { report, problems } = buildReport([benchCase('odd', LOOP, { connectivity })]);
+				expect(problems).toEqual([`odd ${NO_NETS}`]);
+				expect(report.headline.dev.total).toBe(0);
+			});
+
+			it('takes every terminal name core has', () => {
+				const nets = [['Q1.base', 'U1.in1'], ['U2.v+', 'U2.v-'], ['T1.primary-in'], ['amp1.EN']];
+				expect(problemsOf([benchCase('named', wrap('\\draw (0,0) to[R, v=$v$] (2,0);'), { connectivity: nets })])).toEqual([]);
+			});
+
+			it.each([['empty', ''], ['blank', '  '], ['null', null], ['true', true]])('on an exclusion with no reason: %s', (_, reason) => {
+				expect(problemsOf([benchCase('odd', LOOP, { connectivity: null, excluded: reason })])).toEqual(['odd is excluded without a reason.']);
+			});
+
+			it.each([['empty', []], ['a string', 'vR'], ['null', null], ['with an empty name', ['vR', '']], ['with no text', [3]]])('on an unmapped that is %s', (_, unmapped) => {
+				expect(problemsOf([benchCase('odd', wrap('\\draw (0,0) to[vR] (2,0);'), { connectivity: null, unmapped })])).toEqual(['odd has an unmapped that is no list of names.']);
+			});
+
+			it.each([
+				['connectivity and unmapped', { unmapped: ['battery1'] }], ['connectivity and excluded', { excluded: 'why' }],
+				['unmapped and excluded', { connectivity: null, unmapped: ['battery1'], excluded: 'why' }], ['connectivity, unmapped and excluded', { unmapped: ['battery1'], excluded: 'why' }]
+			])('on a case that gives %s at once', (both, overrides) => {
+				expect(problemsOf([benchCase('odd', LOOP, overrides)])).toEqual([`odd gives ${both}; a case has only one of them.`]);
+			});
+
+			it('on an unmapped name the circuit does not draw, so a slip never leaves the coverage short', () => {
+				const slip = benchCase('slip', wrap('\\draw (0,0) node[and port](A){} to[vR] (2,0);'), { connectivity: null, unmapped: ['vR', 'and prot'] });
+				expect(problemsOf([slip])).toEqual(['slip lists and prot in unmapped, but draws no such part.']);
+				expect(problemsOf([benchCase('dot', wrap('\\draw (0,0) node[circ]{} to[vR] (2,0);'), { connectivity: null, unmapped: ['circ', 'vR'] })])).toEqual(['dot lists circ in unmapped, but draws no such part.']);
+			});
+
+			it('on a part with no mapping that unmapped leaves out', () => {
+				const short = benchCase('short', wrap('\\draw (0,0) to[vR] (2,0) node[npn]{};'), { connectivity: null, unmapped: ['vR'] });
+				expect(problemsOf([short])).toEqual(['short draws node[npn], which the converter does not map, so list it in unmapped.']);
+			});
+
+			it('but not on a mark without terminals in a case that has its nets, which only the coverage counts', () => {
+				const { report, problems } = buildReport([benchCase('marked', wrap('\\draw (0,0) to[R] (2,0) node[waves]{};'), { connectivity: [['R1.in'], ['R1.out']] })]);
+				expect(problems).toEqual([]);
+				expect(report.coverage.headline.dev).toEqual({ recognised: 1, total: 2, rate: 0.5, unrecognised: [{ name: 'node[waves]', count: 1 }] });
+			});
+
+			it('on a refusal that comes with no error, which breaks R-3.2', () => {
+				const silent = { convert: () => ({ ok: false, diagnostics: [{ severity: 'warning', code: 'unsupported', message: 'x' }] }), connectivity: () => [] };
+				const { report, problems } = buildReport([benchCase('loop', LOOP)], silent);
+				expect(problems).toEqual(['loop is refused, but no diagnostic is an error.']);
+				expect(report.headline.dev).toEqual({ passed: 0, total: 1, rate: 0, wilson: [0, 0.7935] });
 			});
 
 			it('on a case with unmapped parts that converts, which until then counts as a failure', () => {
@@ -238,24 +437,47 @@ describe('the benchmark', () => {
 			it('on a control that converts to the case\'s own nets', () => {
 				const nets = [['B1.negative', 'R1.in'], ['R1.out', 'B1.positive']];
 				const same = { convert: () => ({ ok: true, source: 'x', fence: {}, diagnostics: [] }), connectivity: () => nets };
-				expect(buildReport([benchCase('loop', LOOP)], same).problems).toEqual(['loop: its negative control, with invert turned on its first polar part, still has the reviewed nets.']);
+				expect(buildReport([benchCase('loop', LOOP)], same).problems).toEqual(['loop: its negative control, with invert turned on one polar part, still has the reviewed nets.']);
 			});
 
-			it('on a near copy: the same to[...] names and the same nets as an earlier case', () => {
-				const again = benchCase('loop-again', wrap('\\draw (0,0) to[battery1, l=6 V] (0,2) to[R=1 k] (2,2) -- (2,0) -- (0,0);'));
-				expect(problemsOf([benchCase('loop', LOOP), again])).toEqual(['loop-again repeats loop: the same to[...] names, wires aside, and the same nets.']);
+			describe('on a near copy: the same parts and the same nets as an earlier case', () => {
+				const copy = (body, overrides) => problemsOf([benchCase('loop', LOOP), benchCase('again', wrap(body), overrides)]);
+				const REPEATS = ['again repeats loop: the same parts and the same nets.'];
+
+				it('with other values', () => expect(copy('\\draw (0,0) to[battery1, l=6 V] (0,2) to[R=1 k] (2,2) -- (2,0) -- (0,0);')).toEqual(REPEATS));
+
+				it('drawn in another order, or with its nets written in another', () => {
+					expect(copy('\\draw (0,2) to[R] (2,2) -- (2,0) -- (0,0) to[battery1] (0,2);')).toEqual(REPEATS);
+					expect(copy(LOOP.split('\n')[1], { connectivity: LOOP_NETS.map((net) => [...net].reverse()).reverse() })).toEqual(REPEATS);
+				});
+
+				it('with a wire written as to[short]', () => expect(copy('\\draw (0,0) to[battery1] (0,2) to[R] (2,2) to[short] (2,0) to [short] (0,0);')).toEqual(REPEATS));
+
+				it('with a style before the component, a comment, a dot, an open pole or an open', () => {
+					expect(copy('\\draw (0,0) to[color=red, battery1] (0,2) to[*-*, R] (2,2) -- (2,0) -- (0,0);')).toEqual(REPEATS);
+					expect(copy('% \\draw (0,0) to[V] (0,2) node[npn]{};\n\\draw (0,0) to[battery1] (0,2) to[R] (2,2) -- (2,0) -- (0,0);')).toEqual(REPEATS);
+					expect(copy('\\draw (0,0) node[circ]{} to[battery1] (0,2) node[ocirc]{} to[R] (2,2) -- (2,0) -- (0,0);')).toEqual(REPEATS);
+					expect(copy('\\draw (0,0) to[battery1] (0,2) to[R] (2,2) -- (2,0) -- (0,0); \\draw (0,0) to[open, v=$v$] (0,2);')).toEqual(REPEATS);
+				});
 			});
 
-			// to[short] draws the wire -- draws, so it is no name of its own.
-			it('on a near copy that only writes a wire as to[short]', () => {
-				const shorted = benchCase('loop-short', wrap('\\draw (0,0) to[battery1] (0,2) to[R] (2,2) to[short] (2,0) to [short] (0,0);'));
-				expect(problemsOf([benchCase('loop', LOOP), shorted])).toEqual(['loop-short repeats loop: the same to[...] names, wires aside, and the same nets.']);
-			});
+			describe('but not', () => {
+				// The names are CircuiTikZ's, never folded by the converter's own table: battery2 draws another symbol.
+				it('on the same nets under another CircuiTikZ name', () => {
+					expect(problemsOf([benchCase('loop', LOOP), benchCase('two-cells', wrap('\\draw (0,0) to[battery2] (0,2) to[R] (2,2) -- (2,0) -- (0,0);'))])).toEqual([]);
+				});
 
-			// The names are CircuiTikZ's, never folded by the converter's own table: battery2 draws another symbol.
-			it('not on the same nets under another CircuiTikZ name', () => {
-				const twoCells = benchCase('loop-two-cells', wrap('\\draw (0,0) to[battery2] (0,2) to[R] (2,2) -- (2,0) -- (0,0);'));
-				expect(problemsOf([benchCase('loop', LOOP), twoCells])).toEqual([]);
+				// ground, sground and cground all name their terminal G1.in, so only the shape tells them apart.
+				it('on the same nets with another ground', () => {
+					const grounded = (shape) => benchCase(shape, wrap(`\\draw (0,0) node[${shape}]{} to[R] (2,0);`), { connectivity: [['G1.in', 'R1.in'], ['R1.out']] });
+					expect(problemsOf([grounded('ground'), grounded('sground'), grounded('cground')])).toEqual([]);
+					expect(problemsOf([grounded('ground'), { ...grounded('ground'), id: 'again' }])).toEqual(['again repeats ground: the same parts and the same nets.']);
+				});
+
+				it('on the same parts with other nets', () => {
+					const parallel = benchCase('parallel', wrap('\\draw (0,0) to[battery1] (0,2) -- (2,2) to[R] (2,0) -- (0,0) node[circ]{};'), { connectivity: [['B1.negative', 'R1.out'], ['B1.positive', 'R1.in']] });
+					expect(problemsOf([benchCase('loop', LOOP), parallel]).filter((problem) => problem.includes('repeats'))).toEqual([]);
+				});
 			});
 		});
 	});
