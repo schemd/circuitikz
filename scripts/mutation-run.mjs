@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -10,29 +10,37 @@ const vitest = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'node_modu
  * Run `tests` under vitest in `cwd` and say what the run proves (R-8.2.1).
  *
  * `passed` when every test passed, `killed` when any test failed, `timeout`
- * when the run outlived `limit`. A run in which a file failed to load, no
- * test ran, vitest wrote no report, or vitest failed with every test passing
- * proves nothing, and throws. The verdict comes from the structure of
- * the JSON report, never from the wording of an error.
+ * when the run outlived `limit` or every failing test only ran out of time,
+ * which a busy machine can cause by itself. A run in which a file failed to
+ * load, no test ran, vitest wrote no report, or vitest failed with every test
+ * passing proves nothing, and throws. The verdict comes from the structure of
+ * the JSON report and the name of an error, never from its wording.
+ *
+ * `cache` is where vitest keeps its transformed modules between runs, and is
+ * the run's own unless given. The one in node_modules is never used: vitest
+ * empties it when the lockfile is not the one it was filled under, and a
+ * sandbox has none, so a run in the repository would take modules away from a
+ * run in a sandbox, whose file then fails to load (#75).
  *
  * @param {string | URL} cwd
  * @param {readonly string[]} tests
- * @param {number} [limit]
+ * @param {{ limit?: number, cache?: string }} [options]
  * @returns {Promise<{ verdict: 'passed' | 'killed' | 'timeout', output: string }>}
  */
-export async function runSuites(cwd, tests, limit = 45_000) {
+export async function runSuites(cwd, tests, { limit = 45_000, cache } = {}) {
 	const directory = await mkdtemp(join(tmpdir(), 'schemd-circuitikz-mutation-report-'));
 	try {
 		const reportPath = join(directory, 'report.json');
-		const result = spawnSync(process.execPath, [vitest, 'run', ...tests, '--reporter=json', `--outputFile=${reportPath}`], {
-			cwd: cwd instanceof URL ? fileURLToPath(cwd) : cwd,
-			env: { ...process.env, FORCE_COLOR: '0' },
-			encoding: 'utf8',
-			timeout: limit
+		const { error, output } = await new Promise((done) => {
+			execFile(process.execPath, [vitest, 'run', ...tests, '--reporter=json', `--outputFile=${reportPath}`], {
+				cwd: cwd instanceof URL ? fileURLToPath(cwd) : cwd,
+				env: { ...process.env, FORCE_COLOR: '0', VITEST_FS_MODULE_CACHE_PATH: cache ?? join(directory, 'cache') },
+				encoding: 'utf8',
+				timeout: limit,
+				maxBuffer: Infinity
+			}, (error, stdout, stderr) => done({ error, output: `${stdout}${stderr}` }));
 		});
-		const output = `${result.stdout}${result.stderr}`;
-		if (result.error?.code === 'ETIMEDOUT') return { verdict: 'timeout', output };
-		if (result.error !== undefined) throw result.error;
+		if (error?.killed) return { verdict: 'timeout', output };
 		const report = JSON.parse(
 			await readFile(reportPath, 'utf8').catch(() => {
 				throw new Error(`The run proves nothing: vitest wrote no report.\n${output}`);
@@ -42,11 +50,48 @@ export async function runSuites(cwd, tests, limit = 45_000) {
 		if (report.numTotalTests === 0 || unloaded.length > 0) {
 			throw new Error(`The run proves nothing: ${unloaded.length > 0 ? `${unloaded.join(', ')} failed to load` : 'no test ran'}.\n${output}`);
 		}
-		const verdict = report.numFailedTests > 0 ? 'killed' : 'passed';
+		const failures = report.testResults.flatMap((file) => file.assertionResults).filter((test) => test.status === 'failed');
+		const slow = failures.filter((test) => test.failureMessages.every((message) => message.startsWith('TestTimeoutError')));
+		const verdict = failures.length === 0 ? 'passed' : slow.length === failures.length ? 'timeout' : 'killed';
 		/* An unhandled rejection fails the run without failing a test, so the report alone says passed. */
-		if (verdict === 'passed' && result.status !== 0) throw new Error(`The run proves nothing: vitest exited with ${result.status}, yet no test failed.\n${output}`);
+		if (verdict === 'passed' && error !== null) throw new Error(`The run proves nothing: vitest exited with ${error.code}, yet no test failed.\n${output}`);
 		return { verdict, output };
 	} finally {
 		await rm(directory, { recursive: true, force: true });
 	}
+}
+
+/**
+ * Try every mutant, one at a time in each of `sandboxes`, and give the results
+ * in the order of the list (R-8.2.1).
+ *
+ * `report` hears each verdict in that order too, so two logs can be compared.
+ * A timeout may only say that the other runs kept the machine busy, so it is
+ * reported as `again`: once every other attempt has ended the mutant is tried
+ * alone, and that result stands. An attempt that throws stops the gate, after
+ * the attempts under way have finished with their sandboxes.
+ */
+export async function tryMutants(mutants, sandboxes, attempt, report) {
+	const results = [];
+	let next = 0, reported = 0;
+	const workers = await Promise.allSettled(sandboxes.map(async (sandbox) => {
+		while (next < mutants.length) {
+			const index = next++;
+			try {
+				results[index] = await attempt(mutants[index], sandbox);
+			} catch (error) {
+				next = mutants.length;
+				throw error;
+			}
+			for (; results[reported] !== undefined; reported++) report(mutants[reported], results[reported].verdict === 'timeout' ? 'again' : results[reported].verdict);
+		}
+	}));
+	const failed = workers.find((worker) => worker.status === 'rejected');
+	if (failed !== undefined) throw failed.reason;
+	for (const [index, { verdict }] of results.entries()) {
+		if (verdict !== 'timeout') continue;
+		results[index] = await attempt(mutants[index], sandboxes[0]);
+		report(mutants[index], results[index].verdict);
+	}
+	return results;
 }
