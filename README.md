@@ -18,9 +18,9 @@ Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
 npm install @schemd/circuitikz @schemd/core
 ```
 
-Version 0.3.0 supports `@schemd/core` from 1.7.0 up to, but excluding, 2.0.0.
-See the [release notes](https://github.com/schemd/circuitikz/blob/main/CHANGELOG.md#030---2026-12-18)
-for the new sources, resistor styles, meters and ground shapes.
+Version 0.4.0 supports `@schemd/core` from 1.9.0 up to, but excluding, 2.0.0.
+See the [release notes](https://github.com/schemd/circuitikz/blob/main/CHANGELOG.md#040---2026-12-25)
+for European inductors, the support matrix, and the compatibility benchmark.
 
 ## Worked example
 

@@ -1,6 +1,6 @@
 {
   "name": "@schemd/circuitikz",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Convert a supported subset of CircuiTikZ from LaTeX to schemd circuit diagrams with connectivity checks.",
   "homepage": "https://schemd.johnowolabiidogun.dev/packages/circuitikz",
   "bugs": {
@@ -14,7 +14,7 @@
     "name": "John Owolabi Idogun",
     "url": "https://www.johnowolabiidogun.dev"
   },
-  "packageManager": "bun@1.4.3",
+  "packageManager": "bun@1.5.0",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -54,8 +54,8 @@
   "devDependencies": {
     "@schemd/core": "^1.9.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "engines": {

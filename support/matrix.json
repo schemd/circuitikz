@@ -1,6 +1,6 @@
 {
 	"format": 1,
-	"converter": "0.3.0",
+	"converter": "0.4.0",
 	"upstream": {"package":"circuitikz","version":"1.8.7","revision":"be9cedb"},
 	"core": {"peer":"^1.9.0","contracts":["1.9.0"]},
 	"counts": {"exact":32,"presentation":28,"rejected":37,"unassessed":866},

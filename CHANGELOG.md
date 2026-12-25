@@ -4,11 +4,14 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 `Verified`, `Performance`, `Documented`. Dates are npm publication dates; unpublished versions say
 `Unreleased`.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-25
+
+This release adds European inductors, the versioned CircuiTikZ 1.8.7 support matrix, and the
+compatibility benchmark. It raises the `@schemd/core` peer range to `^1.9.0`.
 
 ### Added
 
-- Publish a support matrix: for each of the 963 names CircuiTikZ 1.8.7 declares for `to[...]` and
+- Publish a support matrix: for 963 of the names CircuiTikZ 1.8.7 has for `to[...]` and
   `node[...]`, and for each option key, whether this release converts it exactly, converts it while
   drawing something differently, refuses it by a decision, or has not assessed it yet. Each supported
   name gives its schemd part, its terminals at the start and end of the path, what `voltage dir` and the
