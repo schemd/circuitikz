@@ -710,8 +710,8 @@ second timeout counts as killed and is reported as one. A test that sets no limi
 run's, and a hook two ninths. A run in which a file fails to load, a hook of a whole file fails, no test
 runs, vitest writes no report, or vitest fails while every test passes proves nothing and stops the
 gate. A test that is skipped or still to write has not run.
-*`tests/mutation-run.test.mjs` checks these verdicts, and `tests/mutation-parallel.test.mjs` how the
-mutants are shared out.*
+*`tests/mutation-run.test.mjs`, `tests/mutation-inconclusive.test.mjs` and `tests/mutation-limits.test.mjs`
+check these rules, and `tests/mutation-parallel.test.mjs` how the mutants are shared out.*
 
 **R-8.2.2** Every module in `src` has at least one mutant, except logic-free modules listed in
 `EXEMPT`. *Enforced by the script.*

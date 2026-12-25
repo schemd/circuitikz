@@ -21,7 +21,7 @@
  * The suites must pass before any mutant is applied. As many mutants run at once
  * as the machine has processors, each in a sandbox of its own. `mutation-run.mjs`
  * gives each run its verdict and shares the mutants out (R-8.2.1);
- * `tests/mutation-run.test.mjs` and `tests/mutation-parallel.test.mjs` check it.
+ * the `tests/mutation-*.test.mjs` files check it.
  */
 import { cp, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { availableParallelism, tmpdir } from 'node:os';
@@ -3556,14 +3556,14 @@ const mutants = [
 		file: 'scripts/mutation-run.mjs',
 		from: ", VITEST_FS_MODULE_CACHE_PATH: cache ?? join(directory, 'cache')",
 		to: "",
-		tests: ['tests/mutation-run.test.mjs']
+		tests: ['tests/mutation-limits.test.mjs']
 	},
 	{
 		name: "mutation gate: a sandbox keeps its own cache",
 		file: 'scripts/mutation-run.mjs',
 		from: "cache ?? join(directory, 'cache')",
 		to: "join(directory, 'cache')",
-		tests: ['tests/mutation-run.test.mjs']
+		tests: ['tests/mutation-limits.test.mjs']
 	},
 	{
 		name: "mutation gate: a test out of time is no kill",
@@ -3584,14 +3584,14 @@ const mutants = [
 		file: 'scripts/mutation-run.mjs',
 		from: ", `--testTimeout=${limit / 9}`",
 		to: "",
-		tests: ['tests/mutation-run.test.mjs']
+		tests: ['tests/mutation-limits.test.mjs']
 	},
 	{
 		name: "mutation gate: a run outlives tests that wait for ever",
 		file: 'scripts/mutation-run.mjs',
 		from: "--testTimeout=${limit / 9}",
 		to: "--testTimeout=${limit}",
-		tests: ['tests/mutation-run.test.mjs']
+		tests: ['tests/mutation-limits.test.mjs']
 	},
 	{
 		name: "mutation gate: a hook out of time is no kill",
@@ -3619,14 +3619,14 @@ const mutants = [
 		file: 'scripts/mutation-run.mjs',
 		from: ", `--hookTimeout=${limit / 4.5}`",
 		to: "",
-		tests: ['tests/mutation-run.test.mjs']
+		tests: ['tests/mutation-limits.test.mjs']
 	},
 	{
 		name: "mutation gate: a run with no test that ran proves nothing",
 		file: 'scripts/mutation-run.mjs',
 		from: "!tests.some((test) => test.status === 'passed' || test.status === 'failed')",
 		to: "tests.length === 0",
-		tests: ['tests/mutation-run.test.mjs']
+		tests: ['tests/mutation-inconclusive.test.mjs']
 	},
 	{
 		name: "mutation gate: a failed test is one that ran",
@@ -3661,14 +3661,14 @@ const mutants = [
 		file: 'scripts/mutation-run.mjs',
 		from: "if (error?.killed) return { verdict: 'timeout', output };",
 		to: "if (error?.killed) return { verdict: 'killed', output };",
-		tests: ['tests/mutation-run.test.mjs']
+		tests: ['tests/mutation-limits.test.mjs']
 	},
 	{
 		name: "mutation gate: a run that fails with no failing test proves nothing",
 		file: 'scripts/mutation-run.mjs',
 		from: "if (verdict === 'passed' && error !== null) throw",
 		to: "if (false) throw",
-		tests: ['tests/mutation-run.test.mjs']
+		tests: ['tests/mutation-inconclusive.test.mjs']
 	},
 	{
 		name: "mutation gate: every sandbox works at once",
