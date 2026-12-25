@@ -47,9 +47,11 @@ export async function runSuites(cwd, files, { limit = 45_000, cache } = {}) {
 			}, (error, stdout, stderr) => done({ error, output: `${stdout}${stderr}` }));
 		});
 		if (error?.killed) return { verdict: 'timeout', output };
+		/* How vitest ended: its exit code, why it could not start, or the signal of whatever stopped it. */
+		const ended = error === null ? 0 : (error.code ?? error.signal);
 		const report = JSON.parse(
 			await readFile(reportPath, 'utf8').catch(() => {
-				throw new Error(`The run proves nothing: vitest wrote no report.\n${output}`);
+				throw new Error(`The run proves nothing: vitest wrote no report (${ended}).\n${output}`);
 			})
 		);
 		const unloaded = report.testResults.filter((file) => file.message !== '').map((file) => file.name);
@@ -63,7 +65,7 @@ export async function runSuites(cwd, files, { limit = 45_000, cache } = {}) {
 		const slow = failures.filter((test) => /^(Test|Hook)TimeoutError/.test(test.failureMessages[0]));
 		const verdict = failures.length === 0 ? 'passed' : slow.length === failures.length ? 'timeout' : 'killed';
 		/* An unhandled rejection fails the run without failing a test, so the report alone says passed. */
-		if (verdict === 'passed' && error !== null) throw new Error(`The run proves nothing: vitest exited with ${error.code}, yet no test failed.\n${output}`);
+		if (verdict === 'passed' && error !== null) throw new Error(`The run proves nothing: vitest ended with ${ended}, yet no test failed.\n${output}`);
 		const named = failures.map((test) => `FAILED  ${test.file} > ${test.fullName}: ${test.failureMessages[0]?.split('\n')[0]}`).sort();
 		return { verdict, output: [output, ...named].join('\n') };
 	} finally {

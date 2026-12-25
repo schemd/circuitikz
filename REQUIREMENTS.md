@@ -709,7 +709,8 @@ timeout: once the other runs have ended the mutant is tried again alone, with a 
 second timeout counts as killed and is reported as one. A test that sets no limit has a ninth of its
 run's, and a hook two ninths. A run in which a file fails to load, a hook of a whole file fails, no test
 runs, vitest writes no report, or vitest fails while every test passes proves nothing and stops the
-gate. A test that is skipped or still to write has not run.
+gate, and a run with no report says how vitest ended: its exit code, why it could not start, or a
+signal. A test that is skipped or still to write has not run.
 *`tests/mutation-run.test.mjs`, `tests/mutation-inconclusive.test.mjs` and `tests/mutation-limits.test.mjs`
 check these rules, and `tests/mutation-parallel.test.mjs` how the mutants are shared out.*
 

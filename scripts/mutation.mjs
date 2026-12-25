@@ -3671,6 +3671,27 @@ const mutants = [
 		tests: ['tests/mutation-inconclusive.test.mjs']
 	},
 	{
+		name: "mutation gate: a run with no report says how vitest ended",
+		file: 'scripts/mutation-run.mjs',
+		from: "vitest wrote no report (${ended}).",
+		to: "vitest wrote no report.",
+		tests: ['tests/mutation-inconclusive.test.mjs']
+	},
+	{
+		name: "mutation gate: a run with no report names the signal that ended vitest",
+		file: 'scripts/mutation-run.mjs',
+		from: "(error.code ?? error.signal)",
+		to: "error.code",
+		tests: ['tests/mutation-inconclusive.test.mjs']
+	},
+	{
+		name: "mutation gate: a run with no report says why vitest could not start",
+		file: 'scripts/mutation-run.mjs',
+		from: "(error.code ?? error.signal)",
+		to: "error.signal",
+		tests: ['tests/mutation-inconclusive.test.mjs']
+	},
+	{
 		name: "mutation gate: every sandbox works at once",
 		file: 'scripts/mutation-run.mjs',
 		from: "sandboxes.map(async (sandbox) => {",
