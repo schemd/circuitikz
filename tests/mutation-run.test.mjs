@@ -24,7 +24,7 @@ describe('mutation verdicts', { timeout: 30_000 }, () => {
 	});
 
 	// Beside other runs a test can run out of time on a mutant it does not catch.
-	it.each([['times-out.test.mjs'], ['times-out.test.mjs', 'passes.test.mjs'], ['before-each.test.mjs'], ['after-each.test.mjs'], ['after-each-slow.test.mjs'], ['before-each.test.mjs', 'times-out.test.mjs', 'passes.test.mjs']].map((files) => [files.join(' + '), files]))('reports failures that are all a lack of time as a timeout: %s', async (_, files) => {
+	it.each([['times-out.test.mjs'], ['times-out.test.mjs', 'passes.test.mjs'], ['before-each.test.mjs'], ['after-each.test.mjs'], ['after-each-slow.test.mjs'], ['before-each-cleanup.test.mjs'], ['before-each.test.mjs', 'times-out.test.mjs', 'passes.test.mjs']].map((files) => [files.join(' + '), files]))('reports failures that are all a lack of time as a timeout: %s', async (_, files) => {
 		expect(await runSuites(fixtures, files)).toMatchObject({ verdict: 'timeout' });
 	});
 

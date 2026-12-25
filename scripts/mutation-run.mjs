@@ -10,15 +10,17 @@ const vitest = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'node_modu
  * Run `files` under vitest in `cwd` and say what the run proves (R-8.2.1).
  *
  * `passed` when every test passed, `killed` when any test failed, `timeout`
- * when the run outlived `limit` or every failing test only ran out of time,
- * in its body or in a hook around it, which a busy machine can cause by
- * itself. A test that sets no limit has a ninth of `limit`, and a hook two:
- * vitest's own 5 and 10 seconds by default, more in a longer run, and little
- * enough for a run to outlive several tests that wait for ever and report the
- * wrong results beside them. A run in which a file failed to load, a hook of a
- * whole file failed, no test ran, vitest wrote no report, or vitest failed with
- * every test passing proves nothing, and throws. The verdict comes from the
- * structure of the JSON report and the name of an error, never from its wording.
+ * when the run outlived `limit` or every failing test only ran out of time, in
+ * its body, a `beforeEach` or an `afterEach`, which a busy machine can cause by
+ * itself. (An `aroundEach` out of time has no error name of its own in the
+ * report, so it counts as a failure; no suite here uses one.) A test that sets
+ * no limit has a ninth of `limit`, and a hook two: vitest's own 5 and 10
+ * seconds by default, more in a longer run, and little enough for a run to
+ * outlive several tests that wait for ever and report the wrong results beside
+ * them. A run in which a file failed to load, a hook of a whole file failed, no
+ * test ran, vitest wrote no report, or vitest failed with every test passing
+ * proves nothing, and throws. The verdict comes from the structure of the JSON
+ * report and the name of an error, never from its wording.
  *
  * `cache` is where vitest keeps its transformed modules between runs, and is
  * the run's own unless given. The one in node_modules is never used: vitest
@@ -57,7 +59,8 @@ export async function runSuites(cwd, files, { limit = 45_000, cache } = {}) {
 			throw new Error(`The run proves nothing: ${unloaded.length > 0 ? `${unloaded.join(', ')} failed to load` : 'no test ran'}.\n${output}`);
 		}
 		const failures = tests.filter((test) => test.status === 'failed');
-		const slow = failures.filter((test) => test.failureMessages.every((message) => /^(Test|Hook)TimeoutError/.test(message)));
+		/* The first error decides: a cleanup can fail just because the setup before it ran out of time. */
+		const slow = failures.filter((test) => /^(Test|Hook)TimeoutError/.test(test.failureMessages[0]));
 		const verdict = failures.length === 0 ? 'passed' : slow.length === failures.length ? 'timeout' : 'killed';
 		/* An unhandled rejection fails the run without failing a test, so the report alone says passed. */
 		if (verdict === 'passed' && error !== null) throw new Error(`The run proves nothing: vitest exited with ${error.code}, yet no test failed.\n${output}`);

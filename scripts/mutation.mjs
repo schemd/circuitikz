@@ -3610,8 +3610,8 @@ const mutants = [
 	{
 		name: "mutation gate: a wrong result before a hook out of time is a kill",
 		file: 'scripts/mutation-run.mjs',
-		from: "test.failureMessages.every(",
-		to: "test.failureMessages.some(",
+		from: ".test(test.failureMessages[0])",
+		to: ".test(test.failureMessages.at(-1))",
 		tests: ['tests/mutation-run.test.mjs']
 	},
 	{
@@ -3640,6 +3640,13 @@ const mutants = [
 		file: 'scripts/mutation-run.mjs',
 		from: "test.status === 'passed' || test.status === 'failed'",
 		to: "test.status === 'failed'",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a cleanup that fails after a setup out of time is no kill",
+		file: 'scripts/mutation-run.mjs',
+		from: "/^(Test|Hook)TimeoutError/.test(test.failureMessages[0])",
+		to: "test.failureMessages.every((message) => /^(Test|Hook)TimeoutError/.test(message))",
 		tests: ['tests/mutation-run.test.mjs']
 	},
 	{
