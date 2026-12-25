@@ -7,17 +7,18 @@ import { fileURLToPath } from 'node:url';
 const vitest = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'node_modules', 'vitest', 'vitest.mjs');
 
 /**
- * Run `tests` under vitest in `cwd` and say what the run proves (R-8.2.1).
+ * Run `files` under vitest in `cwd` and say what the run proves (R-8.2.1).
  *
  * `passed` when every test passed, `killed` when any test failed, `timeout`
  * when the run outlived `limit` or every failing test only ran out of time,
- * which a busy machine can cause by itself. A test that sets no limit has a
- * ninth of `limit`: vitest's own 5 seconds by default, more in a longer run,
- * and little enough for a run to outlive several tests that wait for ever and
- * report the wrong results beside them. A run in which a file failed to
- * load, no test ran, vitest wrote no report, or vitest failed with every test
- * passing proves nothing, and throws. The verdict comes from the structure of
- * the JSON report and the name of an error, never from its wording.
+ * in its body or in a hook around it, which a busy machine can cause by
+ * itself. A test that sets no limit has a ninth of `limit`, and a hook two:
+ * vitest's own 5 and 10 seconds by default, more in a longer run, and little
+ * enough for a run to outlive several tests that wait for ever and report the
+ * wrong results beside them. A run in which a file failed to load, a hook of a
+ * whole file failed, no test ran, vitest wrote no report, or vitest failed with
+ * every test passing proves nothing, and throws. The verdict comes from the
+ * structure of the JSON report and the name of an error, never from its wording.
  *
  * `cache` is where vitest keeps its transformed modules between runs, and is
  * the run's own unless given. The one in node_modules is never used: vitest
@@ -26,16 +27,16 @@ const vitest = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'node_modu
  * run in a sandbox, whose file then fails to load (#75).
  *
  * @param {string | URL} cwd
- * @param {readonly string[]} tests
+ * @param {readonly string[]} files
  * @param {{ limit?: number, cache?: string }} [options]
  * @returns {Promise<{ verdict: 'passed' | 'killed' | 'timeout', output: string }>}
  */
-export async function runSuites(cwd, tests, { limit = 45_000, cache } = {}) {
+export async function runSuites(cwd, files, { limit = 45_000, cache } = {}) {
 	const directory = await mkdtemp(join(tmpdir(), 'schemd-circuitikz-mutation-report-'));
 	try {
 		const reportPath = join(directory, 'report.json');
 		const { error, output } = await new Promise((done) => {
-			execFile(process.execPath, [vitest, 'run', ...tests, '--reporter=json', `--outputFile=${reportPath}`, `--testTimeout=${limit / 9}`], {
+			execFile(process.execPath, [vitest, 'run', ...files, '--reporter=json', `--outputFile=${reportPath}`, `--testTimeout=${limit / 9}`, `--hookTimeout=${limit / 4.5}`], {
 				cwd: cwd instanceof URL ? fileURLToPath(cwd) : cwd,
 				env: { ...process.env, FORCE_COLOR: '0', VITEST_FS_MODULE_CACHE_PATH: cache ?? join(directory, 'cache') },
 				encoding: 'utf8',
@@ -50,11 +51,13 @@ export async function runSuites(cwd, tests, { limit = 45_000, cache } = {}) {
 			})
 		);
 		const unloaded = report.testResults.filter((file) => file.message !== '').map((file) => file.name);
-		if (report.numTotalTests === 0 || unloaded.length > 0) {
+		const tests = report.testResults.flatMap((file) => file.assertionResults.map((test) => ({ ...test, file: file.name })));
+		/* A test that is skipped or still to write is in the report too, and shows nothing. */
+		if (unloaded.length > 0 || !tests.some((test) => test.status === 'passed' || test.status === 'failed')) {
 			throw new Error(`The run proves nothing: ${unloaded.length > 0 ? `${unloaded.join(', ')} failed to load` : 'no test ran'}.\n${output}`);
 		}
-		const failures = report.testResults.flatMap((file) => file.assertionResults.map((test) => ({ ...test, file: file.name }))).filter((test) => test.status === 'failed');
-		const slow = failures.filter((test) => test.failureMessages.every((message) => message.startsWith('TestTimeoutError')));
+		const failures = tests.filter((test) => test.status === 'failed');
+		const slow = failures.filter((test) => test.failureMessages.every((message) => /^(Test|Hook)TimeoutError/.test(message)));
 		const verdict = failures.length === 0 ? 'passed' : slow.length === failures.length ? 'timeout' : 'killed';
 		/* An unhandled rejection fails the run without failing a test, so the report alone says passed. */
 		if (verdict === 'passed' && error !== null) throw new Error(`The run proves nothing: vitest exited with ${error.code}, yet no test failed.\n${output}`);

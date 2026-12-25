@@ -704,10 +704,12 @@ stated property, together with the suites that must fail. A surviving mutant fai
 pass before any mutant is applied. As many mutants run at once as the machine has processors, each in
 a copy of the repository with a module cache of its own, and the results come in the order of the list.
 A mutant is killed when any of its tests fails. A run that outlives its time limit, or in which every
-failing test only ran out of time, is a timeout: once the other runs have ended the mutant is tried
-again alone, with a longer limit, and a second timeout counts as killed and is reported as one. A test
-that sets no limit has a ninth of its run's. A run in which a file fails to load, no test runs, vitest
-writes no report, or vitest fails while every test passes proves nothing and stops the gate.
+failing test only ran out of time, in its body or in a hook around it, is a timeout: once the other runs
+have ended the mutant is tried again alone, with a longer limit, and a second timeout counts as killed
+and is reported as one. A test that sets no limit has a ninth of its run's, and a hook two ninths. A run
+in which a file fails to load, a hook of a whole file fails, no test runs, vitest writes no report, or
+vitest fails while every test passes proves nothing and stops the gate. A test that is skipped or still
+to write has not run.
 *`tests/mutation-run.test.mjs` checks these verdicts, and `tests/mutation-parallel.test.mjs` how the
 mutants are shared out.*
 

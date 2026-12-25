@@ -3594,6 +3594,55 @@ const mutants = [
 		tests: ['tests/mutation-run.test.mjs']
 	},
 	{
+		name: "mutation gate: a hook out of time is no kill",
+		file: 'scripts/mutation-run.mjs',
+		from: "(Test|Hook)TimeoutError",
+		to: "TestTimeoutError",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a test out of time is no kill beside a hook",
+		file: 'scripts/mutation-run.mjs',
+		from: "(Test|Hook)TimeoutError",
+		to: "HookTimeoutError",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a wrong result before a hook out of time is a kill",
+		file: 'scripts/mutation-run.mjs',
+		from: "test.failureMessages.every(",
+		to: "test.failureMessages.some(",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a longer run gives its hooks longer",
+		file: 'scripts/mutation-run.mjs',
+		from: ", `--hookTimeout=${limit / 4.5}`",
+		to: "",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a run with no test that ran proves nothing",
+		file: 'scripts/mutation-run.mjs',
+		from: "!tests.some((test) => test.status === 'passed' || test.status === 'failed')",
+		to: "tests.length === 0",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a failed test is one that ran",
+		file: 'scripts/mutation-run.mjs',
+		from: "test.status === 'passed' || test.status === 'failed'",
+		to: "test.status === 'passed'",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a passed test is one that ran",
+		file: 'scripts/mutation-run.mjs',
+		from: "test.status === 'passed' || test.status === 'failed'",
+		to: "test.status === 'failed'",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
 		name: "mutation gate: a run names the tests that failed",
 		file: 'scripts/mutation-run.mjs',
 		from: "[output, ...named].join('\\n')",
