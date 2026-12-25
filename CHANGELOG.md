@@ -4,7 +4,10 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 `Verified`, `Performance`, `Documented`. Dates are npm publication dates; unpublished versions say
 `Unreleased`.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-25
+
+This release adds European inductors, the versioned CircuiTikZ 1.8.7 support matrix, and the
+compatibility benchmark. It raises the `@schemd/core` peer range to `^1.9.0`.
 
 ### Added
 

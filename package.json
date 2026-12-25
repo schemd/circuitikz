@@ -1,6 +1,6 @@
 {
   "name": "@schemd/circuitikz",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Convert a supported subset of CircuiTikZ from LaTeX to schemd circuit diagrams with connectivity checks.",
   "homepage": "https://schemd.johnowolabiidogun.dev/packages/circuitikz",
   "bugs": {
