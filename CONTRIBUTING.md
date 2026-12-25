@@ -66,6 +66,10 @@ A new module arrives with mutants; the script refuses to run otherwise. If a mut
 input that tells the two versions apart and keep it as a test. If no input can, the mutant is
 equivalent: remove it and say why.
 
+Mutants run in parallel, one for each processor. `AGAIN` in the output means that a mutant's tests only
+ran out of time, which a busy machine can cause by itself; that mutant is tried again alone at the end,
+and its last line is the one that counts.
+
 ## Fixtures
 
 A conformance case is a directory under `tests/fixtures/conformance/` holding:

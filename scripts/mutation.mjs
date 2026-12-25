@@ -18,14 +18,16 @@
  * A mutant no input can tell apart from the original is equivalent: remove it
  * and say why in the pull request.
  *
- * The suites must pass before any mutant is applied. `mutation-run.mjs` gives
- * each run its verdict (R-8.2.1); `tests/mutation-run.test.ts` checks them.
+ * The suites must pass before any mutant is applied. As many mutants run at once
+ * as the machine has processors, each in a sandbox of its own. `mutation-run.mjs`
+ * gives each run its verdict and shares the mutants out (R-8.2.1);
+ * the `tests/mutation-*.test.mjs` files check it.
  */
 import { cp, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runSuites } from './mutation-run.mjs';
+import { runSuites, tryMutants } from './mutation-run.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -3550,6 +3552,188 @@ const mutants = [
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
+		name: "mutation gate: a run keeps its modules out of the shared cache",
+		file: 'scripts/mutation-run.mjs',
+		from: ", VITEST_FS_MODULE_CACHE_PATH: cache ?? join(directory, 'cache')",
+		to: "",
+		tests: ['tests/mutation-limits.test.mjs']
+	},
+	{
+		name: "mutation gate: a sandbox keeps its own cache",
+		file: 'scripts/mutation-run.mjs',
+		from: "cache ?? join(directory, 'cache')",
+		to: "join(directory, 'cache')",
+		tests: ['tests/mutation-limits.test.mjs']
+	},
+	{
+		name: "mutation gate: a test out of time is no kill",
+		file: 'scripts/mutation-run.mjs',
+		from: "slow.length === failures.length ? 'timeout'",
+		to: "false ? 'timeout'",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a wrong result beside a test out of time is a kill",
+		file: 'scripts/mutation-run.mjs',
+		from: "slow.length === failures.length ? 'timeout'",
+		to: "slow.length > 0 ? 'timeout'",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a longer run gives its tests longer",
+		file: 'scripts/mutation-run.mjs',
+		from: ", `--testTimeout=${limit / 9}`",
+		to: "",
+		tests: ['tests/mutation-limits.test.mjs']
+	},
+	{
+		name: "mutation gate: a run outlives tests that wait for ever",
+		file: 'scripts/mutation-run.mjs',
+		from: "--testTimeout=${limit / 9}",
+		to: "--testTimeout=${limit}",
+		tests: ['tests/mutation-limits.test.mjs']
+	},
+	{
+		name: "mutation gate: a hook out of time is no kill",
+		file: 'scripts/mutation-run.mjs',
+		from: "(Test|Hook)TimeoutError",
+		to: "TestTimeoutError",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a test out of time is no kill beside a hook",
+		file: 'scripts/mutation-run.mjs',
+		from: "(Test|Hook)TimeoutError",
+		to: "HookTimeoutError",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a wrong result before a hook out of time is a kill",
+		file: 'scripts/mutation-run.mjs',
+		from: ".test(test.failureMessages[0])",
+		to: ".test(test.failureMessages.at(-1))",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a longer run gives its hooks longer",
+		file: 'scripts/mutation-run.mjs',
+		from: ", `--hookTimeout=${limit / 4.5}`",
+		to: "",
+		tests: ['tests/mutation-limits.test.mjs']
+	},
+	{
+		name: "mutation gate: a run with no test that ran proves nothing",
+		file: 'scripts/mutation-run.mjs',
+		from: "!tests.some((test) => test.status === 'passed' || test.status === 'failed')",
+		to: "tests.length === 0",
+		tests: ['tests/mutation-inconclusive.test.mjs']
+	},
+	{
+		name: "mutation gate: a failed test is one that ran",
+		file: 'scripts/mutation-run.mjs',
+		from: "test.status === 'passed' || test.status === 'failed'",
+		to: "test.status === 'passed'",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a passed test is one that ran",
+		file: 'scripts/mutation-run.mjs',
+		from: "test.status === 'passed' || test.status === 'failed'",
+		to: "test.status === 'failed'",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a cleanup that fails after a setup out of time is no kill",
+		file: 'scripts/mutation-run.mjs',
+		from: "/^(Test|Hook)TimeoutError/.test(test.failureMessages[0])",
+		to: "test.failureMessages.every((message) => /^(Test|Hook)TimeoutError/.test(message))",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a run names the tests that failed",
+		file: 'scripts/mutation-run.mjs',
+		from: "[output, ...named].join('\\n')",
+		to: "output",
+		tests: ['tests/mutation-run.test.mjs']
+	},
+	{
+		name: "mutation gate: a run that outlives its limit is a timeout",
+		file: 'scripts/mutation-run.mjs',
+		from: "if (error?.killed) return { verdict: 'timeout', output };",
+		to: "if (error?.killed) return { verdict: 'killed', output };",
+		tests: ['tests/mutation-limits.test.mjs']
+	},
+	{
+		name: "mutation gate: a run that fails with no failing test proves nothing",
+		file: 'scripts/mutation-run.mjs',
+		from: "if (verdict === 'passed' && error !== null) throw",
+		to: "if (false) throw",
+		tests: ['tests/mutation-inconclusive.test.mjs']
+	},
+	{
+		name: "mutation gate: every sandbox works at once",
+		file: 'scripts/mutation-run.mjs',
+		from: "sandboxes.map(async (sandbox) => {",
+		to: "sandboxes.slice(0, 1).map(async (sandbox) => {",
+		tests: ['tests/mutation-parallel.test.mjs']
+	},
+	{
+		name: "mutation gate: results are reported in the order of the list",
+		file: 'scripts/mutation-run.mjs',
+		from: "for (; results[reported] !== undefined; reported++) report(mutants[reported], results[reported].verdict === 'timeout' ? 'again' : results[reported].verdict);",
+		to: "report(mutants[index], results[index].verdict === 'timeout' ? 'again' : results[index].verdict);",
+		tests: ['tests/mutation-parallel.test.mjs']
+	},
+	{
+		name: "mutation gate: a timeout is tried again",
+		file: 'scripts/mutation-run.mjs',
+		from: "if (verdict !== 'timeout') continue;",
+		to: "continue;",
+		tests: ['tests/mutation-parallel.test.mjs']
+	},
+	{
+		name: "mutation gate: only a timeout is tried again",
+		file: 'scripts/mutation-run.mjs',
+		from: "if (verdict !== 'timeout') continue;",
+		to: "",
+		tests: ['tests/mutation-parallel.test.mjs']
+	},
+	{
+		name: "mutation gate: a mutant tried again is alone",
+		file: 'scripts/mutation-run.mjs',
+		from: "results[index] = await attempt(mutants[index], sandboxes[0], true);\n\t\treport(mutants[index], results[index].verdict);",
+		to: "attempt(mutants[index], sandboxes[0], true).then((result) => { results[index] = result; report(mutants[index], result.verdict); });",
+		tests: ['tests/mutation-parallel.test.mjs']
+	},
+	{
+		name: "mutation gate: a mutant tried again knows it is alone",
+		file: 'scripts/mutation-run.mjs',
+		from: "attempt(mutants[index], sandboxes[0], true)",
+		to: "attempt(mutants[index], sandboxes[0])",
+		tests: ['tests/mutation-parallel.test.mjs']
+	},
+	{
+		name: "mutation gate: an attempt that proves nothing stops the others",
+		file: 'scripts/mutation-run.mjs',
+		from: "next = mutants.length;\n\t\t\t\tthrow error;",
+		to: "throw error;",
+		tests: ['tests/mutation-parallel.test.mjs']
+	},
+	{
+		name: "mutation gate: the attempts under way end before the gate throws",
+		file: 'scripts/mutation-run.mjs',
+		from: "await Promise.allSettled(sandboxes",
+		to: "await Promise.all(sandboxes",
+		tests: ['tests/mutation-parallel.test.mjs']
+	},
+	{
+		name: "mutation gate: an attempt that proves nothing is no result",
+		file: 'scripts/mutation-run.mjs',
+		from: "if (failed !== undefined) throw failed.reason;",
+		to: "",
+		tests: ['tests/mutation-parallel.test.mjs']
+	},
+	{
 		name: "support matrix: the inventory is kept sorted",
 		file: 'scripts/support.mjs',
 		from: "if (i > 0 && !(names[i - 1] < name))",
@@ -3908,44 +4092,47 @@ if (unguarded.length > 0) throw new Error(`Modules with no mutant: ${unguarded.j
 const names = new Set(mutants.map((mutant) => mutant.name));
 if (names.size !== mutants.length) throw new Error('Two mutants share a name; each names one property.');
 
-const sandbox = await mkdtemp(join(tmpdir(), 'schemd-circuitikz-mutation-'));
-try {
+const originals = new Map(await Promise.all([...mutated].map(async (file) => [file, await readFile(join(root, file), 'utf8')])));
+for (const mutant of mutants) {
+	if (originals.get(mutant.file).split(mutant.from).length !== 2) throw new Error(`Mutation target must occur exactly once: ${mutant.name}`);
+}
+
+/** A copy of what the suites read, for one worker. The module cache in it is its own too: see `runSuites`. */
+async function fill(sandbox) {
 	/* The support matrix's generator and what its tests read: the inventory, the contracts, the README and the workflow. */
 	for (const path of ['src', 'tests', 'scripts', 'support', 'benchmark', '.github']) await cp(join(root, path), join(sandbox, path), { recursive: true });
 	for (const path of ['package.json', 'tsconfig.json', 'vitest.config.ts', 'README.md']) await cp(join(root, path), join(sandbox, path));
 	await symlink(join(root, 'node_modules'), join(sandbox, 'node_modules'), 'dir');
-	const survivors = [];
-	const baseline = await runSuites(sandbox, [...new Set(mutants.flatMap((mutant) => mutant.tests))]);
+}
+/* A run that is alone has nothing to hold up and no second try, so only one that hangs should reach its limit. */
+const suites = (sandbox, tests, alone) => runSuites(sandbox, tests, { limit: alone ? 300_000 : 45_000, cache: join(sandbox, '.vitest-cache') });
+
+async function attempt(mutant, sandbox, alone = false) {
+	const path = join(sandbox, mutant.file), original = originals.get(mutant.file);
+	await writeFile(path, original.replace(mutant.from, () => mutant.to));
+	try {
+		return await suites(sandbox, mutant.tests, alone);
+	} finally {
+		await writeFile(path, original);
+	}
+}
+
+const LINES = { killed: 'KILLED  ', timeout: 'TIMEOUT ', passed: 'SURVIVED', again: 'AGAIN   ' };
+const sandboxes = [];
+try {
+	for (let i = 0; i < availableParallelism(); i++) sandboxes.push(await mkdtemp(join(tmpdir(), 'schemd-circuitikz-mutation-')));
+	await Promise.all(sandboxes.map(fill));
+	const baseline = await suites(sandboxes[0], [...new Set(mutants.flatMap((mutant) => mutant.tests))], true);
 	if (baseline.verdict !== 'passed') throw new Error(`Mutation baseline is not green (${baseline.verdict}); fix the tests first.\n${baseline.output}`);
 
-	for (const mutant of mutants) {
-		const path = join(sandbox, mutant.file);
-		const original = await readFile(join(root, mutant.file), 'utf8');
-		const first = original.indexOf(mutant.from);
-		if (first < 0 || original.indexOf(mutant.from, first + mutant.from.length) >= 0) {
-			throw new Error(`Mutation target must occur exactly once: ${mutant.name}`);
-		}
-		await writeFile(path, original.replace(mutant.from, () => mutant.to));
-		let result;
-		try {
-			result = await runSuites(sandbox, mutant.tests);
-		} finally {
-			await writeFile(path, original);
-		}
-		if (result.verdict === 'passed') {
-			survivors.push({ mutant, output: result.output });
-			console.error(`SURVIVED  ${mutant.name}`);
-		} else {
-			console.log(`${result.verdict === 'timeout' ? 'TIMEOUT ' : 'KILLED  '}  ${mutant.name}`);
-		}
-	}
-
+	const results = await tryMutants(mutants, sandboxes, attempt, (mutant, verdict) => console[verdict === 'passed' ? 'error' : 'log'](`${LINES[verdict]}  ${mutant.name}`));
+	const survivors = mutants.filter((_, index) => results[index].verdict === 'passed');
 	if (survivors.length > 0) {
-		for (const { mutant, output } of survivors) console.error(`\n--- ${mutant.name} ---\n${output.trim()}`);
+		for (const mutant of survivors) console.error(`\n--- ${mutant.name} ---\n${results[mutants.indexOf(mutant)].output.trim()}`);
 		process.exitCode = 1;
 	} else {
 		console.log(`\nMutation score: 100% (${mutants.length}/${mutants.length} killed)`);
 	}
 } finally {
-	await rm(sandbox, { recursive: true, force: true });
+	await Promise.all(sandboxes.map((sandbox) => rm(sandbox, { recursive: true, force: true })));
 }
