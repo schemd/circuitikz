@@ -10,7 +10,6 @@
 	"connectivity": null,
 	"unmapped": [
 		"Schottky diode",
-		"ecapacitor",
 		"njfet"
 	]
 }

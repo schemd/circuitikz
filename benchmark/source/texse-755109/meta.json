@@ -7,9 +7,24 @@
 	"family": "source",
 	"split": "dev",
 	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
-	"connectivity": null,
-	"unmapped": [
-		"vR",
-		"ecapacitor"
+	"connectivity": [
+		[
+			"V1.positive",
+			"C1.out"
+		],
+		[
+			"V1.negative",
+			"R1.in"
+		],
+		[
+			"R1.out",
+			"L1.in",
+			"R2.out"
+		],
+		[
+			"L1.out",
+			"C1.in",
+			"R2.in"
+		]
 	]
 }

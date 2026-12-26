@@ -130,9 +130,9 @@
 	"coverage": {
 		"headline": {
 			"dev": {
-				"recognised": 365,
+				"recognised": 374,
 				"total": 685,
-				"rate": 0.5328,
+				"rate": 0.546,
 				"unrecognised": [
 					{
 						"name": "node[and port]",
@@ -180,10 +180,6 @@
 					},
 					{
 						"name": "to[three-pins jumper]",
-						"count": 6
-					},
-					{
-						"name": "to[vR]",
 						"count": 6
 					},
 					{
@@ -355,10 +351,6 @@
 						"count": 2
 					},
 					{
-						"name": "to[ecapacitor]",
-						"count": 2
-					},
-					{
 						"name": "to[generic]",
 						"count": 2
 					},
@@ -496,10 +488,6 @@
 					},
 					{
 						"name": "to[closed solder jumper]",
-						"count": 1
-					},
-					{
-						"name": "to[eC]",
 						"count": 1
 					},
 					{
@@ -665,7 +653,7 @@
 		},
 		{
 			"message": "Expected one supported component kind in to[...]; correct the statement before converting it.",
-			"count": 30,
+			"count": 29,
 			"cases": [
 				"manual-l11539",
 				"manual-l11626",
@@ -695,7 +683,6 @@
 				"texse-621361",
 				"texse-631398",
 				"texse-747972",
-				"texse-755109",
 				"texse-763276"
 			]
 		},
@@ -1367,14 +1354,6 @@
 			]
 		},
 		{
-			"message": "Option ecapacitor is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 2,
-			"cases": [
-				"texse-344672",
-				"texse-755109"
-			]
-		},
-		{
 			"message": "Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors].",
 			"count": 2,
 			"cases": [
@@ -1460,14 +1439,6 @@
 			"cases": [
 				"manual-l3597",
 				"manual-l3770"
-			]
-		},
-		{
-			"message": "Option vR is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 2,
-			"cases": [
-				"manual-l2350",
-				"texse-755109"
 			]
 		},
 		{
@@ -3736,8 +3707,8 @@
 			"family": "source",
 			"split": "dev",
 			"status": "refused",
-			"code": "syntax",
-			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
+			"code": "unsupported",
+			"message": "Option f>^ is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
 			"id": "texse-755421",

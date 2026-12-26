@@ -1,0 +1,21 @@
+source:B1 "V_s" at (80, 180) #blue [type=battery orientation=up]
+resistor:R1 "R_1" at (180, 80) #amber [type=variable]
+capacitor:C1 "C_1" at (280, 180) #cyan [type=polarized orientation=down]
+capacitor:C2 "C_2" at (480, 180) #cyan [type=variable orientation=down]
+capacitor:C3 "C_3" at (680, 180) #cyan [orientation=down]
+junction:J1 at (280, 80) #slate
+junction:J2 at (280, 280) #slate
+junction:J3 at (480, 80) #slate
+junction:J4 at (480, 280) #slate
+
+B1.positive -> R1.in #blue [ortho]
+R1.out -> J1.node #amber [ortho]
+J1.node -> C1.in #slate [ortho]
+C1.out -> J2.node #cyan [ortho]
+J2.node -> B1.negative #slate [ortho]
+J1.node -> J3.node #slate [ortho]
+J3.node -> C2.in #slate [ortho]
+C2.out -> J4.node #cyan [ortho]
+J4.node -> J2.node #slate [ortho]
+J3.node -> C3.in #slate [ortho]
+C3.out -> J4.node #cyan [ortho]

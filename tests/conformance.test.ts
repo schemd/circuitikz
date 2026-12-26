@@ -48,7 +48,7 @@ describe('conformance corpus', () => {
 
 	it('inverts every name of every polar kind in at least one case (R-4.4.2)', () => {
 		// Resistors, capacitors and inductors draw both ends alike, and a short or an open has no part.
-		const polar = DEFINITIONS.filter(([, definition]) => !['resistor', 'capacitor', 'inductor', 'wire', 'open'].includes(definition.kind)).flatMap(([names]) => names);
+		const polar = DEFINITIONS.filter(([, definition]) => definition.variant === 'polarized' || !['resistor', 'capacitor', 'inductor', 'wire', 'open'].includes(definition.kind)).flatMap(([names]) => names);
 		const inverted = new Set([...inputs.values()].flatMap((input) => [...String(input).matchAll(/to\[([^\]]*)\]/g)]
 			.map((match) => match[1]!.split(',').map((key) => key.trim())).filter((keys) => keys.includes('invert')).flat()));
 		expect(polar.length).toBeGreaterThan(0);
