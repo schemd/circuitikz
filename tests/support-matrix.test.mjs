@@ -191,6 +191,21 @@ describe('the support matrix', () => {
 			expect(problemsOf(narrowed({ to: pick('to', 'R'), fixtures: {} }))).toEqual(['to[R] is exact, but no conformance fixture uses it.']);
 		});
 
+		// CircuiTikZ gives a part its name in more ways than by declaring a shape or a bipole (#76).
+		it.each([
+			['a style over a gate\'s shape', 'node', ['and port', 'blank not port', 'blank port', 'buffer port', 'invschmitt port', 'nand port', 'nor port', 'not port', 'or port', 'schmitt port', 'xnor port', 'xor port', 'tgate', 'double tgate']],
+			['a style that also sets the shape\'s pins', 'node', ['latch', 'flipflop D', 'flipflop JK', 'flipflop SR', 'flipflop T', 'demux', 'one bit adder', 'ALU', 'GaN hemt']],
+			['a style that takes a value', 'node', ['rotary switch', 'rotary switch -', 'rotary switch ->', 'rotary switch <-', 'rotary switch <->', 'seven segment bits', 'seven segment val']],
+			['a node\'s shape put on a path', 'to', ['inline buffer', 'inline double tgate', 'inline invschmitt', 'inline not', 'inline proximeter', 'inline schmitt', 'inline tgate']],
+			['T before a transistor\'s name', 'to', ['TLnigbt', 'TLpigbt', 'Telmech', 'Themt', 'Tnfet', 'Tnigbt', 'Tnigfetd', 'Tnigfete', 'Tnigfetebulk', 'Tnjfet', 'Tnmos', 'Tnmosd', 'Tnpn', 'Tpfet', 'Tpigbt', 'Tpigfetd', 'Tpigfete', 'Tpigfetebulk', 'Tpjfet', 'Tpmos', 'Tpmosd', 'Tpnp']]
+		])('the inventory has the names CircuiTikZ defines as %s', (_, scope, names) => {
+			expect(names.filter((name) => !Object.hasOwn(real.inventory[scope], name))).toEqual([]);
+		});
+
+		it.each(['box', 'no leads', 'dot on notQ', 'add async SR', 'bodydiode', 'solderdot'])('the inventory has no %s, which only changes a part', (name) => {
+			expect([Object.hasOwn(real.inventory.to, name), Object.hasOwn(real.inventory.node, name)]).toEqual([false, false]);
+		});
+
 		describe('against the converter\'s own table, once the inventory is complete', () => {
 			it('passes on the real inventory', () => expect(problemsOf(real, true)).toEqual([]));
 

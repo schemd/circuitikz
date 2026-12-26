@@ -103,10 +103,19 @@ describe('the benchmark', () => {
 			expect(parts('\\draw (0,0) to[R, l={a to[C] node[npn]{}}] (2,0);')).toEqual(['to[R]']);
 		});
 
-		it('takes a name support/inventory.json lacks from the case\'s own unmapped', () => {
-			const body = '\\draw (0,0) node[and port](A){} to[Tnmosd, n=T] (2,0) node[rotary switch <-=8 in 120 wiper 40]{};';
-			expect(parts(body)).toEqual([]);
-			expect(parts(body, ['and port', 'Tnmosd', 'rotary switch <-'])).toEqual(['node[and port]', 'to[Tnmosd]', 'node[rotary switch <-]']);
+		it('names a part CircuiTikZ defines as a style or a path form, with no help from the case', () => {
+			expect(parts('\\draw (0,0) node[and port](A){} to[Tnmosd, n=T] (2,0) node[rotary switch <-=8 in 120 wiper 40]{} to[inline not] (4,0) node[seven segment val=A dot off box on]{};'))
+				.toEqual(['node[and port]', 'to[Tnmosd]', 'node[rotary switch <-]', 'to[inline not]', 'node[seven segment val]']);
+		});
+
+		it('takes box for the frame it draws round a block', () => {
+			expect(parts('\\draw (0,0) node[box, mixer](M){} to[R] (2,0);')).toEqual(['node[mixer]', 'to[R]']);
+		});
+
+		it('takes a name the circuit defines itself from the case\'s own unmapped', () => {
+			const body = '\\tikzset{my gate/.style={and port}} \\draw (0,0) node[my gate](A){} to[R] (2,0);';
+			expect(parts(body)).toEqual(['to[R]']);
+			expect(parts(body, ['my gate'])).toEqual(['node[my gate]', 'to[R]']);
 		});
 
 		// to[short] is the wire -- draws, open draws nothing (R-4.4.1), and a pole is what -o or *-* draws at a point.
@@ -403,6 +412,8 @@ describe('the benchmark', () => {
 			});
 
 			it('on a part with no mapping that unmapped leaves out', () => {
+				const gate = benchCase('gate', wrap('\\draw (0,0) to[vR] (2,0) node[flipflop JK]{};'), { connectivity: null, unmapped: ['vR'] });
+				expect(problemsOf([gate])).toEqual(['gate draws node[flipflop JK], which the converter does not map, so list it in unmapped.']);
 				const short = benchCase('short', wrap('\\draw (0,0) to[vR] (2,0) node[npn]{};'), { connectivity: null, unmapped: ['vR'] });
 				expect(problemsOf([short])).toEqual(['short draws node[npn], which the converter does not map, so list it in unmapped.']);
 			});
@@ -502,6 +513,12 @@ describe('the benchmark', () => {
 			];
 			expect(dropped.filter((id) => ids.has(id))).toEqual([]);
 			for (const [kept] of Object.entries(manifest.manual.nearCopies)) expect(ids.has(`manual-l${kept}`)).toBe(true);
+		});
+
+		it('finds every part of every case in support/inventory.json, so a name left out of unmapped is seen (#76)', async () => {
+			const cases = await loadBenchmark(repository);
+			const hidden = cases.filter((c) => JSON.stringify(partsOf(c.input)) !== JSON.stringify(partsOf(c.input, c.meta.unmapped)));
+			expect(hidden.map((c) => c.id)).toEqual([]);
 		});
 
 		it('has no case under tests/fixtures, src or the package', async () => {

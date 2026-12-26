@@ -789,10 +789,11 @@ files.
 
 ### 8.7 Support matrix
 
-**R-8.7.1** `support/inventory.json` lists every name CircuiTikZ 1.8.7 (`be9cedb`) declares for
-`to[...]` and `node[...]`, with a reviewer's status for each: `exact`, `presentation` (converted with the
-same connections, but something visible is drawn differently or not at all, named in `limitations`),
-`rejected` (with the issue that decided it) or `unassessed`, and, for a name that needs a newer core
+**R-8.7.1** `support/inventory.json` lists every name CircuiTikZ 1.8.7 (`be9cedb`) has for
+`to[...]` and `node[...]`, whether it defines them as a shape, a bipole, a style or a path form (an option
+that only changes a part is no name), with a reviewer's status for each: `exact`, `presentation`
+(converted with the same connections, but something visible is drawn differently or not at all, named in
+`limitations`), `rejected` (with the issue that decided it) or `unassessed`, and, for a name that needs a newer core
 than the peer floor, its `minCore`. It also lists the option keys, each with an example, and for each
 accepted one the part it `emits`, run on the part named in `on` (a resistor if none). `bun run support` derives `support/matrix.json` and the README block from it and from the
 converter: each supported name's part, its terminals at the start and end of the path, what each

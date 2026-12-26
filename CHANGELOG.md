@@ -4,6 +4,15 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 `Verified`, `Performance`, `Documented`. Dates are npm publication dates; unpublished versions say
 `Unreleased`.
 
+## [Unreleased]
+
+### Fixed
+
+- List every name CircuiTikZ 1.8.7 has for `to[...]` and `node[...]` in the support matrix, 1021 in all.
+  It lacked 59 that CircuiTikZ defines as styles or path forms, such as `and port`, `flipflop JK`,
+  `inline not` and `Tnmos`, and had `box`, which is an option. The new names are not assessed yet, and
+  nothing in the npm package changes. See [#76](https://github.com/schemd/circuitikz/issues/76).
+
 ## [0.4.0] - 2026-12-25
 
 This release adds European inductors, the versioned CircuiTikZ 1.8.7 support matrix, and the

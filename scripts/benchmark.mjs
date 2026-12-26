@@ -61,8 +61,7 @@ export function wilson(passed, total) {
 }
 
 /** The parts a circuit draws, as `to[NAME]` or `node[NAME]`: the CircuiTikZ name in each option list, by
- * support/inventory.json or by the case's own `unmapped`, as the inventory lacks the names CircuiTikZ defines as styles
- * (`and port`, `flipflop JK`, `rotary switch`). They stay CircuiTikZ's names: folding them by the converter's table would let the
+ * support/inventory.json or by the case's own `unmapped`, for a style the circuit defines itself. They stay CircuiTikZ's names: folding them by the converter's table would let the
  * converter decide what the benchmark counts. */
 export function partsOf(tex, unmapped = []) {
 	return optionLists(tex).flatMap(({ scope, items }) => {
