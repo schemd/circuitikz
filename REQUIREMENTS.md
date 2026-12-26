@@ -385,7 +385,7 @@ Every other name, including transistors and op-amps, is `unsupported`.
 | `NAME=text`, `l=text` | The label, with default placement (R-5.3.2) |
 | `l^=text`, `a^=text` | The label, placed on the counter-clockwise side of the `\draw` segment via `label-pos` (R-5.3.2) |
 | `l_=text`, `a=text`, `a_=text` | The label, placed on the clockwise side of the `\draw` segment via `label-pos` (R-5.3.2) |
-| `invert` | Swaps the terminals; pinned by a fixture for every name of every polar kind |
+| `invert` | Swaps the terminals; pinned by a fixture for every name of every polar kind. CircuiTikZ mirrors the symbol (`tex/pgfcircpath.tex`, lines 214-216) and core turns it round, so what is drawn on one side of the path, such as the arrow of `vR` and `vC`, can change side. The connections are the same |
 | `t=A`, `t=V` | On `rmeter` only: the meter type (R-4.4.1); `unsupported` anywhere else, or a second time |
 | `-*`, `*-`, `*-*`, `-o`, `o-`, `o-o` and the other pole shapes | Presentation: a warning |
 | `mirror`, `color=`, `line width=`, `thick`, `thin`, `dashed` | Presentation: a warning |

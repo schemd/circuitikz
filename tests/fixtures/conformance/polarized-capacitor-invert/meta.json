@@ -1,5 +1,5 @@
 {
-  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex shape ecapacitor (line 1105; names at 1286-1288) draws its + beside the plate at the start of the path; shape ccapacitor (line 1066; names at 1292-1293) draws its straight plate at the start and its curved plate at the end; tex/pgfcircpath.tex: inverted turns the shape round (xscale -1); schemd/circuitikz#51; REQUIREMENTS.md R-4.4.1, R-4.4.2",
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex shape ecapacitor (line 1105; names at 1286-1288) draws its + beside the plate at the start of the path; shape ccapacitor (line 1066; names at 1292-1293) draws its straight plate at the start and its curved plate at the end; tex/pgfcircpath.tex: inverted mirrors the shape along the path (xscale -1), where core turns the part round; both swap its two ends; schemd/circuitikz#51; REQUIREMENTS.md R-4.4.1, R-4.4.2",
   "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
   "note": "The ring of polarized-capacitor-four-directions with every capacitor inverted: in, the terminal core marks with +, moves to the end of each path. The labels keep their sides, which follow the path.",
   "connectivity": [
