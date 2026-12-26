@@ -1,0 +1,14 @@
+{
+	"source": "https://tex.stackexchange.com/a/460360",
+	"author": "Sigur (https://tex.stackexchange.com/users/14757/sigur)",
+	"licence": "CC-BY-SA-4.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": null,
+	"unmapped": [
+		"dcvsource"
+	]
+}

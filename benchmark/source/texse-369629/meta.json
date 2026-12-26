@@ -1,0 +1,24 @@
+{
+	"source": "https://tex.stackexchange.com/a/369629",
+	"author": "Alan Munn (https://tex.stackexchange.com/users/2693/alan-munn)",
+	"licence": "CC-BY-SA-3.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": [
+		[
+			"V1.positive",
+			"C1.out"
+		],
+		[
+			"V1.negative",
+			"R1.in"
+		],
+		[
+			"R1.out",
+			"C1.in"
+		]
+	]
+}

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -65,6 +66,10 @@ describe('the benchmark', () => {
 		it('finds the component behind a style, a label or a pole key, known to the converter or not', () => {
 			expect(parts('\\draw (0,0) to[color=red, vR] (2,0) to[*-*, pR] (4,0) to[l=$R_1$, vR] (6,0);')).toEqual(['to[vR]', 'to[pR]', 'to[vR]']);
 			expect(parts('\\draw (0,0) to[color=red, R] (2,0) to[o-o, lamp] (4,0);')).toEqual(['to[R]', 'to[lamp]']);
+		});
+
+		it('reads several blanks inside a name as one, as TeX does', () => {
+			expect(parts('\\node[or  port] (a) {}; \\node[and\n\t port] (b) {}; \\draw (0,0) to[voltage   source = 5 V] (2,0);')).toEqual(['node[or port]', 'node[and port]', 'to[voltage source]']);
 		});
 
 		it('names nothing in a to[...] that only bends a wire', () => {
@@ -524,6 +529,47 @@ describe('the benchmark', () => {
 			expect(new Set(lines).size).toBe(lines.length);
 			const read = split === 'dev' ? Object.values(manual.ranksRead).map(([first, last]) => last - first + 1) : Object.values(manual.holdout.read);
 			expect(lines.length).toBe(read.reduce((sum, count) => sum + count, 0));
+		});
+
+		describe('the TeX.SE answers', () => {
+			const load = async () => ({
+				texse: JSON.parse(await readFile(join(repository, 'benchmark', 'manifest.json'), 'utf8')).texse,
+				cases: (await loadBenchmark(repository)).filter((c) => c.id.startsWith('texse-'))
+			});
+
+			it('are each kept, a near copy, not compiled alone or no circuit, 25 kept of each family the pattern sorted them into', async () => {
+				const { texse, cases } = await load();
+				const lists = [...cases.map((c) => Number(c.id.slice('texse-'.length))), ...Object.values(texse.nearCopies).flat(), ...Object.values(texse.notCompiledAlone).flat(), ...Object.values(texse.noCircuit).flat()];
+				expect(new Set(lists).size).toBe(lists.length);
+				const read = Object.values(texse.ranksRead).map(([first, last]) => last - first + 1);
+				expect(lists.length).toBe(read.reduce((sum, count) => sum + count, 0));
+				expect(cases).toHaveLength(100);
+				expect(Object.values(texse.kept).map((ids) => ids.length)).toEqual([25, 25, 25, 25]);
+				expect(Object.values(texse.kept).flat().sort((a, b) => a - b)).toEqual(cases.map((c) => Number(c.id.slice('texse-'.length))).sort((a, b) => a - b));
+				const ids = new Set((await loadBenchmark(repository)).map((c) => c.id));
+				for (const kept of Object.keys(texse.nearCopies)) expect(ids).toContain(kept);
+			});
+
+			it('are read in the order of their hash, with the last rank kept', async () => {
+				const { texse, cases } = await load();
+				const hashes = new Map(cases.map((c) => [Number(c.id.slice('texse-'.length)), createHash('sha256').update(normalise(c.input)).digest('hex')]));
+				for (const ids of Object.values(texse.kept)) {
+					const order = ids.map((id) => hashes.get(id));
+					expect(order).toEqual([...order].sort());
+				}
+			});
+
+			it('each carry the author, the link, the CC BY-SA version and the snapshot date their licence needs, and the README the notice', async () => {
+				const { cases } = await load();
+				const readme = await readFile(join(repository, 'benchmark', 'README.md'), 'utf8');
+				for (const { id, meta } of cases) {
+					expect(meta.source).toBe(`https://tex.stackexchange.com/a/${id.slice('texse-'.length)}`);
+					expect(meta.author).toMatch(/^[^()]+( \(https:\/\/tex\.stackexchange\.com\/users\/\d+\/\S+\))?$/); // no link for a deleted account
+					expect(meta.licence).toMatch(/^CC-BY-SA-(2\.5|3\.0|4\.0)$/);
+					expect(meta.snapshot).toMatch(/^\d{4}-\d\d-\d\d$/);
+				}
+				for (const version of ['2.5', '3.0', '4.0']) expect(readme).toContain(`https://creativecommons.org/licenses/by-sa/${version}/`);
+			});
 		});
 
 		it('has the exe holdout the manifest counts, and the counts of each family in benchmark/README.md', async () => {

@@ -1,0 +1,34 @@
+\begin{circuitikz}
+\node[op amp] (oa1) {};
+\draw   (oa1.out)   to [R=1<\kilo\ohm>,*-*] ++ (2,0)
+                    node[op amp,anchor=-] (oa2) {}
+        (oa1.-)     -- ++ (-1,0)                coordinate (aux1)   
+                    --  ++ (0,1)                coordinate (aux2)
+                    to [R=1<\kilo\ohm>] ++ (2,0) 
+                    --  (aux2 -| oa1.out) -- (oa1.out)
+        (oa1.+)     -- ++ (0,-0.5) node[ground] {}
+%
+        (aux1)      to [R=1<\kilo\ohm>,*-] ++(-3.5,0) node[left] {$V_1$}
+                    to [V_=3<\volt>] ++ (0,-1.5)
+                    node[ground] {}
+        (aux1)      -- ++ (0,-1)
+                    to [R=1<\kilo\ohm>] ++(-2,0) node[left] {$V_1$}
+                    to [V_=6<\volt>] ++ (0,-1.5)
+                    node[ground] {}
+%%
+        (oa2.out)   to [short,  -*] ++ (1,0)    coordinate (aux3)
+        (oa2.-)     |-  ++ (1,1)                coordinate (aux4)
+                    to [R=2<\kilo\ohm>]  (aux4 -| aux3) -- (aux3)
+                    to [short, -o] ++ (1,0) node[right] {$V_o$}
+        (oa2.+)     -- ++ (0,-0.5) node[ground] {}
+%%% suply
+        (oa1.up)    |- ($(oa2.up)+(0,2)$)       
+                    -- ++ (4,0)                 coordinate (aux5)
+        (oa2.up)    -- (oa2.up |- aux5)
+        (aux5)      to [V_=15<\volt>,-*]    (aux5 |- oa2.out)
+        (oa1.down)  |- ($(oa2.down)-(0,2)$)
+                    -- ++ (4,0)                 coordinate (aux6)
+        (aux5 |- oa2.out)   to [V_=-15<\volt>]    (aux6)
+        (aux5 |- oa2.out)   -| ++ (1,-0.5) node[ground] {}
+    ;
+\end{circuitikz}

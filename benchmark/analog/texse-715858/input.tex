@@ -1,0 +1,18 @@
+\begin{circuitikz}[european, baseline=(REF.base)]
+\draw (0,0)
+    node[tlground]{} % The ground
+    to[V, v^<=$U_0$] (0,2) % The voltage source
+    to[C, l=$C_1$] (2,2) % The capacitor
+    to[R=$R_B$] (2,5); % The resistor
+\draw
+    (4,2) node[npn, tr circle] (Q1) {} % The transistor
+    (Q1.base) to[short] (2,2) % The short
+    (Q1.collector) to[R=$R_C$] (4,5) % The resistor
+    (4,3) to[short] (5,3) % The short
+    node[label={[font=\footnotesize]right:$V_{out}$}] {}
+    (Q1.emitter) to[short] (4,0) % The short
+    node[tlground]{};
+\draw (0,5)
+    node[label={[font=\footnotesize]left:$+V_{cc}$}](REF) {}
+    to[short] (5,5);
+\end{circuitikz}

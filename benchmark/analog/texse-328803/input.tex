@@ -1,0 +1,8 @@
+\begin{circuitikz}[/tikz/circuitikz/bipoles/length=0.9cm, scale=0.9, font=\sffamily]
+    \draw (0,0) to[R=$R_{sa}$, i^<= $I_a$] (0,2) 
+                to [Tnigfetd,n=mos1](0,3.5)
+                to [Tnigfetd,n=mos1](0,5.5) 
+                to [short, -o](1.5,5.5);
+    \draw (0,0) to [short=$R_{p1}$, -o](1.5,0);
+    \draw (0,3.5) to [short, *-o](0.5,3.5) node [right] {A};
+\end{circuitikz}

@@ -1,0 +1,10 @@
+\begin{circuitikz}[american voltages]
+\ctikzset{voltage/distance from node=.8}
+\draw (0,0) 
+  to [R, l=$R_1$,a=\SI{100}{\ohm},o-] (3,0)
+  to [L, -o, name=L1] (6,0);
+\node[above, xshift=2pt, yshift=2pt] at (L1.n) {$L_1$};
+\node[below] at (L1.s) {$V_L$};
+\node[red,below] at (L1.w) {\scriptsize$+$};
+\node[red,below] at (L1.e) {$-$};
+\end{circuitikz}

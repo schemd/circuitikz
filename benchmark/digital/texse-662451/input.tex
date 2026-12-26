@@ -1,0 +1,16 @@
+\begin{circuitikz}
+\draw (0,1) node[ieeestd nand port](AND1){$G_1$}
+    (0,-1) node[ieeestd nand port](AND2){$G_2$}
+    (2.5,0) node[ieeestd nand port](AND3){$G_3$}
+    (AND1.out) node[above]{$\bar{A}$} -- ++(0.5,0) |- (AND3.in 1)
+    (AND2.out) node[below]{$\bar{B}$} -- ++(0.5,0) |- (AND3.in 2)
+    (AND3.out) node[right]{$\overline{\bar{A}\bar{B}} = A + B$}
+    (AND1.in 1) -- (AND1.in 2) coordinate[pos=0.5] (a)
+    (a) to[short, *-] ++(-0.5,0) node[left]{$A$}
+    (AND2.in 1) -- (AND2.in 2) coordinate[pos=0.5] (b)
+    (b) to[short, *-] ++(-0.5,0) node[left]{$B$};
+    
+\draw (0,-3) node[ieeestd nand port](AND4){}
+    (AND4.in 2) to[short, -*] (AND4.in 1) -- ++(-0.5,0) node[above]{$a$}
+    (AND4.out) node[above]{$S_0$};
+\end{circuitikz}

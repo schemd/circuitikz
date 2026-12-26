@@ -1,0 +1,8 @@
+\begin{circuitikz}
+ \draw (0,0) 
+  to [vsource, l=\SI{6}{V}] (0,3)
+  to[lamp, l=\mbox{\SI{6}{\volt}, \SI{100}{mA}}] (3,3)
+  to [lamp, l2=\SI{6}{\volt} and \SI{100}{mA}, l2 halign=c] (3,0)
+  to[R, l=\SI{10}{\ohm}] (0,0)
+  ;
+ \end{circuitikz}

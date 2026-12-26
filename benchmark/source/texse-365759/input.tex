@@ -1,0 +1,8 @@
+\begin{circuitikz}[scale=1.3] \draw
+    node[ocirc] (A) at (2,0) {}
+    node[ocirc] (B) at (2,1.75) {}
+    (A) to[short, *-] (0,0)
+    (0,0) to[american voltage source, v=$V_{oc}$] (0,1.75)
+    (0,1.75) to[R=$R$, i=$i$, -*] (B)
+    ;
+  \end{circuitikz}

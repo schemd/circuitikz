@@ -1,0 +1,28 @@
+\begin{circuitikz}[scale=0.8, transform shape]
+\ctikzset{logic ports=ieee}
+\draw
+(0,10.3) node{$x_0$}
+(2,10.3) node{$x_1$}
+(4,10.3) node{$x_2$}
+(6,10.3) node{$x_3$}
+
+(1,8) node[ieeestd not port, rotate=-90] (not1) {}
+(3,8) node[not port, rotate=-90] (not2) {}
+(5,8) node[not port, rotate=-90] (not3) {}
+(7,8) node[not port, rotate=-90] (not4) {}
+
+(9,6) node[or port] (aor1) {}
+
+(not2 |- aor1.in 1) -- (aor1.in 1)
+
+(0,10) -- (0,0)
+(0,9) -- (1,9) -- (not1) -- (1,0)
+(2,10) -- (2,0)
+(2,9) -- (3,9) -- (not2) -- (3,0)
+(4,10) -- (4,0)
+(4,9) -- (5,9) -- (not3) -- (5,0)
+(6,10) -- (6,0)
+(6,9) -- (7,9) -- (not4) -- (7,0)
+
+;
+\end{circuitikz}

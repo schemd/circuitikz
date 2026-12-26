@@ -1,0 +1,28 @@
+{
+	"source": "https://tex.stackexchange.com/a/377695",
+	"author": "Syphirint (https://tex.stackexchange.com/users/124841/syphirint)",
+	"licence": "CC-BY-SA-3.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "passive",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": [
+		[
+			"R1.in"
+		],
+		[
+			"R1.out",
+			"L1.in"
+		],
+		[
+			"L1.out",
+			"R2.out",
+			"C1.out"
+		],
+		[
+			"R2.in",
+			"C1.in"
+		]
+	]
+}

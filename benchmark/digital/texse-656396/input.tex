@@ -1,0 +1,37 @@
+\begin{circuitikz}
+    \ctikzset{
+        logic ports=ieee,
+        logic ports/scale=1,
+        logic ports/fill=white
+    }
+
+    \draw
+    (0,2)       node (and1) [xshift=1cm,and port]      {and1}
+    (and1.out)  node        [anchor=south]        {\it A.B}
+    (and1.in 1) node (A1)   [anchor=east,xshift=-1cm]  {A}
+    (and1.in 2) node (B1)   [anchor=east,xshift=-1cm]  {B} 
+    
+    (0,0)       node (or1)  [xshift=1cm,or port]       {or1}
+    (or1.out)   node        [anchor=south]         {\it B+C}
+    (or1.in 2)  node (C1)   [anchor=east, xshift=-1cm] {C}
+    (0,-2)       node (and2) [xshift=1cm,and port]       {and2}
+    (and2.out)  node        [anchor=south]              {\it B.C}
+    (4,-1)       node (and3) [and port] {and3}
+    (and3.out)  node        [anchor=north,xshift=0.5cm] {\it BC(B+C)}
+    (7,1)       node (or2) [or port] {or2}
+    (or2.out)   node (Q)    [anchor=west] {Q = AB+BC(B+C)}
+  
+    (A1) -- (and1.in 1)
+    (B1) -- (and1.in 2)
+    (C1) -- (or1.in 2)
+    (B1) -| (or1.in 1) node[circ, midway] {}
+    (C1) -| (and2.in 1) node[circ, midway] {}
+    (B1) ++(0.7cm,0) node[circ] {} |- (and2.in 2)
+    
+    (and1.out) -| (or2.in 1)
+    (or1.out) -| (and3.in 1)
+    (and2.out) -| (and3.in 2)
+    (and3.out) -| (or2.in 2)
+    ;  
+    
+\end{circuitikz}

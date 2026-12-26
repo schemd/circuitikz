@@ -40,7 +40,8 @@ const KNOWN = new Set([...DEFINITIONS.flatMap(([names]) => names.map((name) => `
 const NO_PART = new Set(['to[short]', 'to[open]', ...['circ', 'ocirc', 'diamondpole', 'odiamondpole', 'squarepole', 'osquarepole', 'rectjoinfill'].map((name) => `node[${name}]`)]);
 /** The parts whose two ends differ in kind, not only in name: turning one round is a different circuit. */
 const POLAR = new Set(DEFINITIONS.filter(([, d]) => ['source', 'diode', 'meter'].includes(d.kind)).flatMap(([names]) => names));
-const keyOf = (item) => item.split('=')[0];
+/** The name of a key. TeX reads several blanks as one, so `or  port` is `or port`. */
+const keyOf = (item) => item.split('=')[0].trim().replace(/\s+/g, ' ');
 const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 const round = (value) => Math.round(value * 10000) / 10000;
 

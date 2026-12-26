@@ -1,0 +1,26 @@
+{
+	"source": "https://tex.stackexchange.com/a/207559",
+	"author": "user11232",
+	"licence": "CC-BY-SA-3.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}. The voltmeter's wires end on the resistor's leads, and are read as joined to them.",
+	"connectivity": [
+		[
+			"B1.positive",
+			"R1.out",
+			"P2.in"
+		],
+		[
+			"B1.negative",
+			"P1.in"
+		],
+		[
+			"P1.out",
+			"R1.in",
+			"P2.out"
+		]
+	]
+}

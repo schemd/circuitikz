@@ -1,0 +1,24 @@
+\begin{circuitikz}
+    % Switch first, as we need coordinates
+    \draw node[cute spdt mid,rotate=215] (S) {};
+    \node at (S-in) [above] {S};
+    \node at (S-out 1) [left] {b};
+    \node at (S-out 2) [above] {a};
+    % Main circuit
+    \draw (S-in) to[short] ++(2,0)
+                 to[capacitor = \SI{3}{\milli\farad}] ++(0,-3) coordinate (R)
+                 to[short, *-] (S-out 1 |- R)
+                 to[short, *-] ++(-7,0)
+                 to[battery1 = \SI{12}{\volt}] ++(0,3)
+                 to[short, -*] ++(2,0) coordinate (L)
+                 to[short] ++(0,1)
+                 to[R=\SI{100}{\ohm}] ++(3,0)
+                 to[short, -*] ++(0,-1)
+                 to[short] (S-out 2)
+    % Inductor branch
+          (S-out 1) to[L = \SI{2}{\micro\henry}] (S-out 1 |- R)
+    % Secondary resistor branch
+          (L) to[short] ++(0,-1)
+              to[R=\SI{60}{\ohm}] ++(3,0)
+              to[short] ++(0,1);
+\end{circuitikz}

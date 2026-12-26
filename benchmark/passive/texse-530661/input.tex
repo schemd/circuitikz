@@ -1,0 +1,18 @@
+\begin{circuitikz}[scale=1, voltage shift=0.5]
+\coordinate (T0) at (0,0);% position scope relative to ouside coordinates
+\begin{scope}[shift=(T0)]
+\draw (-.2,1) -- (-.2,-1) (.2,1)--(.2,-1);
+\draw (-3,1) coordinate(T1) to[cute choke] (-2,1) to[inductor,name=L1] (-.2,1)
+  node[below,circ] at (L1.south west) {};
+\draw (-3,0) coordinate(T2) to[cute choke] (-2,0) to[inductor,name=L2] (-.2,0)
+  node[below,circ] at (L2.south west) {};
+\draw (-3,-1) coordinate(T3) to[cute choke] (-2,-1) to[inductor,name=L3] (-.2,-1)
+  node[below,circ] at (L3.south west) {};
+\draw (.2,1) to[inductor,name=L4] (2,1) to[cute choke] (3,1) coordinate(T4)
+  node[below,circ] at (L4.south east) {};
+\draw (.2,0) to[inductor,name=L5] (2,0) to[cute choke] (3,0) coordinate(T5)
+  node[below,circ] at (L5.south east) {};
+\draw (.2,-1) to[inductor,name=L6] (2,-1) to[cute choke] (3,-1) coordinate(T6)
+  node[below,circ] at (L6.south east) {};
+\end{scope}
+\end{circuitikz}

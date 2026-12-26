@@ -8,20 +8,20 @@
 		],
 		"dev": {
 			"passed": 0,
-			"total": 61,
+			"total": 142,
 			"rate": 0,
 			"wilson": [
 				0,
-				0.0592
+				0.0263
 			]
 		},
 		"holdout": {
 			"passed": 1,
-			"total": 24,
-			"rate": 0.0417,
+			"total": 43,
+			"rate": 0.0233,
 			"wilson": [
-				0.0074,
-				0.2024
+				0.0041,
+				0.1206
 			]
 		}
 	},
@@ -29,78 +29,81 @@
 		"passive": {
 			"dev": {
 				"passed": 0,
-				"total": 24,
+				"total": 33,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.138
+					0.1043
 				]
 			},
 			"holdout": {
 				"passed": 0,
-				"total": 13,
+				"total": 15,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.2281
+					0.2039
 				]
 			}
 		},
 		"source": {
 			"dev": {
 				"passed": 0,
-				"total": 13,
+				"total": 46,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.2281
+					0.0771
 				]
 			},
 			"holdout": {
 				"passed": 1,
-				"total": 4,
-				"rate": 0.25,
+				"total": 8,
+				"rate": 0.125,
 				"wilson": [
-					0.0456,
-					0.6994
+					0.0224,
+					0.4709
 				]
 			}
 		},
 		"analog": {
 			"dev": {
 				"passed": 0,
-				"total": 14,
+				"total": 37,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.2153
+					0.0941
 				]
 			},
 			"holdout": {
 				"passed": 0,
-				"total": 7,
+				"total": 11,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.3543
+					0.2588
 				]
 			}
 		},
 		"digital": {
 			"dev": {
 				"passed": 0,
-				"total": 10,
+				"total": 26,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.2775
+					0.1287
 				]
 			},
 			"holdout": {
 				"passed": 0,
-				"total": 0,
-				"rate": null,
-				"wilson": null
+				"total": 9,
+				"rate": 0,
+				"wilson": [
+					0,
+					0.2992
+				]
 			}
 		},
 		"exe": {
@@ -127,13 +130,41 @@
 	"coverage": {
 		"headline": {
 			"dev": {
-				"recognised": 116,
-				"total": 273,
-				"rate": 0.4249,
+				"recognised": 361,
+				"total": 685,
+				"rate": 0.527,
 				"unrecognised": [
 					{
+						"name": "node[and port]",
+						"count": 24
+					},
+					{
+						"name": "node[not port]",
+						"count": 22
+					},
+					{
+						"name": "node[op amp]",
+						"count": 17
+					},
+					{
+						"name": "node[or port]",
+						"count": 13
+					},
+					{
+						"name": "node[nand port]",
+						"count": 12
+					},
+					{
 						"name": "node[npn]",
-						"count": 6
+						"count": 8
+					},
+					{
+						"name": "node[dipchip]",
+						"count": 7
+					},
+					{
+						"name": "node[vcc]",
+						"count": 7
 					},
 					{
 						"name": "node[nujt]",
@@ -144,15 +175,55 @@
 						"count": 6
 					},
 					{
+						"name": "to[american voltage source]",
+						"count": 6
+					},
+					{
+						"name": "to[cute choke]",
+						"count": 6
+					},
+					{
 						"name": "to[three-pins jumper]",
 						"count": 6
 					},
 					{
-						"name": "node[dipchip]",
+						"name": "to[vR]",
+						"count": 6
+					},
+					{
+						"name": "node[xnor port]",
+						"count": 5
+					},
+					{
+						"name": "node[american or port]",
 						"count": 4
 					},
 					{
-						"name": "node[vcc]",
+						"name": "node[bjtpnp]",
+						"count": 4
+					},
+					{
+						"name": "node[flowarrow]",
+						"count": 4
+					},
+					{
+						"name": "node[ieeestd nand port]",
+						"count": 4
+					},
+					{
+						"name": "node[nigfete]",
+						"count": 4
+					},
+					{
+						"name": "node[pnp]",
+						"count": 4
+					},
+					{
+						"name": "to[Tnigfetd]",
+						"count": 4
+					},
+					{
+						"name": "to[V_]",
 						"count": 4
 					},
 					{
@@ -160,19 +231,23 @@
 						"count": 4
 					},
 					{
-						"name": "to[vR]",
+						"name": "to[dcvsource]",
 						"count": 4
 					},
 					{
+						"name": "node[american not port]",
+						"count": 3
+					},
+					{
+						"name": "node[buffer]",
+						"count": 3
+					},
+					{
+						"name": "node[en amp]",
+						"count": 3
+					},
+					{
 						"name": "node[nigbt]",
-						"count": 3
-					},
-					{
-						"name": "node[or port]",
-						"count": 3
-					},
-					{
-						"name": "node[pnp]",
 						"count": 3
 					},
 					{
@@ -196,10 +271,6 @@
 						"count": 3
 					},
 					{
-						"name": "to[dcvsource]",
-						"count": 3
-					},
-					{
 						"name": "to[mic]",
 						"count": 3
 					},
@@ -220,19 +291,11 @@
 						"count": 2
 					},
 					{
-						"name": "node[american or port]",
-						"count": 2
-					},
-					{
-						"name": "node[and port]",
-						"count": 2
-					},
-					{
-						"name": "node[bjtpnp]",
-						"count": 2
-					},
-					{
 						"name": "node[bnc]",
+						"count": 2
+					},
+					{
+						"name": "node[cute spdt mid]",
 						"count": 2
 					},
 					{
@@ -244,19 +307,7 @@
 						"count": 2
 					},
 					{
-						"name": "node[flowarrow]",
-						"count": 2
-					},
-					{
-						"name": "node[nand port]",
-						"count": 2
-					},
-					{
-						"name": "node[not port]",
-						"count": 2
-					},
-					{
-						"name": "node[op amp]",
+						"name": "node[nmos]",
 						"count": 2
 					},
 					{
@@ -268,11 +319,43 @@
 						"count": 2
 					},
 					{
+						"name": "node[tlground]",
+						"count": 2
+					},
+					{
+						"name": "node[vee]",
+						"count": 2
+					},
+					{
 						"name": "node[waves]",
 						"count": 2
 					},
 					{
+						"name": "node[xor port]",
+						"count": 2
+					},
+					{
+						"name": "to[Tnigfete]",
+						"count": 2
+					},
+					{
+						"name": "to[V<]",
+						"count": 2
+					},
+					{
+						"name": "to[cV]",
+						"count": 2
+					},
+					{
 						"name": "to[dcisource]",
+						"count": 2
+					},
+					{
+						"name": "to[ecapacitor]",
+						"count": 2
+					},
+					{
+						"name": "to[generic]",
 						"count": 2
 					},
 					{
@@ -285,6 +368,10 @@
 					},
 					{
 						"name": "to[pD]",
+						"count": 2
+					},
+					{
+						"name": "to[pR]",
 						"count": 2
 					},
 					{
@@ -328,6 +415,10 @@
 						"count": 1
 					},
 					{
+						"name": "node[njfet]",
+						"count": 1
+					},
+					{
 						"name": "node[nmosd]",
 						"count": 1
 					},
@@ -336,7 +427,15 @@
 						"count": 1
 					},
 					{
+						"name": "node[pmos]",
+						"count": 1
+					},
+					{
 						"name": "node[potentiometershape]",
+						"count": 1
+					},
+					{
+						"name": "node[spdt]",
 						"count": 1
 					},
 					{
@@ -352,15 +451,19 @@
 						"count": 1
 					},
 					{
-						"name": "node[vee]",
-						"count": 1
-					},
-					{
-						"name": "node[xnor port]",
-						"count": 1
-					},
-					{
 						"name": "to[D*]",
+						"count": 1
+					},
+					{
+						"name": "to[Do]",
+						"count": 1
+					},
+					{
+						"name": "to[Schottky diode]",
+						"count": 1
+					},
+					{
+						"name": "to[TL]",
 						"count": 1
 					},
 					{
@@ -376,7 +479,7 @@
 						"count": 1
 					},
 					{
-						"name": "to[V<]",
+						"name": "to[american current source]",
 						"count": 1
 					},
 					{
@@ -388,10 +491,6 @@
 						"count": 1
 					},
 					{
-						"name": "to[cV]",
-						"count": 1
-					},
-					{
 						"name": "to[closed jumper]",
 						"count": 1
 					},
@@ -400,7 +499,11 @@
 						"count": 1
 					},
 					{
-						"name": "to[generic]",
+						"name": "to[eC]",
+						"count": 1
+					},
+					{
+						"name": "to[esource]",
 						"count": 1
 					},
 					{
@@ -413,6 +516,10 @@
 					},
 					{
 						"name": "to[loudspeaker]",
+						"count": 1
+					},
+					{
+						"name": "to[ohmmeter]",
 						"count": 1
 					},
 					{
@@ -436,7 +543,7 @@
 						"count": 1
 					},
 					{
-						"name": "to[pR]",
+						"name": "to[pC]",
 						"count": 1
 					},
 					{
@@ -448,19 +555,31 @@
 						"count": 1
 					},
 					{
+						"name": "to[thRp]",
+						"count": 1
+					},
+					{
 						"name": "to[toggle switch]",
 						"count": 1
 					},
 					{
 						"name": "to[viscoe]",
 						"count": 1
+					},
+					{
+						"name": "to[zzD]",
+						"count": 1
+					},
+					{
+						"name": "to[zzDo]",
+						"count": 1
 					}
 				]
 			},
 			"holdout": {
-				"recognised": 54,
-				"total": 136,
-				"rate": 0.3971
+				"recognised": 90,
+				"total": 231,
+				"rate": 0.3896
 			}
 		},
 		"exe": {
@@ -493,7 +612,7 @@
 	"blockers": [
 		{
 			"message": "This coordinate form is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 22,
+			"count": 48,
 			"cases": [
 				"manual-l1298",
 				"manual-l2293",
@@ -516,12 +635,74 @@
 				"manual-l7416",
 				"manual-l7532",
 				"manual-l7589",
-				"manual-l8859"
+				"manual-l8859",
+				"texse-193953",
+				"texse-231121",
+				"texse-278418",
+				"texse-328703",
+				"texse-332716",
+				"texse-344672",
+				"texse-425807",
+				"texse-494263",
+				"texse-498456",
+				"texse-498502",
+				"texse-523198",
+				"texse-544262",
+				"texse-554118",
+				"texse-576675",
+				"texse-581356",
+				"texse-582565",
+				"texse-617144",
+				"texse-617484",
+				"texse-641144",
+				"texse-659250",
+				"texse-682154",
+				"texse-685804",
+				"texse-685983",
+				"texse-686025",
+				"texse-739362",
+				"texse-764178"
+			]
+		},
+		{
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it.",
+			"count": 30,
+			"cases": [
+				"manual-l11539",
+				"manual-l11626",
+				"manual-l2350",
+				"manual-l2787",
+				"manual-l3054",
+				"manual-l3127",
+				"manual-l3435",
+				"manual-l3597",
+				"manual-l3666",
+				"manual-l3770",
+				"manual-l3786",
+				"manual-l5370",
+				"manual-l7364",
+				"manual-l7389",
+				"manual-l7416",
+				"texse-165221",
+				"texse-172145",
+				"texse-274935",
+				"texse-299006",
+				"texse-328655",
+				"texse-344672",
+				"texse-365853",
+				"texse-460360",
+				"texse-498502",
+				"texse-532940",
+				"texse-621361",
+				"texse-631398",
+				"texse-747972",
+				"texse-755109",
+				"texse-763276"
 			]
 		},
 		{
 			"message": "\\ctikzset is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 20,
+			"count": 29,
 			"cases": [
 				"manual-l10057",
 				"manual-l11539",
@@ -542,33 +723,53 @@
 				"manual-l7532",
 				"manual-l8017",
 				"manual-l8313",
-				"manual-l9214"
+				"manual-l9214",
+				"texse-111305",
+				"texse-320240",
+				"texse-457072",
+				"texse-529637",
+				"texse-544262",
+				"texse-615321",
+				"texse-617144",
+				"texse-617527",
+				"texse-705091"
 			]
 		},
 		{
-			"message": "Expected one supported component kind in to[...]; correct the statement before converting it.",
-			"count": 15,
+			"message": "\\node is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 26,
 			"cases": [
-				"manual-l11539",
-				"manual-l11626",
-				"manual-l2350",
-				"manual-l2787",
-				"manual-l3054",
-				"manual-l3127",
-				"manual-l3435",
-				"manual-l3597",
-				"manual-l3666",
 				"manual-l3770",
 				"manual-l3786",
-				"manual-l5370",
-				"manual-l7364",
-				"manual-l7389",
-				"manual-l7416"
+				"manual-l3951",
+				"manual-l4125",
+				"manual-l6365",
+				"texse-172145",
+				"texse-328703",
+				"texse-332716",
+				"texse-377695",
+				"texse-379915",
+				"texse-457072",
+				"texse-498456",
+				"texse-523198",
+				"texse-529637",
+				"texse-544262",
+				"texse-554118",
+				"texse-576675",
+				"texse-582565",
+				"texse-617484",
+				"texse-682154",
+				"texse-685804",
+				"texse-685983",
+				"texse-707611",
+				"texse-739362",
+				"texse-742678",
+				"texse-755109"
 			]
 		},
 		{
 			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 11,
+			"count": 23,
 			"cases": [
 				"manual-l11626",
 				"manual-l11642",
@@ -580,12 +781,24 @@
 				"manual-l5261",
 				"manual-l5883",
 				"manual-l7364",
-				"manual-l7416"
+				"manual-l7416",
+				"texse-111305",
+				"texse-172145",
+				"texse-193953",
+				"texse-268016",
+				"texse-320240",
+				"texse-365759",
+				"texse-365853",
+				"texse-377695",
+				"texse-460360",
+				"texse-523198",
+				"texse-530661",
+				"texse-747972"
 			]
 		},
 		{
 			"message": "Option american is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 9,
+			"count": 19,
 			"cases": [
 				"manual-l10057",
 				"manual-l11236",
@@ -595,12 +808,22 @@
 				"manual-l3597",
 				"manual-l3666",
 				"manual-l535",
-				"manual-l9260"
+				"manual-l9260",
+				"texse-268016",
+				"texse-328655",
+				"texse-498456",
+				"texse-529637",
+				"texse-615321",
+				"texse-621361",
+				"texse-685983",
+				"texse-686025",
+				"texse-705091",
+				"texse-742678"
 			]
 		},
 		{
 			"message": "Option name is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 7,
+			"count": 13,
 			"cases": [
 				"manual-l10137",
 				"manual-l3435",
@@ -608,41 +831,227 @@
 				"manual-l3786",
 				"manual-l7364",
 				"manual-l7389",
-				"manual-l7416"
+				"manual-l7416",
+				"texse-457072",
+				"texse-498502",
+				"texse-523198",
+				"texse-529637",
+				"texse-707611",
+				"texse-755109"
+			]
+		},
+		{
+			"message": "Option i is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 10,
+			"cases": [
+				"manual-l10057",
+				"manual-l10137",
+				"manual-l11626",
+				"manual-l3597",
+				"texse-111305",
+				"texse-172145",
+				"texse-523198",
+				"texse-532940",
+				"texse-631630",
+				"texse-763276"
 			]
 		},
 		{
 			"message": "Option v is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 6,
+			"count": 10,
 			"cases": [
 				"manual-l10057",
 				"manual-l10137",
 				"manual-l11539",
 				"manual-l11626",
 				"manual-l3597",
-				"manual-l3666"
+				"manual-l3666",
+				"texse-165221",
+				"texse-365853",
+				"texse-631630",
+				"texse-707611"
+			]
+		},
+		{
+			"message": "Node option op amp is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 9,
+			"cases": [
+				"texse-286199",
+				"texse-320240",
+				"texse-379915",
+				"texse-425807",
+				"texse-494263",
+				"texse-563291",
+				"texse-621361",
+				"texse-739362",
+				"texse-764178"
 			]
 		},
 		{
 			"message": "Option red is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 5,
+			"count": 8,
 			"cases": [
 				"manual-l5261",
 				"manual-l5883",
 				"manual-l7045",
 				"manual-l7155",
-				"manual-l7364"
+				"manual-l7364",
+				"texse-296482",
+				"texse-379915",
+				"texse-523198"
 			]
 		},
 		{
-			"message": "\\node is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "\\path is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 7,
+			"cases": [
+				"manual-l4202",
+				"manual-l5671",
+				"texse-493255",
+				"texse-617144",
+				"texse-641144",
+				"texse-659250",
+				"texse-705091"
+			]
+		},
+		{
+			"message": "Label character { is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 6,
+			"cases": [
+				"manual-l3197",
+				"texse-296482",
+				"texse-344672",
+				"texse-458099",
+				"texse-586849",
+				"texse-755421"
+			]
+		},
+		{
+			"message": "Label character } is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 6,
+			"cases": [
+				"manual-l3197",
+				"texse-296482",
+				"texse-344672",
+				"texse-458099",
+				"texse-586849",
+				"texse-755421"
+			]
+		},
+		{
+			"message": "Option transform shape is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 6,
+			"cases": [
+				"manual-l5883",
+				"texse-111305",
+				"texse-320240",
+				"texse-377695",
+				"texse-523198",
+				"texse-747972"
+			]
+		},
+		{
+			"message": "Label command \\SI is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 5,
 			"cases": [
-				"manual-l3770",
-				"manual-l3786",
-				"manual-l3951",
-				"manual-l4125",
-				"manual-l6365"
+				"manual-l3197",
+				"texse-296482",
+				"texse-32169",
+				"texse-344672",
+				"texse-586849"
+			]
+		},
+		{
+			"message": "Label command \\ohm is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 5,
+			"cases": [
+				"manual-l10961",
+				"manual-l11626",
+				"manual-l3197",
+				"texse-296482",
+				"texse-586849"
+			]
+		},
+		{
+			"message": "Option -> is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 5,
+			"cases": [
+				"manual-l11703",
+				"texse-172145",
+				"texse-344672",
+				"texse-377695",
+				"texse-755109"
+			]
+		},
+		{
+			"message": "Option blue is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 5,
+			"cases": [
+				"manual-l7045",
+				"manual-l7155",
+				"texse-296482",
+				"texse-641144",
+				"texse-755109"
+			]
+		},
+		{
+			"message": "Expected (; correct the statement before converting it.",
+			"count": 4,
+			"cases": [
+				"texse-296482",
+				"texse-365759",
+				"texse-425807",
+				"texse-617484"
+			]
+		},
+		{
+			"message": "Label command \\volt is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 4,
+			"cases": [
+				"manual-l10961",
+				"texse-296482",
+				"texse-523198",
+				"texse-586849"
+			]
+		},
+		{
+			"message": "Node name is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 4,
+			"cases": [
+				"manual-l3666",
+				"manual-l5883",
+				"manual-l6365",
+				"texse-332716"
+			]
+		},
+		{
+			"message": "Node option above is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 4,
+			"cases": [
+				"manual-l623",
+				"texse-268016",
+				"texse-529637",
+				"texse-717174"
+			]
+		},
+		{
+			"message": "Node option anchor is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 4,
+			"cases": [
+				"manual-l11703",
+				"manual-l1411",
+				"texse-377695",
+				"texse-89910"
+			]
+		},
+		{
+			"message": "Node option and port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 4,
+			"cases": [
+				"manual-l7719",
+				"texse-463576",
+				"texse-544262",
+				"texse-686025"
 			]
 		},
 		{
@@ -656,64 +1065,185 @@
 			]
 		},
 		{
-			"message": "Option i is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option baseline is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 4,
+			"cases": [
+				"manual-l623",
+				"texse-207559",
+				"texse-428794",
+				"texse-715858"
+			]
+		},
+		{
+			"message": "Option v< is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 4,
 			"cases": [
 				"manual-l10057",
+				"texse-324861",
+				"texse-365853",
+				"texse-747972"
+			]
+		},
+		{
+			"message": "Option v^ is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 4,
+			"cases": [
 				"manual-l10137",
-				"manual-l11626",
-				"manual-l3597"
-			]
-		},
-		{
-			"message": "Label command \\ohm is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 3,
-			"cases": [
-				"manual-l10961",
-				"manual-l11626",
-				"manual-l3197"
-			]
-		},
-		{
-			"message": "Node name is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
-			"count": 3,
-			"cases": [
-				"manual-l3666",
-				"manual-l5883",
-				"manual-l6365"
+				"texse-172145",
+				"texse-523198",
+				"texse-747972"
 			]
 		},
 		{
 			"message": "\\end is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 3,
+			"count": 4,
 			"cases": [
 				"manual-l11703",
 				"manual-l7315",
-				"manual-l7589"
+				"manual-l7589",
+				"texse-530661"
 			]
 		},
 		{
 			"message": "Coordinate value .5 is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 2,
+			"count": 3,
 			"cases": [
 				"manual-l11687",
-				"manual-l11703"
+				"manual-l11703",
+				"texse-563144"
+			]
+		},
+		{
+			"message": "Expected exactly one label-bearing option; correct the statement before converting it.",
+			"count": 3,
+			"cases": [
+				"manual-l10057",
+				"texse-296482",
+				"texse-457072"
 			]
 		},
 		{
 			"message": "Label character < is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 2,
+			"count": 3,
 			"cases": [
 				"manual-l10961",
-				"manual-l11626"
+				"manual-l11626",
+				"texse-296482"
 			]
 		},
 		{
 			"message": "Label character > is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 2,
+			"count": 3,
 			"cases": [
 				"manual-l10961",
-				"manual-l11626"
+				"manual-l11626",
+				"texse-296482"
+			]
+		},
+		{
+			"message": "Node option below is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 3,
+			"cases": [
+				"texse-344672",
+				"texse-441768",
+				"texse-529637"
+			]
+		},
+		{
+			"message": "Node option label is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 3,
+			"cases": [
+				"texse-676453",
+				"texse-705091",
+				"texse-763276"
+			]
+		},
+		{
+			"message": "Node option nand port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 3,
+			"cases": [
+				"manual-l8313",
+				"texse-231121",
+				"texse-641144"
+			]
+		},
+		{
+			"message": "Node option npn is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 3,
+			"cases": [
+				"manual-l250",
+				"manual-l4010",
+				"texse-715858"
+			]
+		},
+		{
+			"message": "Node option pnp is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 3,
+			"cases": [
+				"manual-l10948",
+				"manual-l4010",
+				"texse-193953"
+			]
+		},
+		{
+			"message": "Option /tikz/circuitikz/bipoles/length is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 3,
+			"cases": [
+				"texse-32169",
+				"texse-328655",
+				"texse-428794"
+			]
+		},
+		{
+			"message": "Option > is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 3,
+			"cases": [
+				"texse-172145",
+				"texse-344672",
+				"texse-755109"
+			]
+		},
+		{
+			"message": "Option american voltage source is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 3,
+			"cases": [
+				"texse-172145",
+				"texse-365853",
+				"texse-763276"
+			]
+		},
+		{
+			"message": "Option voltage shift is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 3,
+			"cases": [
+				"manual-l10137",
+				"texse-530661",
+				"texse-747972"
+			]
+		},
+		{
+			"message": "\\begin is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 3,
+			"cases": [
+				"manual-l11703",
+				"manual-l7589",
+				"texse-530661"
+			]
+		},
+		{
+			"message": "Expected ); correct the statement before converting it.",
+			"count": 2,
+			"cases": [
+				"texse-498456",
+				"texse-755109"
+			]
+		},
+		{
+			"message": "Expected a closing ] with balanced braces and math delimiters; correct the statement before converting it.",
+			"count": 2,
+			"cases": [
+				"texse-364812",
+				"texse-715858"
 			]
 		},
 		{
@@ -725,11 +1255,51 @@
 			]
 		},
 		{
-			"message": "Node option anchor is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Label command \\henry is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 2,
 			"cases": [
-				"manual-l11703",
-				"manual-l1411"
+				"manual-l11626",
+				"texse-344672"
+			]
+		},
+		{
+			"message": "Label command \\kilo is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"manual-l11626",
+				"texse-296482"
+			]
+		},
+		{
+			"message": "Label command \\mbox is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"texse-296482",
+				"texse-586849"
+			]
+		},
+		{
+			"message": "Node option bjtpnp is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 2,
+			"cases": [
+				"manual-l5671",
+				"texse-617144"
+			]
+		},
+		{
+			"message": "Node option flowarrow is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 2,
+			"cases": [
+				"manual-l5671",
+				"texse-617144"
+			]
+		},
+		{
+			"message": "Node option left is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 2,
+			"cases": [
+				"texse-425807",
+				"texse-617527"
 			]
 		},
 		{
@@ -741,19 +1311,11 @@
 			]
 		},
 		{
-			"message": "Node option npn is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option not port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
 			"count": 2,
 			"cases": [
-				"manual-l250",
-				"manual-l4010"
-			]
-		},
-		{
-			"message": "Node option pnp is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
-			"count": 2,
-			"cases": [
-				"manual-l10948",
-				"manual-l4010"
+				"manual-l7731",
+				"texse-386958"
 			]
 		},
 		{
@@ -781,11 +1343,67 @@
 			]
 		},
 		{
-			"message": "Option blue is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option *-o is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 2,
 			"cases": [
-				"manual-l7045",
-				"manual-l7155"
+				"manual-l10645",
+				"texse-498502"
+			]
+		},
+		{
+			"message": "Option -latex is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"texse-523198",
+				"texse-56185"
+			]
+		},
+		{
+			"message": "Option american voltages is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"texse-369629",
+				"texse-457072"
+			]
+		},
+		{
+			"message": "Option cV is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"manual-l11626",
+				"texse-165221"
+			]
+		},
+		{
+			"message": "Option dcvsource is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"manual-l3127",
+				"texse-460360"
+			]
+		},
+		{
+			"message": "Option ecapacitor is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"texse-344672",
+				"texse-755109"
+			]
+		},
+		{
+			"message": "Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors].",
+			"count": 2,
+			"cases": [
+				"manual-l2293",
+				"texse-715858"
+			]
+		},
+		{
+			"message": "Option f>^ is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"manual-l10057",
+				"texse-755109"
 			]
 		},
 		{
@@ -794,6 +1412,38 @@
 			"cases": [
 				"manual-l3127",
 				"manual-l3435"
+			]
+		},
+		{
+			"message": "Option font is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"texse-328655",
+				"texse-563291"
+			]
+		},
+		{
+			"message": "Option i>^ is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"texse-172145",
+				"texse-299006"
+			]
+		},
+		{
+			"message": "Option l2 halign is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"manual-l9260",
+				"texse-586849"
+			]
+		},
+		{
+			"message": "Option l2 is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"manual-l9260",
+				"texse-586849"
 			]
 		},
 		{
@@ -813,6 +1463,14 @@
 			]
 		},
 		{
+			"message": "Option n is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"manual-l2787",
+				"texse-328655"
+			]
+		},
+		{
 			"message": "Option t is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 2,
 			"cases": [
@@ -821,19 +1479,48 @@
 			]
 		},
 		{
-			"message": "\\begin is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option vR is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 2,
 			"cases": [
-				"manual-l11703",
-				"manual-l7589"
+				"manual-l2350",
+				"texse-755109"
 			]
 		},
 		{
-			"message": "\\path is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option v^< is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 2,
 			"cases": [
-				"manual-l4202",
-				"manual-l5671"
+				"texse-268016",
+				"texse-763276"
+			]
+		},
+		{
+			"message": "to without [...] is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"texse-338651",
+				"texse-615321"
+			]
+		},
+		{
+			"message": "Coordinate B1 is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"texse-332716"
+			]
+		},
+		{
+			"message": "Coordinate in+3 is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"texse-581356"
+			]
+		},
+		{
+			"message": "Coordinate value -.2 is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-530661"
 			]
 		},
 		{
@@ -844,6 +1531,27 @@
 			]
 		},
 		{
+			"message": "Coordinate value .2 is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-530661"
+			]
+		},
+		{
+			"message": "Coordinate value 31mm is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-379915"
+			]
+		},
+		{
+			"message": "Endpoint (250,650) lies inside another segment (hundredths of a TikZ unit), which makes no connection; split that segment at the point or move the endpoint.",
+			"count": 1,
+			"cases": [
+				"texse-249133"
+			]
+		},
+		{
 			"message": "Expected a decimal coordinate with optional cm units; correct the statement before converting it.",
 			"count": 1,
 			"cases": [
@@ -851,45 +1559,31 @@
 			]
 		},
 		{
-			"message": "Expected exactly one label-bearing option; correct the statement before converting it.",
+			"message": "Label character $ is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l10057"
+				"texse-296482"
 			]
 		},
 		{
-			"message": "Label character { is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Label character = is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l3197"
+				"texse-296482"
 			]
 		},
 		{
-			"message": "Label character } is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Label character _ is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l3197"
+				"texse-296482"
 			]
 		},
 		{
-			"message": "Label command \\SI is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Label command \\frac is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l3197"
-			]
-		},
-		{
-			"message": "Label command \\henry is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 1,
-			"cases": [
-				"manual-l11626"
-			]
-		},
-		{
-			"message": "Label command \\kilo is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 1,
-			"cases": [
-				"manual-l11626"
+				"texse-529637"
 			]
 		},
 		{
@@ -907,17 +1601,17 @@
 			]
 		},
 		{
-			"message": "Label command \\volt is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Label command \\si is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l10961"
+				"texse-523198"
 			]
 		},
 		{
-			"message": "Node option above is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Label command \\text is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l623"
+				"texse-56185"
 			]
 		},
 		{
@@ -935,24 +1629,31 @@
 			]
 		},
 		{
-			"message": "Node option and port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
-			"count": 1,
-			"cases": [
-				"manual-l7719"
-			]
-		},
-		{
-			"message": "Node option bjtpnp is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
-			"count": 1,
-			"cases": [
-				"manual-l5671"
-			]
-		},
-		{
 			"message": "Node option bnc is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
 			"count": 1,
 			"cases": [
 				"manual-l4125"
+			]
+		},
+		{
+			"message": "Node option buffer is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 1,
+			"cases": [
+				"texse-278418"
+			]
+		},
+		{
+			"message": "Node option circ is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 1,
+			"cases": [
+				"texse-685804"
+			]
+		},
+		{
+			"message": "Node option cute spdt mid is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 1,
+			"cases": [
+				"texse-659250"
 			]
 		},
 		{
@@ -970,10 +1671,10 @@
 			]
 		},
 		{
-			"message": "Node option flowarrow is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option en amp is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
 			"count": 1,
 			"cases": [
-				"manual-l5671"
+				"texse-581356"
 			]
 		},
 		{
@@ -991,6 +1692,13 @@
 			]
 		},
 		{
+			"message": "Node option ieeestd nand port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 1,
+			"cases": [
+				"texse-662451"
+			]
+		},
+		{
 			"message": "Node option inst amp ra is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
 			"count": 1,
 			"cases": [
@@ -998,10 +1706,17 @@
 			]
 		},
 		{
-			"message": "Node option nand port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option nigfete is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
 			"count": 1,
 			"cases": [
-				"manual-l8313"
+				"texse-425807"
+			]
+		},
+		{
+			"message": "Node option njfet is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 1,
+			"cases": [
+				"texse-344672"
 			]
 		},
 		{
@@ -1012,17 +1727,17 @@
 			]
 		},
 		{
-			"message": "Node option not port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
-			"count": 1,
-			"cases": [
-				"manual-l7731"
-			]
-		},
-		{
 			"message": "Node option nujt is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
 			"count": 1,
 			"cases": [
 				"manual-l5261"
+			]
+		},
+		{
+			"message": "Node option ocirc is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 1,
+			"cases": [
+				"texse-686025"
 			]
 		},
 		{
@@ -1033,10 +1748,24 @@
 			]
 		},
 		{
+			"message": "Node option pos is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 1,
+			"cases": [
+				"texse-685804"
+			]
+		},
+		{
 			"message": "Node option potentiometershape is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
 			"count": 1,
 			"cases": [
 				"manual-l1298"
+			]
+		},
+		{
+			"message": "Node option rotate is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 1,
+			"cases": [
+				"texse-344672"
 			]
 		},
 		{
@@ -1047,17 +1776,17 @@
 			]
 		},
 		{
-			"message": "Option *-o is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Node option tlground is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
 			"count": 1,
 			"cases": [
-				"manual-l10645"
+				"texse-715858"
 			]
 		},
 		{
-			"message": "Option -> is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Node option xor port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
 			"count": 1,
 			"cases": [
-				"manual-l11703"
+				"texse-378144"
 			]
 		},
 		{
@@ -1068,10 +1797,24 @@
 			]
 		},
 		{
+			"message": "Option -Latex is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-707611"
+			]
+		},
+		{
 			"message": "Option -d is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
 				"manual-l10645"
+			]
+		},
+		{
+			"message": "Option <- is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-755109"
 			]
 		},
 		{
@@ -1086,6 +1829,34 @@
 			"count": 1,
 			"cases": [
 				"manual-l11626"
+			]
+		},
+		{
+			"message": "Option Schottky diode is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-344672"
+			]
+		},
+		{
+			"message": "Option TL is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-631398"
+			]
+		},
+		{
+			"message": "Option Tnigfetd is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-328655"
+			]
+		},
+		{
+			"message": "Option Tnigfete is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-498502"
 			]
 		},
 		{
@@ -1110,6 +1881,13 @@
 			]
 		},
 		{
+			"message": "Option V< is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-532940"
+			]
+		},
+		{
 			"message": "Option a2 is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1117,17 +1895,17 @@
 			]
 		},
 		{
+			"message": "Option american current source is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-299006"
+			]
+		},
+		{
 			"message": "Option amp is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
 				"manual-l3770"
-			]
-		},
-		{
-			"message": "Option baseline is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 1,
-			"cases": [
-				"manual-l623"
 			]
 		},
 		{
@@ -1222,10 +2000,10 @@
 			]
 		},
 		{
-			"message": "Option cV is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option bodydiode is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l11626"
+				"texse-498502"
 			]
 		},
 		{
@@ -1243,10 +2021,24 @@
 			]
 		},
 		{
+			"message": "Option current/distance is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-763276"
+			]
+		},
+		{
 			"message": "Option currtap is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
 				"manual-l3435"
+			]
+		},
+		{
+			"message": "Option cyan is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-493255"
 			]
 		},
 		{
@@ -1264,13 +2056,6 @@
 			]
 		},
 		{
-			"message": "Option dcvsource is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 1,
-			"cases": [
-				"manual-l3127"
-			]
-		},
-		{
 			"message": "Option dotted is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1278,17 +2063,17 @@
 			]
 		},
 		{
-			"message": "Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors].",
+			"message": "Option every pin/.append style is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l2293"
+				"texse-379915"
 			]
 		},
 		{
-			"message": "Option f>^ is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option generic is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l10057"
+				"texse-631398"
 			]
 		},
 		{
@@ -1306,17 +2091,24 @@
 			]
 		},
 		{
-			"message": "Option l2 halign is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option i^< is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l9260"
+				"texse-328655"
 			]
 		},
 		{
-			"message": "Option l2 is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option inductors/coils is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l9260"
+				"texse-659250"
+			]
+		},
+		{
+			"message": "Option inductors/width is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-659250"
 			]
 		},
 		{
@@ -1334,6 +2126,20 @@
 			]
 		},
 		{
+			"message": "Option label is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-299006"
+			]
+		},
+		{
+			"message": "Option latex- is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-268016"
+			]
+		},
+		{
 			"message": "Option loudspeaker is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1341,10 +2147,24 @@
 			]
 		},
 		{
-			"message": "Option n is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option magenta is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l2787"
+				"texse-268016"
+			]
+		},
+		{
+			"message": "Option nogate is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-498502"
+			]
+		},
+		{
+			"message": "Option ohmmeter is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-274935"
 			]
 		},
 		{
@@ -1390,6 +2210,13 @@
 			]
 		},
 		{
+			"message": "Option pC is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-165221"
+			]
+		},
+		{
 			"message": "Option pR is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1418,6 +2245,13 @@
 			]
 		},
 		{
+			"message": "Option rounded corners is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-523198"
+			]
+		},
+		{
 			"message": "Option sR is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1429,6 +2263,13 @@
 			"count": 1,
 			"cases": [
 				"manual-l3054"
+			]
+		},
+		{
+			"message": "Option semithick is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-641144"
 			]
 		},
 		{
@@ -1450,6 +2291,13 @@
 			"count": 1,
 			"cases": [
 				"manual-l3054"
+			]
+		},
+		{
+			"message": "Option thRp is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-747972"
 			]
 		},
 		{
@@ -1481,31 +2329,24 @@
 			]
 		},
 		{
-			"message": "Option transform shape is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option v> is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l5883"
+				"texse-165221"
 			]
 		},
 		{
-			"message": "Option v< is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option v^> is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l10057"
+				"texse-369629"
 			]
 		},
 		{
-			"message": "Option vR is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option very thin is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l2350"
-			]
-		},
-		{
-			"message": "Option v^ is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 1,
-			"cases": [
-				"manual-l10137"
+				"texse-755109"
 			]
 		},
 		{
@@ -1516,10 +2357,52 @@
 			]
 		},
 		{
-			"message": "Option voltage shift is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option voltage/bump b is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l10137"
+				"texse-763276"
+			]
+		},
+		{
+			"message": "Option voltage/distance from node is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-747972"
+			]
+		},
+		{
+			"message": "Option x is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-493255"
+			]
+		},
+		{
+			"message": "Option y is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-493255"
+			]
+		},
+		{
+			"message": "Option zzD is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-621361"
+			]
+		},
+		{
+			"message": "[ is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-268016"
+			]
+		},
+		{
+			"message": "\\begingroup is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-755421"
 			]
 		},
 		{
@@ -1530,6 +2413,13 @@
 			]
 		},
 		{
+			"message": "\\endgroup is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-755421"
+			]
+		},
+		{
 			"message": "\\eurVPM is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1537,10 +2427,59 @@
 			]
 		},
 		{
+			"message": "\\foreach is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-332716"
+			]
+		},
+		{
+			"message": "\\newcommand is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-278418"
+			]
+		},
+		{
+			"message": "\\scriptsize is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-379915"
+			]
+		},
+		{
+			"message": "\\tikzset is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-441768"
+			]
+		},
+		{
 			"message": "edge is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
 				"manual-l11236"
+			]
+		},
+		{
+			"message": "grid is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-493255"
+			]
+		},
+		{
+			"message": "node is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"count": 1,
+			"cases": [
+				"texse-497509"
+			]
+		},
+		{
+			"message": "rmeter without t=A or t=V is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-755421"
 			]
 		},
 		{
@@ -2155,6 +3094,654 @@
 			"split": "dev",
 			"status": "pass",
 			"control": "caught"
+		},
+		{
+			"id": "texse-111305",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-165221",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option v> is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-172145",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-193953",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-207559",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option baseline is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-231121",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option nand port is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-249133",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "geometry",
+			"message": "Endpoint (250,650) lies inside another segment (hundredths of a TikZ unit), which makes no connection; split that segment at the point or move the endpoint."
+		},
+		{
+			"id": "texse-268016",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-274935",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
+		},
+		{
+			"id": "texse-278418",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option buffer is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-286199",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option op amp is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-296482",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Label character < is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-299006",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
+		},
+		{
+			"id": "texse-320240",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-32169",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Label command \\SI is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-324861",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option v< is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-328655",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-328703",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\node is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-332716",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node name is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-338651",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "to without [...] is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-344672",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
+		},
+		{
+			"id": "texse-364812",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected a closing ] with balanced braces and math delimiters; correct the statement before converting it."
+		},
+		{
+			"id": "texse-365759",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-365853",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-369629",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american voltages is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-377695",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-378144",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option xor port is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-379915",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option every pin/.append style is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-386958",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option not port is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-425807",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected (; correct the statement before converting it."
+		},
+		{
+			"id": "texse-428794",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option baseline is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-441768",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\tikzset is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-457072",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american voltages is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-458099",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Label character { is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-460360",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-463576",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option and port is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-493255",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option x is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-494263",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option op amp is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-497509",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "node is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-498456",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-498502",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
+		},
+		{
+			"id": "texse-523198",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-529637",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-530661",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-532940",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option i is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-544262",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option and port is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-554118",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\node is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-56185",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Label command \\text is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-563144",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Coordinate value .5 is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-563291",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option font is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-576675",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\node is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-581356",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option en amp is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-582565",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\node is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-586849",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Label command \\SI is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-615321",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-617144",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\ctikzset is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-617484",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected (; correct the statement before converting it."
+		},
+		{
+			"id": "texse-617527",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\ctikzset is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-621361",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-631398",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
+		},
+		{
+			"id": "texse-631630",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option v is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-641144",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option semithick is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-659250",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option cute spdt mid is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-662451",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option ieeestd nand port is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-676453",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option label is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-682154",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\node is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-685804",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\node is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-685983",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-686025",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-705091",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-707611",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option v is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-715858",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors]."
+		},
+		{
+			"id": "texse-717174",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option above is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-739362",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option op amp is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-742678",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-747972",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-755109",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
+		},
+		{
+			"id": "texse-755421",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "rmeter without t=A or t=V is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "texse-763276",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
+		},
+		{
+			"id": "texse-764178",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option op amp is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+		},
+		{
+			"id": "texse-89910",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option anchor is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
 		}
 	]
 }

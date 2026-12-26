@@ -1,0 +1,18 @@
+\begin{circuitikz}[font=\footnotesize]
+\draw   ( 0,0)      node[op amp] (opamp) {} 
+        (opamp.+)   to [R,a=$R_4$,i^=$I_{R_{34}}$] ++ (0,-2) node[ground]{}
+        (opamp.+)   to [open] ++ (-3,0) %coordinate(v1);
+                    node [left]    {$v_2$}
+                    to [R,l_=$R_3$,i_<=$I_{R_3}$, o-*] (opamp.+) 
+        (opamp.-)   to [R,a=$R_1$,i_<=$I_{R_1}$, 
+                                  v_>=$V_{R_1}$, voltage shift=4, o-*] ++ (-3,0)
+                    node[ left] {$v_1$}
+        (opamp.-)   --  ++ (0,2) coordinate (aux)
+                    to [R=$R_2$, i_=$I_{R_2}$,
+                                 v^<=$V_{R_2}$, voltage shift=4] (aux -| opamp.out)
+                    to [short,-*] (opamp.out)
+    (opamp.out)     to[short,-o] ++ (1,0) node[right]{$v_o$}
+% supply
+        (opamp.up)   -- ++ (0,0.4) node[vcc] {$V_{CC}$}
+        (opamp.down) -- ++ (0,-0.4)node[vee] {$V_{EE}$};
+\end{circuitikz}

@@ -1,0 +1,11 @@
+\begin{circuitikz}
+\draw (0,0) to[V,v=\qty{10}{\volt}] (0,6)--(2,6) to[R,name=A] (2,3) to[R,name=B] (2,0)--(0,0);
+\node[above,rotate=90] at (A.south) {\qty{100}{\kilo\ohm}};
+\node[above,rotate=90] at (B.south) {\qty{100}{\kilo\ohm}};
+\draw (4,3) to[R,name=C] (4,0)--(2,0);
+\node[above,rotate=90] at (C.south) {$R_{\text{probe}}$};
+\node[below,rotate=90] at (C.north) {\qty{1}{\mega\ohm}};
+\draw[-Latex] (2,3)--(5,3);
+\node[circ] at (4,3) {}; % Default label (you can customize it)
+\node[above right] at (4,3) {$V_{\text{out}}$};
+\end{circuitikz}

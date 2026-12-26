@@ -1,0 +1,6 @@
+\begin{circuitikz}
+   \draw (0,0) node [op amp](amp){};
+   \draw (amp.+) node[ground]{};
+   \draw (amp.-) to [R=\SI{1}{k\ohm}] ++(-2,0) to [V=\SI{1}{V}] ++(0,-2) node[ground]{};
+   \draw (amp.out) to [short] ++(1,0) to [R=\SI{1}{k\ohm}] ++(0,-2) node[ground]{};
+\end{circuitikz}

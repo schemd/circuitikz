@@ -1,0 +1,14 @@
+\begin{circuitikz}[]
+\draw[] (0,0) to[rmeter={circuitikz without global adds}, t=$+$] (2,0)  to[L] (4,0) to[C] (6,0);
+
+\begingroup
+\ctikzset{bipoles/length=33pt}% local add
+\draw[] (2,-1) to[L=L with local add] (4,-1); 
+\endgroup
+
+\node[op amp,
+circuitikz/tripoles/op amp/height=2.8, % local add
+circuitikz/tripoles/op amp/width =1.5, % local add
+label={[yshift=-20mm, anchor=east]below:op amp with local adds},
+] at (8,0) {}; 
+\end{circuitikz}

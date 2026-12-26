@@ -1,0 +1,5 @@
+\begin{circuitikz}[american]
+    \draw (0, 0) to[R=$R_s$, *-*] ++ (0, -3) coordinate (vp) ++ (0, -3) to[zzD=$v_Z$, *-] ++ (0, 3);
+    % How to initialise the op amp on the RHS of the resistor and Zener diode?
+    \draw (vp) -- ++(2,0) node[op amp, yscale=-1, anchor=+] (opamp) {};
+\end{circuitikz}

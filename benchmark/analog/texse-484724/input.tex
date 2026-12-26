@@ -1,0 +1,15 @@
+\begin{circuitikz} [european, scale=1.75]
+  \draw
+  (0,0) to[sinusoidal voltage source, v=Uq] (0,4)
+  (0,4)  to[short, -*](4,4) node[above]{$P_0$}
+  (4,4) to[C,  l_=$d_\mathrm{eff}$,i>^=$I_C$, -*]
+  (4,2) node[left]{$P_1$}
+  (4,2) to[R, l=$R_s$] (4,0)
+  (4,0) -- (0,0)
+  (4,2) to[amp,/tikz/circuitikz/bipoles/length=2cm,t=1000x] (6,2)
+  (6,2) to[esource, v<=$V_0$, name=V0] (6,0)
+  (4,4) -- (8,4) to[esource, v<=$V_1$, name=V1] (8,0)
+  to[short, -*](4,0) node[below]{$P_2$}
+  (0,0) node[rground]{};
+  \path (V0.center) node{V} (V1.center) node{V};
+\end{circuitikz}

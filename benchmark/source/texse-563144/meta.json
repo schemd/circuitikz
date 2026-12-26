@@ -1,0 +1,30 @@
+{
+	"source": "https://tex.stackexchange.com/a/563144",
+	"author": "Zarko (https://tex.stackexchange.com/users/18189/zarko)",
+	"licence": "CC-BY-SA-4.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": [
+		[
+			"V1.positive",
+			"R3.out",
+			"R4.out"
+		],
+		[
+			"V1.negative",
+			"R1.in"
+		],
+		[
+			"R1.out",
+			"R2.in"
+		],
+		[
+			"R2.out",
+			"R3.in",
+			"R4.in"
+		]
+	]
+}
