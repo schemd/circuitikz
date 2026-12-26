@@ -72,6 +72,10 @@ describe('the benchmark', () => {
 			expect(parts('\\node[or  port] (a) {}; \\node[and\n\t port] (b) {}; \\draw (0,0) to[voltage   source = 5 V] (2,0);')).toEqual(['node[or port]', 'node[and port]', 'to[voltage source]']);
 		});
 
+		it('names a node[...] that gives its shape by the shape key, and no to[...]', () => {
+			expect(parts('\\draw (0,0) node[red, shape=ground]{} to[R] (2,0) node[shape = op amp] (a) {} to[shape=C] (4,0) node[shape=circle]{};')).toEqual(['node[ground]', 'to[R]', 'node[op amp]']);
+		});
+
 		it('names nothing in a to[...] that only bends a wire', () => {
 			expect(parts('\\draw (0,0) to[out=60, in=120] (2,0) to[bend left] (4,0) to[] (6,0) to[R] (8,0);')).toEqual(['to[R]']);
 			// A key of Object.prototype is no CircuiTikZ name.
@@ -161,6 +165,11 @@ describe('the benchmark', () => {
 				'\\draw (0,0) to[V=12 V] (0,2) to[D, invert] (2,2);',
 				'\\draw (0,0) to[V, l=12 V, invert] (0,2) to[D] (2,2);'
 			));
+			expect(controls('\\draw (0,0) to[voltage  source=5 V] (0,2);')).toEqual(wrapped(
+				'\\draw (0,0) to[voltage  source=5 V, invert] (0,2);',
+				'\\draw (0,0) to[voltage source, l=5 V, invert] (0,2);'
+			));
+			expect(controls('\\draw (0,0) to[voltage  source] (0,2);')).toEqual(wrapped('\\draw (0,0) to[voltage  source, invert] (0,2);'));
 			expect(controls('\\draw (0,0) to[I=$a,b=c$, color=red] (0,2);')).toEqual(wrapped(
 				'\\draw (0,0) to[I=$a,b=c$, color=red, invert] (0,2);',
 				'\\draw (0,0) to[I, l=$a,b=c$, color=red, invert] (0,2);'
@@ -465,6 +474,12 @@ describe('the benchmark', () => {
 				it('drawn in another order, or with its nets written in another', () => {
 					expect(copy('\\draw (0,2) to[R] (2,2) -- (2,0) -- (0,0) to[battery1] (0,2);')).toEqual(REPEATS);
 					expect(copy(LOOP.split('\n')[1], { connectivity: LOOP_NETS.map((net) => [...net].reverse()).reverse() })).toEqual(REPEATS);
+				});
+
+				it('without nets, when only blanks and comments differ', () => {
+					const bare = (id, body) => benchCase(id, wrap(body), { connectivity: null, unmapped: ['vR'] });
+					expect(problemsOf([bare('one', '\\draw (0,0) to[vR] (2,0);'), bare('two', '  \\draw (0,0)\n\tto[vR] (2,0); % the same')])).toEqual(['two repeats one: the same text, but for blanks and comments.']);
+					expect(problemsOf([bare('one', '\\draw (0,0) to[vR, l=5\\%] (2,0);'), bare('two', '\\draw (0,0) to[vR, l=5\\% x] (2,0);')])).toEqual([]);
 				});
 
 				it('with a wire written as to[short]', () => expect(copy('\\draw (0,0) to[battery1] (0,2) to[R] (2,2) to[short] (2,0) to [short] (0,0);')).toEqual(REPEATS));

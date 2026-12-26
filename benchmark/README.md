@@ -74,7 +74,8 @@ denominator.
     `battery1`, and `sground` is not `ground`.
 - **Near copies:** two cases with the same multiset of parts and the same nets count as one; the earlier
   case is kept. The run fails on a near copy.
-  - A case without nets cannot be compared this way; the reviewer compares those.
+  - A case without nets cannot be compared this way. The run fails if its text repeats another's but for blanks and
+    comments, and the reviewer compares the rest.
 
 `baseline.json` reports:
 
@@ -192,15 +193,15 @@ These cases come from the answers to the questions tagged `circuitikz` on
   `holdout` together, until 25 circuits were kept:
   - `passive`: ranks 0-89 of 583;
   - `source`: ranks 0-49 of 192;
-  - `analog`: ranks 0-47 of 194;
+  - `analog`: ranks 0-48 of 194;
   - `digital`: ranks 0-48 of 113.
 - **Family:** the reviewer then set it by the parts drawn, as for the manual. 12 of the 25 `passive` have a
   source and 2 have transistors, mostly because the pattern does not see `to [V` with a space, so the 100
   cases are 11 `passive`, 37 `source`, 27 `analog` and 25 `digital`.
 - **Rendering:** the environment alone, as for the manual. Settings in the answer's preamble do not count, because the
-  converter never sees them. 66 of the 237 read do not compile alone, mostly for want of a style or a macro
+  converter never sees them. 66 of the 238 read do not compile alone, mostly for want of a style or a macro
   from the preamble.
-- **Included** and **near copies** follow the manual's rules. 60 draw no circuit. 11 are near copies: the one read first is
+- **Included** and **near copies** follow the manual's rules. 60 draw no circuit. 12 are near copies: the one read first is
   kept, taking the families in the order above, and a circuit already in the set is kept over any answer. One,
   answer 95137, repeats `run1-1` of eXeLearning's prompt.
 - **Nets:** read on the render before the converter was run. A wire that ends on another wire, or on the lead of a

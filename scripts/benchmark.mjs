@@ -41,7 +41,11 @@ const NO_PART = new Set(['to[short]', 'to[open]', ...['circ', 'ocirc', 'diamondp
 /** The parts whose two ends differ in kind, not only in name: turning one round is a different circuit. */
 const POLAR = new Set(DEFINITIONS.filter(([, d]) => ['source', 'diode', 'meter'].includes(d.kind)).flatMap(([names]) => names));
 /** The name of a key. TeX reads several blanks as one, so `or  port` is `or port`. */
-const keyOf = (item) => item.split('=')[0].trim().replace(/\s+/g, ' ');
+const keyOf = (item) => item.split('=')[0].replace(/\s+/g, ' ');
+/** The name an item can give a part: its key, or in a node the value of `shape=`. */
+const nameOf = (scope, item) => scope === 'node' && keyOf(item) === 'shape' ? item.slice(item.indexOf('=') + 1) : keyOf(item);
+/** The text without its comments and blanks, to find two copies of one input. */
+const bare = (tex) => tex.replace(/(?<!\\)%.*$/gm, '').replace(/\s+/g, '');
 const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 const round = (value) => Math.round(value * 10000) / 10000;
 
@@ -66,7 +70,7 @@ export function wilson(passed, total) {
  * converter decide what the benchmark counts. */
 export function partsOf(tex, unmapped = []) {
 	return optionLists(tex).flatMap(({ scope, items }) => {
-		const name = items.map(keyOf).find((key) => Object.hasOwn(inventory[scope], key) || unmapped.includes(key));
+		const name = items.map((item) => nameOf(scope, item)).find((key) => Object.hasOwn(inventory[scope], key) || unmapped.includes(key));
 		return name === undefined || NO_PART.has(`${scope}[${name}]`) ? [] : [`${scope}[${name}]`];
 	});
 }
@@ -75,7 +79,7 @@ export function partsOf(tex, unmapped = []) {
  * and then with a value on the name moved to `l=`, since the converter refuses `invert` beside `V=` and `I=` (#47). */
 export function controlsOf(tex) {
 	const polar = optionLists(tex).filter(({ items }) => items.some((item) => POLAR.has(keyOf(item))));
-	const labelled = polar.map((list) => ({ ...list, items: list.items.flatMap((item) => POLAR.has(keyOf(item)) && item !== keyOf(item) ? [keyOf(item), `l${item.slice(keyOf(item).length)}`] : [item]) }));
+	const labelled = polar.map((list) => ({ ...list, items: list.items.flatMap((item) => POLAR.has(keyOf(item)) && item.includes('=') ? [keyOf(item), `l${item.slice(item.indexOf('='))}`] : [item]) }));
 	return [...new Set([...polar, ...labelled].map(({ start, end, items }) => {
 		const turned = items.includes('invert') ? items.filter((item) => item !== 'invert') : [...items, 'invert'];
 		return tex.slice(0, start) + turned.join(', ') + tex.slice(end);
@@ -173,6 +177,10 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 		if (benchCase.meta.connectivity !== null) {
 			const key = JSON.stringify([partsOf(benchCase.input).sort(compare), canonical(benchCase.meta.connectivity)]);
 			if (seen.has(key)) problems.push(`${row.id} repeats ${seen.get(key)}: the same parts and the same nets.`);
+			else seen.set(key, row.id);
+		} else {
+			const key = bare(benchCase.input);
+			if (seen.has(key)) problems.push(`${row.id} repeats ${seen.get(key)}: the same text, but for blanks and comments.`);
 			else seen.set(key, row.id);
 		}
 	}

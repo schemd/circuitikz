@@ -1,6 +1,6 @@
 {
-	"source": "https://tex.stackexchange.com/a/617144",
-	"author": "Rmano (https://tex.stackexchange.com/users/38080/rmano)",
+	"source": "https://tex.stackexchange.com/a/713973",
+	"author": "MS-SPO (https://tex.stackexchange.com/users/245790/ms-spo)",
 	"licence": "CC-BY-SA-4.0",
 	"snapshot": "2026-12-26",
 	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
@@ -9,8 +9,7 @@
 	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
 	"connectivity": null,
 	"unmapped": [
-		"bjtpnp",
-		"vcc",
-		"flowarrow"
+		"pmos",
+		"nmos"
 	]
 }
