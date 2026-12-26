@@ -120,10 +120,13 @@ A pattern sorted each one into a family: logic ports go to `digital`, then trans
 amplifiers go to `analog`, then sources go to `source`, and the rest go to `passive`. Within each
 family, the `dev` environments were read in hash order, every one of them within these ranks:
 
-- `passive`: ranks 0-119.
-- `source`: ranks 0-42, all of them.
-- `analog`: ranks 0-39.
-- `digital`: ranks 0-33, all of them.
+- `passive`: ranks 0-119 of 249.
+- `source`: ranks 0-42, all 43 the pattern put there.
+- `analog`: ranks 0-39 of 71.
+- `digital`: ranks 0-33, all 34 the pattern put there.
+
+The pattern is only a first sort. It missed some circuits with sources, such as L3095, which writes
+`to [I` with a space. They are in `passive`, past the last rank read.
 
 The `holdout` environments were read in full: 97, of which the pattern put 61 in `passive`, 14 in
 `source`, 14 in `analog` and 8 in `digital`. 24 are cases, 14 are near copies, 10 do not compile alone
