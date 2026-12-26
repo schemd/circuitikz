@@ -16,10 +16,13 @@
 			]
 		},
 		"holdout": {
-			"passed": 0,
-			"total": 0,
-			"rate": null,
-			"wilson": null
+			"passed": 1,
+			"total": 25,
+			"rate": 0.04,
+			"wilson": [
+				0.0071,
+				0.1954
+			]
 		}
 	},
 	"families": {
@@ -35,9 +38,12 @@
 			},
 			"holdout": {
 				"passed": 0,
-				"total": 0,
-				"rate": null,
-				"wilson": null
+				"total": 13,
+				"rate": 0,
+				"wilson": [
+					0,
+					0.2281
+				]
 			}
 		},
 		"source": {
@@ -51,10 +57,13 @@
 				]
 			},
 			"holdout": {
-				"passed": 0,
-				"total": 0,
-				"rate": null,
-				"wilson": null
+				"passed": 1,
+				"total": 4,
+				"rate": 0.25,
+				"wilson": [
+					0.0456,
+					0.6994
+				]
 			}
 		},
 		"analog": {
@@ -69,9 +78,12 @@
 			},
 			"holdout": {
 				"passed": 0,
-				"total": 0,
-				"rate": null,
-				"wilson": null
+				"total": 7,
+				"rate": 0,
+				"wilson": [
+					0,
+					0.3543
+				]
 			}
 		},
 		"digital": {
@@ -86,9 +98,12 @@
 			},
 			"holdout": {
 				"passed": 0,
-				"total": 0,
-				"rate": null,
-				"wilson": null
+				"total": 1,
+				"rate": 0,
+				"wilson": [
+					0,
+					0.7935
+				]
 			}
 		},
 		"exe": {
@@ -102,10 +117,13 @@
 				]
 			},
 			"holdout": {
-				"passed": 0,
-				"total": 0,
-				"rate": null,
-				"wilson": null
+				"passed": 2,
+				"total": 2,
+				"rate": 1,
+				"wilson": [
+					0.3424,
+					1
+				]
 			}
 		}
 	},
@@ -367,9 +385,9 @@
 				]
 			},
 			"holdout": {
-				"recognised": 0,
-				"total": 0,
-				"rate": null
+				"recognised": 54,
+				"total": 138,
+				"rate": 0.3913
 			}
 		},
 		"exe": {
@@ -380,9 +398,9 @@
 				"unrecognised": []
 			},
 			"holdout": {
-				"recognised": 0,
-				"total": 0,
-				"rate": null
+				"recognised": 6,
+				"total": 6,
+				"rate": 1
 			}
 		}
 	},
@@ -394,7 +412,7 @@
 			"passed": []
 		},
 		"holdout": {
-			"caught": 0,
+			"caught": 3,
 			"refused": 0,
 			"passed": 0
 		}

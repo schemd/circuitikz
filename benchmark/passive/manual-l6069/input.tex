@@ -1,0 +1,6 @@
+\begin{circuitikz}[american] \ctikzset{tubes/thickness=4}
+    \draw (0,0) to[R] (2,0) node[dynode]{} to[R,-*] (4,0);
+    \ctikzset{monopoles/dynode/.cd,
+        arc angle=0, arc pos=0.7, top width=0.5}
+    \draw (4,0) node[dynode]{};
+\end{circuitikz}

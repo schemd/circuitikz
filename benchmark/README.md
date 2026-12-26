@@ -98,16 +98,16 @@ Visual differences are not measured yet.
 copies dropped, the inputs that do not compile alone, and the excluded cases with their reasons. A test
 checks it against the cases.
 
-The first slice holds `dev` cases only. The holdout cases found so far, and TeX.SE answers, come in
-the second pull request.
+The first slice held `dev` cases only. The second adds the `holdout` of the manual and of eXeLearning's
+prompt. TeX.SE answers come next.
 
-| Family | Source | `dev` cases | Notes |
-| --- | --- | --- | --- |
-| `passive` | CircuiTikZ manual | 14 | 3 with nets, 11 `unmapped` |
-| `source` | CircuiTikZ manual | 12 | 5 with nets, 7 `unmapped` |
-| `analog` | CircuiTikZ manual | 12 | 12 `unmapped` |
-| `digital` | CircuiTikZ manual | 7 | 7 `unmapped` |
-| `exe` | eXeLearning's prompt | 18 | 14 scored, 4 `excluded` |
+| Family | Source | `dev` cases | `holdout` cases | Notes |
+| --- | --- | --- | --- | --- |
+| `passive` | CircuiTikZ manual | 14 | 13 | 5 with nets, 22 `unmapped` |
+| `source` | CircuiTikZ manual | 12 | 4 | 6 with nets, 10 `unmapped` |
+| `analog` | CircuiTikZ manual | 12 | 7 | 19 `unmapped` |
+| `digital` | CircuiTikZ manual | 7 | 1 | 8 `unmapped` |
+| `exe` | eXeLearning's prompt | 18 | 2 | 16 scored, 4 `excluded` |
 
 ### The CircuiTikZ manual
 
@@ -124,29 +124,45 @@ family, the `dev` environments were read in hash order, every one of them within
 - `source`: ranks 0-56.
 - `analog` and `digital`: ranks 0-39.
 
+The `holdout` environments were read in full: 97, of which the pattern put 61 in `passive`, 14 in
+`source`, 14 in `analog` and 8 in `digital`. 25 are cases, 13 are near copies, 10 do not compile alone
+and 49 draw no circuit. `manifest.json` lists the last three groups by line. Their nets and `unmapped`
+lists were written before the converter was run on any of them.
+
 No pattern picks among them. Circuits joined only by a shared point, a named node or an `edge` count
 like any other. Each one was rendered alone with `\usepackage[siunitx]{circuitikz}`. Those are the manual's own
 package options without `RPvoltages`, which changes polarity and which an environment cannot carry.
 
 - **Included:** every environment that draws a circuit, meaning at least two components joined by a
-  wire. Galleries of symbols, anchor and dimension drawings, block diagrams and plots are left out.
+  wire. Grounds and supply symbols such as `vcc` do not count as components, so one device joined only to
+  them is left out. So are galleries of symbols, loops over component names among them, anchor and
+  dimension drawings, block diagrams and plots.
   The reviewer then set each case's family by the parts it draws.
 - **Near copies:** the same circuit drawn in other colours or sizes. The one earliest in the manual
-  is kept:
+  is kept, except that a `holdout` environment never replaces a `dev` case, so that no circuit is in
+  both splits:
+  - L400 over L421;
   - L535 over L546, L559, L572, L586 and L600;
   - L1411 over L1425 and L11659;
+  - L3597 over L3608;
+  - L5883 over L5862;
   - L6215 over L6222;
-  - L10961 over L10981 and L10991;
+  - L10948 over L5695;
+  - L10961 over L10971, L10981 and L10991;
+  - L11539 over L11483 and L11521;
   - L623 over L698 and L713;
-  - L7719 over L10937, L11004, L11017 and L11034;
+  - L7589 over L7690, which only adds open poles at three inputs;
+  - L7719 over L10925, L10937, L11004, L11017, L11034 and L11044;
   - L7731 over L7744;
-  - L10137 over L11171 and L11214, which only add a wire between the same two resistors.
+  - L7784 over L7796;
+  - L10137 over L11171, L11203, L11214 and L11224, which only add a wire between the same two
+    resistors.
 - **Not compiled alone:** these need definitions from elsewhere in the manual, and were skipped:
-  - `passive`: L89, L1308, L1342, L1546, L4663, L6936, L8746, L9294, L9918, L10190, L10228, L10407
-    and L10549;
-  - `source`: L10164;
-  - `analog`: L827, L840 and L11767;
-  - `digital`: L1121, L1136, L7847, L7866, L7887 and L7964.
+  - `passive`: L89, L1254, L1269, L1308, L1342, L1546, L3504, L4663, L6936, L8493, L8746, L8928, L9294,
+    L9918, L10002, L10190, L10228, L10407 and L10549;
+  - `source`: L10164 and L10281;
+  - `analog`: L827, L840, L889 and L11767;
+  - `digital`: L1107, L1121, L1136, L7847, L7866, L7887, L7964 and L8027.
 
 The manual is © 2007-2026 Massimo Redaelli, 2013-2026 Stefan Erhardt, 2015-2026 Stefan Lindner and
 2018-2026 Romano Giannetti. It may be distributed and/or modified under the LaTeX Project Public
@@ -168,7 +184,7 @@ Each run gave five circuits, 40 in all. The case `runK-N` is line N of run K.
     `run4-3`;
   - `run4-4`, `run5-4`, `run6-4`, `run7-1`, `run7-2`, `run7-4`, `run8-1`, `run8-2`, `run8-3` and
     `run8-4`.
-- **Holdout:** 2 of the 20 left hash to `holdout` and wait for the second pull request.
+- **Holdout:** 2 of the 20 left hash to `holdout`: `run1-2` and `run5-1`.
 - **Excluded:** 4 of the 18 `dev` cases are `excluded`, because CircuiTikZ stops on them:
   - two use `l=R_1` outside math;
   - two use `lD`, which the prompt lists as the LED but which is no CircuiTikZ name (the LED is
