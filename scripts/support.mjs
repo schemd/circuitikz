@@ -208,6 +208,10 @@ function targetProblems(where, target, terminals, contract) {
 	return problems;
 }
 
+/** Whether limitations, if there are any, are a list of texts that say something: the matrix and the README print them all. */
+const printable = (limitations) => limitations === undefined || Array.isArray(limitations) && limitations.every((text) => typeof text === 'string' && text.trim() !== '');
+const unprintable = (said, limitations) => `${said}, but has limitations ${JSON.stringify(limitations)}; use a list of texts, none of them blank.`;
+
 /**
  * Build the matrix from a repository: `inventory`, `contracts` ({version, json, checksum}), `fixtures` (from fixtureUses),
  * `convert`, `definitions` and `grounds` (the converter's table), `version` and `peer` (from package.json). With
@@ -237,8 +241,9 @@ export function buildMatrix(repo, { complete }) {
 			const review = repo.inventory[scope][name], where = show(scope, name), { status } = review;
 			const said = `${where} is ${status} in support/inventory.json`;
 			if (!STATUSES.includes(status)) { problems.push(`${where} has status ${JSON.stringify(status)} in support/inventory.json; use exact, presentation, rejected or unassessed.`); continue; }
-			if (status === 'presentation' && !(review.limitations?.length > 0)) { problems.push(`${said}, so it needs limitations naming what is not drawn.`); continue; }
 			if (status === 'exact' && review.limitations !== undefined) { problems.push(`${said}, so it can have no limitations.`); continue; }
+			if (!printable(review.limitations)) { problems.push(unprintable(said, review.limitations)); continue; }
+			if (status === 'presentation' && !(review.limitations?.length > 0)) { problems.push(`${said}, so it needs limitations naming what is not drawn.`); continue; }
 			if (status === 'rejected' && typeof review.decision !== 'string') { problems.push(`${said}, so it needs the decision that refused it.`); continue; }
 			if (!SUPPORTED.has(status)) {
 				const refused = probe(repo.convert, scope, name).errors;
@@ -297,6 +302,7 @@ export function buildMatrix(repo, { complete }) {
 		}
 		if (status !== 'rejected' && typeof option.emits !== 'string') { problems.push(`${where}, so it needs emits, the part the converter writes for it.`); continue; }
 		if (status !== 'presentation' && option.limitations !== undefined) { problems.push(`${where}, so it can have no limitations.`); continue; }
+		if (!printable(option.limitations)) { problems.push(unprintable(where, option.limitations)); continue; }
 		const on = option.on ?? 'R';
 		const result = scope === 'to' || scope === 'node' ? probe(repo.convert, scope, example) : scope === 'draw' ? probe(repo.convert, 'to', on, '', example) : probe(repo.convert, 'to', on, example);
 		const [warning] = result.warnings;

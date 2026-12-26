@@ -25,6 +25,11 @@ const pick = (scope, ...names) => Object.fromEntries(names.sort().map((name) => 
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 const entry = (matrix, scope, name) => matrix.entries.find((e) => e.scope === scope && e.name === name);
 
+const MALFORMED_LIMITATIONS = [
+	['blank', ['   ']], ['empty', ['']], ['blank after a good one', ['x', '\t\n']], ['null', [null]], ['a number', ['x', 7]], ['a list in a list', [['x']]],
+	['a bare text', 'flip'], ['an object', {}], ['an object with a length', { length: 1, 0: 'x' }], ['null, not a list', null], ['true', true]
+];
+
 describe('the support matrix', () => {
 	describe('reading the fixtures', () => {
 		it('finds each kind and key of to[...] and node[...], ignoring commas inside a label', () => {
@@ -192,6 +197,25 @@ describe('the support matrix', () => {
 			expect(buildMatrix(narrowed({ options: [rule] }), { complete: false }).problems).toEqual([problem]);
 		});
 
+		// Whatever is there gets into the matrix and the README, so a warning excuses none of it (#84).
+		it.each(MALFORMED_LIMITATIONS)('fail on limitations that are %s, with a warning or without', (_, limitations) => {
+			const problem = (example) => `Option to[${example}] is presentation in support/inventory.json, but has limitations ${JSON.stringify(limitations)}; use a list of texts, none of them blank.`;
+			for (const example of ['R, a_=x', 'D, invert', 'R, mirror']) {
+				const options = real.inventory.options.map((o) => o.scope === 'to' && o.example === example ? { ...o, status: 'presentation', limitations } : o);
+				expect(buildMatrix(narrowed({ options }), { complete: false }).problems).toEqual([problem(example)]);
+			}
+		});
+
+		it('may name what a warning leaves out, or name nothing beside it', () => {
+			const rule = real.inventory.options.find((o) => o.example === 'R, mirror');
+			for (const limitations of [undefined, [], ['x'], ['x', 'y z']]) {
+				const { problems, matrix } = buildMatrix(narrowed({ options: [{ ...rule, limitations }] }), { complete: false });
+				expect([problems, matrix.options[0].limitations]).toEqual([[], limitations]);
+				expect(matrix.options[0].diagnostics).toHaveLength(1);
+				expect(renderBlock(matrix)).toContain(`| \`to[R, mirror]\` | presentation | ${[rule.treatment, ...(limitations ?? [])].join(' ')} |`);
+			}
+		});
+
 		it.each([
 			['to', 'R, thick', 'exact', /^Option to\[R, thick\] is exact in support\/inventory\.json, but the converter gives a warning: /],
 			['environment', 'european', 'exact', /^Option \\begin\{circuitikz\}\[european\] is exact in support\/inventory\.json, but the converter refuses it: /],
@@ -239,6 +263,12 @@ describe('the support matrix', () => {
 			['a rejected entry the converter accepts', { C: { label: 'l', status: 'rejected', decision: '#1' } }, 'to[C] is rejected in support/inventory.json, but the converter accepts it; review it.']
 		])('on %s', (_, to, problem) => {
 			expect(problemsOf(narrowed({ to }))).toEqual([problem]);
+		});
+
+		it.each(MALFORMED_LIMITATIONS)('on a presentation entry whose limitations are %s', (_, limitations) => {
+			expect(problemsOf(narrowed({ to: { V: { ...real.inventory.to.V, limitations } } }))).toEqual([
+				`to[V] is presentation in support/inventory.json, but has limitations ${JSON.stringify(limitations)}; use a list of texts, none of them blank.`
+			]);
 		});
 
 		it('on names out of order, so the inventory diffs cleanly', () => {

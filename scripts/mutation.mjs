@@ -4084,6 +4084,55 @@ const mutants = [
 		tests: ['tests/support-matrix.test.mjs']
 	},
 	{
+		name: "support matrix: the limitations of an option rule are checked, with a warning or without",
+		file: 'scripts/support.mjs',
+		from: "if (!printable(option.limitations))",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a warning excuses no malformed limitations",
+		file: 'scripts/support.mjs',
+		from: "if (!printable(option.limitations))",
+		to: "if (option.example !== 'R, mirror' && !printable(option.limitations))",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: the limitations of a part are checked",
+		file: 'scripts/support.mjs',
+		from: "if (!printable(review.limitations))",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: limitations are a list",
+		file: 'scripts/support.mjs',
+		from: "Array.isArray(limitations) && limitations.every",
+		to: "[limitations].flat().every",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: each limitation is a text",
+		file: 'scripts/support.mjs',
+		from: "typeof text === 'string' && text.trim() !== ''",
+		to: "String(text).trim() !== ''",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a limitation is not blank",
+		file: 'scripts/support.mjs',
+		from: "typeof text === 'string' && text.trim() !== ''",
+		to: "typeof text === 'string' && text !== ''",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: every limitation is checked, not only the first",
+		file: 'scripts/support.mjs',
+		from: "limitations.every((text)",
+		to: "limitations.slice(0, 1).every((text)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
 		name: "support matrix: only a presentation option rule has limitations",
 		file: 'scripts/support.mjs',
 		from: "if (status !== 'presentation' && option.limitations !== undefined)",
