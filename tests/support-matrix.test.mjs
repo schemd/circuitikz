@@ -139,12 +139,12 @@ describe('the support matrix', () => {
 	});
 
 	describe('a name that is not supported', () => {
-		const { matrix, problems } = buildMatrix(narrowed({ to: pick('to', 'nopbc', 'vR'), node: pick('node', 'rground', 'nmos') }), { complete: false });
+		const { matrix, problems } = buildMatrix(narrowed({ to: pick('to', 'nopbc', 'thR'), node: pick('node', 'rground', 'nmos') }), { complete: false });
 
 		it('is rejected with the decision and the diagnostic, or unassessed with neither', () => {
 			expect(problems).toEqual([]);
 			expect(entry(matrix, 'to', 'nopbc')).toEqual({ scope: 'to', name: 'nopbc', status: 'rejected', decision: '#42', diagnostics: ['Expected one supported component kind in to[...]; correct the statement before converting it.', 'Option nopbc is not supported; use the documented CircuiTikZ subset instead.'] });
-			expect(entry(matrix, 'to', 'vR')).toEqual({ scope: 'to', name: 'vR', status: 'unassessed' });
+			expect(entry(matrix, 'to', 'thR')).toEqual({ scope: 'to', name: 'thR', status: 'unassessed' });
 			expect(entry(matrix, 'node', 'rground')).toMatchObject({ status: 'rejected', decision: '#64' });
 			expect(entry(matrix, 'node', 'nmos')).toEqual({ scope: 'node', name: 'nmos', status: 'unassessed' });
 		});
@@ -222,7 +222,7 @@ describe('the support matrix', () => {
 			['an exact entry with a limitation', { R: { label: 'l', status: 'exact', limitations: ['x'] } }, 'to[R] is exact in support/inventory.json, so it can have no limitations.'],
 			['a rejected entry with no decision', { nopbc: { label: 'l', status: 'rejected' } }, 'to[nopbc] is rejected in support/inventory.json, so it needs the decision that refused it.'],
 			['an unknown status', { R: { label: 'l', status: 'partial' } }, 'to[R] has status "partial" in support/inventory.json; use exact, presentation, rejected or unassessed.'],
-			['an exact entry the converter refuses', { vR: { label: 'l', status: 'exact' } }, expect.stringMatching(/^to\[vR\] is exact in support\/inventory\.json, but the converter refuses it: /)],
+			['an exact entry the converter refuses', { thR: { label: 'l', status: 'exact' } }, expect.stringMatching(/^to\[thR\] is exact in support\/inventory\.json, but the converter refuses it: /)],
 			['an unassessed entry the converter accepts', { C: { label: 'l', status: 'unassessed' } }, 'to[C] is unassessed in support/inventory.json, but the converter accepts it; review it.'],
 			['a rejected entry the converter accepts', { C: { label: 'l', status: 'rejected', decision: '#1' } }, 'to[C] is rejected in support/inventory.json, but the converter accepts it; review it.']
 		])('on %s', (_, to, problem) => {
@@ -230,7 +230,7 @@ describe('the support matrix', () => {
 		});
 
 		it('on names out of order, so the inventory diffs cleanly', () => {
-			expect(problemsOf(narrowed({ to: { vR: real.inventory.to.vR, R: real.inventory.to.R } }))).toEqual(['support/inventory.json lists to[R] after to[vR]; keep each scope sorted.']);
+			expect(problemsOf(narrowed({ to: { thR: real.inventory.to.thR, R: real.inventory.to.R } }))).toEqual(['support/inventory.json lists to[R] after to[thR]; keep each scope sorted.']);
 		});
 
 		it('on a supported name no conformance fixture uses', () => {
@@ -502,7 +502,8 @@ describe('the support matrix', () => {
 			expect(block).toContain('| `to[R]` | exact | `resistor`, `in` → `out` |');
 			expect(block).toContain('| `to[european resistor]` | exact | `resistor [standard=iec]`, `in` → `out` |');
 			expect(block).toContain('| `\\begin{circuitikz}[european]` | rejected (#52) | Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors]. |');
-			expect(block).toContain('| `to[vR]` | unassessed | Not reviewed yet; the converter refuses it. |');
+			expect(block).toContain('| `to[vR]` | exact | `resistor [type=variable]`, `in` → `out` |');
+			expect(block).toContain('| `to[thR]` | unassessed | Not reviewed yet; the converter refuses it. |');
 			expect(block).toContain('| `to[Resistor]` | not in CircuiTikZ 1.8.7 | No entry; the converter refuses it. |');
 			expect(block).toContain('| `to[rmeter, t=A]` | exact | `meter [type=ammeter]`, `in` → `out` |');
 		});
@@ -513,10 +514,10 @@ describe('the support matrix', () => {
 		});
 
 		it('answers whatever status each form has', () => {
-			const to = { ...real.inventory.to, vR: { label: 'l', status: 'rejected', decision: '#51' }, R: { ...real.inventory.to.R, status: 'presentation', limitations: ['x'] } };
+			const to = { ...real.inventory.to, thR: { label: 'l', status: 'rejected', decision: '#51' }, R: { ...real.inventory.to.R, status: 'presentation', limitations: ['x'] } };
 			const options = real.inventory.options.map((o) => o.scope === 'environment' && o.example === 'european' ? { scope: 'environment', example: 'european resistors', status: 'exact', treatment: 'IEC.' } : o);
 			const changed = renderBlock(buildMatrix({ ...real, inventory: { ...real.inventory, to, options } }, { complete: false }).matrix);
-			expect(changed).toContain('| `to[vR]` | rejected (#51) | Expected one supported component kind in to[...]; correct the statement before converting it. Option vR is not supported; use the documented CircuiTikZ subset instead. |');
+			expect(changed).toContain('| `to[thR]` | rejected (#51) | Expected one supported component kind in to[...]; correct the statement before converting it. Option thR is not supported; use the documented CircuiTikZ subset instead. |');
 			expect(changed).toContain('| `to[R]` | presentation | `resistor`, `in` → `out` |');
 			expect(changed).toContain('| `to[rmeter, t=A]` | exact | `meter [type=ammeter]`, `in` → `out` |');
 			expect(changed).toContain('| `\\begin{circuitikz}[european]` | not in the matrix | No rule for it. |');

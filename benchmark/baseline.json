@@ -112,9 +112,9 @@
 	"coverage": {
 		"headline": {
 			"dev": {
-				"recognised": 106,
+				"recognised": 107,
 				"total": 196,
-				"rate": 0.5408,
+				"rate": 0.5459,
 				"unrecognised": [
 					{
 						"name": "node[npn]",
@@ -354,10 +354,6 @@
 					},
 					{
 						"name": "to[toggle switch]",
-						"count": 1
-					},
-					{
-						"name": "to[vR]",
 						"count": 1
 					},
 					{

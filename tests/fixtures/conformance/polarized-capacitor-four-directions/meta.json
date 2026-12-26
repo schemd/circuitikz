@@ -1,0 +1,31 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex shape ecapacitor (line 1105; names at 1286-1288) draws its + beside the plate at the start of the path; shape ccapacitor (line 1066; names at 1292-1293) draws its straight plate at the start and its curved plate at the end; schemd/circuitikz#51; REQUIREMENTS.md R-4.4.1",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "Every polarized name once, up, right, down and left: in, the terminal core marks with +, is at the start of each path. The labels take both sides in each axis.",
+  "connectivity": [
+    [
+      "C1.in",
+      "R1.out"
+    ],
+    [
+      "C1.out",
+      "C2.in"
+    ],
+    [
+      "C2.out",
+      "C3.in"
+    ],
+    [
+      "C3.out",
+      "C4.in"
+    ],
+    [
+      "C4.out",
+      "C5.in"
+    ],
+    [
+      "C5.out",
+      "R1.in"
+    ]
+  ]
+}

@@ -6,6 +6,16 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 ## [Unreleased]
 
+### Added
+
+- Convert variable resistors and capacitors and polarized capacitors. `vR` and `variable resistor` become
+  `resistor [type=variable]`, with `standard=iec` under `[european resistors]`, and `variable american
+  resistor` and `variable european resistor` keep their own standard. `vC` and `variable capacitor` become
+  `capacitor [type=variable]`. `eC`, `ecapacitor`, `elko`, `cC` and `curved capacitor` become `capacitor
+  [type=polarized]`, whose `in`, the terminal core marks with `+`, is at the start of the path, or at its
+  end with `invert`. Potentiometers, the deprecated `polar capacitor` and impedances such as `generic` stay
+  refused. The peer range is unchanged. See [#51](https://github.com/schemd/circuitikz/issues/51).
+
 ### Fixed
 
 - List every name CircuiTikZ 1.8.7 has for `to[...]` and `node[...]` in the support matrix, 1021 in all.

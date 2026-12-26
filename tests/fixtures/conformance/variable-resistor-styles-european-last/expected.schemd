@@ -1,0 +1,9 @@
+resistor:R1 at (80, 180) #amber [type=variable standard=iec orientation=up]
+resistor:R2 at (180, 80) #amber [type=variable standard=iec orientation=left]
+resistor:R3 at (280, 180) #amber [type=variable orientation=down]
+resistor:R4 at (180, 280) #amber [type=variable standard=iec orientation=left]
+
+R1.in -> R4.out #amber [ortho]
+R1.out -> R2.out #amber [ortho]
+R2.in -> R3.in #amber [ortho]
+R3.out -> R4.in #amber [ortho]

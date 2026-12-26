@@ -398,6 +398,7 @@ export function renderBlock(matrix) {
 		answer('to', 'rmeter', 't=A'),
 		rule('environment', 'european'),
 		answer('to', 'vR'),
+		answer('to', 'thR'),
 		answer('to', 'Resistor'),
 		'',
 		'| Names | Status | schemd | Start → end | Environment | `NAME=text` | Not drawn as in CircuiTikZ |',

@@ -276,7 +276,11 @@ fixture pins it.
 | --- | --- | --- | --- |
 | `R`, `resistor`, `american resistor` | `resistor` | `in` → `out` | M2 |
 | `european resistor`; `R` and `resistor` under `[european resistors]` | `resistor [standard=iec]` | `in` → `out` | 0.3.0 (#43) |
+| `variable american resistor`; `vR` and `variable resistor` | `resistor [type=variable]` | `in` → `out` | #51 |
+| `variable european resistor`; `vR` and `variable resistor` under `[european resistors]` | `resistor [type=variable standard=iec]` | `in` → `out` | #51 |
 | `C`, `capacitor` | `capacitor` | `in` → `out` | M2 |
+| `vC`, `variable capacitor` | `capacitor [type=variable]` | `in` → `out` | #51 |
+| `eC`, `ecapacitor`, `elko`, `cC`, `curved capacitor` | `capacitor [type=polarized]` | `in`, marked `+`, → `out` | #51 |
 | `L`, `inductor`, `american inductor`, `cute inductor` | `inductor` | `in` → `out` | M2 |
 | `european inductor`; `L` and `inductor` under `[european inductors]` | `inductor [standard=iec]` | `in` → `out` | #52 |
 | `battery1` | `source [type=battery]` | `positive` → `negative` (see R-4.4.3) | M2 |
@@ -317,6 +321,24 @@ connects (R-1.2), and core's `switch [type=spst]` draws none. `ncs` draws `nos`'
 start of the path, resting on its contact; the push buttons are symmetric, so their terminals follow
 the path like every other row's. `nopbc` and `ncpbo`, the same buttons drawn pressed, are `unsupported`:
 either type would draw the opposite of what the TeX shows (#42). So are `oncs`, `cncs`, `onos` and `cnos`.
+
+`vR` and `variable resistor` follow the resistor style as `R` does: the zigzag with an arrow, or under
+`[european resistors]` the rectangle with one, and `variable american resistor` and `variable european
+resistor` always draw their own (`tex/pgfcircbipoles.tex`, lines 885-889). `vC` draws two straight plates
+with an arrow (shape vcapacitor). `eC` has its `+` at the start of the path (shape ecapacitor), and `cC` its
+straight plate at the start and its curved one at the end (shape ccapacitor). Core draws both the `+` and the
+straight plate at `in`, so a polarized capacitor starts at `in`, and `invert` moves the marked terminal to
+the end ([#51](https://github.com/schemd/circuitikz/issues/51)). The oracle (R-6) cannot see this row
+reversed, since both sides of it would be, so hand-written fixtures pin it.
+
+`pC` and `polar capacitor` are `unsupported`: they curve the plate at the start, against `cC`, and
+CircuiTikZ's manual deprecates them for it. So are `pR` and the other potentiometers, whose wiper is a third
+terminal core's `potentiometer` has no port for, and the impedance forms `generic`, `ageneric`, `tgeneric`,
+`xgeneric`, `sgeneric`, `singeneric`, `fullgeneric`, `tfullgeneric` and `cpe`, as core has no impedance:
+`generic` draws the European resistor's rectangle, but nothing says it is a resistor. CircuiTikZ has no
+`rheostat`, so nothing maps to core's. `vR` and `vC` have a `wiper` anchor too, at the tail of their arrow. It
+takes `name=` and a coordinate such as `(P.wiper)`, both `unsupported`, and MUST stay refused once other
+anchors are read (#53), until core has a port for it.
 
 CircuiTikZ anchors `ground` at the top of its stem, `north` at the origin, and draws the stem and
 three bars below the point (`tex/pgfcircmonopoles.tex`, shape ground). Core's `earth` style draws the

@@ -1,0 +1,13 @@
+resistor:R1 "R_1" at (80, 180) #amber [type=variable orientation=up label-pos=left]
+resistor:R2 "R_2" at (180, 80) #amber [type=variable label-pos=bottom]
+resistor:R3 at (380, 80) #amber [type=variable]
+resistor:R4 at (480, 180) #amber [type=variable standard=iec orientation=up]
+capacitor:C1 "C_1" at (380, 280) #cyan [type=variable orientation=left]
+capacitor:C2 at (180, 280) #cyan [type=variable]
+
+R1.in -> C2.in #amber [ortho]
+R1.out -> R2.in #amber [ortho]
+R2.out -> R3.in #amber [ortho]
+R3.out -> R4.out #amber [ortho]
+R4.in -> C1.in #amber [ortho]
+C1.out -> C2.out #cyan [ortho]

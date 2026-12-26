@@ -1,0 +1,23 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex lines 885-889: vR and variable resistor draw shape tgeneric, the rectangle with an arrow, when the resistor choice is european and shape vresistor, the zigzag with an arrow, otherwise, and variable american resistor and variable european resistor always draw their own shape; shape vcapacitor (line 1148; names at 1294-1295), two straight plates with an arrow; shape ecapacitor (line 1105; names at 1286-1288) draws its + beside the plate at the start of the path; shape ccapacitor (line 1066; names at 1292-1293) draws its straight plate at the start and its curved plate at the end; tex/pgfcircpath.tex: inverted turns the shape round (xscale -1); schemd/circuitikz#51; REQUIREMENTS.md R-4.4.1, R-5.1.4",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "A battery drives a variable resistor into a polarized, a variable and a fixed capacitor in parallel. The marked terminal of the polarized one, C1.in, is on the net of R1.out, the side of the battery's positive terminal, and its other one on the battery's negative net. The nets were read from the TeX before it was converted.",
+  "connectivity": [
+    [
+      "B1.positive",
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "C1.in",
+      "C2.in",
+      "C3.in"
+    ],
+    [
+      "B1.negative",
+      "C1.out",
+      "C2.out",
+      "C3.out"
+    ]
+  ]
+}
