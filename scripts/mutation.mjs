@@ -3860,9 +3860,30 @@ const mutants = [
 		tests: ['tests/support-matrix.test.mjs']
 	},
 	{
+		name: "support matrix: a name with no label key has no label",
+		file: 'scripts/support.mjs',
+		from: "if (labelKey === undefined) return described;",
+		to: "",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a name with no label key has no label when its text is refused either",
+		file: 'scripts/support.mjs',
+		from: "if (labelKey === undefined) return described;",
+		to: "if (labelled.ok && labelKey === undefined) return described;",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a name with no label key keeps its text too",
+		file: 'scripts/support.mjs',
+		from: "if (node) return described;",
+		to: "if (node || labelKey === undefined) return described;",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
 		name: "support matrix: a label that loses its text is a problem",
 		file: 'scripts/support.mjs',
-		from: "if (!/ \"x\" /.test(labelled.source)) problems.push",
+		from: "if (labelled.ok && !/ \"x\" /.test(labelled.source)) problems.push",
 		to: "if (false) problems.push",
 		tests: ['tests/support-matrix.test.mjs']
 	},

@@ -798,7 +798,8 @@ than the peer floor, its `minCore`. It also lists the option keys, each with an 
 accepted one the part it `emits`, run on the part named in `on` (a resistor if none). `bun run support` derives `support/matrix.json` and the README block from it and from the
 converter: each supported name's part, its terminals at the start and end of the path, what each
 environment option changes, `invert` and its label come from converting it, never from a copy of the
-converter's table (#49).
+converter's table (#49). A path component whose text goes inside its symbol, as in `to[inline not=x]`,
+has no label key in the inventory and no label in the matrix.
 
 **R-8.7.2** `tests/support-matrix.test.mjs` fails when either output is stale, when the converter
 accepts a name the inventory does not support or refuses one it does, also under an environment option,

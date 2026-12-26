@@ -156,8 +156,10 @@ function describe(repo, scope, name, form, labelKey, problems) {
 	if (Object.keys(environments).length > 0) described.environments = Object.fromEntries(Object.entries(environments).sort(([a], [b]) => a < b ? -1 : 1));
 	if (node) return described;
 	const labelled = repo.convert(wrap('', `\\draw (0,0) to[${name}=x${form ? `, ${form}` : ''}] (2,0);`));
+	if (labelled.ok && !/ "x" /.test(labelled.source)) problems.push(`${show(scope, `${name}=x${form ? `, ${form}` : ''}`)} is accepted, but the converter drops the text x.`);
+	/* The text goes inside the symbol, as in to[inline not=x], so it is no label. */
+	if (labelKey === undefined) return described;
 	if (!labelled.ok) { described.label = { key: labelKey, status: 'rejected', diagnostics: messagesOf(labelled, 'error') }; return described; }
-	if (!/ "x" /.test(labelled.source)) problems.push(`${show(scope, `${name}=x${form ? `, ${form}` : ''}`)} is accepted, but the converter drops the text x.`);
 	described.label = ARROWS[labelKey[0]] === undefined ? { key: labelKey, status: 'exact' } : { key: labelKey, status: 'presentation', note: `CircuiTikZ draws the text with a ${ARROWS[labelKey[0]]} arrow; only the text is kept.` };
 	if (!repo.convert(wrap('', `\\draw (0,0) to[${name}=x, invert${form ? `, ${form}` : ''}] (2,0);`)).ok) described.label.invert = 'refused';
 	return described;

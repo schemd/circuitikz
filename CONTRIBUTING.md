@@ -109,7 +109,14 @@ ways. Let TeX record them (#76), with that version's files beside the document:
    \newwrite\names \immediate\openout\names=names.txt
    \let\set\pgfkeyssetvalue
    \long\def\pgfkeyssetvalue#1#2{\immediate\write\names{#1}\set{#1}{#2}}
+   \let\add\pgfkeysaddvalue
+   \long\def\pgfkeysaddvalue#1#2#3{\immediate\write\names{#1}\add{#1}{#2}{#3}}
    ```
+
+   `\pgfkeysaddvalue` takes three arguments, and the others take two.
+
+   Repeat this with each option `circuitikz.sty` declares, in case one adds names. In 1.8.7 none does:
+   `compatibility` puts a `*` before the name of every path component (`*R`), and the rest change nothing.
 
 2. The candidates are the shapes and the keys right under `/tikz/`, without their `/.@cmd` and the like.
    Most are options.

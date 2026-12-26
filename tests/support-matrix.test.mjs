@@ -114,6 +114,30 @@ describe('the support matrix', () => {
 		});
 	});
 
+	// The value of to[inline not=x] is the text inside the symbol, so the inventory gives such a name no label key (#76).
+	describe('a supported name with no label key', () => {
+		const to = { R: { status: 'exact' } };
+		const built = (convert) => buildMatrix(narrowed({ to, convert }), { complete: false });
+
+		it('has no label, and is otherwise as usual', () => {
+			const { matrix, problems } = built(real.convert);
+			expect(problems).toEqual([]);
+			expect(entry(matrix, 'to', 'R')).toMatchObject({ status: 'exact', target: 'resistor', terminals: ['in', 'out'], invert: 'swaps' });
+			expect(entry(matrix, 'to', 'R')).not.toHaveProperty('label');
+		});
+
+		it('has no label either when the converter refuses its text', () => {
+			const { matrix, problems } = built((tex) => tex.includes('R=x') ? { ok: false, diagnostics: [{ severity: 'error', message: 'boom' }] } : real.convert(tex));
+			expect(problems).toEqual([]);
+			expect(entry(matrix, 'to', 'R')).not.toHaveProperty('label');
+		});
+
+		it('is still a problem when the converter drops its text', () => {
+			const { problems } = built((tex) => real.convert(tex.replace('R=x', 'R')));
+			expect(problems).toEqual(['to[R=x] is accepted, but the converter drops the text x.']);
+		});
+	});
+
 	describe('a name that is not supported', () => {
 		const { matrix, problems } = buildMatrix(narrowed({ to: pick('to', 'nopbc', 'vR'), node: pick('node', 'rground', 'nmos') }), { complete: false });
 
@@ -168,6 +192,28 @@ describe('the support matrix', () => {
 		});
 	});
 
+	describe('the inventory', () => {
+		// CircuiTikZ gives a part its name in more ways than by declaring a shape or a bipole (#76).
+		it.each([
+			['a style over a gate\'s shape', 'node', ['and port', 'blank not port', 'blank port', 'buffer port', 'invschmitt port', 'nand port', 'nor port', 'not port', 'or port', 'schmitt port', 'xnor port', 'xor port', 'tgate', 'double tgate']],
+			['a style that also sets the shape\'s pins', 'node', ['latch', 'flipflop D', 'flipflop JK', 'flipflop SR', 'flipflop T', 'demux', 'one bit adder', 'ALU', 'GaN hemt']],
+			['a style that takes a value', 'node', ['rotary switch', 'rotary switch -', 'rotary switch ->', 'rotary switch <-', 'rotary switch <->', 'seven segment bits', 'seven segment val']],
+			['a node\'s shape put on a path', 'to', ['inline buffer', 'inline double tgate', 'inline invschmitt', 'inline not', 'inline proximeter', 'inline schmitt', 'inline tgate']],
+			['T before a transistor\'s name', 'to', ['TLnigbt', 'TLpigbt', 'Telmech', 'Themt', 'Tnfet', 'Tnigbt', 'Tnigfetd', 'Tnigfete', 'Tnigfetebulk', 'Tnjfet', 'Tnmos', 'Tnmosd', 'Tnpn', 'Tpfet', 'Tpigbt', 'Tpigfetd', 'Tpigfete', 'Tpigfetebulk', 'Tpjfet', 'Tpmos', 'Tpmosd', 'Tpnp']]
+		])('has the names CircuiTikZ defines as %s', (_, scope, names) => {
+			expect(names.filter((name) => !Object.hasOwn(real.inventory[scope], name))).toEqual([]);
+		});
+
+		it('gives every to name a label but the seven whose text goes inside the symbol', () => {
+			const unlabelled = Object.entries(real.inventory.to).filter(([, review]) => typeof review.label !== 'string').map(([name]) => name);
+			expect(unlabelled).toEqual(['inline buffer', 'inline double tgate', 'inline invschmitt', 'inline not', 'inline proximeter', 'inline schmitt', 'inline tgate']);
+		});
+
+		it.each(['box', 'no leads', 'dot on notQ', 'add async SR', 'bodydiode', 'solderdot'])('has no %s, which only changes a part', (name) => {
+			expect([Object.hasOwn(real.inventory.to, name), Object.hasOwn(real.inventory.node, name)]).toEqual([false, false]);
+		});
+	});
+
 	describe('fails', () => {
 		const problemsOf = (repo, complete = false) => buildMatrix(repo, { complete }).problems;
 
@@ -189,21 +235,6 @@ describe('the support matrix', () => {
 
 		it('on a supported name no conformance fixture uses', () => {
 			expect(problemsOf(narrowed({ to: pick('to', 'R'), fixtures: {} }))).toEqual(['to[R] is exact, but no conformance fixture uses it.']);
-		});
-
-		// CircuiTikZ gives a part its name in more ways than by declaring a shape or a bipole (#76).
-		it.each([
-			['a style over a gate\'s shape', 'node', ['and port', 'blank not port', 'blank port', 'buffer port', 'invschmitt port', 'nand port', 'nor port', 'not port', 'or port', 'schmitt port', 'xnor port', 'xor port', 'tgate', 'double tgate']],
-			['a style that also sets the shape\'s pins', 'node', ['latch', 'flipflop D', 'flipflop JK', 'flipflop SR', 'flipflop T', 'demux', 'one bit adder', 'ALU', 'GaN hemt']],
-			['a style that takes a value', 'node', ['rotary switch', 'rotary switch -', 'rotary switch ->', 'rotary switch <-', 'rotary switch <->', 'seven segment bits', 'seven segment val']],
-			['a node\'s shape put on a path', 'to', ['inline buffer', 'inline double tgate', 'inline invschmitt', 'inline not', 'inline proximeter', 'inline schmitt', 'inline tgate']],
-			['T before a transistor\'s name', 'to', ['TLnigbt', 'TLpigbt', 'Telmech', 'Themt', 'Tnfet', 'Tnigbt', 'Tnigfetd', 'Tnigfete', 'Tnigfetebulk', 'Tnjfet', 'Tnmos', 'Tnmosd', 'Tnpn', 'Tpfet', 'Tpigbt', 'Tpigfetd', 'Tpigfete', 'Tpigfetebulk', 'Tpjfet', 'Tpmos', 'Tpmosd', 'Tpnp']]
-		])('the inventory has the names CircuiTikZ defines as %s', (_, scope, names) => {
-			expect(names.filter((name) => !Object.hasOwn(real.inventory[scope], name))).toEqual([]);
-		});
-
-		it.each(['box', 'no leads', 'dot on notQ', 'add async SR', 'bodydiode', 'solderdot'])('the inventory has no %s, which only changes a part', (name) => {
-			expect([Object.hasOwn(real.inventory.to, name), Object.hasOwn(real.inventory.node, name)]).toEqual([false, false]);
 		});
 
 		describe('against the converter\'s own table, once the inventory is complete', () => {
