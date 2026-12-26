@@ -103,8 +103,8 @@ prompt, and 16 `dev` circuits of the manual that the first had left out. TeX.SE 
 
 | Family | Source | `dev` cases | `holdout` cases | Notes |
 | --- | --- | --- | --- | --- |
-| `passive` | CircuiTikZ manual | 24 | 13 | 7 with nets, 30 `unmapped` |
-| `source` | CircuiTikZ manual | 13 | 4 | 6 with nets, 11 `unmapped` |
+| `passive` | CircuiTikZ manual | 23 | 11 | 7 with nets, 27 `unmapped` |
+| `source` | CircuiTikZ manual | 14 | 6 | 6 with nets, 14 `unmapped` |
 | `analog` | CircuiTikZ manual | 14 | 7 | 21 `unmapped` |
 | `digital` | CircuiTikZ manual | 10 | 0 | 10 `unmapped` |
 | `exe` | eXeLearning's prompt | 18 | 2 | 16 scored, 4 `excluded` |
@@ -144,7 +144,8 @@ package options without `RPvoltages`, which changes polarity and which an enviro
   wire. Grounds and supply symbols such as `vcc` do not count as components, so one device joined only to
   them is left out. So are galleries of symbols, loops over component names among them, anchor and
   dimension drawings, block diagrams and plots.
-  The reviewer then set each case's family by the parts it draws.
+  The reviewer then set each case's family by the parts it draws. A source is a part CircuiTikZ labels by
+  its voltage or current: its `label` in `support/inventory.json` starts with `v` or `i`. A test checks it.
 - **Near copies:** the same circuit drawn in other colours or sizes. The one earliest in the manual
   is kept, except that a `holdout` environment never replaces a `dev` case, so that no circuit is in
   both splits:

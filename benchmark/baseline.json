@@ -29,40 +29,40 @@
 		"passive": {
 			"dev": {
 				"passed": 0,
-				"total": 24,
+				"total": 23,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.138
+					0.1431
 				]
 			},
 			"holdout": {
 				"passed": 0,
-				"total": 13,
+				"total": 11,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.2281
+					0.2588
 				]
 			}
 		},
 		"source": {
 			"dev": {
 				"passed": 0,
-				"total": 13,
+				"total": 14,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.2281
+					0.2153
 				]
 			},
 			"holdout": {
 				"passed": 1,
-				"total": 4,
-				"rate": 0.25,
+				"total": 6,
+				"rate": 0.1667,
 				"wilson": [
-					0.0456,
-					0.6994
+					0.0301,
+					0.5635
 				]
 			}
 		},
@@ -1705,7 +1705,7 @@
 		},
 		{
 			"id": "manual-l3054",
-			"family": "passive",
+			"family": "source",
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
