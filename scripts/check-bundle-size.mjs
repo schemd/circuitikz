@@ -57,9 +57,15 @@ const BUDGETS = [
 		   the second voltage dir flag, and the refusal of an inverted V= or I=
 		   measure 11339 B gzip / 10269 B brotli, +229 B gzip / +201 B brotli on
 		   the 11110 B / 10068 B before them, 75 B over 11 KiB gzip and 29 B over
-		   10 KiB brotli. */
-		maxGzipBytes: 11.5 * 1024,
-		maxBrotliBytes: 10.5 * 1024
+		   10 KiB brotli.
+		   Raised for 0.5.0 by nodes (#53): names and anchors, dots that cut the
+		   wires through them, external terminals, \node statements and the table
+		   of node shapes with its first gate, not port, placed by anchor= and
+		   rotate=, measure 13129 B gzip / 11903 B brotli, +1668 B gzip / +1544 B
+		   brotli on the 11461 B / 10359 B before them. A gate or a transistor
+		   after this one is a row of that table. */
+		maxGzipBytes: 13 * 1024,
+		maxBrotliBytes: 12 * 1024
 	}
 ];
 

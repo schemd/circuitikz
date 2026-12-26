@@ -97,8 +97,8 @@ Type-only exports are also available from `@schemd/circuitikz/types`.
 ## Supported subset
 
 Input must be a single `\begin{circuitikz}[options] ... \end{circuitikz}` environment (surrounding
-whitespace and `%` comments are allowed). Supported statements are `\draw[options] path;` and
-`\coordinate (name) at (x,y);`.
+whitespace and `%` comments are allowed). Supported statements are `\draw[options] path;`,
+`\coordinate (name) at (x,y);` and `\node[SHAPE] (name) at (x,y) {text};`.
 
 ### Components
 
@@ -132,9 +132,20 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
 | `rmeter` with `t=A` / `t=V` | `meter [type=ammeter]` / `meter [type=voltmeter]` (`#slate`) | `in` → `out` |
 | `short` | wire | — |
 | `open` | nothing: the parts on either side stay apart | — |
-| `node[ground]{}` (right after a point in `\draw`) | `ground [style=earth label-pos=right]` (`#slate`) | `in` (0.84 units below the point) |
+| `node[ground]{}` | `ground [style=earth label-pos=right]` (`#slate`) | `in` (0.84 units below the point) |
 | `node[sground]{}`, `node[cground]{}` | `ground [style=signal …]`, `ground [style=chassis …]` (`#slate`) | as `node[ground]{}` |
+| `node[not port]{}` | `not` (`#blue`) | `in1` → `out1` (anchors `in` or `in 1`, and `out`) |
+| `node[ocirc]{}`, and the `o` of `o-`, `-o`, `o-o`, `o-*` and `*-o` | `testpoint` (`#slate`), one for each point | `node`, at the point |
+| `node[circ]{}`, and the `*` of `*-`, `-*`, `*-*`, `*-o` and `o-*` | a junction of every wire through its point | — |
 
+- **Nodes:** `node[SHAPE] (name) {}` goes right after a point of a `\draw` path, and `\node[SHAPE] (name) at (x,y) {};`
+  anywhere a statement can. A `not port` has its centre at the point, or the pin that `anchor=` names, and
+  `rotate=` turns it by quarters. The text of its braces is its label. Grounds take no name.
+- **Dots and open circles:** a dot joins the wires that cross or end at its point. Without one, wires that cross
+  stay apart, and a wire that ends inside another is an error. An open circle is an external terminal. It needs
+  more room than the other marks, because core 1.9.0 starts the wires of its test point from the left of the circle:
+  up to 1.55 units for a part with one at an end, 2.02 for each of two parts in a row with one between them, and
+  0.14 of wire between one and a pin of a gate. With less, the circuit is a `geometry` error.
 - **Polarity:** batteries place their positive plate at the start of the segment by default (or at
   the end under `\begin{circuitikz}[voltage dir=RP]` / `[voltage dir=EF]`; `old`/`noold` clear the
   flag; last option wins). Voltage sources (`V`, `sV`) are positive at the start too, except under
@@ -157,7 +168,7 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
 - **Excluded:** potentiometers (`pR`), whose wiper core has no port for, and the `wiper` anchor of `vR`
   and `vC`, the deprecated `polar capacitor` (`pC`; write `cC` or `eC` with the positive plate at the
   start), impedances such as `generic` and `cpe`, the pressed push buttons `nopbc` and `ncpbo`, American, controlled, DC-only and noise sources, `afuse`, meters other than `ammeter`, `voltmeter` and `rmeter` with `t=A` or `t=V`, ground shapes other than `ground`, `sground` and `cground`, transistors,
-  op-amps, `\node` statements, `v=`/`i=` branch annotations, `fixbatteries`, `[european]`, and
+  op-amps, gates other than `not port`, mirrored nodes, nodes that are only text, `v=`/`i=` branch annotations, `fixbatteries`, `[european]`, and
   preamble options (`RPvoltages`/`EFvoltages`, `[european]`/`[american]` on the package).
 
 ### Support matrix
@@ -190,10 +201,10 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 
 | Status | `to[...]` names | `node[...]` names |
 | --- | --- | --- |
-| exact | 35 | 3 |
-| presentation | 33 | 0 |
+| exact | 35 | 4 |
+| presentation | 33 | 2 |
 | rejected | 47 | 5 |
-| unassessed | 465 | 433 |
+| unassessed | 465 | 430 |
 
 | You write | Status | What the converter does |
 | --- | --- | --- |
@@ -246,7 +257,10 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[voltmeter]` | presentation | `meter [type=voltmeter]` | `in` → `out` |  | kept | CircuiTikZ draws a diagonal arrow through the meter; core draws none. |
 | `to[zD]` | exact | `diode [type=zener]` | `anode` → `cathode` |  | kept |  |
 | `node[cground]` | exact | `ground [style=chassis label-pos=right]` | `in` |  | — |  |
+| `node[circ]` | presentation | `junction` | `node` |  | — | A dot joins every wire through its point; where fewer than three ends meet it joins nothing, and is ignored with a warning. |
 | `node[ground]` | exact | `ground [style=earth label-pos=right]` | `in` |  | — |  |
+| `node[not port]` | exact | `not` | `in`, `in 1`: `in1`; `out`: `out1` |  | — |  |
+| `node[ocirc]` | presentation | `testpoint` | `node` |  | — | CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
 | `node[sground]` | exact | `ground [style=signal label-pos=right]` | `in` |  | — |  |
 
 | Rejected | Decision |
@@ -275,12 +289,14 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[R, dashed]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
 | `to[R, color=red]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
 | `to[R, line width=1pt]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
-| `to[R, -*]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
-| `to[R, *-]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
-| `to[R, *-*]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
-| `to[R, -o]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
-| `to[R, o-]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
-| `to[R, o-o]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
+| `to[R, -*]` | presentation | A dot at the end of the path joins every wire through that point (R-5.1.4). Where fewer than three ends meet it joins nothing, and is ignored with a warning. |
+| `to[R, *-]` | presentation | A dot at the start of the path joins every wire through that point (R-5.1.4). Where fewer than three ends meet it joins nothing, and is ignored with a warning. |
+| `to[R, *-*]` | presentation | A dot at each end of the path joins every wire through that point (R-5.1.4). Where fewer than three ends meet it joins nothing, and is ignored with a warning. |
+| `to[R, -o]` | exact | An open circle at the end of the path is an external terminal, core's test point (R-4.4.1). |
+| `to[R, o-]` | exact | An open circle at the start of the path is an external terminal, core's test point (R-4.4.1). |
+| `to[R, o-o]` | exact | An open circle at each end of the path is an external terminal, core's test point (R-4.4.1). |
+| `to[R, *-o]` | presentation | A dot at the start of the path, as *- draws, and an external terminal at the end, as -o draws. |
+| `to[R, o-*]` | presentation | An external terminal at the start of the path, as o- draws, and a dot at the end, as -* draws. |
 | `to[R, v=x]` | rejected | #59 |
 | `to[R, v_=x]` | rejected | #59 |
 | `to[R, v^=x]` | rejected | #59 |
@@ -292,12 +308,16 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[R, i<=x]` | rejected | #59 |
 | `to[R, i>=x]` | rejected | #59 |
 | `to[R, f=x]` | rejected | #59 |
-| `to[R, name=x]` | rejected | #53 |
-| `to[R, n=x]` | rejected | #53 |
+| `to[R, name=x]` | exact | Names the part, whose path starts at (xstart) and ends at (xend) (R-4.3.1). |
+| `to[R, n=x]` | exact | The same key as name (R-4.3.1). |
 | `to[battery1, voltage dir=RP]` | rejected | #47 |
 | `to[L, european inductors]` | rejected | R-4.1.2 |
 | `node[ground, mirror]` | rejected | R-4.3.2 |
 | `node[ground, color=red]` | rejected | R-4.3.2 |
+| `node[not port, anchor=in]` | exact | The pin that goes at the node's point; without it, the centre does (R-4.3.2). |
+| `node[not port, rotate=90]` | exact | Turns the node counter-clockwise by quarters of a turn (R-4.3.2). |
+| `node[not port, xscale=-1]` | rejected | #56 |
+| `node[not port, scale=2]` | rejected | R-4.3.2 |
 | `\draw[thick]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
 | `\draw[thin]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
 | `\draw[dashed]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
@@ -332,10 +352,13 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 - **Coordinates:** `(x,y)`, `(xcm,ycm)`, `+(dx,dy)`, `++(dx,dy)`, named `(name)`, inline
   `coordinate (name)`, and `cycle` (after wire operations only). Numbers accept at most two decimal
   places (parsed as exact integers).
-- **Path operations:** `--`, `|-`, `-|`, `to[...]`, and `node[ground]{}`, `node[sground]{}` and `node[cground]{}` immediately after a point.
+- **Named parts:** `to[R, name=A]` (or `n=A`) names the two ends of its path `(Astart)` and `(Aend)`, and
+  `node[not port] (A) {}` its pins `(A.in)` and `(A.out)`. Other anchors, such as `(A.north)`, are not terminals
+  and are refused. A name is defined once, before it is used, and never becomes a schemd ID.
+- **Path operations:** `--`, `|-`, `-|`, `to[...]`, and `node[SHAPE]{}` immediately after a point.
 - **Component geometry:** components must be horizontal or vertical and at least `0.84` TikZ units
-  long. Overlapping segments and T-endpoints inside another segment are rejected as `geometry`
-  errors.
+  long. Overlapping segments and T-endpoints inside another segment, unless a dot joins them, are
+  rejected as `geometry` errors.
 
 ### Labels
 
@@ -358,7 +381,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 ### Presentation-only keys (warnings)
 
 Ignored with a `warning` (or `error` under `strict: true`): `mirror`, `thick`, `thin`, `dashed`,
-`color=...`, `line width=...`, and pole markers (`-*`, `*-`, `*-*`, `-o`, `o-`, `o-o`).
+`color=...`, `line width=...`, and a dot where fewer than three ends meet, since it joins nothing.
 
 ### Resource limits
 
@@ -367,7 +390,7 @@ Ignored with a `warning` (or `error` under `strict: true`): `mirror`, `thick`, `
 | Source length | `100,000` UTF-16 code units (configurable up to `1,000,000`) |
 | Statements | `1,024` |
 | Path elements per statement | `4,096` |
-| Components (including grounds) | `512` |
+| Components (including grounds, gates and external terminals) | `512` |
 | Junctions | `512` |
 | Distinct segment directions | `64` |
 | Brace nesting depth | `32` |
@@ -382,7 +405,7 @@ Every diagnostic carries `{ code, severity, message, line, column, endColumn }`,
 | `syntax` | Malformed TeX/TikZ grammar, missing `;` or `{`, excess decimal precision (> 2 decimals), blank line inside a construct, or duplicate component/label key |
 | `unsupported` | Valid CircuiTikZ construct outside the supported subset (or a presentation-only key, emitted with `severity: 'warning'`) |
 | `geometry` | Diagonal or too-short (< 0.84) component, overlapping segments, interior T-endpoint, or a circuit too tightly spaced for `@schemd/core` to draw and route |
-| `reference` | Undefined or duplicate named `(coordinate)` |
+| `reference` | Undefined or duplicate name of a coordinate, a node or a part |
 | `limit` | Input exceeds a resource ceiling, exact integer coordinate range, or `@schemd/core`'s maximum sheet size (`10,485.76` TikZ units) |
 | `internal` | `@schemd/core` rejected the emitted document unexpectedly or netlist connectivity differed from the TeX — always a converter bug; please report with the input |
 

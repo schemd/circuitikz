@@ -1,0 +1,13 @@
+resistor:R1 "R_1" at (180, 380) #amber
+not:U1 "U_1" at (350, 380) #blue
+not:U2 at (590, 380) #blue
+capacitor:C1 "C_1" at (520, 580) #cyan
+not:U3 at (380, 80) #blue
+inductor:L1 "L_1" at (195, 80) #purple [orientation=left]
+junction:J1 at (420, 380) #slate
+
+R1.out -> U1.in1 #amber [ortho]
+U1.out1 -> J1.node #blue [ortho]
+J1.node -> U2.in1 #slate [ortho]
+J1.node -> C1.in #slate [ortho]
+U3.in1 -> L1.in #blue [ortho]

@@ -23,20 +23,35 @@ export interface Key {
 
 export type Coordinate =
 	{ readonly kind: 'point'; readonly x: number; readonly y: number; readonly mode: 'absolute' | '+' | '++'; readonly span: Span }
-	| { readonly kind: 'reference'; readonly name: string; readonly span: Span }
+	/** `(name)` or `(name.anchor)`, whose `name` is all that is between the parentheses; `anchor` is where the anchor is written. */
+	| { readonly kind: 'reference'; readonly name: string; readonly anchor: Span | undefined; readonly span: Span }
 	| { readonly kind: 'cycle'; readonly span: Span };
 
 export type PathElement =
 	{ readonly kind: 'move'; readonly at: Coordinate; readonly span: Span }
 	| { readonly kind: 'segment'; readonly operation: '--' | '|-' | '-|' | 'to'; readonly at: Coordinate; readonly keys: readonly Key[]; readonly span: Span }
 	| { readonly kind: 'name'; readonly name: string; readonly span: Span }
-	/** `node[ground]{}`, `node[sground]{}` or `node[cground]{}`: a ground at the current point, which stays where it was.
-	 * The span is the `node` token. */
-	| { readonly kind: 'ground'; readonly shape: string; readonly span: Span };
+	| NodeElement;
+
+/** `node[SHAPE] (name) {text}` at the current point, which stays where it was, or `\\node[SHAPE] (name) at (x,y) {text};`.
+ * The span is the `node` token. */
+export interface NodeElement {
+	readonly kind: 'node';
+	/** A row of NODES. */
+	readonly shape: string;
+	readonly name: { readonly name: string; readonly span: Span } | undefined;
+	/** The pin that is put at the point, and the centre without one. */
+	readonly anchor: string | undefined;
+	/** Quarter turns, counter-clockwise. */
+	readonly turns: number;
+	readonly text: readonly Token[];
+	readonly span: Span;
+}
 
 export type Statement =
 	{ readonly kind: 'draw'; readonly elements: readonly PathElement[]; readonly keys: readonly Key[]; readonly span: Span }
-	| { readonly kind: 'coordinate'; readonly name: string; readonly at: Coordinate; readonly span: Span };
+	| { readonly kind: 'coordinate'; readonly name: string; readonly at: Coordinate; readonly span: Span }
+	| { readonly kind: 'node'; readonly node: NodeElement; readonly at: Coordinate; readonly span: Span };
 
 export interface SyntaxTree {
 	readonly span: Span;
@@ -54,10 +69,11 @@ export interface ResolvedSegment {
 	readonly toSpan: Span;
 	readonly from: Point;
 	readonly to: Point;
-	/** A ground starts and ends at its point. */
-	readonly operation: '--' | '|-' | '-|' | 'to' | 'ground';
+	/** A node with pins goes from its first to its last, and any other starts and ends at its point. */
+	readonly operation: '--' | '|-' | '-|' | 'to' | 'node';
 	readonly keys: readonly Key[];
 	readonly span: Span;
-	/** The ground's shape, on a ground. */
+	/** The node's shape and text, on a node. */
 	readonly shape?: string;
+	readonly text?: readonly Token[];
 }

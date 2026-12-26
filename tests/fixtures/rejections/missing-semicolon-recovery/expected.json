@@ -8,8 +8,8 @@
     "severity": "error"
   },
   {
-    "code": "unsupported",
-    "message": "This coordinate form is not supported; use the documented CircuiTikZ subset instead.",
+    "code": "reference",
+    "message": "Coordinate A is not defined; define it before using it.",
     "line": 3,
     "column": 28,
     "endColumn": 37,

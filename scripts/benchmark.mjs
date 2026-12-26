@@ -25,7 +25,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFINITIONS, GROUNDS } from '../src/components.ts';
+import { DEFINITIONS, NODES } from '../src/components.ts';
 import { canonical, connectivityDifference, connectivityOf, convertCircuitikz } from '../src/index.ts';
 import inventory from '../support/inventory.json' with { type: 'json' };
 import { optionLists } from './support.mjs';
@@ -34,7 +34,7 @@ const HEADLINE = ['passive', 'source', 'analog', 'digital'];
 const FAMILIES = [...HEADLINE, 'exe'];
 const FIELDS = ['source', 'licence', 'upstream', 'family', 'split', 'reviewed'];
 /** The parts the converter maps, written as `partsOf` writes them. */
-const KNOWN = new Set([...DEFINITIONS.flatMap(([names]) => names.map((name) => `to[${name}]`)), ...Object.keys(GROUNDS).map((name) => `node[${name}]`)]);
+const KNOWN = new Set([...DEFINITIONS.flatMap(([names]) => names.map((name) => `to[${name}]`)), ...Object.keys(NODES).map((name) => `node[${name}]`)]);
 /** What draws no part: a wire, nothing at all (R-4.4.1), and the poles that `*-*`, `-o` and the like put at a point
  * (pgfcircpath.tex lines 351-375). */
 const NO_PART = new Set(['to[short]', 'to[open]', ...['circ', 'ocirc', 'diamondpole', 'odiamondpole', 'squarepole', 'osquarepole', 'rectjoinfill'].map((name) => `node[${name}]`)]);

@@ -1,5 +1,6 @@
-import type { Coordinate, Point, ResolvedSegment, Span, SyntaxTree, Token } from './ast.js';
-import { Diagnostics, cycleAfterTo, overflow, precision, reference, syntax, unsupported } from './diagnostics.js';
+import type { Coordinate, NodeElement, Point, ResolvedSegment, Span, SyntaxTree, Token } from './ast.js';
+import { NODES, isNameKey } from './components.js';
+import { Diagnostics, choice, cycleAfterTo, overflow, precision, reference, syntax, unsupported } from './diagnostics.js';
 import { textOf, through } from './lexer.js';
 import { SCALE } from './limits.js';
 
@@ -48,11 +49,21 @@ export function isName(value: string): boolean {
 	return true;
 }
 
-/** Parse the bounded token list inside a coordinate's parentheses. */
-export function coordinate(tokens: readonly Token[], mode: 'absolute' | '+' | '++', span: Span, diagnostics: Diagnostics): Coordinate | undefined {
+/** The name a `(name)` or a `name=` gives, which is never empty. */
+export function nameOf(tokens: readonly Token[], span: Span, diagnostics: Diagnostics): string | undefined {
 	const name = textOf(tokens);
-	if (mode === 'absolute' && isName(name)) {
-		return { kind: 'reference', name, span };
+	if (isName(name)) return name;
+	if (name.length === 0) syntax(diagnostics, 'a literal coordinate name', span);
+	else unsupported(diagnostics, `Coordinate name ${name}`, span);
+	return undefined;
+}
+
+/** Parse the bounded token list inside a coordinate's parentheses. A name holds no dot, so the first one starts an anchor. */
+export function coordinate(tokens: readonly Token[], mode: 'absolute' | '+' | '++', span: Span, diagnostics: Diagnostics): Coordinate | undefined {
+	const name = textOf(tokens), parts = name.split('.');
+	if (mode === 'absolute' && parts.length < 3 && parts.every(isName)) {
+		const at = tokens.find((t) => t.value.includes('.')), skip = at ? at.value.indexOf('.') + 1 : 0;
+		return { kind: 'reference', name, anchor: at && through({ ...at, start: at.start + skip, column: at.column + skip }, tokens.at(-1)!), span };
 	}
 	const comma = tokens.findIndex((t) => t.value === ',');
 	if (comma < 0) { unsupported(diagnostics, 'This coordinate form', span); return undefined; }
@@ -70,26 +81,59 @@ export function coordinate(tokens: readonly Token[], mode: 'absolute' | '+' | '+
 
 /** Resolve names and relative reference points in source order, without recursion.
  * A name defined from a point that already failed is kept with no position: it is defined, so
- * a second definition is still reported, and using it adds no second error for the same cause. */
+ * a second definition is still reported, and using it adds no second error for the same cause.
+ * A part's name has no position either, and is kept in `parts` with the points to use instead, as the author would write them.
+ * A pin is kept as `name.anchor`, which is no name, since a name holds no dot. */
 export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics): ResolvedSegment[] {
-	const names = new Map<string, Point | undefined>();
+	const names = new Map<string, Point | undefined>(), parts = new Map<string, readonly string[]>();
 	const segments: ResolvedSegment[] = [];
-	const define = (name: string, point: Point | undefined, span: Span): void => {
-		if (names.has(name)) reference(diagnostics, name, true, span);
-		else names.set(name, point);
+	const define = (name: string, point: Point | undefined, span: Span): boolean => {
+		if (names.has(name)) { reference(diagnostics, name, true, span); return false; }
+		names.set(name, point); return true;
+	};
+	/** Name a part, and each of its points by what the author writes for it. */
+	const definePart = (name: string, points: readonly (readonly [string, Point | undefined])[], span: Span): void => {
+		if (!define(name, undefined, span)) return;
+		parts.set(name, points.map(([written]) => `(${written})`));
+		for (const [written, point] of points) define(written, point, span);
+	};
+	const shift = (from: Point, by: Point, span: Span): Point | undefined => {
+		const x = from.x + by.x, y = from.y + by.y;
+		if (Number.isSafeInteger(x) && Number.isSafeInteger(y)) return { x, y };
+		overflow(diagnostics, span); return undefined;
 	};
 	const resolve = (at: Coordinate, base: Point | undefined, first: Point | undefined): Point | undefined => {
 		if (at.kind === 'reference') {
-			if (!names.has(at.name)) reference(diagnostics, at.name, false, at.span);
+			const name = at.name.split('.', 1)[0]!, points = parts.get(name);
+			if (!names.has(name)) reference(diagnostics, name, false, at.span);
+			else if (!names.has(at.name) || points !== undefined && at.anchor === undefined) choice(diagnostics, `(${at.name})`, points ?? [`(${name})`], at.anchor ?? at.span);
 			return names.get(at.name);
 		}
 		if (at.kind === 'cycle') return first;
 		if (at.mode === 'absolute') return { x: at.x, y: at.y };
-		if (base === undefined) return undefined;
-		const x = at.x + base.x;
-		const y = at.y + base.y;
-		if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y)) { overflow(diagnostics, at.span); return undefined; }
-		return { x, y };
+		return base && shift(base, at, at.span);
+	};
+	/** Put a node at a point: its centre there, or the pin its anchor names, about which TikZ turns it. */
+	const place = ({ shape, name, anchor, turns, text, span }: NodeElement, at: Point | undefined, atSpan: Span): void => {
+		const pins = NODES[shape]!.pins;
+		if (pins === undefined) {
+			if (name !== undefined) define(name.name, at, name.span);
+			if (at !== undefined) segments.push({ fromSpan: atSpan, toSpan: atSpan, from: at, to: at, operation: 'node', keys: [], span, shape, text });
+			return;
+		}
+		const held = anchor === undefined ? { x: 0, y: 0 } : pins[anchor]!;
+		let centre = at;
+		const points = Object.entries(pins).map(([pin, offset]) => {
+			let x = offset.x - held.x, y = offset.y - held.y;
+			for (let turn = turns & 3; turn > 0; turn -= 1) [x, y] = [-y, x];
+			const point = centre && shift(centre, { x, y }, atSpan);
+			// One pin out of range says so for the whole node.
+			if (point === undefined) centre = undefined;
+			return [`${name?.name}.${pin}`, point] as const;
+		});
+		if (name !== undefined) definePart(name.name, points, name.span);
+		const from = points[0]![1], to = points.at(-1)![1];
+		if (from !== undefined && to !== undefined) segments.push({ fromSpan: span, toSpan: span, from, to, operation: 'node', keys: [], span, shape, text });
 	};
 	for (const statement of tree.statements) {
 		let current: Point | undefined = { x: 0, y: 0 };
@@ -99,6 +143,10 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics): 
 			define(statement.name, resolve(statement.at, base, first), statement.span);
 			continue;
 		}
+		if (statement.kind === 'node') {
+			place(statement.node, resolve(statement.at, base, first), statement.at.span);
+			continue;
+		}
 		let currentSpan = statement.span;
 		let afterTo = false;
 		for (const element of statement.elements) {
@@ -106,8 +154,8 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics): 
 				define(element.name, current, element.span);
 				continue;
 			}
-			if (element.kind === 'ground') {
-				if (current !== undefined) segments.push({ fromSpan: currentSpan, toSpan: currentSpan, from: current, to: current, operation: 'ground', keys: [], span: element.span, shape: element.shape });
+			if (element.kind === 'node') {
+				place(element, current, currentSpan);
 				continue;
 			}
 			// TikZ closes `cycle` to the start of the current subpath, i.e. the last move-to.
@@ -121,6 +169,9 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics): 
 			if (element.kind === 'segment' && current !== undefined && point !== undefined) {
 				segments.push({ fromSpan: currentSpan, toSpan: element.at.span, from: current, to: point, operation: element.operation, keys: element.keys, span: element.span });
 			}
+			// CircuiTikZ reads the target first, then names the part and the two points of its path (pgfcircpath.tex, lines 200-215).
+			const key = element.kind === 'segment' ? element.keys.find(isNameKey) : undefined, name = key && nameOf(key.value!, key.span, diagnostics);
+			if (name !== undefined) definePart(name, [[`${name}start`, current], [`${name}end`, point]], key!.span);
 			current = point;
 			currentSpan = element.at.span;
 			if (element.at.kind !== 'point' || element.at.mode !== '+') base = point;

@@ -1,0 +1,13 @@
+not:U1 at (80, 380) #blue [orientation=up]
+resistor:R1 at (230, 80) #amber
+not:U2 at (380, 250) #blue [orientation=down]
+not:U3 at (680, 380) #blue [orientation=left]
+capacitor:C1 at (560, 380) #cyan [orientation=left]
+not:U4 at (680, 80) #blue
+inductor:L1 at (850, 80) #purple
+
+U1.out1 -> R1.in #blue [ortho]
+R1.out -> U2.in1 #amber [ortho]
+U3.out1 -> C1.in #blue [ortho]
+U2.out1 -> U3.in1 #blue [ortho]
+U4.out1 -> L1.in #blue [ortho]

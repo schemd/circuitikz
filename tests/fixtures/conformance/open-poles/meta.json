@@ -1,0 +1,28 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircpath.tex: the pole keys *-, -*, o- and -o draw circ or ocirc at an end of a to[...]; schemd/circuitikz#53; REQUIREMENTS.md R-4.3.2, R-5.1.4, R-5.3.2",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "An open pole is an external terminal, one testpoint for each point however it is written: a node, a named node, or a pole key. (A) is the point of its node. The poles at (0,3) and (0,4) are two terminals on one net, and a wire that leads only to a terminal is no dead end.",
+  "connectivity": [
+    [
+      "X1.node",
+      "R1.in",
+      "X5.node",
+      "R2.in"
+    ],
+    [
+      "R1.out",
+      "C1.in",
+      "L1.in",
+      "R2.out"
+    ],
+    [
+      "C1.out",
+      "X2.node",
+      "X4.node"
+    ],
+    [
+      "L1.out",
+      "X3.node"
+    ]
+  ]
+}

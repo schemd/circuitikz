@@ -112,6 +112,23 @@ describe('the support matrix', () => {
 				minCore: '1.9.0', fixtures: real.fixtures['node:ground']
 			});
 		});
+
+		it('gives a node with pins the terminal each of its anchors reaches, read from the converter', () => {
+			const { matrix: gates, problems: found } = buildMatrix(narrowed({ node: pick('node', 'not port') }), { complete: false });
+			expect(found).toEqual([]);
+			expect(entry(gates, 'node', 'not port')).toEqual({
+				scope: 'node', name: 'not port', status: 'exact', aliases: [], target: 'not', terminals: ['in1', 'out1'],
+				anchors: { in: 'in1', 'in 1': 'in1', out: 'out1' }, minCore: '1.9.0', fixtures: real.fixtures['node:not port']
+			});
+			expect(renderBlock(gates)).toContain('| `node[not port]` | exact | `not` | `in`, `in 1`: `in1`; `out`: `out1` |');
+		});
+
+		it('gives a dot the junction it makes, and an open circle its test point', () => {
+			const { matrix: poles, problems: found } = buildMatrix(narrowed({ node: pick('node', 'circ', 'ocirc') }), { complete: false });
+			expect(found).toEqual([]);
+			expect(entry(poles, 'node', 'circ')).toMatchObject({ status: 'presentation', target: 'junction', terminals: ['node'] });
+			expect(entry(poles, 'node', 'ocirc')).toMatchObject({ status: 'presentation', target: 'testpoint', terminals: ['node'] });
+		});
 	});
 
 	// The value of to[inline not=x] is the text inside the symbol, so the inventory gives such a name no label key (#76).
@@ -250,7 +267,7 @@ describe('the support matrix', () => {
 				expect(problemsOf({ ...real, definitions }, true)).toEqual(['to[Resistor] is in the converter\'s table, but it is not a CircuiTikZ 1.8.7 name in support/inventory.json.']);
 			});
 
-			it('on a ground the inventory does not support', () => {
+			it('on a node the inventory does not support', () => {
 				const node = { ...real.inventory.node, sground: { status: 'unassessed' } };
 				expect(problemsOf({ ...real, inventory: { ...real.inventory, node } }, true)).toEqual([
 					'node[sground] is unassessed in support/inventory.json, but the converter accepts it; review it.',
@@ -442,7 +459,20 @@ describe('the support matrix', () => {
 				expect(problemsOf(narrowed({ options: [rule('to', 'R, l=x'), rule('to', 'R, l=x')] }))).toEqual(['Option to[R, l=x] is listed twice in support/inventory.json.']);
 			});
 
-			it('covers node options, which the converter refuses', () => {
+			it('says how many test points the pole keys of a part add, and finds its terminals through them', () => {
+				const wanted = [['R, name=x', 'resistor, in → out'], ['R, *-', 'resistor, in → out'], ['R, o-', 'resistor, in → out, 1 testpoint'], ['R, -o', 'resistor, in → out, 1 testpoint'], ['R, o-o', 'resistor, in → out, 2 testpoints']];
+				for (const [example, emits] of wanted) expect(rule('to', example), example).toMatchObject({ emits });
+				expect(problemsOf(narrowed({ options: wanted.map(([example]) => rule('to', example)) }))).toEqual([]);
+				expect(problemsOf(narrowed({ options: [{ ...rule('to', 'R, o-o'), emits: 'resistor, in → out' }] }))).toEqual(['Option to[R, o-o] is exact in support/inventory.json, which says it emits resistor, in → out, but the converter emits resistor, in → out, 2 testpoints.']);
+			});
+
+			it('runs a node option with the anchors of the shape it names', () => {
+				const options = ['not port, anchor=in', 'not port, rotate=90', 'not port, xscale=-1'].map((example) => rule('node', example));
+				expect(options.map(({ status, emits, decision }) => [status, emits ?? decision])).toEqual([['exact', 'not, in1 → out1'], ['exact', 'not, in1 → out1'], ['rejected', '#56']]);
+				expect(problemsOf(narrowed({ options }))).toEqual([]);
+			});
+
+			it('covers node options the converter refuses', () => {
 				const { matrix, problems } = buildMatrix(narrowed({ options: [rule('node', 'ground, mirror')] }), { complete: false });
 				expect(problems).toEqual([]);
 				expect(matrix.options).toEqual([{ scope: 'node', example: 'ground, mirror', status: 'rejected', decision: 'R-4.3.2', diagnostics: [expect.stringMatching(/^Node option mirror is not supported/)] }]);

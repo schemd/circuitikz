@@ -1,0 +1,22 @@
+{
+  "origin": "CircuiTikZ manual, \"Accessing named bipoles\": a path component's start and end are <name>start and <name>end; schemd/circuitikz#53; REQUIREMENTS.md R-4.3.1",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "name= and n= are one key. (R1end) and (batstart) are the points of the path, so each reads as the coordinate written there, and (batstart) is (A) under another name.",
+  "connectivity": [
+    [
+      "B1.negative",
+      "C1.out",
+      "G1.in",
+      "L1.out"
+    ],
+    [
+      "B1.positive",
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "C1.in",
+      "L1.in"
+    ]
+  ]
+}

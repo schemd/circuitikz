@@ -18,7 +18,7 @@ function read(text: string) {
 	return { diagnostics: diagnostics.sorted(), tree, segments, tokens };
 }
 const span = { start: 0, end: 1, line: 1, column: 1, endColumn: 2 };
-const NODE = '\\node is not supported; write a ground as node[ground]{} right after a point of a \\draw path.';
+const NODE = '\\node is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.';
 
 describe('span helpers', () => {
 	it('joins same-line spans and clamps multiline spans to the first token', () => {
@@ -390,6 +390,17 @@ describe('span-aware parser and resolver', () => {
 			{ code: 'syntax', severity: 'error', message: 'Expected ; at the end of the statement; correct the statement before converting it.', line: 2, column: 21, endColumn: 21 },
 			{ code: 'unsupported', severity: 'error', message: NODE, line: 3, column: 1, endColumn: 6 }
 		]);
+		// A command that starts no statement here is the next statement too, not part of the broken one.
+		expect(read(wrap('\\draw (0,0) -- (1,0)\n\\path (0,0);')).diagnostics).toEqual([
+			{ code: 'syntax', severity: 'error', message: 'Expected ; at the end of the statement; correct the statement before converting it.', line: 2, column: 21, endColumn: 21 },
+			{ code: 'unsupported', severity: 'error', message: '\\path is not supported; use the documented CircuiTikZ subset instead.', line: 3, column: 1, endColumn: 6 }
+		]);
+	});
+
+	it('leaves a statement at a broken point in the middle of its path', () => {
+		const { diagnostics, tree } = read(wrap('\\draw (0,0) (3;\n\\draw (0,0) -- (1,0);'));
+		expect(diagnostics).toEqual([{ code: 'syntax', severity: 'error', message: 'Expected ); correct the statement before converting it.', line: 2, column: 15, endColumn: 16 }]);
+		expect(tree?.statements).toHaveLength(1);
 	});
 
 	it('preserves word boundaries in option keys and values', () => {
@@ -419,19 +430,19 @@ describe('node[ground]{} at a point of a path (R-4.3.2)', () => {
 	const grounds = (body: string) => {
 		const result = read(wrap(body));
 		expect(result.diagnostics, body).toEqual([]);
-		return result.segments.filter((s) => s.operation === 'ground').map(({ from, to, span }) => [from, to, `${span.column}-${span.endColumn}`]);
+		return result.segments.filter((s) => s.operation === 'node').map(({ from, to, span }) => [from, to, `${span.column}-${span.endColumn}`]);
 	};
-	const NOT = (construct: string) => `${construct} is not supported; write a ground as node[ground]{} right after a point of a \\draw path.`;
+	const NOT = (construct: string) => `${construct} is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.`;
 
 	it('keeps the ground at the node token and leaves the current point where it was', () => {
 		const result = read(wrap('\\draw (0,0) to[R] (2,0) node[ground]{} to[C] (4,0);'));
 		expect(result.diagnostics).toEqual([]);
 		expect(result.tree?.statements[0]).toMatchObject({ elements: [
-			{ kind: 'move' }, { kind: 'segment', operation: 'to' }, { kind: 'ground', span: { line: 2, column: 25, endColumn: 29 } }, { kind: 'segment', operation: 'to' }
+			{ kind: 'move' }, { kind: 'segment', operation: 'to' }, { kind: 'node', shape: 'ground', span: { line: 2, column: 25, endColumn: 29 } }, { kind: 'segment', operation: 'to' }
 		] });
 		expect(result.segments.map(({ operation, from, to }) => [operation, from, to])).toEqual([
 			['to', { x: 0, y: 0 }, { x: 200, y: 0 }],
-			['ground', { x: 200, y: 0 }, { x: 200, y: 0 }],
+			['node', { x: 200, y: 0 }, { x: 200, y: 0 }],
 			['to', { x: 200, y: 0 }, { x: 400, y: 0 }]
 		]);
 		// The vertex a ground makes is named by its point, as any other vertex is.
@@ -455,7 +466,7 @@ describe('node[ground]{} at a point of a path (R-4.3.2)', () => {
 	it.each(['ground', 'sground', 'cground'])('reads node[%s]{} as a ground of that shape', (shape) => {
 		const result = read(wrap(`\\draw (0,0) -- (1,0) node[${shape}]{};`));
 		expect(result.diagnostics).toEqual([]);
-		expect(result.tree?.statements[0]).toMatchObject({ elements: [{ kind: 'move' }, { kind: 'segment' }, { kind: 'ground', shape }] });
+		expect(result.tree?.statements[0]).toMatchObject({ elements: [{ kind: 'move' }, { kind: 'segment' }, { kind: 'node', shape }] });
 	});
 
 	it('reads two grounds at one point, which the graph then joins with a junction', () => {
@@ -491,12 +502,12 @@ describe('node[ground]{} at a point of a path (R-4.3.2)', () => {
 		['nested braces in the braces', '\\draw (0,0) node[ground]{{;}};', 'unsupported', NOT('Node text'), 26, 27],
 		['a node between an operation and its point', '\\draw (0,0) -- node[ground]{} (1,0);', 'syntax', 'Expected (; correct the statement before converting it.', 16, 20],
 		['a node before the first point', '\\draw node[ground]{} (0,0);', 'syntax', 'Expected (; correct the statement before converting it.', 7, 11],
-		['the \\node statement', '\\node[ground] at (0,0) {};', 'unsupported', NOT('\\node'), 1, 6]
+		['the \\node statement with no shape', '\\node at (0,0) {};', 'unsupported', NOT('\\node'), 1, 6]
 	] as [string, string, string, string, number, number, number?][])('refuses %s, at the token that makes it one', (_, body, code, message, column, endColumn, line = 2) => {
 		const result = read(wrap(`${body}\n\\draw (5,5) -- (6,5) node[ground]{};`));
 		expect(result.diagnostics).toEqual([{ code, severity: 'error', message, line, column, endColumn }]);
 		// The next statement still parses, with its ground (R-4.2.3).
-		expect(result.tree?.statements.at(-1)).toMatchObject({ elements: [{ kind: 'move' }, { kind: 'segment' }, { kind: 'ground' }] });
+		expect(result.tree?.statements.at(-1)).toMatchObject({ elements: [{ kind: 'move' }, { kind: 'segment' }, { kind: 'node' }] });
 	});
 
 	it.each(['\\draw', '\\coordinate (a) at'])('ends braces left open at the %s that starts the next statement, which still parses', (next) => {
@@ -597,7 +608,7 @@ describe('node[ground]{} at a point of a path (R-4.3.2)', () => {
 	it('puts no ground at a point that did not resolve, and reports only the point', () => {
 		const result = read(wrap('\\draw (missing) node[ground]{} -- (1,0) node[ground]{};'));
 		expect(result.diagnostics.map((d) => d.message)).toEqual(['Coordinate missing is not defined; define it before using it.']);
-		expect(result.segments.filter((s) => s.operation === 'ground').map((s) => s.from)).toEqual([{ x: 100, y: 0 }]);
+		expect(result.segments.filter((s) => s.operation === 'node').map((s) => s.from)).toEqual([{ x: 100, y: 0 }]);
 	});
 
 	it('counts a ground against the components budget', () => {
@@ -634,15 +645,21 @@ describe('public M1 API', () => {
 	});
 
 	it('warns only about explicitly documented presentation keys and escalates in strict mode', () => {
-		const source = '\\begin{circuitikz}[voltage dir=RP,color=red]\n\\draw[thick,thin,dashed,mirror,line width=1,-*,*-,*-*,-o,o-,o-o] (0,0);\n\\end{circuitikz}';
+		const source = '\\begin{circuitikz}[voltage dir=RP,color=red]\n\\draw[thick,thin,dashed,mirror,line width=1] (0,0);\n\\end{circuitikz}';
 		const result = convertCircuitikz(source);
 		expect(result.diagnostics.filter((d) => d.severity === 'warning').map((d) => d.message)).toEqual([
 			'Presentation option color was ignored; schemd draws its own style.',
-			...['thick', 'thin', 'dashed', 'mirror', 'line width', '-*', '*-', '*-*', '-o', 'o-', 'o-o'].map((k) => `Presentation option ${k} was ignored; schemd draws its own style.`)
+			...['thick', 'thin', 'dashed', 'mirror', 'line width'].map((k) => `Presentation option ${k} was ignored; schemd draws its own style.`)
 		]);
 		const strict = convertCircuitikz(source, { strict: true });
 		expect(strict.diagnostics.every((d) => d.severity === 'error')).toBe(true);
-		expect(strict.diagnostics).toHaveLength(12);
+		expect(strict.diagnostics).toHaveLength(6);
+	});
+
+	// "Package pgf Error: Unknown arrow tip kind '*'": CircuiTikZ reads them as poles inside to[...] alone.
+	it.each(['-*', '*-', '*-*', '-o', 'o-', 'o-o'])('refuses %s as an option of the environment and of \\draw, where CircuiTikZ stops', (key) => {
+		const message = `Option ${key} is not supported; use the documented CircuiTikZ subset instead.`;
+		expect(convertCircuitikz(`\\begin{circuitikz}[${key}]\n\\draw[${key}] (0,0) to[R] (2,0);\n\\end{circuitikz}`).diagnostics).toMatchObject([{ message, line: 1, column: 20 }, { message, line: 2, column: 7 }]);
 	});
 
 	it('rejects unknown and malformed options instead of dropping them', () => {

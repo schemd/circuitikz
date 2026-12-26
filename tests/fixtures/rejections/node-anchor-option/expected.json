@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "anchor=west is not supported; use anchor=in, anchor=in 1 or anchor=out instead.",
+    "line": 2,
+    "column": 24,
+    "endColumn": 28,
+    "severity": "error"
+  }
+]

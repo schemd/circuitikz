@@ -112,9 +112,9 @@
 	"coverage": {
 		"headline": {
 			"dev": {
-				"recognised": 107,
+				"recognised": 109,
 				"total": 196,
-				"rate": 0.5459,
+				"rate": 0.5561,
 				"unrecognised": [
 					{
 						"name": "node[npn]",
@@ -162,10 +162,6 @@
 					},
 					{
 						"name": "node[nand port]",
-						"count": 2
-					},
-					{
-						"name": "node[not port]",
 						"count": 2
 					},
 					{
@@ -397,25 +393,22 @@
 	},
 	"blockers": [
 		{
-			"message": "This coordinate form is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 16,
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it.",
+			"count": 13,
 			"cases": [
-				"manual-l2293",
+				"manual-l11539",
+				"manual-l11626",
 				"manual-l2787",
+				"manual-l3054",
+				"manual-l3597",
 				"manual-l3666",
-				"manual-l3951",
-				"manual-l5671",
-				"manual-l5883",
+				"manual-l3770",
+				"manual-l5370",
 				"manual-l6215",
-				"manual-l6365",
 				"manual-l6990",
-				"manual-l7045",
-				"manual-l7155",
 				"manual-l7364",
 				"manual-l7416",
-				"manual-l7532",
-				"manual-l7589",
-				"manual-l8859"
+				"manual-l7532"
 			]
 		},
 		{
@@ -434,22 +427,6 @@
 				"manual-l7532",
 				"manual-l8017",
 				"manual-l8313"
-			]
-		},
-		{
-			"message": "Expected one supported component kind in to[...]; correct the statement before converting it.",
-			"count": 10,
-			"cases": [
-				"manual-l11539",
-				"manual-l11626",
-				"manual-l2787",
-				"manual-l3054",
-				"manual-l3597",
-				"manual-l3666",
-				"manual-l3770",
-				"manual-l5370",
-				"manual-l7364",
-				"manual-l7416"
 			]
 		},
 		{
@@ -495,6 +472,27 @@
 			]
 		},
 		{
+			"message": "This coordinate form is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 5,
+			"cases": [
+				"manual-l2293",
+				"manual-l3666",
+				"manual-l5671",
+				"manual-l6365",
+				"manual-l7364"
+			]
+		},
+		{
+			"message": "Node name is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 4,
+			"cases": [
+				"manual-l3666",
+				"manual-l5671",
+				"manual-l5883",
+				"manual-l6365"
+			]
+		},
+		{
 			"message": "Option i is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 4,
 			"cases": [
@@ -502,16 +500,6 @@
 				"manual-l10137",
 				"manual-l11626",
 				"manual-l3597"
-			]
-		},
-		{
-			"message": "Option name is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 4,
-			"cases": [
-				"manual-l10137",
-				"manual-l3770",
-				"manual-l7364",
-				"manual-l7416"
 			]
 		},
 		{
@@ -534,21 +522,19 @@
 			]
 		},
 		{
-			"message": "Node name is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
-			"count": 3,
+			"message": "Coordinate C is not defined; define it before using it.",
+			"count": 2,
 			"cases": [
-				"manual-l3666",
-				"manual-l5883",
-				"manual-l6365"
+				"manual-l7589",
+				"manual-l8859"
 			]
 		},
 		{
-			"message": "\\node is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
-			"count": 3,
+			"message": "Coordinate value -.5 is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
 			"cases": [
-				"manual-l3770",
-				"manual-l3951",
-				"manual-l6365"
+				"manual-l11703",
+				"manual-l7155"
 			]
 		},
 		{
@@ -584,7 +570,7 @@
 			]
 		},
 		{
-			"message": "Node option anchor is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option anchor is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 2,
 			"cases": [
 				"manual-l11703",
@@ -592,7 +578,7 @@
 			]
 		},
 		{
-			"message": "Node option npn is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option npn is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 2,
 			"cases": [
 				"manual-l250",
@@ -600,7 +586,7 @@
 			]
 		},
 		{
-			"message": "Node option pnp is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option pnp is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 2,
 			"cases": [
 				"manual-l10948",
@@ -608,11 +594,19 @@
 			]
 		},
 		{
-			"message": "Node option transformer is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option transformer is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 2,
 			"cases": [
 				"manual-l11676",
 				"manual-l6441"
+			]
+		},
+		{
+			"message": "Node option vcc is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 2,
+			"cases": [
+				"manual-l3951",
+				"manual-l5671"
 			]
 		},
 		{
@@ -656,10 +650,122 @@
 			]
 		},
 		{
-			"message": "Coordinate value -.5 is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "(J3.tap down) is not supported; use (J3start) or (J3end) instead.",
 			"count": 1,
 			"cases": [
-				"manual-l11703"
+				"manual-l7416"
+			]
+		},
+		{
+			"message": "(P.bnotgate) is not supported; use (Pstart) or (Pend) instead.",
+			"count": 1,
+			"cases": [
+				"manual-l7532"
+			]
+		},
+		{
+			"message": "(POT.wiper) is not supported; use (POTstart) or (POTend) instead.",
+			"count": 1,
+			"cases": [
+				"manual-l2787"
+			]
+		},
+		{
+			"message": "(Sw.out 2) is not supported; use (Swstart) or (Swend) instead.",
+			"count": 1,
+			"cases": [
+				"manual-l6990"
+			]
+		},
+		{
+			"message": "(TRI.G) is not supported; use (TRIstart) or (TRIend) instead.",
+			"count": 1,
+			"cases": [
+				"manual-l2787"
+			]
+		},
+		{
+			"message": "Coordinate A is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l7155"
+			]
+		},
+		{
+			"message": "Coordinate A-out 2 is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l7155"
+			]
+		},
+		{
+			"message": "Coordinate B is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l7589"
+			]
+		},
+		{
+			"message": "Coordinate B-out 1 is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l7155"
+			]
+		},
+		{
+			"message": "Coordinate Q2 is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l5671"
+			]
+		},
+		{
+			"message": "Coordinate S1-in is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l7045"
+			]
+		},
+		{
+			"message": "Coordinate S1-out 2 is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l7045"
+			]
+		},
+		{
+			"message": "Coordinate S2-in is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l7045"
+			]
+		},
+		{
+			"message": "Coordinate S2-out 1 is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l7045"
+			]
+		},
+		{
+			"message": "Coordinate T is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l6365"
+			]
+		},
+		{
+			"message": "Coordinate X is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l3951"
+			]
+		},
+		{
+			"message": "Coordinate motor is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l6215"
 			]
 		},
 		{
@@ -733,129 +839,164 @@
 			]
 		},
 		{
-			"message": "Node option above is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option above is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l623"
 			]
 		},
 		{
-			"message": "Node option american and port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option american and port is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l7589"
 			]
 		},
 		{
-			"message": "Node option american or port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option american or port is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l7589"
 			]
 		},
 		{
-			"message": "Node option and port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option and port is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l7719"
 			]
 		},
 		{
-			"message": "Node option bjtpnp is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option bjtpnp is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l5671"
 			]
 		},
 		{
-			"message": "Node option cute spdt up is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option cute spdt up is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l7045"
 			]
 		},
 		{
-			"message": "Node option dipchip is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option dipchip is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l8859"
 			]
 		},
 		{
-			"message": "Node option elmech is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option elmech is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l6215"
 			]
 		},
 		{
-			"message": "Node option flowarrow is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option flowarrow is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l5671"
 			]
 		},
 		{
-			"message": "Node option inst amp ra is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option inst amp ra is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l6687"
 			]
 		},
 		{
-			"message": "Node option nand port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option midway is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l6215"
+			]
+		},
+		{
+			"message": "Node option nand port is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l8313"
 			]
 		},
 		{
-			"message": "Node option nigbt is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option nigbt is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l4010"
 			]
 		},
 		{
-			"message": "Node option nmosd is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option nmosd is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l5351"
 			]
 		},
 		{
-			"message": "Node option not port is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option oscopeshape is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
-				"manual-l7731"
+				"manual-l3666"
 			]
 		},
 		{
-			"message": "Node option pmosd is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option pmosd is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l5351"
 			]
 		},
 		{
-			"message": "Node option rotary switch <- is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option right is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l5883"
+			]
+		},
+		{
+			"message": "Node option rotary switch - is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l7155"
 			]
 		},
 		{
-			"message": "Node option rotary switch is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option rotary switch -> is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l7155"
 			]
 		},
 		{
-			"message": "Node option tgate is not supported; write a ground as node[ground]{} right after a point of a \\draw path.",
+			"message": "Node option rotary switch <- is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l7155"
+			]
+		},
+		{
+			"message": "Node option rotary switch is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l7155"
+			]
+		},
+		{
+			"message": "Node option tgate is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l8017"
+			]
+		},
+		{
+			"message": "Node option waves is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l3770"
 			]
 		},
 		{
@@ -1013,6 +1154,13 @@
 			]
 		},
 		{
+			"message": "Option dcvsource is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l6215"
+			]
+		},
+		{
 			"message": "Option dotted is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1045,6 +1193,20 @@
 			"count": 1,
 			"cases": [
 				"manual-l10057"
+			]
+		},
+		{
+			"message": "Option inline double tgate is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l7532"
+			]
+		},
+		{
+			"message": "Option inline not is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l7532"
 			]
 		},
 		{
@@ -1087,13 +1249,6 @@
 			"count": 1,
 			"cases": [
 				"manual-l3770"
-			]
-		},
-		{
-			"message": "Option n is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 1,
-			"cases": [
-				"manual-l2787"
 			]
 		},
 		{
@@ -1195,6 +1350,13 @@
 			]
 		},
 		{
+			"message": "Option toggle switch is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l6990"
+			]
+		},
+		{
 			"message": "Option transform shape is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1244,6 +1406,13 @@
 			]
 		},
 		{
+			"message": "\\node is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l3951"
+			]
+		},
+		{
 			"message": "\\path is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1255,6 +1424,20 @@
 			"count": 1,
 			"cases": [
 				"manual-l11236"
+			]
+		},
+		{
+			"message": "rectangle is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l5883"
+			]
+		},
+		{
+			"message": "schemd has no room to route the wires around this and what is at line 5, column 16; move the two further apart, lengthen the segments next to them, or shorten a long label beside them.",
+			"count": 1,
+			"cases": [
+				"manual-l7731"
 			]
 		},
 		{
@@ -1306,7 +1489,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Node option pnp is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+			"message": "Node option pnp is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
 		},
 		{
 			"id": "manual-l10961",
@@ -1394,7 +1577,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Node option npn is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+			"message": "Node option npn is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
 		},
 		{
 			"id": "manual-l2787",
@@ -1450,7 +1633,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "\\node is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+			"message": "\\node is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
 		},
 		{
 			"id": "manual-l4010",
@@ -1458,7 +1641,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Node option npn is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+			"message": "Node option npn is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
 		},
 		{
 			"id": "manual-l535",
@@ -1506,7 +1689,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Node option elmech is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+			"message": "Node option elmech is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
 		},
 		{
 			"id": "manual-l623",
@@ -1522,7 +1705,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Node name is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+			"message": "Node name is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
 		},
 		{
 			"id": "manual-l6441",
@@ -1538,15 +1721,15 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Node option inst amp ra is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+			"message": "Node option inst amp ra is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
 		},
 		{
 			"id": "manual-l6990",
 			"family": "source",
 			"split": "dev",
 			"status": "refused",
-			"code": "unsupported",
-			"message": "This coordinate form is not supported; use the documented CircuiTikZ subset instead."
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
 		},
 		{
 			"id": "manual-l7045",
@@ -1554,7 +1737,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Node option cute spdt up is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+			"message": "Node option cute spdt up is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
 		},
 		{
 			"id": "manual-l7155",
@@ -1594,7 +1777,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Node option american and port is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+			"message": "Node option american and port is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
 		},
 		{
 			"id": "manual-l7719",
@@ -1602,15 +1785,15 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Node option and port is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+			"message": "Node option and port is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
 		},
 		{
 			"id": "manual-l7731",
 			"family": "digital",
 			"split": "dev",
 			"status": "refused",
-			"code": "unsupported",
-			"message": "Node option not port is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+			"code": "geometry",
+			"message": "schemd has no room to route the wires around this and what is at line 5, column 16; move the two further apart, lengthen the segments next to them, or shorten a long label beside them."
 		},
 		{
 			"id": "manual-l8017",
@@ -1634,7 +1817,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Node option dipchip is not supported; write a ground as node[ground]{} right after a point of a \\draw path."
+			"message": "Node option dipchip is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
 		},
 		{
 			"id": "manual-l9260",

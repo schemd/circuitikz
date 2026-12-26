@@ -1,18 +1,10 @@
 [
   {
     "code": "unsupported",
-    "message": "Option name is not supported; use the documented CircuiTikZ subset instead.",
-    "line": 2,
-    "column": 20,
-    "endColumn": 24,
-    "severity": "error"
-  },
-  {
-    "code": "unsupported",
-    "message": "This coordinate form is not supported; use the documented CircuiTikZ subset instead.",
+    "message": "(P.wiper) is not supported; use (Pstart) or (Pend) instead.",
     "line": 3,
-    "column": 7,
-    "endColumn": 16,
+    "column": 10,
+    "endColumn": 15,
     "severity": "error"
   }
 ]

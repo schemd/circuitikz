@@ -51,8 +51,10 @@ export function verify(circuit: Circuit, output: Emission, d: Diagnostics, begin
 		// The graph bounds the drawing (R-2.5.3). Core measures the sheet with the labels, which may reach further.
 		if (known?.[6]) return limit(d, 'sheet size', SCHEMATIC_LIMITS.maximumBound / SCALE, 'draw the circuit and its labels within that many TikZ units across and down', begin);
 		if (first && second && known![5]) return crowded(d, second.span, first.span);
-		// Two things overlap only when the TeX draws them less than 0.84 units apart, the length of the shortest part (R-4.4.4).
-		if (first && second && Math.abs(twice(first, 'x') - twice(second, 'x')) < 168 && Math.abs(twice(first, 'y') - twice(second, 'y')) < 168) {
+		// Two things overlap only when the TeX draws them less than half their two lengths apart (R-6.5): 0.84 units for the shortest
+		// part (R-4.4.4) and for what is smaller, and 0.96 for the gate core draws.
+		const length = (item: Part | Junction): number => 'spec' in item && item.spec.kind === 'not' ? 96 : 84;
+		if (first && second && (['x', 'y'] as const).every((axis) => Math.abs(twice(first, axis) - twice(second, axis)) < length(first) + length(second))) {
 			return overlapping(d, second.span, +known![3]!, known![4]!, first.span);
 		}
 	}

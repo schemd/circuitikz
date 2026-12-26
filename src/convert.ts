@@ -1,7 +1,8 @@
 import { resolveCoordinates } from './coordinates.js';
 import { Diagnostics, limit, unsupported } from './diagnostics.js';
 import { emit } from './emitter.js';
-import { GROUNDS, partOf, presentationKey, type Styles } from './components.js';
+import { NODES, isPole, partOf, poleOf, presentationKey, type Styles } from './components.js';
+import { labelOf } from './labels.js';
 import { buildCircuit } from './graph.js';
 import { scan, textOf } from './lexer.js';
 import { optionsOf } from './options.js';
@@ -43,17 +44,24 @@ function keysOf(keys: readonly Key[], diagnostics: Diagnostics, environment: boo
 	}
 }
 
-/** Give each to[...] its part, and split |- and -| at their corner, which is a vertex of the graph (R-4.3.2). */
+/** Give each to[...] its part and its poles, and each node its part, and split |- and -| at their corner, which is a vertex of the graph (R-4.3.2). */
 export function segmentsOf(resolved: readonly ResolvedSegment[], source: string, styles: Styles, diagnostics: Diagnostics): Segment[] {
 	const segments: Segment[] = [];
 	for (const segment of resolved) {
-		const spec = segment.operation === 'to' ? partOf(segment.keys, source, styles, segment.span, diagnostics) : segment.operation === 'ground' ? GROUNDS[segment.shape!] : undefined;
-		if (spec?.kind === 'open') continue;
+		const { text, shape } = segment, part = shape === undefined ? undefined : NODES[shape]!.part;
+		const spec = segment.operation === 'to' ? partOf(segment.keys, source, styles, segment.span, diagnostics)
+			: part && text!.length > 0 ? { ...part, label: labelOf(text!, source, diagnostics) } : part;
 		if (segment.operation === '|-' || segment.operation === '-|') {
 			const corner = segment.operation === '|-' ? { x: segment.from.x, y: segment.to.y } : { x: segment.to.x, y: segment.from.y };
 			segments.push({ ...segment, to: corner, toSpan: segment.span, spec });
 			segments.push({ ...segment, from: corner, fromSpan: segment.span, spec });
-		} else segments.push({ ...segment, spec });
+		} else if (spec?.kind !== 'open') segments.push({ ...segment, spec });
+		// Each pole key sets both ends, so the last one wins; an invert turns the part and not its poles.
+		const pole = segment.keys.filter(isPole).at(-1);
+		pole?.name.split('-').forEach((end, index) => {
+			const [at, atSpan] = index === 0 ? [segment.from, segment.fromSpan] : [segment.to, segment.toSpan];
+			if (end !== '') segments.push({ from: at, to: at, fromSpan: atSpan, toSpan: atSpan, span: pole.span, spec: poleOf(end === '*', pole.name) });
+		});
 	}
 	return segments;
 }

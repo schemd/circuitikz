@@ -1,0 +1,14 @@
+resistor:R1 at (180, 380) #amber
+resistor:R2 at (780, 380) #amber
+capacitor:C1 at (480, 180) #cyan [orientation=down]
+capacitor:C2 at (480, 580) #cyan [orientation=down]
+inductor:L1 at (380, 180) #purple [orientation=down]
+junction:J1 at (380, 380) #slate
+junction:J2 at (480, 380) #slate
+
+R1.out -> J1.node #amber [ortho]
+J1.node -> J2.node #slate [ortho]
+J2.node -> R2.in #slate [ortho]
+C1.out -> J2.node #cyan [ortho]
+J2.node -> C2.in #slate [ortho]
+L1.out -> J1.node #purple [ortho]

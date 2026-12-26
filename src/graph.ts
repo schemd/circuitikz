@@ -1,18 +1,20 @@
 import { SCHEMATIC_LIMITS } from '@schemd/core';
 import type { Point, Span } from './ast.js';
-import type { Circuit, Connection, Junction, Part, Segment, Vertex } from './circuit.js';
-import { Diagnostics, componentGeometry, interior, limit, overlap, unsupported } from './diagnostics.js';
+import type { Circuit, Connection, Junction, Part, Segment } from './circuit.js';
+import { Diagnostics, componentGeometry, interior, limit, overlap, presentation, unsupported } from './diagnostics.js';
 import { LIMITS, MARGIN, SCALE } from './limits.js';
 import { canonical } from './topology.js';
 
-interface Interval { readonly low: number; readonly high: number; readonly span: Span }
+/** A segment on its line, by its place in the list. */
+interface Interval { readonly low: number; readonly high: number; readonly index: number; readonly span: Span }
+/** The segments by primitive integer direction and offset from an origin near them, each group in the order it lies along its line. */
+interface Lines { readonly origin: Point; readonly directions: Map<number, { readonly dx: number; readonly dy: number; readonly offsets: Map<number, Interval[]> }> }
 
 const DIR_STRIDE = SCHEMATIC_LIMITS.maximumBound * 2 + 1;
 
-/** Group collinear segments by primitive integer direction and offset, then sweep intervals. */
-function checkOverlaps(segments: readonly Segment[], vertices: readonly Vertex[], minX: number, minY: number, diagnostics: Diagnostics): boolean | undefined {
-	const lines = new Map<number, { dx: number; dy: number; offsets: Map<number, Interval[]> }>();
-	for (const segment of segments) {
+function linesOf(segments: readonly Segment[], origin: Point, diagnostics: Diagnostics): Lines | undefined {
+	const directions: Lines['directions'] = new Map();
+	for (const [index, segment] of segments.entries()) {
 		let dx = segment.to.x - segment.from.x, dy = segment.to.y - segment.from.y;
 		if (dx === 0 && dy === 0) continue;
 		if (dy === 0) dx = 1;
@@ -24,23 +26,27 @@ function checkOverlaps(segments: readonly Segment[], vertices: readonly Vertex[]
 			if (dx < 0) { dx = -dx; dy = -dy; }
 		}
 		const dirKey = dx * DIR_STRIDE + dy;
-		let line = lines.get(dirKey);
+		let line = directions.get(dirKey);
 		if (line === undefined) {
-			if (lines.size === LIMITS.directions) { limit(diagnostics, 'wire directions', LIMITS.directions, 'draw the wires horizontally or vertically', segment.span); return undefined; }
-			line = { dx, dy, offsets: new Map() }; lines.set(dirKey, line);
+			if (directions.size === LIMITS.directions) { limit(diagnostics, 'wire directions', LIMITS.directions, 'draw the wires horizontally or vertically', segment.span); return undefined; }
+			line = { dx, dy, offsets: new Map() }; directions.set(dirKey, line);
 		}
-		const offset = dx * (segment.from.y - minY) - dy * (segment.from.x - minX);
+		const offset = dx * (segment.from.y - origin.y) - dy * (segment.from.x - origin.x);
 		const start = dx === 0 ? segment.from.y : segment.from.x;
 		const end = dx === 0 ? segment.to.y : segment.to.x;
 		let group = line.offsets.get(offset);
 		if (group === undefined) { group = []; line.offsets.set(offset, group); }
-		group.push({ low: start < end ? start : end, high: start < end ? end : start, span: segment.span });
+		group.push({ low: start < end ? start : end, high: start < end ? end : start, index, span: segment.span });
 	}
-	let overlapping = false, inside = false;
-	for (const { offsets } of lines.values()) {
+	for (const { offsets } of directions.values()) for (const group of offsets.values()) group.sort((a, b) => a.low - b.low || a.span.start - b.span.start);
+	return { origin, directions };
+}
+
+/** Report each segment that runs along another (R-5.1.7). */
+function checkOverlaps({ directions }: Lines, diagnostics: Diagnostics): boolean {
+	let overlapping = false;
+	for (const { offsets } of directions.values()) {
 		for (const group of offsets.values()) {
-			if (group.length < 2) continue;
-			group.sort((a, b) => a.low - b.low || a.span.start - b.span.start);
 			let high = group[0]!.high;
 			for (let i = 1; i < group.length; i += 1) {
 				const item = group[i]!;
@@ -49,18 +55,40 @@ function checkOverlaps(segments: readonly Segment[], vertices: readonly Vertex[]
 			}
 		}
 	}
-	if (overlapping) return true;
-	for (const v of vertices) {
-		for (const { dx, dy, offsets } of lines.values()) {
-			const group = offsets.get(dx * (v.y - minY) - dy * (v.x - minX));
-			if (group === undefined) continue;
-			const at = dx === 0 ? v.y : v.x;
-			let low = 0, high = group.length;
-			while (low < high) { const mid = (low + high) >> 1; if (group[mid]!.low < at) low = mid + 1; else high = mid; }
-			if (low > 0 && at < group[low - 1]!.high) { interior(diagnostics, `(${v.x},${v.y})`, v.span); inside = true; break; }
-		}
+	return overlapping;
+}
+
+/** The segments that hold a point strictly inside, by their place in the list: at most one in each direction. */
+function through({ origin, directions }: Lines, p: Point): number[] {
+	const found: number[] = [];
+	for (const { dx, dy, offsets } of directions.values()) {
+		const group = offsets.get(dx * (p.y - origin.y) - dy * (p.x - origin.x));
+		if (group === undefined) continue;
+		const at = dx === 0 ? p.y : p.x;
+		let low = 0, high = group.length;
+		while (low < high) { const mid = (low + high) >> 1; if (group[mid]!.low < at) low = mid + 1; else high = mid; }
+		if (low > 0 && at < group[low - 1]!.high) found.push(group[low - 1]!.index);
 	}
-	return inside;
+	return found;
+}
+
+const isWire = ({ spec }: Segment): boolean => spec === undefined || spec.kind === 'wire';
+
+/** Cut each wire at the dots inside it, so that a dot's point is an end of every wire through it (R-5.1.4). */
+function cutWires(segments: readonly Segment[], dots: readonly Segment[], lines: Lines): Segment[] {
+	const cuts = new Map<number, Segment[]>();
+	for (const dot of dots) for (const index of through(lines, dot.from)) {
+		const inside = cuts.get(index);
+		if (inside === undefined) cuts.set(index, [dot]); else inside.push(dot);
+	}
+	return segments.flatMap((segment, index) => {
+		const { from, to, toSpan } = segment, inside = isWire(segment) ? cuts.get(index) : undefined;
+		if (inside === undefined) return [segment];
+		const distance = ({ from: { x, y } }: Segment): number => Math.abs(x - from.x) + Math.abs(y - from.y);
+		// Two dots at one distance along a wire are one point, and cut it once.
+		const ends = [segment, ...inside.sort((a, b) => distance(a) - distance(b)).filter((dot, i, all) => i === 0 || distance(dot) !== distance(all[i - 1]!))];
+		return ends.map((end, i): Segment => ({ ...segment, from: end.from, to: ends[i + 1]?.from ?? to, toSpan: ends[i + 1]?.fromSpan ?? toSpan }));
+	});
 }
 
 interface Anchor { readonly terminal: string; readonly color: string; readonly order: number; readonly start: boolean; readonly span: Span; readonly ground: boolean }
@@ -68,7 +96,28 @@ interface Link { readonly from: number; readonly to: number; readonly order: num
 
 /** Build expected nets before emission and independently contract a source-ordered
  * wire forest into terminal/junction connections. No emitted text is read here. */
-export function buildCircuit(segments: readonly Segment[], span: Span, diagnostics: Diagnostics): Circuit | undefined {
+export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics: Diagnostics): Circuit | undefined {
+	const dots = drawn.filter(({ spec }) => spec?.kind === 'dot');
+	// A wire that goes nowhere draws nothing.
+	const placed = drawn.filter((segment) => segment.spec?.kind !== 'dot' && !(isWire(segment) && segment.from.x === segment.to.x && segment.from.y === segment.to.y));
+	const origin = placed[0]?.from ?? { x: 0, y: 0 };
+	let { x: minX, y: minY } = origin, { x: maxX, y: maxY } = origin;
+	for (const { from, to, spec, span: at } of placed) {
+		const dx = to.x - from.x, dy = to.y - from.y;
+		minX = Math.min(minX, from.x, to.x); maxX = Math.max(maxX, from.x, to.x);
+		minY = Math.min(minY, from.y, to.y); maxY = Math.max(maxY, from.y, to.y);
+		if (spec !== undefined && !['wire', 'ground', 'testpoint'].includes(spec.kind) && (dx !== 0 && dy !== 0 || Math.abs(dx) + Math.abs(dy) < 84)) {
+			componentGeometry(diagnostics, `(${from.x},${from.y})`, `(${to.x},${to.y})`,
+				dx !== 0 && dy !== 0 ? 'is diagonal' : dx === 0 && dy === 0 ? 'has zero length' : 'is too short', at);
+		}
+	}
+	if (maxX - minX + 2 * MARGIN > SCHEMATIC_LIMITS.maximumBound || maxY - minY + 2 * MARGIN > SCHEMATIC_LIMITS.maximumBound) {
+		limit(diagnostics, 'canvas extent', (SCHEMATIC_LIMITS.maximumBound - 2 * MARGIN) / SCALE, 'draw the circuit within that many TikZ units across and down', span); return undefined;
+	}
+	const lines = linesOf(placed, origin, diagnostics);
+	if (lines === undefined) return undefined;
+	let ambiguous = checkOverlaps(lines, diagnostics);
+	const segments = dots.length === 0 ? placed : cutWires(placed, dots, lines);
 	const vertices: { x: number; y: number; span: Span; degree: number }[] = [];
 	const byX = new Map<number, Map<number, number>>();
 	const parents: number[] = [];
@@ -84,52 +133,59 @@ export function buildCircuit(segments: readonly Segment[], span: Span, diagnosti
 		if (left < right) parents[right] = left; else parents[left] = right;
 		return true;
 	};
-	const vertex = (p: Point, source: Span): number => {
+	/** The pins that only their gate has drawn: whatever refers to one next is where a message about it points (#53). */
+	const pins = new Set<number>();
+	const vertex = (p: Point, source: Span, pin: boolean): number => {
 		let col = byX.get(p.x), id = col?.get(p.y);
 		if (id === undefined) {
 			id = parents.length; parents.push(id);
 			if (col === undefined) { col = new Map(); byX.set(p.x, col); }
 			col.set(p.y, id); vertices.push({ x: p.x, y: p.y, span: source, degree: 0 });
-		}
+			if (pin) pins.add(id);
+		} else if (!pin && pins.delete(id)) vertices[id]!.span = source;
 		return id;
 	};
-	const parts: Part[] = [], partAt = new Map<number, Part>(), counts = new Map<string, number>(), links: Link[] = [];
+	const parts: Part[] = [], partAt = new Map<number, Part>(), terminals = new Map<number, Part>(), counts = new Map<string, number>(), links: Link[] = [];
 	for (let index = 0; index < segments.length; index += 1) {
 		const segment = segments[index]!, spec = segment.spec;
-		if ((spec === undefined || spec.kind === 'wire') && segment.from.x === segment.to.x && segment.from.y === segment.to.y) continue;
-		const from = vertex(segment.from, segment.fromSpan), to = vertex(segment.to, segment.toSpan);
+		const pin = segment.spec !== undefined && segment.fromSpan === segment.span;
+		const from = vertex(segment.from, segment.fromSpan, pin), to = vertex(segment.to, segment.toSpan, pin);
+		// Two poles at one point are one terminal, or core would refuse the second as drawn over the first (#53).
+		if (terminals.has(from) && spec?.kind === 'testpoint') continue;
 		const ground = spec?.kind === 'ground';
 		vertices[from]!.degree += 1; if (!ground) vertices[to]!.degree += 1;
 		if (spec === undefined || spec.kind === 'wire') {
 			if (join(from, to)) links.push({ from, to, order: index * 2, wire: true, span: segment.span });
 			continue;
 		}
-		const dx = segment.to.x - segment.from.x, dy = segment.to.y - segment.from.y;
-		if (!ground && (dx !== 0 && dy !== 0 || Math.abs(dx) + Math.abs(dy) < 84)) {
-			componentGeometry(diagnostics, `(${segment.from.x},${segment.from.y})`, `(${segment.to.x},${segment.to.y})`,
-				dx !== 0 && dy !== 0 ? 'is diagonal' : dx === 0 && dy === 0 ? 'has zero length' : 'is too short', segment.span);
-		}
 		const count = (counts.get(spec.prefix) ?? 0) + 1; counts.set(spec.prefix, count);
 		const part: Part = { id: `${spec.prefix}${count}`, spec, from, to, first: spec.inverted ? spec.last : spec.first,
 			last: spec.inverted ? spec.first : spec.last, span: segment.span };
-		parts.push(part); partAt.set(index, part);
+		parts.push(part);
+		if (spec.kind === 'testpoint') terminals.set(from, part); else partAt.set(index, part);
 	}
-	let minX = 0, maxX = 0, minY = 0, maxY = 0;
-	if (vertices.length > 0) {
-		minX = maxX = vertices[0]!.x; minY = maxY = vertices[0]!.y;
-		for (const v of vertices) {
-			if (v.x < minX) minX = v.x; else if (v.x > maxX) maxX = v.x;
-			if (v.y < minY) minY = v.y; else if (v.y > maxY) maxY = v.y;
-		}
+	// The parser counts the parts it reads, and a pole is known to be a part only here.
+	const over = parts[LIMITS.components];
+	if (over !== undefined) { limit(diagnostics, 'components', LIMITS.components, 'split the circuit across several documents', over.span); return undefined; }
+	const dotted = new Set(dots.map(({ from }) => byX.get(from.x)?.get(from.y)));
+	if (!ambiguous) for (const [id, v] of vertices.entries()) {
+		if (through(lines, v).some((index) => !dotted.has(id) || !isWire(placed[index]!))) { interior(diagnostics, `(${v.x},${v.y})`, v.span); ambiguous = true; }
 	}
-	if (maxX - minX + 2 * MARGIN > SCHEMATIC_LIMITS.maximumBound || maxY - minY + 2 * MARGIN > SCHEMATIC_LIMITS.maximumBound) {
-		limit(diagnostics, 'canvas extent', (SCHEMATIC_LIMITS.maximumBound - 2 * MARGIN) / SCALE, 'draw the circuit within that many TikZ units across and down', span); return undefined;
-	}
-	const ambiguous = checkOverlaps(segments, vertices, minX, minY, diagnostics);
-	if (ambiguous === undefined) return undefined;
 	const junctions: Junction[] = [], anchors = new Map<number, Anchor>();
+	const expected = new Map<number, string[]>();
+	const reach = (at: number, terminal: string): void => {
+		const root = find(at), terminals = expected.get(root);
+		if (terminals === undefined) expected.set(root, [terminal]); else terminals.push(terminal);
+	};
 	for (let id = 0; id < vertices.length; id += 1) {
-		const v = vertices[id]!;
+		const v = vertices[id]!, pole = terminals.get(id);
+		// Core draws one thing at a point, and joins to a test point whatever a junction would join.
+		if (pole !== undefined) {
+			const terminal = `${pole.id}.node`;
+			reach(id, terminal);
+			anchors.set(id, { terminal, color: pole.spec.color, order: -1, start: false, span: pole.span, ground: false });
+			continue;
+		}
 		if (v.degree < 3) continue;
 		if (junctions.length === LIMITS.junctions) { limit(diagnostics, 'junctions', LIMITS.junctions, 'split the circuit across several documents', v.span); return undefined; }
 		const name = `J${junctions.length + 1}`;
@@ -137,13 +193,12 @@ export function buildCircuit(segments: readonly Segment[], span: Span, diagnosti
 		anchors.set(id, { terminal: `${name}.node`, color: 'slate', order: -1, start: false, span: v.span, ground: false });
 	}
 	if (parts.length === 0) unsupported(diagnostics, 'A circuit without components', span);
-	const expected = new Map<number, string[]>();
+	// A dot that is no junction joins nothing, and schemd draws none there; a key with two of them says so once.
+	for (const [at, key] of new Map(dots.filter(({ from }) => !anchors.has(byX.get(from.x)?.get(from.y) ?? -1)).map(({ span: at, spec }) => [at, spec!.label!]))) presentation(diagnostics, key, at);
 	let extra = vertices.length;
 	const addTerminal = (part: Part, index: number, at: number, port: string, start: boolean, ground: boolean): void => {
-		const terminal = `${part.id}.${port}`, root = find(at), order = index * 2 + (start ? 0 : 1);
-		let terminals = expected.get(root);
-		if (terminals === undefined) { terminals = []; expected.set(root, terminals); }
-		terminals.push(terminal);
+		const terminal = `${part.id}.${port}`, order = index * 2 + (start ? 0 : 1);
+		reach(at, terminal);
 		const id = extra++;
 		anchors.set(id, { terminal, color: part.spec.color, order, start, span: part.span, ground });
 		links.push({ from: start ? at : id, to: start ? id : at, wire: false, order, span: part.span });

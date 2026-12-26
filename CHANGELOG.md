@@ -15,6 +15,26 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   [type=polarized]`, whose `in`, the terminal core marks with `+`, is at the start of the path, or at its
   end with `invert`. Potentiometers, the deprecated `polar capacitor` and impedances such as `generic` stay
   refused. The peer range is unchanged. See [#51](https://github.com/schemd/circuitikz/issues/51).
+- Convert the first part with pins, `not port`, as core's `not`: `node[not port] (A) {}` after a point of a path,
+  or `\node[not port] (A) at (x,y) {};`. Wires reach it by `(A.in)` and `(A.out)`; `anchor=` puts a pin at the
+  point, `rotate=` turns the gate by quarters and the text in its braces is its label. `ground`, `sground`
+  and `cground` can be `\node` statements too. See [#53](https://github.com/schemd/circuitikz/issues/53).
+- Name the ends of a part: `to[R, name=A]` or `to[R, n=A]` defines `(Astart)` and `(Aend)`
+  ([#53](https://github.com/schemd/circuitikz/issues/53)).
+- Join the wires that cross or end at a dot, `node[circ]{}` or the `*` of `*-`, `-*` and `*-*`. A wire that ended
+  inside another was an error even with a dot there, and two that crossed at one stayed apart
+  ([#53](https://github.com/schemd/circuitikz/issues/53)).
+- Convert an open circle, `node[ocirc]{}` or the `o` of `o-`, `-o` and `o-o`, to a `testpoint`, one for each point.
+  A wire that ends at one is no longer refused as a dead end ([#53](https://github.com/schemd/circuitikz/issues/53)).
+
+### Changed
+
+- **`*-`, `-*`, `*-*`, `o-`, `-o` and `o-o` in `to[...]` are no longer ignored with a warning.** An open circle adds
+  an `X1` to the document and an `X1.node` to its nets, and a dot can join two wires that converted apart. A
+  dot that joins nothing still gives the warning. A circuit with no room for the wires of an open circle, such
+  as `to[R, -o] (2,0) to[R] (4,0)`, converted before and is now a `geometry` error; the README says how much
+  room it needs. As options of `\draw` or of the environment, where CircuiTikZ stops with an error, these keys
+  are now `unsupported`. See [#53](https://github.com/schemd/circuitikz/issues/53).
 
 ### Fixed
 

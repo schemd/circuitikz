@@ -1,0 +1,35 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcirctripoles.tex lines 798-832: anchors in, in 1 and out of not port, 0.7 units from its centre; schemd/circuitikz#53; REQUIREMENTS.md R-4.3.1, R-4.3.2, R-4.4.1",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "anchor= puts that pin at the point, and without it the centre goes there. (A.out) is used twice, so it is a junction. in 1 is in. (B.out) and (D.out) are reached by nothing: each is a net of its own, with no diagnostic.",
+  "connectivity": [
+    [
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "U1.in1"
+    ],
+    [
+      "U1.out1",
+      "U2.in1",
+      "C1.in"
+    ],
+    [
+      "U2.out1"
+    ],
+    [
+      "C1.out"
+    ],
+    [
+      "U3.in1",
+      "L1.in"
+    ],
+    [
+      "U3.out1"
+    ],
+    [
+      "L1.out"
+    ]
+  ]
+}

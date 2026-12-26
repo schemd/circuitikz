@@ -1,0 +1,10 @@
+[
+  {
+    "code": "reference",
+    "message": "Coordinate A is not defined; define it before using it.",
+    "line": 2,
+    "column": 19,
+    "endColumn": 25,
+    "severity": "error"
+  }
+]

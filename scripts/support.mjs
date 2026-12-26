@@ -19,7 +19,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFINITIONS, GROUNDS } from '../src/components.ts';
+import { DEFINITIONS, NODES } from '../src/components.ts';
 import { convertCircuitikz } from '../src/index.ts';
 
 const STATUSES = ['exact', 'presentation', 'rejected', 'unassessed'];
@@ -103,53 +103,73 @@ function documentOf(source) {
 		return { id, label, target: kept.length > 0 ? `${kind} [${kept.join(' ')}]` : kind };
 	});
 	const links = connections.split('\n').filter((line) => line.length > 0).map((line) => /^(\S+)\.(\S+) -> (\S+)\.(\S+)/.exec(line).slice(1));
-	/** The port of `id` on the connection that joins it to `other`. */
-	const port = (id, other) => {
+	const direct = (id, other) => {
 		const link = links.find(([a, , b]) => (a === id && b === other) || (a === other && b === id));
 		return link === undefined ? undefined : link[0] === id ? link[1] : link[3];
 	};
-	return { parts, port };
+	const poles = parts.filter((part) => part.target === 'testpoint');
+	/** The port of `id` on the connection that joins it to `other`, or to the test point between them. */
+	const port = (id, other) => direct(id, other) ?? poles.filter((pole) => direct(pole.id, other) !== undefined).map((pole) => direct(id, pole.id))[0];
+	return { parts, port, poles };
+}
+
+/** Convert a node in a small circuit: a wire leads to a resistor from each of its `pins`, or from its point if it has none.
+ * A dot is no part, so it is read where two wires cross, as the junction it makes of them. */
+function probeNode(convert, form, pins, environment, command) {
+	const node = `${command} (0,0) node[${form}]`;
+	const bodies = pins.length > 0 ? pins.map((pin) => `${node} (x) {} (x.${pin}) -- ++(3,3) to[R] ++(2,0);`) : [`${node}{} to[R] (2,0);`];
+	const results = bodies.map((body) => convert(wrap(environment, body))), failed = results.find((result) => !result.ok);
+	const warnings = messagesOf(failed ?? results[0], 'warning');
+	if (failed !== undefined) return { error: errorOf(failed), errors: messagesOf(failed, 'error'), warnings };
+	const [{ parts: [part, end] }] = results.map((result) => documentOf(result.source));
+	if (end === undefined) {
+		const crossed = convert(wrap(environment, `${node}{};\n\\draw (-3,0) to[R] (-1,0) -- (1,0) to[R] (3,0);\n\\draw (0,3) to[R] (0,1) -- (0,-1) to[R] (0,-3);`));
+		const { parts, port } = documentOf(crossed.source), { id, target } = parts.at(-1);
+		return { target, terminals: [port(id, parts[0].id)], warnings: messagesOf(crossed, 'warning') };
+	}
+	const reached = results.map((result) => { const { parts, port } = documentOf(result.source); return port(parts[0].id, parts[1].id); });
+	return { target: part.target, label: part.label, terminals: [...new Set(reached)], ...(pins.length > 0 && { anchors: Object.fromEntries(pins.map((pin, i) => [pin, reached[i]])) }), warnings };
 }
 
 /** Convert one form in a small circuit and read its part, its label and its terminals at the start and end of the path,
  * with the diagnostics. */
-function probe(convert, scope, form, environment = '', draw = '') {
+function probe({ convert, nodes }, scope, form, environment = '', draw = '') {
 	const command = draw ? `\\draw[${draw}]` : '\\draw';
-	const node = scope === 'node';
-	const result = convert(wrap(environment, node ? `${command} (0,0) node[${form}]{} to[R] (2,0);` : `${command} (0,0) to[R] (0,2) to[${form}] (2,2) to[R] (2,0);`));
+	if (scope === 'node') return probeNode(convert, form, Object.hasOwn(nodes, itemsOf(form)[0]) ? nodes[itemsOf(form)[0]] : [], environment, command);
+	const result = convert(wrap(environment, `${command} (0,0) to[R] (0,2) to[${form}] (2,2) to[R] (2,0);`));
 	const warnings = messagesOf(result, 'warning');
 	if (!result.ok) return { error: errorOf(result), errors: messagesOf(result, 'error'), warnings };
-	const { parts, port } = documentOf(result.source);
-	if (node) return { target: parts[0].target, label: parts[0].label, terminals: [port(parts[0].id, parts[1].id)], warnings };
+	const { parts: drawn, port, poles } = documentOf(result.source), parts = drawn.filter((part) => !poles.includes(part));
 	if (parts.length === 2) return { target: port(parts[0].id, parts[1].id) === undefined ? 'nothing' : 'wire', terminals: [], warnings };
 	const [first, middle, last] = parts;
-	return { target: middle.target, label: middle.label, terminals: [port(middle.id, first.id), port(middle.id, last.id)], warnings };
+	return { target: middle.target, label: middle.label, terminals: [port(middle.id, first.id), port(middle.id, last.id)], poles: poles.length, warnings };
 }
 
 /** What `invert` does to a form whose terminals are `terminals`. */
 const invertOf = (inverted, terminals) => inverted.error !== undefined ? 'refused' : JSON.stringify(inverted.terminals) === JSON.stringify([...terminals].reverse()) ? 'swaps' : 'keeps';
 
-/** A probe as one line: the part with its label and options, then its terminals. */
-const emitted = (found) => `${found.label === undefined ? found.target : found.target.replace(/^\S+/, (kind) => `${kind} ${found.label}`)}${found.terminals.length > 0 ? `, ${found.terminals.join(' → ')}` : ''}`;
+/** A probe as one line: the part with its label and options, its terminals, and the test points its poles add. */
+const emitted = (found) => `${found.label === undefined ? found.target : found.target.replace(/^\S+/, (kind) => `${kind} ${found.label}`)}${found.terminals.length > 0 ? `, ${found.terminals.join(' → ')}` : ''}${found.poles > 0 ? `, ${found.poles} testpoint${found.poles > 1 ? 's' : ''}` : ''}`;
 
 /** What one form converts to, with `invert`, with `NAME=text` and under every environment option the inventory marks
  * exact. A refusal comes back as `error`, with the environment it was under; a label whose text is lost is a problem. */
 function describe(repo, scope, name, form, labelKey, problems) {
 	const text = form ? `${name}, ${form}` : name;
-	const base = probe(repo.convert, scope, text);
+	const base = probe(repo, scope, text);
 	if (base.error !== undefined) return base;
 	const described = { target: base.target, terminals: base.terminals };
 	const node = scope === 'node';
-	if (!node) described.invert = invertOf(probe(repo.convert, scope, `${text}, invert`), base.terminals);
+	if (base.anchors !== undefined) described.anchors = base.anchors;
+	if (!node) described.invert = invertOf(probe(repo, scope, `${text}, invert`), base.terminals);
 	const environments = {};
 	for (const option of repo.inventory.options) {
 		if (option.scope !== 'environment' || option.status !== 'exact') continue;
-		const changed = probe(repo.convert, scope, text, option.example);
+		const changed = probe(repo, scope, text, option.example);
 		if (changed.error !== undefined) return { ...changed, under: option.example };
 		const difference = {};
 		if (changed.target !== base.target) difference.target = changed.target;
 		if (JSON.stringify(changed.terminals) !== JSON.stringify(base.terminals)) difference.terminals = changed.terminals;
-		const invert = node ? undefined : invertOf(probe(repo.convert, scope, `${text}, invert`, option.example), changed.terminals);
+		const invert = node ? undefined : invertOf(probe(repo, scope, `${text}, invert`, option.example), changed.terminals);
 		if (invert !== described.invert) difference.invert = invert;
 		if (Object.keys(difference).length > 0) environments[option.example] = difference;
 	}
@@ -210,7 +230,7 @@ function targetProblems(where, target, terminals, contract) {
 
 /**
  * Build the matrix from a repository: `inventory`, `contracts` ({version, json, checksum}), `fixtures` (from fixtureUses),
- * `convert`, `definitions` and `grounds` (the converter's table), `version` and `peer` (from package.json). With
+ * `convert`, `definitions` and `nodes` (the converter's tables, each node with its anchors), `version` and `peer` (from package.json). With
  * `complete`, the inventory is the whole of CircuiTikZ 1.8.7, so every name of the converter's table must be in it.
  */
 export function buildMatrix(repo, { complete }) {
@@ -241,7 +261,7 @@ export function buildMatrix(repo, { complete }) {
 			if (status === 'exact' && review.limitations !== undefined) { problems.push(`${said}, so it can have no limitations.`); continue; }
 			if (status === 'rejected' && typeof review.decision !== 'string') { problems.push(`${said}, so it needs the decision that refused it.`); continue; }
 			if (!SUPPORTED.has(status)) {
-				const refused = probe(repo.convert, scope, name).errors;
+				const refused = probe(repo, scope, name).errors;
 				if (refused === undefined) { problems.push(`${said}, but the converter accepts it; review it.`); continue; }
 				entries.push(status === 'rejected' ? { scope, name, status, decision: review.decision, diagnostics: refused } : { scope, name, status });
 				continue;
@@ -297,7 +317,7 @@ export function buildMatrix(repo, { complete }) {
 		}
 		if (status !== 'rejected' && typeof option.emits !== 'string') { problems.push(`${where}, so it needs emits, the part the converter writes for it.`); continue; }
 		const on = option.on ?? 'R';
-		const result = scope === 'to' || scope === 'node' ? probe(repo.convert, scope, example) : scope === 'draw' ? probe(repo.convert, 'to', on, '', example) : probe(repo.convert, 'to', on, example);
+		const result = scope === 'to' || scope === 'node' ? probe(repo, scope, example) : scope === 'draw' ? probe(repo, 'to', on, '', example) : probe(repo, 'to', on, example);
 		const [warning] = result.warnings;
 		if (status === 'rejected' ? result.error === undefined : result.error !== undefined) { problems.push(result.error === undefined ? `${where}, but the converter accepts it.` : `${where}, but the converter refuses it: ${result.error}`); continue; }
 		if (status === 'exact' && warning !== undefined) { problems.push(`${where}, but the converter gives a warning: ${warning}`); continue; }
@@ -320,7 +340,7 @@ export function buildMatrix(repo, { complete }) {
 			seen.add(where);
 		};
 		for (const [names] of repo.definitions) for (const name of names) check('to', name);
-		for (const name of repo.grounds) check('node', name);
+		for (const name of Object.keys(repo.nodes)) check('node', name);
 	}
 
 	const counts = Object.fromEntries(STATUSES.map((status) => [status, entries.filter((e) => e.status === status).length]));
@@ -342,6 +362,8 @@ export function serialize(matrix) {
 
 const code = (text) => `\`${text}\``;
 const cell = (text) => text.replaceAll('|', '\\|');
+/** `in`, `in 1`: `in1`; `out`: `out1`, for a node with pins. */
+const reaches = (anchors) => [...new Set(Object.values(anchors))].map((terminal) => `${Object.keys(anchors).filter((anchor) => anchors[anchor] === terminal).map(code).join(', ')}: ${code(terminal)}`).join('; ');
 const ends = (terminals) => terminals.length === 0 ? '—' : terminals.map(code).join(' → ');
 
 /** The README block: what the matrix says, as tables a reader can scan. */
@@ -371,7 +393,7 @@ export function renderBlock(matrix) {
 		const [first] = group;
 		const forms = first.with === undefined ? [['', first]] : Object.entries(first.with);
 		const target = forms.map(([form, d]) => `${code(d.target)}${form ? ` with ${code(form)}` : ''}`).join('; ');
-		const terminals = forms.map(([, d]) => ends(d.terminals)).filter((t, i, all) => all.indexOf(t) === i).join('; ');
+		const terminals = forms.map(([, d]) => d.anchors === undefined ? ends(d.terminals) : reaches(d.anchors)).filter((t, i, all) => all.indexOf(t) === i).join('; ');
 		const environments = Object.entries(first.environments ?? {}).map(([env, change]) => `${code(env)}: ${[change.target && code(change.target), change.terminals && ends(change.terminals)].filter(Boolean).join(', ')}`).join('; ');
 		const labels = forms.filter(([, d]) => d.label !== undefined).map(([form, { label: l }]) => [form, `${l.status === 'exact' ? 'kept' : l.status === 'rejected' ? 'refused' : 'text only'}${l.invert === 'refused' ? '; refused with `invert`' : ''}`]);
 		const label = labels.length === 0 ? '—' : labels.every(([, text]) => text === labels[0][1]) ? labels[0][1] : labels.map(([form, text]) => `${text} with ${code(form)}`).join('; ');
@@ -436,7 +458,7 @@ export async function loadRepository(root) {
 	const manifest = JSON.parse(await read('package.json'));
 	return {
 		inventory: JSON.parse(await read('support/inventory.json')), contracts, fixtures, convert: convertCircuitikz,
-		definitions: DEFINITIONS, grounds: Object.keys(GROUNDS), version: manifest.version, peer: manifest.peerDependencies['@schemd/core']
+		definitions: DEFINITIONS, nodes: Object.fromEntries(Object.entries(NODES).map(([name, { pins }]) => [name, Object.keys(pins ?? {})])), version: manifest.version, peer: manifest.peerDependencies['@schemd/core']
 	};
 }
 

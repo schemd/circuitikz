@@ -199,8 +199,8 @@ const mutants = [
 	{
 		name: 'duplicate names are diagnosed',
 		file: 'src/coordinates.ts',
-		from: 'if (names.has(name)) reference',
-		to: 'if (false) reference',
+		from: 'if (names.has(name)) {',
+		to: 'if (false) {',
 		tests: ['tests/frontend.test.ts']
 	},
 	{
@@ -213,21 +213,21 @@ const mutants = [
 	{
 		name: 'relative increments use their reference',
 		file: 'src/coordinates.ts',
-		from: 'at.x + base.x',
-		to: 'at.x',
+		from: 'from.x + by.x',
+		to: 'by.x',
 		tests: ['tests/frontend.test.ts']
 	},
 	{
 		name: 'relative sums reject overflow',
 		file: 'src/coordinates.ts',
-		from: '!Number.isSafeInteger(x) || !Number.isSafeInteger(y)',
-		to: 'false',
+		from: 'if (Number.isSafeInteger(x) && Number.isSafeInteger(y)) return { x, y };',
+		to: 'return { x, y };',
 		tests: ['tests/frontend.test.ts']
 	},
 	{
 		name: 'undefined names keep their precise diagnostic',
 		file: 'src/coordinates.ts',
-		from: 'if (!names.has(at.name)) reference',
+		from: 'if (!names.has(name)) reference',
 		to: 'if (false) reference',
 		tests: ['tests/frontend.test.ts']
 	},
@@ -295,10 +295,10 @@ const mutants = [
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "every reader stops before a draw or coordinate command",
-		file: "src/parser.ts",
-		from: "const statementStart = (): boolean => at('\\\\draw') || at('\\\\coordinate');",
-		to: "const statementStart = (): boolean => at('\\\\draw');",
+		name: 'every reader stops before a draw or coordinate command',
+		file: 'src/parser.ts',
+		from: "at('\\\\draw') || at('\\\\coordinate') || at('\\\\node');",
+		to: "at('\\\\draw') || at('\\\\node');",
 		tests: ['tests/rejections.test.ts']
 	},
 	{
@@ -421,10 +421,10 @@ const mutants = [
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: "text between the braces is refused",
-		file: "src/parser.ts",
-		from: "refuseNode(diagnostics, 'Node text', tok()); cursor -= 1;",
-		to: "cursor -= 1;",
+		name: 'text between the braces is refused',
+		file: 'src/parser.ts',
+		from: "refuse('Node text', tok()); cursor -= 1;",
+		to: 'cursor -= 1;',
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
@@ -820,10 +820,10 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: `an open leaves no segment`,
+		name: 'an open leaves no segment',
 		file: 'src/convert.ts',
-		from: `if (spec?.kind === 'open') continue;`,
-		to: ``,
+		from: "else if (spec?.kind !== 'open') segments.push",
+		to: 'else segments.push',
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -1989,17 +1989,17 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: "a zero-length wire is no branch and no vertex",
-		file: "src/graph.ts",
-		from: "if ((spec === undefined || spec.kind === 'wire') && segment.from.x === segment.to.x && segment.from.y === segment.to.y) continue;",
-		to: "",
+		name: 'a zero-length wire is no branch and no vertex',
+		file: 'src/graph.ts',
+		from: ' && !(isWire(segment) && segment.from.x === segment.to.x && segment.from.y === segment.to.y));',
+		to: ');',
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `a zero-length wire is only one with equal ends`,
+		name: 'a zero-length wire is only one with equal ends',
 		file: 'src/graph.ts',
-		from: `segment.from.x === segment.to.x && segment.from.y === segment.to.y) continue;`,
-		to: `segment.from.x === segment.to.x) continue;`,
+		from: 'segment.from.x === segment.to.x && segment.from.y === segment.to.y));',
+		to: 'segment.from.x === segment.to.x));',
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -2010,17 +2010,17 @@ const mutants = [
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `an overlap hides its endpoints`,
+		name: 'an overlap hides its endpoints',
 		file: 'src/graph.ts',
-		from: `if (overlapping) return true;`,
-		to: ``,
+		from: 'let ambiguous = checkOverlaps(lines, diagnostics);',
+		to: 'checkOverlaps(lines, diagnostics); let ambiguous = false;',
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `an endpoint inside a segment is ambiguous geometry`,
+		name: 'an endpoint inside a segment is ambiguous geometry',
 		file: 'src/graph.ts',
-		from: `	return inside;`,
-		to: `	return false;`,
+		from: 'v.span); ambiguous = true; }',
+		to: 'v.span); }',
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -2040,22 +2040,22 @@ const mutants = [
 	{
 		name: `the search looks left of the insertion point`,
 		file: 'src/graph.ts',
-		from: `if (low > 0 && at < group[low - 1]!.high)`,
-		to: `if (low < group.length && at < group[low]!.high)`,
+		from: `if (low > 0 && at < group[low - 1]!.high) found.push(group[low - 1]!.index);`,
+		to: `if (low < group.length && at < group[low]!.high) found.push(group[low]!.index);`,
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `an endpoint is reported once`,
+		name: 'an endpoint is reported once',
 		file: 'src/graph.ts',
-		from: `inside = true; break; }`,
-		to: `inside = true; }`,
+		from: 'if (through(lines, v).some((index)',
+		to: 'for (const _ of through(lines, v).filter((index)',
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `the direction budget is inclusive`,
+		name: 'the direction budget is inclusive',
 		file: 'src/graph.ts',
-		from: `if (lines.size === LIMITS.directions)`,
-		to: `if (lines.size === LIMITS.directions + 1)`,
+		from: 'if (directions.size === LIMITS.directions)',
+		to: 'if (directions.size === LIMITS.directions + 1)',
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -2123,11 +2123,10 @@ const mutants = [
 		tests: ['tests/graph.test.ts']
 	},
 	{
-		name: `the directions ceiling ends the graph`,
+		name: 'the directions ceiling ends the graph',
 		file: 'src/graph.ts',
-		from: `	if (ambiguous === undefined) return undefined;
-`,
-		to: ``,
+		from: "\tif (lines === undefined) return undefined;\n",
+		to: '',
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -2208,24 +2207,24 @@ const mutants = [
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: "a part drawn leftward points left",
-		file: "src/emitter.ts",
-		from: "const dir = dx > 0 ? 0 : dx < 0 ? 2 : dy < 0 ? 1 : 3;",
-		to: "const dir = dx > 0 ? 0 : dx < 0 ? 0 : dy < 0 ? 1 : 3;",
+		name: 'a part drawn leftward points left',
+		file: 'src/emitter.ts',
+		from: 'const dir = dx < 0 ? 2 :',
+		to: 'const dir = dx < 0 ? 0 :',
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: "a part drawn rightward points right",
-		file: "src/emitter.ts",
-		from: "const dir = dx > 0 ? 0 : dx < 0 ? 2 : dy < 0 ? 1 : 3;",
-		to: "const dir = dx > 0 ? 2 : dx < 0 ? 2 : dy < 0 ? 1 : 3;",
+		name: 'a part drawn rightward points right',
+		file: 'src/emitter.ts',
+		from: 'dy > 0 ? 3 : 0;',
+		to: 'dy > 0 ? 3 : 2;',
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: "a part drawn toward smaller y points down the page",
-		file: "src/emitter.ts",
-		from: "dy < 0 ? 1 : 3;",
-		to: "dy < 0 ? 3 : 1;",
+		name: 'a part drawn toward smaller y points down the page',
+		file: 'src/emitter.ts',
+		from: 'dy < 0 ? 1 : dy > 0 ? 3 :',
+		to: 'dy < 0 ? 3 : dy > 0 ? 1 :',
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -2602,30 +2601,30 @@ const mutants = [
 	{
 		name: 'an overlap of two parts the TeX draws apart across is a bug',
 		file: 'src/verify.ts',
-		from: 'Math.abs(twice(first, \'x\') - twice(second, \'x\')) < 168 && ',
-		to: '',
+		from: "(['x', 'y'] as const).every(",
+		to: "(['y'] as const).every(",
 		tests: ['tests/oracle.test.ts']
 	},
 	{
 		name: 'an overlap of two parts the TeX draws apart down is a bug',
 		file: 'src/verify.ts',
-		from: ' && Math.abs(twice(first, \'y\') - twice(second, \'y\')) < 168',
-		to: '',
+		from: "(['x', 'y'] as const)",
+		to: "(['x'] as const)",
 		tests: ['tests/oracle.test.ts']
 	},
 	{
-		name: 'two parts 0.84 units apart across do not overlap',
+		name: 'two parts just as far apart as they are long do not overlap',
 		file: 'src/verify.ts',
-		from: '< 168 && Math.abs(twice(first, \'y\')',
-		to: '< 169 && Math.abs(twice(first, \'y\')',
-		tests: ['tests/oracle.test.ts']
+		from: '< length(first) + length(second)',
+		to: '<= length(first) + length(second)',
+		tests: ['tests/oracle.test.ts', 'tests/oracle-internal.test.ts']
 	},
 	{
-		name: 'two parts 0.84 units apart down do not overlap',
+		name: 'only a gate is longer than 0.84 units',
 		file: 'src/verify.ts',
-		from: '< 168) {',
-		to: '< 169) {',
-		tests: ['tests/oracle.test.ts']
+		from: "=== 'not' ? 96 : 84;",
+		to: "=== 'not' ? 96 : 85;",
+		tests: ['tests/oracle.test.ts', 'tests/oracle-internal.test.ts']
 	},
 	{
 		name: 'a part is where its midpoint is, not where it starts',
@@ -2670,87 +2669,87 @@ const mutants = [
 		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: "a node name before the options is refused, at its (",
+		name: 'a node name before the options is refused, at its (',
 		file: 'src/parser.ts',
-		from: "\t\tif (named()) return undefined;\n",
-		to: "",
+		from: "\t\tif (at('(')) return refuse('Node name', tok());\n",
+		to: '',
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: "a node name after the options is refused, at its (",
-		file: "src/parser.ts",
-		from: "if (named() || !expect('{'))",
-		to: "if (!expect('{'))",
+		name: 'a name after the options of a ground is refused, at its (',
+		file: 'src/parser.ts',
+		from: "\t\tif (at('(') && row!.part.kind === 'ground') return refuse('Node name', tok());\n",
+		to: '',
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: "a node with no options is no ground",
-		file: "src/parser.ts",
-		from: "if (keys.length === 0 || at('at')) {",
-		to: "if (at('at')) {",
+		name: 'a node with no options has no shape',
+		file: 'src/parser.ts',
+		from: 'if (keys.length === 0 || !statement',
+		to: 'if (!statement',
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "a second ground is an option too many",
+		name: 'a second shape is an option too many',
 		file: 'src/parser.ts',
-		from: "index > 0 || !Object.hasOwn(GROUNDS, key.name)",
-		to: "!Object.hasOwn(GROUNDS, key.name)",
+		from: 'if (key === shape) continue;',
+		to: 'if (key === shape || Object.hasOwn(NODES, key.name)) continue;',
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "only a ground's own shapes are grounds, not names every object inherits",
+		name: "only the table's own names are shapes, not names every object inherits",
 		file: 'src/parser.ts',
-		from: "!Object.hasOwn(GROUNDS, key.name) ||",
-		to: "!(key.name in GROUNDS) ||",
+		from: 'Object.hasOwn(NODES, key.name)),',
+		to: 'key.name in NODES),',
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "a ground remembers its shape",
+		name: 'a node remembers its shape',
 		file: 'src/parser.ts',
-		from: "shape: keys[0]!.name, span: node",
-		to: "shape: 'ground', span: node",
+		from: 'shape: shape!.name, name:',
+		to: "shape: 'ground', name:",
 		tests: ['tests/frontend.test.ts', 'tests/emitter.test.ts']
 	},
 	{
-		name: "the shape reaches the converter",
+		name: 'the shape reaches the converter',
 		file: 'src/coordinates.ts',
-		from: "span: element.span, shape: element.shape });",
-		to: "span: element.span, shape: 'ground' });",
+		from: "from: at, to: at, operation: 'node', keys: [], span, shape, text });",
+		to: "from: at, to: at, operation: 'node', keys: [], span, shape: 'ground', text });",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: "any other option makes a node no ground",
+		name: 'any other option of a node is refused',
 		file: 'src/parser.ts',
-		from: "!Object.hasOwn(GROUNDS, key.name) || key.value",
-		to: "key.value",
+		from: 'if (values === undefined || key.value === undefined) return refuse(`Node option ${key.name}`, key.span);',
+		to: 'if (values === undefined || key.value === undefined) continue;',
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: "ground takes no value",
+		name: 'a shape takes no value',
 		file: 'src/parser.ts',
-		from: " || key.value !== undefined);",
-		to: ");",
+		from: 'key.value === undefined && Object.hasOwn(NODES',
+		to: 'Object.hasOwn(NODES',
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "a blank line between the braces is a syntax error",
-		file: "src/parser.ts",
-		from: "if (!at('}') && !at('\\\\par') && ",
-		to: "if (!at('}') && ",
+		name: 'a blank line between the braces is a syntax error',
+		file: 'src/parser.ts',
+		from: "!at('}') && !at('\\\\par') && !boundary()",
+		to: "!at('}') && !boundary()",
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "a node placed with at after its options is refused at node",
-		file: "src/parser.ts",
-		from: "keys.length === 0 || at('at')",
-		to: "keys.length === 0",
+		name: 'a node placed with at after its options is refused at node',
+		file: 'src/parser.ts',
+		from: "keys.length === 0 || !statement && at('at')",
+		to: 'keys.length === 0',
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "a ground counts against the components ceiling",
-		file: "src/parser.ts",
-		from: "return countComponent(node) ? {",
-		to: "return true ? {",
+		name: 'a ground counts against the components ceiling',
+		file: 'src/parser.ts',
+		from: ' && !countComponent(start)) return undefined;',
+		to: ' && false) return undefined;',
 		tests: ['tests/frontend.test.ts']
 	},
 	{
@@ -2761,38 +2760,38 @@ const mutants = [
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: "the \\\\node message says how to write a ground",
+		name: 'a node with no shape is named as it is written',
 		file: 'src/parser.ts',
-		from: "(start.value === '\\\\node' ? refuseNode : unsupported)",
-		to: "unsupported",
-		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
+		from: 'return refuse(start.value, start);',
+		to: "return refuse('node', start);",
+		tests: ['tests/nodes.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: "the node message shows the ground form",
+		name: 'the node message shows both forms and the shapes',
 		file: 'src/diagnostics.ts',
-		from: "write a ground as node[ground]{} right after a point of a \\\\draw path.",
-		to: "use the documented CircuiTikZ subset instead.",
+		from: "write node[SHAPE]{} right after a point of a \\\\draw path, or \\\\node[SHAPE] at (x,y) {}, where SHAPE is ${oneOf(shapes)}.",
+		to: 'use the documented CircuiTikZ subset instead.',
 		tests: ['tests/frontend.test.ts', 'tests/rejections.test.ts']
 	},
 	{
-		name: "a ground is at the current point",
+		name: 'a ground is at the current point',
 		file: 'src/coordinates.ts',
-		from: "if (current !== undefined) segments.push({ fromSpan: currentSpan",
-		to: "if (false) segments.push({ fromSpan: currentSpan",
+		from: 'if (at !== undefined) segments.push',
+		to: 'if (false) segments.push',
 		tests: ['tests/frontend.test.ts', 'tests/graph.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: "the vertex a ground makes is named by its point",
+		name: 'the vertex a ground makes is named by its point',
 		file: 'src/coordinates.ts',
-		from: "segments.push({ fromSpan: currentSpan, toSpan: currentSpan, from: current, to: current",
-		to: "segments.push({ fromSpan: element.span, toSpan: element.span, from: current, to: current",
+		from: '{ fromSpan: atSpan, toSpan: atSpan, from: at',
+		to: '{ fromSpan: span, toSpan: span, from: at',
 		tests: ['tests/frontend.test.ts']
 	},
 	{
-		name: "node[ground]{} is a ground part",
+		name: 'a node is the part of its row',
 		file: 'src/convert.ts',
-		from: "segment.operation === 'ground' ? GROUNDS[segment.shape!] : undefined",
-		to: "undefined",
+		from: 'part = shape === undefined ? undefined',
+		to: 'part = shape === undefined || true ? undefined',
 		tests: ['tests/graph.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -2803,10 +2802,10 @@ const mutants = [
 		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: "a ground is no component segment to measure",
+		name: 'a ground is no component segment to measure',
 		file: 'src/graph.ts',
-		from: "if (!ground && (dx !== 0",
-		to: "if ((dx !== 0",
+		from: "!['wire', 'ground', 'testpoint']",
+		to: "!['wire', 'testpoint']",
 		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -3566,10 +3565,10 @@ const mutants = [
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
-		name: "benchmark: a ground the converter maps is recognised",
+		name: 'benchmark: a node the converter maps is recognised',
 		file: 'scripts/benchmark.mjs',
-		from: ", ...Object.keys(GROUNDS).map((name) => `node[${name}]`)",
-		to: "",
+		from: ', ...Object.keys(NODES).map((name) => `node[${name}]`)',
+		to: '',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -4214,6 +4213,468 @@ const mutants = [
 		file: 'scripts/support.mjs',
 		from: "value.startsWith('\"') ? JSON.parse(value) : value",
 		to: "value",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "every reader stops before a \\node command",
+		file: 'src/parser.ts',
+		from: "at('\\\\coordinate') || at('\\\\node');",
+		to: "at('\\\\coordinate');",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: '(Astart) is the start of the path of A',
+		file: 'src/coordinates.ts',
+		from: '[`${name}start`, current]',
+		to: '[`${name}start`, point]',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: '(Aend) is the end of the path of A',
+		file: 'src/coordinates.ts',
+		from: '[`${name}end`, point]',
+		to: '[`${name}end`, current]',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a part whose name is taken names no points either',
+		file: 'src/coordinates.ts',
+		from: 'if (!define(name, undefined, span)) return;',
+		to: 'define(name, undefined, span);',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'the bare name of a part is no point',
+		file: 'src/coordinates.ts',
+		from: 'points !== undefined && at.anchor === undefined',
+		to: 'false',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'an anchor nothing defines is refused',
+		file: 'src/coordinates.ts',
+		from: '!names.has(at.name) || points',
+		to: 'points',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'an unknown anchor of a coordinate offers its name',
+		file: 'src/coordinates.ts',
+		from: 'points ?? [`(${name})`]',
+		to: "points ?? ['']",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'an unknown anchor is refused at the anchor',
+		file: 'src/coordinates.ts',
+		from: 'points ?? [`(${name})`], at.anchor ?? at.span',
+		to: 'points ?? [`(${name})`], at.span',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a name holds one anchor at most',
+		file: 'src/coordinates.ts',
+		from: 'parts.length < 3 && parts.every(isName)',
+		to: 'parts.every(isName)',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'an anchor starts after its dot',
+		file: 'src/coordinates.ts',
+		from: "at.value.indexOf('.') + 1 : 0",
+		to: '0 : 0',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'n= is name=',
+		file: 'src/components.ts',
+		from: "(key.name === 'name' || key.name === 'n')",
+		to: "(key.name === 'name')",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a bare name is no name key',
+		file: 'src/components.ts',
+		from: "key.name === 'n') && key.value !== undefined",
+		to: "key.name === 'n')",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a part has one name',
+		file: 'src/components.ts',
+		from: 'isNameKey(key) && !named',
+		to: 'isNameKey(key)',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a pole key takes no value',
+		file: 'src/components.ts',
+		from: 'key.value === undefined && /^(?:',
+		to: '/^(?:',
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: 'a dash alone is no pole key',
+		file: 'src/components.ts',
+		from: '|-[*o])$/',
+		to: '|-[*o]?)$/',
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: 'a pole key is no unknown option',
+		file: 'src/components.ts',
+		from: "\t\telse if (isPole(key)) continue;\n",
+		to: '',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'the last pole key wins',
+		file: 'src/convert.ts',
+		from: 'segment.keys.filter(isPole).at(-1)',
+		to: 'segment.keys.find(isPole)',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'the first pole of a key is at the start of the path',
+		file: 'src/convert.ts',
+		from: 'index === 0 ? [segment.from',
+		to: 'index === 1 ? [segment.from',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'an end with no pole has none',
+		file: 'src/convert.ts',
+		from: "if (end !== '') segments.push",
+		to: 'segments.push',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: '* is a dot and o a terminal',
+		file: 'src/convert.ts',
+		from: "poleOf(end === '*'",
+		to: "poleOf(end !== '*'",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'the text of a node is its label',
+		file: 'src/convert.ts',
+		from: 'part && text!.length > 0 ?',
+		to: 'false ?',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a dot is no part',
+		file: 'src/graph.ts',
+		from: "segment.spec?.kind !== 'dot' && !(isWire",
+		to: '!(isWire',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a dot cuts no part',
+		file: 'src/graph.ts',
+		from: 'isWire(segment) ? cuts.get(index) : undefined',
+		to: 'cuts.get(index)',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a dot in a part joins nothing',
+		file: 'src/graph.ts',
+		from: '!dotted.has(id) || !isWire(placed[index]!)',
+		to: '!dotted.has(id)',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a wire is cut only at a dot',
+		file: 'src/graph.ts',
+		from: '!dotted.has(id) || !isWire(placed[index]!)',
+		to: '!isWire(placed[index]!)',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'dots cut a wire in the order they lie along it',
+		file: 'src/graph.ts',
+		from: 'inside.sort((a, b) => distance(a) - distance(b))',
+		to: 'inside',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'two dots at one point cut a wire once',
+		file: 'src/graph.ts',
+		from: '.filter((dot, i, all) => i === 0 || distance(dot) !== distance(all[i - 1]!))',
+		to: '',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'each piece of a wire ends at the next dot',
+		file: 'src/graph.ts',
+		from: 'to: ends[i + 1]?.from ?? to',
+		to: 'to',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a cut ends where its dot is written',
+		file: 'src/graph.ts',
+		from: 'toSpan: ends[i + 1]?.fromSpan ?? toSpan',
+		to: 'toSpan',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'one point has one terminal',
+		file: 'src/graph.ts',
+		from: "\t\tif (terminals.has(from) && spec?.kind === 'testpoint') continue;\n",
+		to: '',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a terminal takes the place of a junction',
+		file: 'src/graph.ts',
+		from: 'if (pole !== undefined) {',
+		to: 'if (false) {',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'terminals count against the components ceiling',
+		file: 'src/graph.ts',
+		from: 'parts[LIMITS.components];',
+		to: 'parts[LIMITS.components + 1];',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a terminal is no component segment to measure',
+		file: 'src/graph.ts',
+		from: "!['wire', 'ground', 'testpoint']",
+		to: "!['wire', 'ground']",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a dot that is a junction gives no warning',
+		file: 'src/graph.ts',
+		from: '!anchors.has(byX.get(from.x)?.get(from.y) ?? -1)',
+		to: 'true',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a key with two loose dots warns once',
+		file: 'src/graph.ts',
+		from: 'for (const [at, key] of new Map(',
+		to: 'for (const [at, key] of Array.from(',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'an error at a pin is at the first reference to it',
+		file: 'src/graph.ts',
+		from: 'else if (!pin && pins.delete(id)) vertices[id]!.span = source;',
+		to: '',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'only a pin waits for its first reference',
+		file: 'src/graph.ts',
+		from: 'if (pin) pins.add(id);',
+		to: 'pins.add(id);',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'an anchor turns with its node',
+		file: 'src/coordinates.ts',
+		from: 'turn = turns & 3',
+		to: 'turn = turns & 1',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a node turns counter-clockwise',
+		file: 'src/coordinates.ts',
+		from: '[x, y] = [-y, x]',
+		to: '[x, y] = [y, -x]',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'anchor= puts its pin at the point',
+		file: 'src/coordinates.ts',
+		from: 'offset.x - held.x',
+		to: 'offset.x',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a node out of range says so once',
+		file: 'src/coordinates.ts',
+		from: 'if (point === undefined) centre = undefined;',
+		to: '',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: "a pole's name is its point",
+		file: 'src/coordinates.ts',
+		from: 'if (name !== undefined) define(name.name, at, name.span);',
+		to: '',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: "a gate's name gives its pins",
+		file: 'src/coordinates.ts',
+		from: 'if (name !== undefined) definePart(name.name, points, name.span);',
+		to: '',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a gate that nothing refers to is addressed at its node',
+		file: 'src/coordinates.ts',
+		from: '{ fromSpan: span, toSpan: span, from, to',
+		to: '{ fromSpan: atSpan, toSpan: atSpan, from, to',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a gate ends at its last pin',
+		file: 'src/coordinates.ts',
+		from: 'points.at(-1)![1]',
+		to: 'points[1]![1]',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: "a \\node out of range is reported at its point",
+		file: 'src/coordinates.ts',
+		from: 'resolve(statement.at, base, first), statement.at.span);',
+		to: 'resolve(statement.at, base, first), statement.span);',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: "not port's input is 0.7 units from its centre",
+		file: 'src/components.ts',
+		from: "in: { x: -70, y: 0 }, 'in 1'",
+		to: "in: { x: -48, y: 0 }, 'in 1'",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'in 1 is in',
+		file: 'src/components.ts',
+		from: "'in 1': { x: -70",
+		to: "'in 1': { x: -48",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: "not port's output is 0.7 units from its centre",
+		file: 'src/components.ts',
+		from: 'out: { x: 70',
+		to: 'out: { x: 48',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'circ is a dot',
+		file: 'src/components.ts',
+		from: "poleOf(true, 'circ')",
+		to: "poleOf(false, 'circ')",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'ocirc is a terminal',
+		file: 'src/components.ts',
+		from: "poleOf(false, 'ocirc')",
+		to: "poleOf(true, 'ocirc')",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: "a gate's prefix is U",
+		file: 'src/components.ts',
+		from: "def('not', 'U'",
+		to: "def('not', 'G'",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'the turns of a node add up',
+		file: 'src/parser.ts',
+		from: 'turns += Number(value) / 90',
+		to: 'turns = Number(value) / 90',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a turn or an anchor outside the list is refused',
+		file: 'src/parser.ts',
+		from: 'if (!values.includes(value)) {',
+		to: 'if (false) {',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a refused value is reported at the value',
+		file: 'src/parser.ts',
+		from: 'key.value.length === 0 ? key.span : through(key.value[0]!, key.value.at(-1)!)',
+		to: 'key.span',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: "braces inside a gate's text belong to it",
+		file: 'src/parser.ts',
+		from: "depth > 0 || !at('}');",
+		to: "!at('}');",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: "a gate's text left open is a syntax error",
+		file: 'src/parser.ts',
+		from: "} else if (pins === undefined && !at('}')",
+		to: "} else if (!at('}')",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a pole counts once however often it is drawn',
+		file: 'src/parser.ts',
+		from: "!['dot', 'testpoint'].includes(row!.part.kind) && ",
+		to: '',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a list of one choice is that choice',
+		file: 'src/diagnostics.ts',
+		from: 'choices.length === 1 ? choices[0] : oneOf(choices)',
+		to: 'oneOf(choices)',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'an overlap of a gate reaches further than one of two parts',
+		file: 'src/verify.ts',
+		from: "=== 'not' ? 96 :",
+		to: "=== 'not' ? 84 :",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'support matrix: a terminal is found through a test point',
+		file: 'scripts/support.mjs',
+		from: ' ?? poles.filter((pole) => direct(pole.id, other) !== undefined).map((pole) => direct(id, pole.id))[0]',
+		to: '',
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: 'support matrix: an option says how many test points it adds',
+		file: 'scripts/support.mjs',
+		from: 'found.poles > 0 ?',
+		to: 'false ?',
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: 'support matrix: a node with pins is probed from each',
+		file: 'scripts/support.mjs',
+		from: 'Object.hasOwn(nodes, itemsOf(form)[0]) ? nodes[itemsOf(form)[0]] : []',
+		to: '[]',
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: 'support matrix: an entry gives what each anchor reaches',
+		file: 'scripts/support.mjs',
+		from: "\tif (base.anchors !== undefined) described.anchors = base.anchors;\n",
+		to: '',
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: every node of the converter's table is in the inventory",
+		file: 'scripts/support.mjs',
+		from: "\t\tfor (const name of Object.keys(repo.nodes)) check('node', name);\n",
+		to: '',
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: 'support matrix: the README groups the anchors of one terminal',
+		file: 'scripts/support.mjs',
+		from: '.filter((anchor) => anchors[anchor] === terminal)',
+		to: '',
 		tests: ['tests/support-matrix.test.mjs']
 	}
 ];
