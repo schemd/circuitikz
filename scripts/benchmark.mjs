@@ -174,15 +174,11 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 		if (row.control === 'passed') problems.push(`${row.id}: its negative control, with invert turned on one polar part, still has the reviewed nets.`);
 		if (row.split === 'dev') for (const message of new Set(errors.map((error) => error.message))) blockers.set(message, [...(blockers.get(message) ?? []), row.id]);
 		if (row.status !== 'excluded') scored.push(benchCase);
-		if (benchCase.meta.connectivity !== null) {
-			const key = JSON.stringify([partsOf(benchCase.input).sort(compare), canonical(benchCase.meta.connectivity)]);
-			if (seen.has(key)) problems.push(`${row.id} repeats ${seen.get(key)}: the same parts and the same nets.`);
-			else seen.set(key, row.id);
-		} else {
-			const key = bare(benchCase.input);
-			if (seen.has(key)) problems.push(`${row.id} repeats ${seen.get(key)}: the same text, but for blanks and comments.`);
-			else seen.set(key, row.id);
-		}
+		const [key, same] = benchCase.meta.connectivity === null
+			? [bare(benchCase.input), 'the same text, but for blanks and comments']
+			: [JSON.stringify([partsOf(benchCase.input).sort(compare), canonical(benchCase.meta.connectivity)]), 'the same parts and the same nets'];
+		if (seen.has(key)) problems.push(`${row.id} repeats ${seen.get(key)}: ${same}.`);
+		else seen.set(key, row.id);
 	}
 	const counted = rows.filter((row) => row.status !== 'excluded');
 	// The holdout is counted, never listed: no id, error or difference of it reaches the report.

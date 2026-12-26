@@ -3146,6 +3146,62 @@ const mutants = [
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
+		name: "benchmark: several blanks in a name are one",
+		file: 'scripts/benchmark.mjs',
+		from: "item.split('=')[0].replace(/\\s+/g, ' ')",
+		to: "item.split('=')[0]",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a node may name its shape by the shape key",
+		file: 'scripts/benchmark.mjs',
+		from: "scope === 'node' && keyOf(item) === 'shape' ?",
+		to: "false ?",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: only a node has a shape key",
+		file: 'scripts/benchmark.mjs',
+		from: "scope === 'node' && keyOf(item) === 'shape'",
+		to: "keyOf(item) === 'shape'",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a control cuts a value at its =",
+		file: 'scripts/benchmark.mjs',
+		from: "`l${item.slice(item.indexOf('='))}`",
+		to: "`l${item.slice(keyOf(item).length)}`",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a name with no value has none to move",
+		file: 'scripts/benchmark.mjs',
+		from: "POLAR.has(keyOf(item)) && item.includes('=')",
+		to: "POLAR.has(keyOf(item)) && item !== keyOf(item)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a copy without nets may differ in comments",
+		file: 'scripts/benchmark.mjs',
+		from: "tex.replace(/(?<!\\\\)%.*$/gm, '').replace(",
+		to: "tex.replace(",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: an escaped % starts no comment",
+		file: 'scripts/benchmark.mjs',
+		from: "/(?<!\\\\)%.*$/gm",
+		to: "/%.*$/gm",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a copy without nets may differ in blanks",
+		file: 'scripts/benchmark.mjs',
+		from: ".replace(/\\s+/g, '');",
+		to: ";",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
 		name: "benchmark: an excluded case is in no denominator",
 		file: 'scripts/benchmark.mjs',
 		from: "const counted = rows.filter((row) => row.status !== 'excluded');",
@@ -3253,8 +3309,8 @@ const mutants = [
 	{
 		name: "benchmark: a part's name is not always its first key",
 		file: 'scripts/benchmark.mjs',
-		from: "items.map(keyOf).find((key) => Object.hasOwn(inventory[scope], key) || unmapped.includes(key))",
-		to: "items.map(keyOf)[0]",
+		from: "items.map((item) => nameOf(scope, item)).find((key) => Object.hasOwn(inventory[scope], key) || unmapped.includes(key))",
+		to: "items.map((item) => nameOf(scope, item))[0]",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -3337,7 +3393,7 @@ const mutants = [
 	{
 		name: "benchmark: only a value on the name moves",
 		file: 'scripts/benchmark.mjs',
-		from: "POLAR.has(keyOf(item)) && item !== keyOf(item) ?",
+		from: "POLAR.has(keyOf(item)) && item.includes('=') ?",
 		to: "POLAR.has(keyOf(item)) ?",
 		tests: ['tests/benchmark.test.mjs']
 	},
