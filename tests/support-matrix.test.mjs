@@ -170,11 +170,23 @@ describe('the support matrix', () => {
 			expect(matrix.options.find((o) => o.example === 'voltage dir=old')).toMatchObject({ on: 'V', emits: 'source [type=voltage-dc], negative → positive' });
 		});
 
+		// CircuiTikZ mirrors an inverted symbol (tex/pgfcircpath.tex lines 214-216) and core turns it round (#82).
+		it('say that invert keeps the connections and can draw the symbol another way, in the matrix and in the README', () => {
+			const limitations = ['CircuiTikZ mirrors the symbol and core turns it round, so what is drawn on one side of the path, such as an arrow or a lever, changes side.'];
+			expect(matrix.options.find((o) => o.example === 'D, invert')).toEqual({
+				scope: 'to', example: 'D, invert', status: 'presentation', treatment: 'Swaps the part\'s terminals (R-4.4.2).', limitations, emits: 'diode, cathode → anode'
+			});
+			expect(renderBlock(matrix)).toContain(`| \`to[D, invert]\` | presentation | Swaps the part's terminals (R-4.4.2). ${limitations[0]} |`);
+		});
+
 		it.each([
 			[{ scope: 'to', example: 'R, l=y', status: 'exactt', treatment: 't' }, 'Option to[R, l=y] has status "exactt" in support/inventory.json; use exact, presentation or rejected.'],
 			[{ scope: 'to', example: 'R, l=y', status: 'unassessed', treatment: 't' }, 'Option to[R, l=y] has status "unassessed" in support/inventory.json; use exact, presentation or rejected.'],
 			[{ scope: 'nod', example: 'R, l=y', status: 'exact', treatment: 't' }, 'Option R, l=y has scope "nod" in support/inventory.json; use to, node, draw or environment.'],
 			[{ scope: 'to', example: 'R, l=y', status: 'exact' }, 'Option to[R, l=y] is exact in support/inventory.json, so it needs a treatment saying what the converter does.'],
+			[{ scope: 'to', example: 'D, invert', status: 'presentation', treatment: 't', emits: 'diode, cathode → anode', limitations: [] }, 'Option to[D, invert] is presentation in support/inventory.json, but the converter gives no warning and it names no limitation.'],
+			[{ scope: 'to', example: 'D, invert', status: 'exact', treatment: 't', emits: 'diode, cathode → anode', limitations: ['x'] }, 'Option to[D, invert] is exact in support/inventory.json, so it can have no limitations.'],
+			[{ scope: 'to', example: 'R, v=y', status: 'rejected', decision: '#59', limitations: ['x'] }, 'Option to[R, v=y] is rejected in support/inventory.json, so it can have no limitations.'],
 			[{ scope: 'to', example: 'R, v=y', status: 'rejected' }, 'Option to[R, v=y] is rejected in support/inventory.json, so it needs the decision that refused it.']
 		])('fail on a malformed rule %o', (rule, problem) => {
 			expect(buildMatrix(narrowed({ options: [rule] }), { complete: false }).problems).toEqual([problem]);
@@ -185,7 +197,7 @@ describe('the support matrix', () => {
 			['environment', 'european', 'exact', /^Option \\begin\{circuitikz\}\[european\] is exact in support\/inventory\.json, but the converter refuses it: /],
 			['to', 'R, l=x', 'rejected', /^Option to\[R, l=x\] is rejected in support\/inventory\.json, but the converter accepts it\.$/],
 			['draw', 'thick', 'exact', /^Option \\draw\[thick\] is exact in support\/inventory\.json, but the converter gives a warning: /],
-			['to', 'R, l=x', 'presentation', /^Option to\[R, l=x\] is presentation in support\/inventory\.json, but the converter gives no warning\.$/]
+			['to', 'R, l=x', 'presentation', /^Option to\[R, l=x\] is presentation in support\/inventory\.json, but the converter gives no warning and it names no limitation\.$/]
 		])('fail when %s %s is said to be %s', (scope, example, status, message) => {
 			const options = real.inventory.options.map((o) => o.scope === scope && o.example === example ? { scope, example, status, ...(status === 'rejected' ? { decision: '#1' } : { treatment: 'x', emits: o.emits ?? 'x' }) } : o);
 			expect(buildMatrix(narrowed({ options }), { complete: false }).problems).toEqual([expect.stringMatching(message)]);

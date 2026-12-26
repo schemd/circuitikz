@@ -825,7 +825,7 @@ has no label key in the inventory and no label in the matrix.
 
 **R-8.7.2** `tests/support-matrix.test.mjs` fails when either output is stale, when the converter
 accepts a name the inventory does not support or refuses one it does, also under an environment option,
-when a label loses its text, when an option does not behave as its status says or emits another part,
+when a label loses its text, when an option does not behave as its status says (`presentation` needs a warning or a named limitation) or emits another part,
 or is listed twice, when a supported name or one of its forms has no conformance fixture, when a name is in two rows of the
 converter's table or is no CircuiTikZ 1.8.7 name, and when a part, type or terminal is missing from a
 core contract vendored under `support/core/<version>/` from the name's `minCore` on, or when a value is

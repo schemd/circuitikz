@@ -4070,9 +4070,37 @@ const mutants = [
 		tests: ['tests/support-matrix.test.mjs']
 	},
 	{
+		name: "support matrix: a limitation stands for the warning of a presentation option rule",
+		file: 'scripts/support.mjs',
+		from: "warning === undefined && !(option.limitations?.length > 0)",
+		to: "warning === undefined",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an empty list of limitations names none",
+		file: 'scripts/support.mjs',
+		from: "warning === undefined && !(option.limitations?.length > 0)",
+		to: "warning === undefined && option.limitations === undefined",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: only a presentation option rule has limitations",
+		file: 'scripts/support.mjs',
+		from: "if (status !== 'presentation' && option.limitations !== undefined)",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: the README says the limitations of an option rule",
+		file: 'scripts/support.mjs',
+		from: "[o.treatment, ...(o.limitations ?? [])].join(' ')",
+		to: "o.treatment",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
 		name: "support matrix: a presentation option rule gives a warning",
 		file: 'scripts/support.mjs',
-		from: "if (status === 'presentation' && warning === undefined)",
+		from: "if (status === 'presentation' && warning === undefined && !(option.limitations?.length > 0))",
 		to: "if (false)",
 		tests: ['tests/support-matrix.test.mjs']
 	},

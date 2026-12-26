@@ -22,6 +22,10 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   It lacked 59 that CircuiTikZ defines as styles or path forms, such as `and port`, `flipflop JK`,
   `inline not` and `Tnmos`, and had `box`, which is an option. The new names are not assessed yet, and
   nothing in the npm package changes. See [#76](https://github.com/schemd/circuitikz/issues/76).
+- List `invert` as `presentation` in the support matrix, not `exact`. The connections are the same, but
+  CircuiTikZ mirrors the symbol and core turns it round, so an arrow or a lever changes side. An option in the
+  matrix can now have `limitations`, as a part can. No conversion changes. See
+  [#82](https://github.com/schemd/circuitikz/pull/82).
 
 ## [0.4.0] - 2026-12-25
 
