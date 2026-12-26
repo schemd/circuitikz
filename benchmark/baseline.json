@@ -29,40 +29,40 @@
 		"passive": {
 			"dev": {
 				"passed": 0,
-				"total": 33,
+				"total": 31,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.1043
+					0.1103
 				]
 			},
 			"holdout": {
 				"passed": 0,
-				"total": 15,
+				"total": 13,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.2039
+					0.2281
 				]
 			}
 		},
 		"source": {
 			"dev": {
 				"passed": 0,
-				"total": 46,
+				"total": 47,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.0771
+					0.0756
 				]
 			},
 			"holdout": {
 				"passed": 1,
-				"total": 8,
-				"rate": 0.125,
+				"total": 10,
+				"rate": 0.1,
 				"wilson": [
-					0.0224,
-					0.4709
+					0.0179,
+					0.4042
 				]
 			}
 		},
@@ -89,11 +89,11 @@
 		"digital": {
 			"dev": {
 				"passed": 0,
-				"total": 26,
+				"total": 27,
 				"rate": 0,
 				"wilson": [
 					0,
-					0.1287
+					0.1246
 				]
 			},
 			"holdout": {
@@ -2654,7 +2654,7 @@
 		},
 		{
 			"id": "manual-l3054",
-			"family": "passive",
+			"family": "source",
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
@@ -3384,7 +3384,7 @@
 		},
 		{
 			"id": "texse-493255",
-			"family": "passive",
+			"family": "digital",
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",

@@ -106,10 +106,10 @@ prompt, 16 `dev` circuits of the manual that the first had left out, and 100 cir
 
 | Family | Source | `dev` cases | `holdout` cases | Notes |
 | --- | --- | --- | --- | --- |
-| `passive` | CircuiTikZ manual, TeX.SE | 33 | 15 | 12 with nets, 36 `unmapped` |
-| `source` | CircuiTikZ manual, TeX.SE | 46 | 8 | 28 with nets, 26 `unmapped` |
+| `passive` | CircuiTikZ manual, TeX.SE | 31 | 13 | 12 with nets, 32 `unmapped` |
+| `source` | CircuiTikZ manual, TeX.SE | 47 | 10 | 28 with nets, 29 `unmapped` |
 | `analog` | CircuiTikZ manual, TeX.SE | 37 | 11 | 48 `unmapped` |
-| `digital` | CircuiTikZ manual, TeX.SE | 26 | 9 | 35 `unmapped` |
+| `digital` | CircuiTikZ manual, TeX.SE | 27 | 9 | 36 `unmapped` |
 | `exe` | eXeLearning's prompt | 18 | 2 | 16 scored, 4 `excluded` |
 
 ### The CircuiTikZ manual
@@ -147,7 +147,8 @@ package options without `RPvoltages`, which changes polarity and which an enviro
   wire. Grounds and supply symbols such as `vcc` do not count as components, so one device joined only to
   them is left out. So are galleries of symbols, loops over component names among them, anchor and
   dimension drawings, block diagrams and plots.
-  The reviewer then set each case's family by the parts it draws.
+  The reviewer then set each case's family by the parts it draws. A source is a part CircuiTikZ labels by
+  its voltage or current: its `label` in `support/inventory.json` starts with `v` or `i`. A test checks it.
 - **Near copies:** the same circuit drawn in other colours or sizes. The one earliest in the manual
   is kept, except that a `holdout` environment never replaces a `dev` case, so that no circuit is in
   both splits:
@@ -196,8 +197,8 @@ These cases come from the answers to the questions tagged `circuitikz` on
   - `analog`: ranks 0-48 of 194;
   - `digital`: ranks 0-48 of 113.
 - **Family:** the reviewer then set it by the parts drawn, as for the manual. 12 of the 25 `passive` have a
-  source and 2 have transistors, mostly because the pattern does not see `to [V` with a space, so the 100
-  cases are 11 `passive`, 37 `source`, 27 `analog` and 25 `digital`.
+  source, 2 have transistors and 1 has a chip, mostly because the pattern does not see `to [V` with a space, so the 100
+  cases are 10 `passive`, 37 `source`, 27 `analog` and 26 `digital`.
 - **Rendering:** the environment alone, as for the manual. Settings in the answer's preamble do not count, because the
   converter never sees them. 66 of the 238 read do not compile alone, mostly for want of a style or a macro
   from the preamble.

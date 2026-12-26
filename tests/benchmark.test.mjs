@@ -606,6 +606,15 @@ describe('the benchmark', () => {
 			expect(hidden.filter(({ part, input }) => !input.includes(`${part.slice(part.indexOf('[') + 1, -1)}/.style`)).map(({ part }) => part)).toEqual([]);
 		});
 
+		// CircuiTikZ labels a source by its voltage or current, so its label key in the inventory starts with v or i.
+		it('has every circuit with a source out of passive, and a source in every circuit of source', async () => {
+			const { to } = JSON.parse(await readFile(join(repository, 'support', 'inventory.json'), 'utf8'));
+			const sourced = (c) => partsOf(c.input, c.meta.unmapped).some((part) => part.startsWith('to[') && /^[vi]/.test(to[part.slice(3, -1)]?.label ?? ''));
+			const cases = await loadBenchmark(repository);
+			expect(cases.filter((c) => c.family === 'passive' && sourced(c)).map((c) => c.id)).toEqual([]);
+			expect(cases.filter((c) => c.family === 'source' && !sourced(c)).map((c) => c.id)).toEqual([]);
+		});
+
 		it('has no case under tests/fixtures, src or the package', async () => {
 			const manifest = JSON.parse(await readFile(join(repository, 'package.json'), 'utf8'));
 			expect(manifest.files).not.toContain('benchmark');
