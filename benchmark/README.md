@@ -99,14 +99,14 @@ copies dropped, the inputs that do not compile alone, and the excluded cases wit
 checks it against the cases.
 
 The first slice held `dev` cases only. The second adds the `holdout` of the manual and of eXeLearning's
-prompt. TeX.SE answers come next.
+prompt, and 16 `dev` circuits of the manual that the first had left out. TeX.SE answers come next.
 
 | Family | Source | `dev` cases | `holdout` cases | Notes |
 | --- | --- | --- | --- | --- |
-| `passive` | CircuiTikZ manual | 14 | 13 | 5 with nets, 22 `unmapped` |
-| `source` | CircuiTikZ manual | 12 | 4 | 6 with nets, 10 `unmapped` |
-| `analog` | CircuiTikZ manual | 12 | 7 | 19 `unmapped` |
-| `digital` | CircuiTikZ manual | 7 | 1 | 8 `unmapped` |
+| `passive` | CircuiTikZ manual | 24 | 13 | 7 with nets, 30 `unmapped` |
+| `source` | CircuiTikZ manual | 13 | 4 | 6 with nets, 11 `unmapped` |
+| `analog` | CircuiTikZ manual | 14 | 7 | 21 `unmapped` |
+| `digital` | CircuiTikZ manual | 10 | 0 | 10 `unmapped` |
 | `exe` | eXeLearning's prompt | 18 | 2 | 16 scored, 4 `excluded` |
 
 ### The CircuiTikZ manual
@@ -121,13 +121,17 @@ amplifiers go to `analog`, then sources go to `source`, and the rest go to `pass
 family, the `dev` environments were read in hash order, every one of them within these ranks:
 
 - `passive`: ranks 0-119.
-- `source`: ranks 0-56.
-- `analog` and `digital`: ranks 0-39.
+- `source`: ranks 0-42, all of them.
+- `analog`: ranks 0-39.
+- `digital`: ranks 0-33, all of them.
 
 The `holdout` environments were read in full: 97, of which the pattern put 61 in `passive`, 14 in
-`source`, 14 in `analog` and 8 in `digital`. 25 are cases, 13 are near copies, 10 do not compile alone
-and 49 draw no circuit. `manifest.json` lists the last three groups by line. Their nets and `unmapped`
+`source`, 14 in `analog` and 8 in `digital`. 24 are cases, 14 are near copies, 10 do not compile alone
+and 49 draw no circuit. Their nets and `unmapped`
 lists were written before the converter was run on any of them.
+
+`manifest.json` lists by line every environment read that is no case, and why, for both splits. A test
+checks that the lists and the cases add up to what was read.
 
 No pattern picks among them. Circuits joined only by a shared point, a named node or an `edge` count
 like any other. Each one was rendered alone with `\usepackage[siunitx]{circuitikz}`. Those are the manual's own
@@ -154,8 +158,9 @@ package options without `RPvoltages`, which changes polarity and which an enviro
   - L7589 over L7690, which only adds open poles at three inputs;
   - L7719 over L10925, L10937, L11004, L11017, L11034 and L11044;
   - L7731 over L7744;
-  - L7784 over L7796;
-  - L10137 over L11171, L11203, L11214 and L11224, which only add a wire between the same two
+  - L7773 over L7784 and L7796;
+  - L7813 over L7825;
+  - L10137 over L11171, L11181, L11191, L11203, L11214 and L11224, which only add a wire between the same two
     resistors.
 - **Not compiled alone:** these need definitions from elsewhere in the manual, and were skipped:
   - `passive`: L89, L1254, L1269, L1308, L1342, L1546, L3504, L4663, L6936, L8493, L8746, L8928, L9294,

@@ -515,18 +515,15 @@ describe('the benchmark', () => {
 			for (const [kept] of Object.entries(manifest.manual.nearCopies)) expect(ids.has(`manual-l${kept}`)).toBe(true);
 		});
 
-		it('accounts for every holdout environment of the manual: kept, a near copy, not compiled alone or no circuit', async () => {
+		it.each(['dev', 'holdout'])('accounts for every %s environment of the manual it read: kept, a near copy, not compiled alone or no circuit', async (split) => {
 			const { manual } = JSON.parse(await readFile(join(repository, 'benchmark', 'manifest.json'), 'utf8'));
-			const cases = await loadBenchmark(repository);
-			const kept = cases.filter((c) => c.id.startsWith('manual-l') && c.meta.split === 'holdout').map((c) => Number(c.id.slice('manual-l'.length)));
-			const { read, nearCopies, notCompiledAlone, noCircuit } = manual.holdout;
-			const lines = [...kept, ...nearCopies, ...notCompiledAlone, ...noCircuit];
+			const kept = (await loadBenchmark(repository)).filter((c) => c.id.startsWith('manual-l') && c.meta.split === split).map((c) => Number(c.id.slice('manual-l'.length)));
+			const held = new Set(manual.holdout.lines);
+			const ofSplit = (lists) => Object.values(lists).flat().filter((line) => held.has(line) === (split === 'holdout'));
+			const lines = [...kept, ...ofSplit(manual.nearCopies), ...ofSplit(manual.notCompiledAlone), ...ofSplit(manual.noCircuit)];
 			expect(new Set(lines).size).toBe(lines.length);
-			expect(lines.length).toBe(Object.values(read).reduce((sum, count) => sum + count, 0));
-			// The lists of the whole manual have them too, so the test above checks them against the cases.
-			const all = (lists) => new Set(Object.values(lists).flat());
-			expect(nearCopies.filter((line) => !all(manual.nearCopies).has(line))).toEqual([]);
-			expect(notCompiledAlone.filter((line) => !all(manual.notCompiledAlone).has(line))).toEqual([]);
+			const read = split === 'dev' ? Object.values(manual.ranksRead).map(([first, last]) => last - first + 1) : Object.values(manual.holdout.read);
+			expect(lines.length).toBe(read.reduce((sum, count) => sum + count, 0));
 		});
 
 		it('has the exe holdout the manifest counts, and the counts of each family in benchmark/README.md', async () => {
