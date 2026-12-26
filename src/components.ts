@@ -35,6 +35,11 @@ const def = (kind: string, prefix: string, color: string, variant = '', first = 
 const RESISTOR = def('resistor', 'R', 'amber');
 const IEC: Definition = { ...RESISTOR, standard: 'iec' };
 
+/** `variable resistor` and `vR` follow the same resistor style: the zigzag with an arrow, or the rectangle with one
+ * (pgfcircbipoles.tex lines 885-889). The arrow's wiper anchor needs `name=`, which the subset refuses (#51). */
+const VARIABLE = def('resistor', 'R', 'amber', 'variable');
+const IEC_VARIABLE: Definition = { ...VARIABLE, standard: 'iec' };
+
 /** CircuiTikZ draws `L` and `inductor` in the environment's last inductor style, cute with none; `american inductor`,
  * `cute inductor` and `european inductor` always draw their own shape (pgfcircbipoles.tex lines 1865-1885). Core draws
  * the European one, a filled rectangle, as `standard=iec` from 1.9.0 on, and both coils as its one inductor. */
@@ -69,7 +74,15 @@ export const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] 
 	// Its own object, so the environment's style never reaches it.
 	[['american resistor'], { ...RESISTOR }],
 	[['european resistor'], IEC],
+	[['vR', 'variable resistor'], VARIABLE],
+	// Its own object, so the environment's style never reaches it.
+	[['variable american resistor'], { ...VARIABLE }],
+	[['variable european resistor'], IEC_VARIABLE],
 	[['C', 'capacitor'], def('capacitor', 'C', 'cyan')],
+	[['vC', 'variable capacitor'], def('capacitor', 'C', 'cyan', 'variable')],
+	// The + of ecapacitor and the straight plate of ccapacitor are at the start of the path (lines 1070-1134), and core
+	// draws both at in. The deprecated polar capacitor curves the other plate and is refused (#51).
+	[['eC', 'ecapacitor', 'elko', 'cC', 'curved capacitor'], def('capacitor', 'C', 'cyan', 'polarized')],
 	[['L', 'inductor'], INDUCTOR],
 	// Their own object, so the environment's style never reaches them.
 	[['american inductor', 'cute inductor'], { ...INDUCTOR }],
@@ -158,6 +171,6 @@ export function partOf(keys: readonly Key[], source: string, styles: Styles, spa
 		return undefined;
 	}
 	if ((definition.kind === 'wire' || definition.kind === 'open') && (labelled || invert)) unsupported(diagnostics, `Labels or invert on ${definition.kind === 'wire' ? 'short wires' : 'open'}`, span);
-	const styled = definition === RESISTOR && styles.european ? IEC : definition === INDUCTOR && styles.europeanInductors ? IEC_INDUCTOR : definition;
+	const styled = definition === RESISTOR && styles.european ? IEC : definition === VARIABLE && styles.european ? IEC_VARIABLE : definition === INDUCTOR && styles.europeanInductors ? IEC_INDUCTOR : definition;
 	return { ...styled, label, labelSide, inverted: invert !== (variant === 'battery' ? styles.fixBatteries : variant.startsWith('voltage') && styles.flipVoltages) };
 }

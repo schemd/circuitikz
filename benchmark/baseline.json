@@ -127,9 +127,9 @@
 	"coverage": {
 		"headline": {
 			"dev": {
-				"recognised": 116,
+				"recognised": 120,
 				"total": 273,
-				"rate": 0.4249,
+				"rate": 0.4396,
 				"unrecognised": [
 					{
 						"name": "node[npn]",
@@ -157,10 +157,6 @@
 					},
 					{
 						"name": "to[currtap]",
-						"count": 4
-					},
-					{
-						"name": "to[vR]",
 						"count": 4
 					},
 					{
@@ -1492,13 +1488,6 @@
 			"count": 1,
 			"cases": [
 				"manual-l10057"
-			]
-		},
-		{
-			"message": "Option vR is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 1,
-			"cases": [
-				"manual-l2350"
 			]
 		},
 		{

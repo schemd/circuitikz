@@ -101,6 +101,8 @@ describe('component kinds (R-4.4.1)', () => {
 		['ncs', 'spst-closed', 'in'], ['normal closed switch', 'spst-closed', 'in'],
 		...['push button', 'nopb', 'normally open push button'].map((kind) => [kind, 'pushbutton', 'in']),
 		['ncpb', 'pushbutton-nc', 'in'], ['normally closed push button', 'pushbutton-nc', 'in'],
+		...['vR', 'variable resistor', 'variable american resistor', 'variable european resistor', 'vC', 'variable capacitor'].map((kind) => [kind, 'variable', 'in']),
+		...['eC', 'ecapacitor', 'elko', 'cC', 'curved capacitor'].map((kind) => [kind, 'polarized', 'in']),
 		['lamp', 'lamp', 'in'], ['bulb', 'lamp', 'in'], ['fuse', 'fuse', 'in'], ['ammeter', 'ammeter', 'in'], ['voltmeter', 'voltmeter', 'in']
 	])('gives %s the variant %j core draws it with, from its %s port', (kind, variant, canonical) => {
 		expect(specOf(kind).spec).toMatchObject({ variant, canonical });
@@ -121,6 +123,10 @@ describe('component kinds (R-4.4.1)', () => {
 		// core has no ohmmeter, oscilloscope, probe or meter with an arrow (rmeterwa); names match exactly.
 		['american voltage source'], ['american current source'], ['vsourceAM'], ['vsourceEU'], ['cV'], ['cI'], ['csV'], ['sqV'], ['dcvsource'], ['dcisource'], ['nV'], ['Voltage source'],
 		['afuse'], ['asymmetric fuse'], ['ohmmeter'], ['rmeterwa'], ['oscope'], ['iloop'], ['qvprobe'],
+		// #51: a potentiometer's wiper is a third terminal, polar capacitor curves the plate cC draws straight, and core has no
+		// impedance. CircuiTikZ has no rheostat; vcapacitor and ccapacitor are shapes, not keys.
+		...['pR', 'potentiometer', 'american potentiometer', 'european potentiometer', 'pC', 'polar capacitor', 'ageneric', 'tgeneric', 'xgeneric', 'sgeneric',
+			'singeneric', 'fullgeneric', 'tfullgeneric', 'cpe', 'rheostat', 'vcapacitor', 'ccapacitor', 'vr', 'EC', 'Elko', 'vL', 'variable inductor', 'thR', 'phR', 'ldR', 'sR', 'sC'].map((kind) => [kind]),
 		['Lamp'], ['Bulb'], ['Fuse'], ['Ammeter'], ['Voltmeter'], ['lamps'], ['volt meter']])('refuses the unknown kind %s, and names no kind for it', (kind) => {
 		// Sorted by column: the to[ comes before the key inside it.
 		expect(messages(kind)).toEqual([expected('one supported component kind in to[...]'), unsupported(`Option ${kind}`)]);
@@ -131,7 +137,7 @@ describe('component kinds (R-4.4.1)', () => {
 		expect(messages('l=x,invert')).toEqual([expected('one supported component kind in to[...]')]);
 	});
 
-	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'battery', 'battery2', 'D', 'empty diode', 'zD', 'leD', 'nos', 'ospst', 'short', 'lamp', 'fuse', 'ammeter', 'V', 'sI'];
+	const kinds = ['R', 'resistor', 'C', 'L', 'battery1', 'battery', 'battery2', 'D', 'empty diode', 'zD', 'leD', 'nos', 'ospst', 'short', 'lamp', 'fuse', 'ammeter', 'V', 'sI', 'vR', 'vC', 'eC', 'cC'];
 	it.each(kinds.flatMap((a) => kinds.map((b) => [a, b])))('refuses two kinds, %s then %s, at the second', (a, b) => {
 		const { diagnostics } = specOf(`${a},${b}`);
 		expect(diagnostics).toEqual([expect.objectContaining({ code: 'syntax', message: expected('exactly one component kind in to[...]'), column: 16 + a.length + 1 })]);
@@ -431,7 +437,16 @@ describe('european and american resistors (R-4.1.2, R-4.4.1)', () => {
 		expect(inverted).toBe(`resistor:R1 at (180, 80) #amber [${iec ? 'standard=iec ' : ''}orientation=left]`);
 	});
 
-	it.each(['C', 'L', 'battery1', 'D', 'nos'])('leaves to[%s] as it is under [european resistors]', (keys) => {
+	// pgfcircbipoles.tex lines 885-889: the variable resistors follow the same choice (#51).
+	it.each(ENVS.flatMap(([env, european]) => [
+		['vR', env, european], ['variable resistor', env, european], ['variable european resistor', env, true], ['variable american resistor', env, false]
+	] as [string, string, boolean][]))('to[%s] under %j is a variable resistor, IEC: %s', (keys, env, iec) => {
+		const options = `type=variable${iec ? ' standard=iec' : ''}`;
+		expect(resistor(keys, env)).toBe(`resistor:R1 at (180, 80) #amber [${options}]`);
+		expect(resistor(`${keys},invert`, env)).toBe(`resistor:R1 at (180, 80) #amber [${options} orientation=left]`);
+	});
+
+	it.each(['C', 'vC', 'eC', 'cC', 'L', 'battery1', 'D', 'nos'])('leaves to[%s] as it is under [european resistors]', (keys) => {
 		const plain = convertCircuitikz(wrap(keys));
 		expect(convertCircuitikz(wrap(keys, '[european resistors]'))).toEqual(plain);
 		expect(plain.source).not.toContain('standard');

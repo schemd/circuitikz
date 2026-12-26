@@ -967,6 +967,104 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
+		name: `vR and variable resistor are kinds`,
+		file: 'src/components.ts',
+		from: `[['vR', 'variable resistor'], VARIABLE],`,
+		to: ``,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `variable american resistor is a kind`,
+		file: 'src/components.ts',
+		from: `[['variable american resistor'], { ...VARIABLE }],`,
+		to: ``,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `variable american resistor ignores the environment's style`,
+		file: 'src/components.ts',
+		from: `[['variable american resistor'], { ...VARIABLE }],`,
+		to: `[['variable american resistor'], VARIABLE],`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `variable european resistor is a kind`,
+		file: 'src/components.ts',
+		from: `[['variable european resistor'], IEC_VARIABLE],`,
+		to: ``,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `variable european resistor ignores the environment's style`,
+		file: 'src/components.ts',
+		from: `[['variable european resistor'], IEC_VARIABLE],`,
+		to: `[['variable european resistor'], VARIABLE],`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `the European variable resistor is IEC`,
+		file: 'src/components.ts',
+		from: `{ ...VARIABLE, standard: 'iec' }`,
+		to: `{ ...VARIABLE }`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `european resistors draws vR and variable resistor IEC`,
+		file: 'src/components.ts',
+		from: `definition === VARIABLE && styles.european ? IEC_VARIABLE : `,
+		to: ``,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a variable resistor stays variable`,
+		file: 'src/components.ts',
+		from: `def('resistor', 'R', 'amber', 'variable')`,
+		to: `def('resistor', 'R', 'amber')`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a variable capacitor stays variable`,
+		file: 'src/components.ts',
+		from: `def('capacitor', 'C', 'cyan', 'variable')`,
+		to: `def('capacitor', 'C', 'cyan')`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a polarized capacitor stays polarized`,
+		file: 'src/components.ts',
+		from: `def('capacitor', 'C', 'cyan', 'polarized')`,
+		to: `def('capacitor', 'C', 'cyan')`,
+		tests: ['tests/components.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: `a polarized capacitor's marked terminal is at the start of its path`,
+		file: 'src/components.ts',
+		from: `def('capacitor', 'C', 'cyan', 'polarized')`,
+		to: `def('capacitor', 'C', 'cyan', 'polarized', 'out', 'in')`,
+		tests: ['tests/conformance.test.ts']
+	},
+	{
+		name: `the deprecated polar capacitor is refused`,
+		file: 'src/components.ts',
+		from: `[['eC', 'ecapacitor', 'elko', 'cC', 'curved capacitor'],`,
+		to: `[['eC', 'ecapacitor', 'elko', 'cC', 'curved capacitor', 'pC', 'polar capacitor'],`,
+		tests: ['tests/components.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: `a potentiometer is refused for its wiper`,
+		file: 'src/components.ts',
+		from: `[['vR', 'variable resistor'], VARIABLE],`,
+		to: `[['vR', 'variable resistor', 'pR', 'potentiometer'], VARIABLE],`,
+		tests: ['tests/components.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: `a generic impedance is no resistor`,
+		file: 'src/components.ts',
+		from: `[['european resistor'], IEC],`,
+		to: `[['european resistor', 'generic'], IEC],`,
+		tests: ['tests/components.test.ts', 'tests/rejections.test.ts']
+	},
+	{
 		name: `a definition's standard is its own, never the host's Object.prototype's`,
 		file: 'src/components.ts',
 		from: `canonical, variant, standard: undefined })`,

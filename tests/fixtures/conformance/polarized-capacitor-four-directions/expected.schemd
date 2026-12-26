@@ -1,0 +1,13 @@
+capacitor:C1 "C_1" at (80, 180) #cyan [type=polarized orientation=up label-pos=left]
+capacitor:C2 "C_2" at (180, 80) #cyan [type=polarized label-pos=bottom]
+capacitor:C3 "C_3" at (380, 80) #cyan [type=polarized label-pos=top]
+capacitor:C4 "C_4" at (480, 180) #cyan [type=polarized orientation=down label-pos=left]
+capacitor:C5 at (380, 280) #cyan [type=polarized orientation=left]
+resistor:R1 at (180, 280) #amber [orientation=left]
+
+C1.in -> R1.out #cyan [ortho]
+C1.out -> C2.in #cyan [ortho]
+C2.out -> C3.in #cyan [ortho]
+C3.out -> C4.in #cyan [ortho]
+C4.out -> C5.in #cyan [ortho]
+C5.out -> R1.in #cyan [ortho]

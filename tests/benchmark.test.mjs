@@ -57,13 +57,13 @@ describe('the benchmark', () => {
 
 		it('names each to[...] by its component, ignoring a label value and spaces', () => {
 			expect(parts('\\draw (0,0) to[ V=12 V ] (0,2) to[R, l=$a,b$] (2,2) to[C] (2,0);')).toEqual(['to[V]', 'to[R]', 'to[C]']);
-			expect(parts('\\draw (0,0) to[invert, D] (2,0) to[vR, l=x] (2,2);')).toEqual(['to[D]', 'to[vR]']);
+			expect(parts('\\draw (0,0) to[invert, D] (2,0) to[thR, l=x] (2,2);')).toEqual(['to[D]', 'to[thR]']);
 			// TikZ allows a space before the bracket, and the manual writes it.
 			expect(parts('\\draw (0,0) to [sV] (0,2) to\t[R] (2,2);')).toEqual(['to[sV]', 'to[R]']);
 		});
 
 		it('finds the component behind a style, a label or a pole key, known to the converter or not', () => {
-			expect(parts('\\draw (0,0) to[color=red, vR] (2,0) to[*-*, pR] (4,0) to[l=$R_1$, vR] (6,0);')).toEqual(['to[vR]', 'to[pR]', 'to[vR]']);
+			expect(parts('\\draw (0,0) to[color=red, thR] (2,0) to[*-*, pR] (4,0) to[l=$R_1$, thR] (6,0);')).toEqual(['to[thR]', 'to[pR]', 'to[thR]']);
 			expect(parts('\\draw (0,0) to[color=red, R] (2,0) to[o-o, lamp] (4,0);')).toEqual(['to[R]', 'to[lamp]']);
 		});
 
@@ -233,7 +233,7 @@ describe('the benchmark', () => {
 	describe('the report', () => {
 		const exe = benchCase('exe-lamp', wrap('\\draw (0,0) to[battery1, l=9 V] (0,2) to[lamp] (2,2) -- (2,0) -- (0,0);'), { family: 'exe', connectivity: [['B1.negative', 'E1.in'], ['E1.out', 'B1.positive']] });
 		const refused = benchCase('refused', wrap('\\draw (0,0) to[R, v=$v$] (2,0);'), { connectivity: [['R1.in'], ['R1.out']] });
-		const unmapped = benchCase('unmapped', wrap('\\draw (0,0) to[vR] (2,0);'), { family: 'source', connectivity: null, unmapped: ['vR'] });
+		const unmapped = benchCase('unmapped', wrap('\\draw (0,0) to[thR] (2,0);'), { family: 'source', connectivity: null, unmapped: ['thR'] });
 		const excluded = benchCase('invalid', wrap('\\draw (0,0) to[lD] (2,0) to[R] (4,0);'), { family: 'exe', connectivity: null, excluded: 'lD is not a CircuiTikZ 1.8.7 name; the render stops on it.' });
 
 		it('gives the headline over the four families, and every family its own rate', () => {
@@ -251,7 +251,7 @@ describe('the benchmark', () => {
 			expect(report.blockers).toEqual([
 				{ message: 'Option v is not supported; use the documented CircuiTikZ subset instead.', count: 2, cases: ['refused', 'refused-2'] },
 				{ message: 'Expected one supported component kind in to[...]; correct the statement before converting it.', count: 1, cases: ['unmapped'] },
-				{ message: 'Option vR is not supported; use the documented CircuiTikZ subset instead.', count: 1, cases: ['unmapped'] }
+				{ message: 'Option thR is not supported; use the documented CircuiTikZ subset instead.', count: 1, cases: ['unmapped'] }
 			]);
 		});
 
@@ -269,14 +269,14 @@ describe('the benchmark', () => {
 				const { report, problems } = buildReport([benchCase('loop', LOOP), unmapped, npn]);
 				expect(problems).toEqual([]);
 				expect(report.coverage.headline).toEqual({
-					dev: { recognised: 4, total: 6, rate: 0.6667, unrecognised: [{ name: 'node[npn]', count: 1 }, { name: 'to[vR]', count: 1 }] }, holdout: none
+					dev: { recognised: 4, total: 6, rate: 0.6667, unrecognised: [{ name: 'node[npn]', count: 1 }, { name: 'to[thR]', count: 1 }] }, holdout: none
 				});
 			});
 
 			it('keeps the eXe family apart, and leaves out an excluded case', () => {
 				const { report } = buildReport([unmapped, exe, excluded]);
 				expect(report.coverage).toEqual({
-					headline: { dev: { recognised: 0, total: 1, rate: 0, unrecognised: [{ name: 'to[vR]', count: 1 }] }, holdout: none },
+					headline: { dev: { recognised: 0, total: 1, rate: 0, unrecognised: [{ name: 'to[thR]', count: 1 }] }, holdout: none },
 					exe: { dev: { recognised: 2, total: 2, rate: 1, unrecognised: [] }, holdout: none }
 				});
 			});
@@ -287,12 +287,12 @@ describe('the benchmark', () => {
 			});
 
 			it('counts a name once for each part, most used first and then by name', () => {
-				const many = benchCase('many', wrap('\\draw (0,0) to[vR] (2,0) to[pR] (4,0) to[vR] (6,0) node[npn]{};'), { connectivity: null, unmapped: ['vR', 'pR', 'npn'] });
-				expect(buildReport([many]).report.coverage.headline.dev.unrecognised).toEqual([{ name: 'to[vR]', count: 2 }, { name: 'node[npn]', count: 1 }, { name: 'to[pR]', count: 1 }]);
+				const many = benchCase('many', wrap('\\draw (0,0) to[thR] (2,0) to[pR] (4,0) to[thR] (6,0) node[npn]{};'), { connectivity: null, unmapped: ['thR', 'pR', 'npn'] });
+				expect(buildReport([many]).report.coverage.headline.dev.unrecognised).toEqual([{ name: 'to[thR]', count: 2 }, { name: 'node[npn]', count: 1 }, { name: 'to[pR]', count: 1 }]);
 			});
 
 			it('leaves out a case that is not scored', () => {
-				const bad = benchCase('bad', wrap('\\draw (0,0) to[vR] (2,0) to[R] (4,0);'), { connectivity: undefined });
+				const bad = benchCase('bad', wrap('\\draw (0,0) to[thR] (2,0) to[R] (4,0);'), { connectivity: undefined });
 				const { report, problems } = buildReport([benchCase('loop', LOOP), bad]);
 				expect(problems).toHaveLength(1);
 				expect(report.coverage.headline.dev).toEqual({ recognised: 2, total: 2, rate: 1, unrecognised: [] });
@@ -320,7 +320,7 @@ describe('the benchmark', () => {
 			const wrongHeld = held((k) => wrap(`\\draw (0,0) to[battery1] (0,2) to[R=${k}] (2,2) to[lamp] (2,0) -- (0,0);`), { connectivity: [['B1.positive', 'R1.in'], ['R1.out', 'E1.in'], ['E1.out', 'B1.negative']] });
 			const caughtControl = held((k) => wrap(`\\draw (0,0) to[V=$E_{${k}}$] (0,2) to[C] (2,2) -- (2,0) -- (0,0);`), { connectivity: [['V1.negative', 'C1.in'], ['C1.out', 'V1.positive']] });
 			const excludedHeld = held((k) => wrap(`\\draw (0,0) to[lD=${k}] (2,0);`), { connectivity: null, excluded: 'lD' });
-			const unknownHeld = held((k) => wrap(`\\draw (0,0) to[vR=${k}] (2,0) to[R] (4,0) to[R] (6,0);`), { connectivity: null, unmapped: ['vR'] });
+			const unknownHeld = held((k) => wrap(`\\draw (0,0) to[thR=${k}] (2,0) to[R] (4,0) to[R] (6,0);`), { connectivity: null, unmapped: ['thR'] });
 			const { report, problems } = buildReport([refusedHeld, wrongHeld, caughtControl, excludedHeld, unknownHeld]);
 			expect(problems).toEqual([]);
 			expect(report.headline.holdout.total).toBe(4);
@@ -370,7 +370,7 @@ describe('the benchmark', () => {
 			});
 
 			it('on a case without nets that says neither what has no mapping nor why it is excluded', () => {
-				expect(problemsOf([benchCase('blank', wrap('\\draw (0,0) to[vR] (2,0);'), { connectivity: null })]))
+				expect(problemsOf([benchCase('blank', wrap('\\draw (0,0) to[thR] (2,0);'), { connectivity: null })]))
 					.toEqual(['blank has no connectivity, so it must list its unmapped names or say why it is excluded.']);
 			});
 
@@ -394,8 +394,8 @@ describe('the benchmark', () => {
 				expect(problemsOf([benchCase('odd', LOOP, { connectivity: null, excluded: reason })])).toEqual(['odd is excluded without a reason.']);
 			});
 
-			it.each([['empty', []], ['a string', 'vR'], ['null', null], ['with an empty name', ['vR', '']], ['with no text', [3]]])('on an unmapped that is %s', (_, unmapped) => {
-				expect(problemsOf([benchCase('odd', wrap('\\draw (0,0) to[vR] (2,0);'), { connectivity: null, unmapped })])).toEqual(['odd has an unmapped that is no list of names.']);
+			it.each([['empty', []], ['a string', 'thR'], ['null', null], ['with an empty name', ['thR', '']], ['with no text', [3]]])('on an unmapped that is %s', (_, unmapped) => {
+				expect(problemsOf([benchCase('odd', wrap('\\draw (0,0) to[thR] (2,0);'), { connectivity: null, unmapped })])).toEqual(['odd has an unmapped that is no list of names.']);
 			});
 
 			it.each([
@@ -406,15 +406,15 @@ describe('the benchmark', () => {
 			});
 
 			it('on an unmapped name the circuit does not draw, so a slip never leaves the coverage short', () => {
-				const slip = benchCase('slip', wrap('\\draw (0,0) node[and port](A){} to[vR] (2,0);'), { connectivity: null, unmapped: ['vR', 'and prot'] });
+				const slip = benchCase('slip', wrap('\\draw (0,0) node[and port](A){} to[thR] (2,0);'), { connectivity: null, unmapped: ['thR', 'and prot'] });
 				expect(problemsOf([slip])).toEqual(['slip lists and prot in unmapped, but draws no such part.']);
-				expect(problemsOf([benchCase('dot', wrap('\\draw (0,0) node[circ]{} to[vR] (2,0);'), { connectivity: null, unmapped: ['circ', 'vR'] })])).toEqual(['dot lists circ in unmapped, but draws no such part.']);
+				expect(problemsOf([benchCase('dot', wrap('\\draw (0,0) node[circ]{} to[thR] (2,0);'), { connectivity: null, unmapped: ['circ', 'thR'] })])).toEqual(['dot lists circ in unmapped, but draws no such part.']);
 			});
 
 			it('on a part with no mapping that unmapped leaves out', () => {
-				const gate = benchCase('gate', wrap('\\draw (0,0) to[vR] (2,0) node[flipflop JK]{};'), { connectivity: null, unmapped: ['vR'] });
+				const gate = benchCase('gate', wrap('\\draw (0,0) to[thR] (2,0) node[flipflop JK]{};'), { connectivity: null, unmapped: ['thR'] });
 				expect(problemsOf([gate])).toEqual(['gate draws node[flipflop JK], which the converter does not map, so list it in unmapped.']);
-				const short = benchCase('short', wrap('\\draw (0,0) to[vR] (2,0) node[npn]{};'), { connectivity: null, unmapped: ['vR'] });
+				const short = benchCase('short', wrap('\\draw (0,0) to[thR] (2,0) node[npn]{};'), { connectivity: null, unmapped: ['thR'] });
 				expect(problemsOf([short])).toEqual(['short draws node[npn], which the converter does not map, so list it in unmapped.']);
 			});
 
@@ -432,7 +432,7 @@ describe('the benchmark', () => {
 			});
 
 			it('on a case with unmapped parts that converts, which until then counts as a failure', () => {
-				const unmapped = benchCase('unmapped', wrap('\\draw (0,0) to[vR] (2,0);'), { connectivity: null, unmapped: ['vR'] });
+				const unmapped = benchCase('unmapped', wrap('\\draw (0,0) to[thR] (2,0);'), { connectivity: null, unmapped: ['thR'] });
 				const converts = benchCase('loop', LOOP, { connectivity: null, unmapped: ['battery1'] });
 				expect(buildReport([unmapped]).report.headline.dev).toEqual({ passed: 0, total: 1, rate: 0, wilson: [0, 0.7935] });
 				const { report, problems } = buildReport([converts]);
