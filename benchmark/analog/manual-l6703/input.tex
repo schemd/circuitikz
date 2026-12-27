@@ -1,0 +1,10 @@
+\begin{circuitikz}[]
+    \draw (0,2.2) node[op amp](OA){IA1};
+    \node[oosourceshape, rotate=90, scale=0.5]
+        at (OA.leftedge) {};
+    \draw (0,0) node[plain amp](A){$A$};
+    \draw [color=red] (A.bin up) -- ++(0.2,0)
+        coordinate (tmp)
+        to[R, resistors/scale=0.5]
+        (tmp|-A.bin down) -- (A.bin down);
+\end{circuitikz}

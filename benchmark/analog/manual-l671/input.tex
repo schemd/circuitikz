@@ -1,0 +1,7 @@
+\begin{circuitikz}[scale=0.8, transform shape]
+    \draw (0,0) node[above]{$v_i$} to[short, o-] ++(1,0)
+    node[op amp, noinv input up, anchor=+](OA){\texttt{OA1}}
+    (OA.-) -- ++(0,-1) coordinate(FB)
+    to[R=$R_1$] ++(0,-2) node[ground]{}
+    ;
+\end{circuitikz}

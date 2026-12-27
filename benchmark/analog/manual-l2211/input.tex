@@ -1,0 +1,8 @@
+\begin{circuitikz}[baseline=(vo.center), scale=0.6, transform shape]
+    \node [ocirc](TW) at (0,0) {};
+    \draw (TW.east) -- ++(1,0) node[midway, above]{$v_i$} node[op amp, anchor=-](A1){};
+    \draw (A1.up)   -- ++(0, 0.3) node[vcc]{\SI{+10}{V}};
+    \draw (A1.down) -- ++(0,-0.3) node[vee]{\SI{-10}{V}};
+    \draw (A1.+) -- ++(-0.5,0) to[battery2, invert, l_=\SI{2}{V}] ++(0,-1) node[ground]{};
+    \draw (A1.out) to[short, -o] ++(0.5,0) node[above](vo){$v_o$};
+\end{circuitikz}
