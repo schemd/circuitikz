@@ -162,6 +162,11 @@ describe('the support matrix', () => {
 		});
 	});
 
+	it('has no key without a value: it is what support/matrix.json says, key by key', () => {
+		const { matrix } = buildMatrix(real, { complete: true });
+		expect(matrix).toStrictEqual(JSON.parse(serialize(matrix)));
+	});
+
 	describe('the option rules', () => {
 		const { matrix, problems } = buildMatrix(narrowed(), { complete: false });
 

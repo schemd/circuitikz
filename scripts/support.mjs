@@ -58,11 +58,14 @@ export function itemsOf(list) {
 	return items.filter((item) => item.length > 0);
 }
 
+/** The text with what a `%` comments out (a `%` after an even run of backslashes) blanked, not cut: nothing moves. */
+export const blankComments = (tex) => tex.replace(/(^|[^\\])((?:\\\\)*)(%.*)$/gm, (_, before, slashes, comment) => before + slashes + ' '.repeat(comment.length));
+
 /** Each `to[...]` and `node[...]` option list of a TeX source, as `{ scope, start, end, items }`, where `start` and `end`
- * bound the list inside its brackets. A node's lists may follow its name and its `at (...)`, and `\to` is an arrow. What a
- * `%` comments out (a `%` after an even run of backslashes) is blanked, not cut, so both bounds hold in `tex` itself. */
+ * bound the list inside its brackets, in `tex` itself. A node's lists may follow its name and its `at (...)`, and `\to` is
+ * an arrow. */
 export function optionLists(tex) {
-	const text = tex.replace(/(^|[^\\])((?:\\\\)*)(%.*)$/gm, (_, before, slashes, comment) => before + slashes + ' '.repeat(comment.length));
+	const text = blankComments(tex);
 	const lists = [], word = /(?<!\\)\bto(?=\s*\[)|\bnode\b/g;
 	for (let match; (match = word.exec(text)) !== null;) {
 		const open = /\s*(?:at\s*)?([[(])/y;
@@ -313,7 +316,12 @@ export function buildMatrix(repo, { complete }) {
 		if (status !== 'rejected' && emitted(result) !== option.emits) { problems.push(`${where}, which says it emits ${option.emits}, but the converter emits ${emitted(result)}.`); continue; }
 		const out = { scope, example, status };
 		if (option.on !== undefined) out.on = option.on;
-		if (status === 'rejected') out.decision = option.decision; else Object.assign(out, { treatment: option.treatment, limitations: option.limitations, emits: option.emits });
+		if (status === 'rejected') out.decision = option.decision;
+		else {
+			out.treatment = option.treatment;
+			if (option.limitations !== undefined) out.limitations = option.limitations;
+			out.emits = option.emits;
+		}
 		if (status === 'rejected' || warning !== undefined) out.diagnostics = status === 'rejected' ? result.errors : result.warnings;
 		options.push(out);
 	}

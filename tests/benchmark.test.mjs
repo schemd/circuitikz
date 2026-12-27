@@ -77,7 +77,12 @@ describe('the benchmark', () => {
 		});
 
 		it('reads the value of the shape key as TeX does, several blanks as one and without the braces around it', () => {
-			expect(parts('\\node[shape=or  port] {}; \\node[shape={op amp}, red] {}; \\node[shape={and\n\t port}] {}; \\node[shape={{npn}}] {};')).toEqual(['node[or port]', 'node[op amp]', 'node[and port]']);
+			expect(parts('\\node[shape=or  port] {}; \\node[shape={op amp}, red] {}; \\node[shape={and\n\t port}] {};')).toEqual(['node[or port]', 'node[op amp]', 'node[and port]']);
+		});
+
+		// CircuiTikZ 1.8.7 draws an npn for each of these.
+		it.each(['{npn}', '{{npn}}', '{{{npn}}}', '{ npn }', '{\n\tnpn\n}', '{ {npn} }', ' {npn} '])('reads shape=%j as npn', (value) => {
+			expect(parts(`\\node[shape=${value}] {}; \\node[red, shape =${value}, blue] {};`)).toEqual(['node[npn]', 'node[npn]']);
 		});
 
 		it('names nothing in a to[...] that only bends a wire', () => {
@@ -486,6 +491,13 @@ describe('the benchmark', () => {
 					const bare = (id, body) => benchCase(id, wrap(body), { connectivity: null, unmapped: ['thR'] });
 					expect(problemsOf([bare('one', '\\draw (0,0) to[thR] (2,0);'), bare('two', '  \\draw (0,0)\n\tto[thR] (2,0); % the same')])).toEqual(['two repeats one: the same text, but for blanks and comments.']);
 					expect(problemsOf([bare('one', '\\draw (0,0) to[thR, l=5\\%] (2,0);'), bare('two', '\\draw (0,0) to[thR, l=5\\% x] (2,0);')])).toEqual([]);
+				});
+
+				// `\\\\` is a line break, so the % after it starts a comment; in `\\\\\\%` the last backslash escapes it.
+				it('without nets, when the comment follows a line break', () => {
+					const bare = (id, text) => benchCase(id, wrap(`\\draw (0,0) to[thR] (2,0) node[align=left] {a${text}\nb};`), { connectivity: null, unmapped: ['thR'] });
+					expect(problemsOf([bare('one', '\\\\'), bare('two', '\\\\% a note')])).toEqual(['two repeats one: the same text, but for blanks and comments.']);
+					expect(problemsOf([bare('one', '\\\\\\%'), bare('two', '\\\\\\% no note')])).toEqual([]);
 				});
 
 				it('with a wire written as to[short]', () => expect(copy('\\draw (0,0) to[battery1] (0,2) to[R] (2,2) to[short] (2,0) to [short] (0,0);')).toEqual(REPEATS));
