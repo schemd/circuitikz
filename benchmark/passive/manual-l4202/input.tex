@@ -1,0 +1,7 @@
+\begin{circuitikz}[]
+    \path (0,2); % for the bounding box, text is not accounted for
+    \draw (0,1)--++(1,0) node[iecsocketL](s1){S1};
+    \draw [color=red](s1.e) node[iecplugR](p1){P1} (p1.e)--++(1,0);
+    \draw (0,0) -- ++(1,0) node[iecplugL](p2){P2};
+    \draw [color=blue](p2.e) node[iecsocketR](s2){S2} (s2.e)--++(1,0);
+\end{circuitikz}

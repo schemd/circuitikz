@@ -515,10 +515,43 @@ describe('the benchmark', () => {
 			for (const [kept] of Object.entries(manifest.manual.nearCopies)) expect(ids.has(`manual-l${kept}`)).toBe(true);
 		});
 
-		it('finds every part of every case in support/inventory.json, so a name left out of unmapped is seen (#76)', async () => {
+		it.each(['dev', 'holdout'])('accounts for every %s environment of the manual it read: kept, a near copy, not compiled alone or no circuit', async (split) => {
+			const { manual } = JSON.parse(await readFile(join(repository, 'benchmark', 'manifest.json'), 'utf8'));
+			const kept = (await loadBenchmark(repository)).filter((c) => c.id.startsWith('manual-l') && c.meta.split === split).map((c) => Number(c.id.slice('manual-l'.length)));
+			const held = new Set(manual.holdout.lines);
+			const ofSplit = (lists) => Object.values(lists).flat().filter((line) => held.has(line) === (split === 'holdout'));
+			const lines = [...kept, ...ofSplit(manual.nearCopies), ...ofSplit(manual.notCompiledAlone), ...ofSplit(manual.noCircuit)];
+			expect(new Set(lines).size).toBe(lines.length);
+			const read = split === 'dev' ? Object.values(manual.ranksRead).map(([first, last]) => last - first + 1) : Object.values(manual.holdout.read);
+			expect(lines.length).toBe(read.reduce((sum, count) => sum + count, 0));
+		});
+
+		it('has the exe holdout the manifest counts, and the counts of each family in benchmark/README.md', async () => {
+			const manifest = JSON.parse(await readFile(join(repository, 'benchmark', 'manifest.json'), 'utf8'));
+			const readme = await readFile(join(repository, 'benchmark', 'README.md'), 'utf8');
 			const cases = await loadBenchmark(repository);
-			const hidden = cases.filter((c) => JSON.stringify(partsOf(c.input)) !== JSON.stringify(partsOf(c.input, c.meta.unmapped)));
-			expect(hidden.map((c) => c.id)).toEqual([]);
+			const count = (family, split) => cases.filter((c) => c.family === family && c.meta.split === split).length;
+			expect(count('exe', 'holdout')).toBe(manifest.exe.holdout);
+			const rows = [...readme.matchAll(/^\| `(\w+)` \| [^|]+ \| (\d+) \| (\d+) \|/gm)].map(([, family, dev, holdout]) => [family, Number(dev), Number(holdout)]);
+			expect(rows).toEqual(['passive', 'source', 'analog', 'digital', 'exe'].map((family) => [family, count(family, 'dev'), count(family, 'holdout')]));
+		});
+
+		it('finds every part of every case in support/inventory.json, so a name left out of unmapped is seen (#76), but for a style the circuit defines', async () => {
+			const cases = await loadBenchmark(repository);
+			const hidden = cases.flatMap((c) => {
+				const found = new Set(partsOf(c.input));
+				return partsOf(c.input, c.meta.unmapped).filter((part) => !found.has(part)).map((part) => ({ part, input: c.input }));
+			});
+			expect(hidden.filter(({ part, input }) => !input.includes(`${part.slice(part.indexOf('[') + 1, -1)}/.style`)).map(({ part }) => part)).toEqual([]);
+		});
+
+		// CircuiTikZ labels a source by its voltage or current, so its label key in the inventory starts with v or i.
+		it('has every circuit with a source out of passive, and a source in every circuit of source', async () => {
+			const { to } = JSON.parse(await readFile(join(repository, 'support', 'inventory.json'), 'utf8'));
+			const sourced = (c) => partsOf(c.input, c.meta.unmapped).some((part) => part.startsWith('to[') && /^[vi]/.test(to[part.slice(3, -1)]?.label ?? ''));
+			const cases = await loadBenchmark(repository);
+			expect(cases.filter((c) => c.family === 'passive' && sourced(c)).map((c) => c.id)).toEqual([]);
+			expect(cases.filter((c) => c.family === 'source' && !sourced(c)).map((c) => c.id)).toEqual([]);
 		});
 
 		it('has no case under tests/fixtures, src or the package', async () => {

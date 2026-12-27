@@ -1,0 +1,15 @@
+\begin{circuitikz}[scale=0.8]
+    \draw (0,5) node[nujt]{} ++(2,0) node[pujt]{}
+    ++(2,0) node[nujt, tr circle]{} ++(2,0)
+    node[pujt, tr circle]{};
+    \ctikzset{transistors/arrow pos=end}
+    \draw (0,2.5) node[nujt](A){} ++(2,0) node[pujt]{}
+    ++(2,0) node[nujt, tr circle]{} ++(2,0)
+    node[pujt, tr circle](C){};
+    \draw (0,0) node[nujt, nobase](B){} ++(2,0)
+    node[pujt, nobase]{} ++(2,0)
+    node[nujt, tr circle, nobase]{} ++(2,0)
+    node[pujt, tr circle, nobase](D){};
+    % "E" anchor follows the nobase option:
+    \draw[red] (A.E) |- (B.E) (C.E) |- (D.E);
+\end{circuitikz}
