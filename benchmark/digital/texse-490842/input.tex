@@ -1,0 +1,5 @@
+\begin{circuitikz}[baseline=(current bounding box.north)] 
+    \draw   (2,3) node[and port] (myand) {}
+            (4,1) node[or port] (myor) {}
+            (myand.out) -- (myor.in 1);
+  \end{circuitikz}

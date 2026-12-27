@@ -1,0 +1,4 @@
+\begin{circuitikz}[american, /tikz/circuitikz/bipoles/length=0.8cm, font=\sffamily]
+    \draw (0,0) to[R=$R_{sa}$] (0,2) to [short, i^<= $I_a$]++(0,0.01) to [Tnigfetd,n=mos1](0,3.5) to [Tnigfetd,n=mos1](0,5.5);
+    \draw (2,0) to[short] (2,2) to [short, i^<= $I_b$]++(0,0.01) to [Tnigfetd,n=mos1](2,3.5) to [Tnigfetd,n=mos1](2,5.5);
+\end{circuitikz}

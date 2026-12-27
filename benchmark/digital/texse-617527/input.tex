@@ -1,0 +1,35 @@
+\begin{circuitikz}
+    \ctikzset{logic ports=ieee}
+    \draw
+
+    % Inputs
+    (-2,2) node[left=1](X1) {$X_1$}
+    (-2,1) node[left=1](X2) {$X_2$}
+    (-2,0) node[left=1](X2) {$X_3$}
+
+    % Upper OR
+    (3,2) node[or port](myor1) {}
+    (myor1.out) node [anchor=south west] {$x_1+x_2$}
+
+    % NOT
+    (0,0) node[not port](mynot1) {}
+    (mynot1.out) node [left=10, anchor=north west] {$\overline{x_3}$}
+
+    % Bottom OR
+    (2,0) node[or port,anchor=in 2] (myor2) {}
+    (myor2.out) node [anchor=north west] {$x_1 + \overline{x_3}$}
+
+    % AND
+    (5,1) node[and port,anchor=in 2] (myand1) {}
+    (myand1.out) node[anchor=west] {$U$}
+
+    % Input links
+    (-2,0) -| (mynot1.in)
+    (-2,1) -| (myor1.in 2)
+    (-2,2) -| (myor1.in 1) to[short,*-] (myor1.in 1 |- myor2.in 1) to (myor2.in 1)
+
+    % Other links
+    (mynot1.out) -| (myor2.in 2)
+    (myor2.out) -| (myand1.in 2)
+    (myor1.out) -| (myand1.in 1);
+\end{circuitikz}

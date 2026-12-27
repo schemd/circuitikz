@@ -1,0 +1,29 @@
+\begin{circuitikz}
+
+\draw
+(0,-1) node[buffer] (cfdT) {}
+(0,-2) node[buffer] (cfdM) {}
+(0,-3) node[buffer] (cfdB) {}
+(2.5,-1) node[and port] (cfdandTM) {}
+(2.5,-3) node[and port] (cfdandMB) {}
+(4.5,-1.5) node[and port] (cfdandTMoB) {}
+(4.5,-2.5) node[and port] (cfdandMBoT) {}
+(cfdT.out) |- (cfdandTM.in 1)
+(cfdM.out) -- (cfdandTM.in 2)
+(cfdM.out) -- (cfdandMB.in 1)
+(cfdB.out) |- (cfdandMB.in 2)
+(cfdandTM.out) -- (cfdandTMoB.in 1)
+(cfdB.out) -- (1.5,-1.8) -- (cfdandTMoB.in 2)  {}
+(cfdT.out) -- (1.5,-2.2) -- (cfdandMBoT.in 1)
+(cfdandMB.out) -- (cfdandMBoT.in 2)
+;
+
+\newcommand{\inlabel}[1]{node[label={[label distance=0.0cm]90:#1}] {}}
+\draw (cfdT.in) to [short,-o](-1.5,-1) \inlabel{T}
+(cfdM.in) to [short,-o](-1.5,-2) \inlabel{M}
+(cfdB.in) to [short,-o](-1.5,-3) \inlabel{B};
+
+\draw (cfdandTMoB.in 2) [xshift=0.12cm,thick,fill=white]circle (0.1cm);
+\draw (cfdandMBoT.in 1) [xshift=0.12cm,thick,fill=white]circle (0.1cm);
+
+\end{circuitikz}

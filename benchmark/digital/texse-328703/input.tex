@@ -1,0 +1,10 @@
+\begin{circuitikz}
+    % A flip-flop circuit diagram
+    \node[american or port]  at (0, 2) (myOR1)  {};
+    \node[american or port]  at (0, 0) (myOR2)  {};
+    \node[american not port] at (2, 2) (myNOT1) {};
+    \node[american not port] at (2, 0) (myNOT2) {};
+    % Connections
+    \draw (myOR1.in 2) |- ++ (1.5,-0.5) -- ++ (1,-0.45) -| (myNOT2.out);
+    \draw (myOR2.in 1) |- ++ (1.5, 0.5) -- ++ (1, 0.45) -| (myNOT1.out);
+    \end{circuitikz}

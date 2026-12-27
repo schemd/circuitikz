@@ -1,0 +1,27 @@
+\begin{circuitikz}[american]
+    % ~~~ placing all components ~~~~~~
+    \node [xnor port] (N1) at (4.0 ,0.0) {N1};
+    \node [xnor port] (N2) at (8.5,-0.3) {N2};
+    \node [not port]  (I1) at (6.0,-1.5) {I1};
+    \node [not port]  (I2) at (2.5,-2.5) {I2};
+    \node [and port]  (A1) at (8.5,-2.0) {A1};
+    \node [and port]  (A2) at (5.0,-3.5) {A2};
+    \node [or port]   (O1) at (11.0,-3.5) {O1};
+    %    some ports
+    \node [ocirc] (A) at (0,0.3) {A};
+    \node [ocirc] (B) at (0,-0.3) {B};
+    \node [ocirc] (DI) at (13,-0.6) {Diff};
+    \node [ocirc] (BO) at (13,-3.5) {Borrow out};
+
+    % ~~~ connections ~~~~~~~~~~~~~~~~
+    \draw (A) -- (N1.in 1);
+    \draw (B) -- (N1.in 2);
+    \draw (N1.out) -- (N2.in 1);
+    \draw (N2.out) -- (DI);
+    \draw (O1.out) -- (BO);
+    
+    \draw (I1.out) -- (A1.in 1);
+    \draw (I2.out) -- (A2.in 1);
+    \draw (A1.out) -- (O1.in 1);
+    \draw (A2.out) |- (O1.in 2);
+ \end{circuitikz}

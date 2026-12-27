@@ -1,0 +1,22 @@
+\begin{circuitikz}[american]
+    \draw (0,0) node [ocirc] (A) {} node[left] {A} -- ++(1.5,0)
+          node [xnor port,anchor=in 1] (N1) {N1};
+    \draw (N1.in 2) -- (N1.in 2 -| A) node [ocirc] (B) {} node[left] {B};
+    \draw (N1.out) -- ++(2,0) node[xnor port, anchor=in 1] (N2) {N2};
+    \draw (N2.out) -- ++(1.6,0) node[ocirc] (D1) {} node[right] {Diff};
+%
+    \draw (N2.in 2) node[circ]{} -- ++(-0.5,0) node[ocirc]{} node[left] {B\textsubscript{in}};
+    \draw (N2) ++ (0,-1.5) node[and port] (A1) {A1};
+    \draw (A1.in 2) -| (N2.in 2);
+    \draw (A1.in 1) -- ++(-0.5,0) node [not port, anchor=out, scale=0.7] (I1) {I1};
+    \draw (I1.in) -| (N1.out) node[circ]{};
+%
+    \draw (D1) ++(0,-2) node [ocirc] (BO) {} node[right]{B\textsubscript{out}}
+          (BO.left) node [or port, anchor=out] (O1) {O1};
+    \draw (O1.in 2) -- ++(-3,0) node [and port, anchor=out] (A2) {A2};
+    \draw (A2.in 1) node [not port, anchor=out, scale=0.7] (I2) {I2};
+    \draw (I2.in) -| ($(A) + (1,0)$) node[circ]{};
+    \draw (A2.in 2) -| ($(B) + (0.5,0)$) node[circ]{};
+%
+    \draw (A1.out) |- (O1.in 1);
+  \end{circuitikz}

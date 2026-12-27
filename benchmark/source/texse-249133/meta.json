@@ -1,0 +1,32 @@
+{
+	"source": "https://tex.stackexchange.com/a/249133",
+	"author": "cfr (https://tex.stackexchange.com/users/39222/cfr)",
+	"licence": "CC-BY-SA-3.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}. The voltmeter's wire ends inside the ammeter's circle, not on a lead, so it is read as joined to nothing.",
+	"connectivity": [
+		[
+			"B1.positive"
+		],
+		[
+			"B1.negative",
+			"P1.in"
+		],
+		[
+			"P1.out",
+			"R1.in"
+		],
+		[
+			"R1.out"
+		],
+		[
+			"P2.in"
+		],
+		[
+			"P2.out"
+		]
+	]
+}

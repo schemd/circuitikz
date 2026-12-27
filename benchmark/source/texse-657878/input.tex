@@ -1,0 +1,8 @@
+\begin{circuitikz}[american voltages]
+\draw   (0,0) node[shape=ground]{}
+        (0,0)   to [V, invert, l=$V$, a = $5V$ ] (0,3)
+                to [cspst, i = $I_1$ ] (2,3)
+                to [R, v^=$V_1$, l2_ = \SI{47}{\ohm} and $R_1$, l2 halign=c] (5,3)
+                (5,3)   to [R, v^=$V_2$, l2_ = \SI{100}{\ohm} and $R_2$, l2 halign=c] (5,0)
+                to [short,-*] (0,0);
+\end{circuitikz}

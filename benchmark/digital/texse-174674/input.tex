@@ -1,0 +1,23 @@
+\begin{circuitikz} \draw
+(0,0) node[not port] (not1) {}
+(0,2) node[xor port] (xor1) {}
+(0,4) node[and port] (and1) {}
+(2,3) node[nor port,color=red] (nor1) {}
+(4,1) node[xor port,color=red] (xor2) {}
+(6,3) node[or port,color=red] (or1) {}
+(6,1) node[and port] (and2) {}
+(nor1.in 1) node[above](f) {U}
+(nor1.in 2) node[below](g) {U}
+(xor2.in 1) node[left](h) {U}
+(xor2.in 2) node[left](i) {U}
+(or1.out) node[right](j) {U};
+\draw[color=red] (and1.out) |- (nor1.in 1)
+(xor1.out) |- (nor1.in 2)
+(nor1.out) -| (xor2.in 1)
+(not1.out) -| (xor2.in 2)
+(xor2.out) |- (or1.in 2);
+\draw 
+(and1.out) -- +(4,0) |- (or1.in 1)
+(xor1.out) -| (and2.in 1)
+(not1.out) -| (and2.in 2);
+\end{circuitikz}

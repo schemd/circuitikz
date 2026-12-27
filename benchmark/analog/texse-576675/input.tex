@@ -1,0 +1,12 @@
+\begin{circuitikz}[
+        line width = 0.8pt,
+        ]
+        
+        \node[op amp] (A1) {\texttt{}};
+        \draw(A1.out) to [R,l^=10\si{\ohm},*-]++(4,0)node[right]{$v_{out}$};
+        \draw(A1.out) to++(0,-2)-|(A1.+);
+        \draw(A1.-)to [R,l_=987k\si{\ohm},*-]++(0,2)to node[cground, rotate=180]{}++(0,1);
+        \draw(A1.-)to [short,-*]++(-1,0)to [R,l_=3641\si{\ohm}]++(0,-2)to node[cground](cgnd){}++(0,-1);
+        \draw(A1.-)to [short,-*]++(-1,0)to [R,l^=988\si{\ohm}]++(0,2) to [short]++(-2,0)coordinate(tmp) to [battery, l_=15V] (tmp |-cgnd) node[cground]{};
+        
+    \end{circuitikz}

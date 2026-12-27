@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { DEFINITIONS, NODES } from '../src/components.ts';
 import { canonical, connectivityDifference, connectivityOf, convertCircuitikz } from '../src/index.ts';
 import inventory from '../support/inventory.json' with { type: 'json' };
-import { optionLists } from './support.mjs';
+import { blankComments, optionLists } from './support.mjs';
 
 const HEADLINE = ['passive', 'source', 'analog', 'digital'];
 const FAMILIES = [...HEADLINE, 'exe'];
@@ -40,7 +40,14 @@ const KNOWN = new Set([...DEFINITIONS.flatMap(([names]) => names.map((name) => `
 const NO_PART = new Set(['to[short]', 'to[open]', ...['circ', 'ocirc', 'diamondpole', 'odiamondpole', 'squarepole', 'osquarepole', 'rectjoinfill'].map((name) => `node[${name}]`)]);
 /** The parts whose two ends differ in kind, not only in name: turning one round is a different circuit. */
 const POLAR = new Set(DEFINITIONS.filter(([, d]) => ['source', 'diode', 'meter'].includes(d.kind)).flatMap(([names]) => names));
-const keyOf = (item) => item.split('=')[0];
+/** TeX reads several blanks as one, so `or  port` is `or port`. */
+const oneBlank = (text) => text.replace(/\s+/g, ' ');
+/** The name of a key. */
+const keyOf = (item) => oneBlank(item.split('=')[0]);
+/** The name an item can give a part: its key, or in a node the value of `shape=`, without the braces and blanks around it. */
+const nameOf = (scope, item) => scope === 'node' && keyOf(item) === 'shape' ? oneBlank(item.slice(item.indexOf('=') + 1)).replace(/^[{ ]+|[} ]+$/g, '') : keyOf(item);
+/** The text without its comments and blanks, to find two copies of one input. */
+const bare = (tex) => blankComments(tex).replace(/\s+/g, '');
 const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 const round = (value) => Math.round(value * 10000) / 10000;
 
@@ -65,7 +72,7 @@ export function wilson(passed, total) {
  * converter decide what the benchmark counts. */
 export function partsOf(tex, unmapped = []) {
 	return optionLists(tex).flatMap(({ scope, items }) => {
-		const name = items.map(keyOf).find((key) => Object.hasOwn(inventory[scope], key) || unmapped.includes(key));
+		const name = items.map((item) => nameOf(scope, item)).find((key) => Object.hasOwn(inventory[scope], key) || unmapped.includes(key));
 		return name === undefined || NO_PART.has(`${scope}[${name}]`) ? [] : [`${scope}[${name}]`];
 	});
 }
@@ -74,7 +81,7 @@ export function partsOf(tex, unmapped = []) {
  * and then with a value on the name moved to `l=`, since the converter refuses `invert` beside `V=` and `I=` (#47). */
 export function controlsOf(tex) {
 	const polar = optionLists(tex).filter(({ items }) => items.some((item) => POLAR.has(keyOf(item))));
-	const labelled = polar.map((list) => ({ ...list, items: list.items.flatMap((item) => POLAR.has(keyOf(item)) && item !== keyOf(item) ? [keyOf(item), `l${item.slice(keyOf(item).length)}`] : [item]) }));
+	const labelled = polar.map((list) => ({ ...list, items: list.items.flatMap((item) => POLAR.has(keyOf(item)) && item.includes('=') ? [keyOf(item), `l${item.slice(item.indexOf('='))}`] : [item]) }));
 	return [...new Set([...polar, ...labelled].map(({ start, end, items }) => {
 		const turned = items.includes('invert') ? items.filter((item) => item !== 'invert') : [...items, 'invert'];
 		return tex.slice(0, start) + turned.join(', ') + tex.slice(end);
@@ -144,6 +151,12 @@ function caseProblems({ id, family, input, meta }) {
 	return unlisted === undefined ? [] : [`${id} draws ${unlisted}, which the converter does not map, so list it in unmapped.`];
 }
 
+/** The first name in a case's `unmapped` that the converter maps now: every part it names is mapped. */
+function staleOf({ input, meta: { unmapped = [] } }) {
+	const parts = partsOf(input, unmapped).filter((part) => !KNOWN.has(part));
+	return unmapped.find((name) => !parts.some((part) => part.endsWith(`[${name}]`)));
+}
+
 /** The share of the parts `cases` draw that the converter maps, and the ones it does not, most used first. */
 function coverageOf(cases) {
 	const parts = cases.flatMap((c) => partsOf(c.input, c.meta.unmapped)), counts = new Map();
@@ -165,15 +178,16 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 		const { row, errors } = evaluate(benchCase, deps);
 		rows.push(row);
 		if (row.status === 'unreviewed') problems.push(`${row.id} converts, so write the connectivity read on its render in place of unmapped.`);
+		else if (staleOf(benchCase) !== undefined) problems.push(`${row.id} lists ${staleOf(benchCase)} in unmapped, but the converter maps it; take it out, and write the nets when no other is left.`);
 		if (row.status === 'refused' && errors.length === 0) problems.push(`${row.id} is refused, but no diagnostic is an error.`);
 		if (row.control === 'passed') problems.push(`${row.id}: its negative control, with invert turned on one polar part, still has the reviewed nets.`);
 		if (row.split === 'dev') for (const message of new Set(errors.map((error) => error.message))) blockers.set(message, [...(blockers.get(message) ?? []), row.id]);
 		if (row.status !== 'excluded') scored.push(benchCase);
-		if (benchCase.meta.connectivity !== null) {
-			const key = JSON.stringify([partsOf(benchCase.input).sort(compare), canonical(benchCase.meta.connectivity)]);
-			if (seen.has(key)) problems.push(`${row.id} repeats ${seen.get(key)}: the same parts and the same nets.`);
-			else seen.set(key, row.id);
-		}
+		const [key, same] = benchCase.meta.connectivity === null
+			? [bare(benchCase.input), 'the same text, but for blanks and comments']
+			: [JSON.stringify([partsOf(benchCase.input).sort(compare), canonical(benchCase.meta.connectivity)]), 'the same parts and the same nets'];
+		if (seen.has(key)) problems.push(`${row.id} repeats ${seen.get(key)}: ${same}.`);
+		else seen.set(key, row.id);
 	}
 	const counted = rows.filter((row) => row.status !== 'excluded');
 	// The holdout is counted, never listed: no id, error or difference of it reaches the report.

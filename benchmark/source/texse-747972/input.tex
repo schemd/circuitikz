@@ -1,0 +1,10 @@
+\begin{circuitikz}[scale=2,transform shape]
+  \draw
+  (0,0) to [battery1, invert] (0,2)
+  (0,0) --(4,0)
+  (0,2) to [R, l=$\mathrm{R_{vor}}$, v^=U, voltage shift=3] (2,2)
+  (2,2) -- (4,2)
+  (2,2) to [thRp, l=$\mathrm{R_{PT}}$, v<=U, voltage/distance from node=1] (2,0)
+  (4,2) to [voltmeter] (4,0)
+  ;
+\end{circuitikz}

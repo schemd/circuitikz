@@ -1,0 +1,14 @@
+{
+	"source": "https://tex.stackexchange.com/a/365853",
+	"author": "sistlind (https://tex.stackexchange.com/users/104637/sistlind)",
+	"licence": "CC-BY-SA-3.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": null,
+	"unmapped": [
+		"american voltage source"
+	]
+}

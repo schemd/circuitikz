@@ -1,0 +1,34 @@
+\begin{circuitikz}[european]
+\draw (3,3.5) node[above] {FET circuit}; 
+\draw
+(0,2.2) node[left] {$+$} to[short,o-] (0,4);
+\draw (0,4) -- (1,4);
+%\draw (1,4) to[R,l^=\SI{1}{\kilo\ohm},-*]  (1,2) 
+%   to[R,l^=\SI{500}{\ohm},-*] (1,0) -- (0,0);
+\draw (1,4) to[R,-*]  (1,2) 
+    to[R,-*] (1,0) -- (0,0);
+
+% place labels for resistors
+\draw (0.5,1.5) node[rotate=90,left]{500 $\Omega$};
+\draw (0.5,3.2) node[rotate=90,left]{1 $\Omega$};
+
+\draw (0,1.5) node[left] {$-$} to[short,o-] (0,0);
+\draw (1,2) -- (3.6,2);
+\draw (3.6,2) to[ammeter] (5,2);
+\draw (3.5,0) to[voltmeter] (3.5,2);
+\draw  
+    (6,2.27) node[njfet] (fet) {} 
+    (fet.G) node[anchor=south]  {G}
+    (fet.D) node[anchor=north east] {D}
+    (fet.S) node[anchor=south east] {S};
+\draw (6,0) -- (fet.S);
+\draw (fet.D) -- (6,4);
+\draw (1,0) -- (9,0);
+%\draw (2,0) to[C,l_=\SI{4.7}{\nano\farad},*-*] (2,2);
+\draw (2,0.6) node[right]{4.7 nF};
+\draw (2,0) to[C,*-*] (2,2);
+\draw (8,0) to[voltmeter] (8,4);
+\draw (6,4) to[ammeter] (8,4) -- (9,4);
+\draw (9,2.2) to[short,o-]  (9,4);
+\draw (9,0)   to[short,-o]  (9,1.5);
+\end{circuitikz}

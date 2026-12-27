@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -65,6 +66,23 @@ describe('the benchmark', () => {
 		it('finds the component behind a style, a label or a pole key, known to the converter or not', () => {
 			expect(parts('\\draw (0,0) to[color=red, thR] (2,0) to[*-*, pR] (4,0) to[l=$R_1$, thR] (6,0);')).toEqual(['to[thR]', 'to[pR]', 'to[thR]']);
 			expect(parts('\\draw (0,0) to[color=red, R] (2,0) to[o-o, lamp] (4,0);')).toEqual(['to[R]', 'to[lamp]']);
+		});
+
+		it('reads several blanks inside a name as one, as TeX does', () => {
+			expect(parts('\\node[or  port] (a) {}; \\node[and\n\t port] (b) {}; \\draw (0,0) to[voltage   source = 5 V] (2,0);')).toEqual(['node[or port]', 'node[and port]', 'to[voltage source]']);
+		});
+
+		it('names a node[...] that gives its shape by the shape key, and no to[...]', () => {
+			expect(parts('\\draw (0,0) node[red, shape=ground]{} to[R] (2,0) node[shape = op amp] (a) {} to[shape=C] (4,0) node[shape=circle]{};')).toEqual(['node[ground]', 'to[R]', 'node[op amp]']);
+		});
+
+		it('reads the value of the shape key as TeX does, several blanks as one and without the braces around it', () => {
+			expect(parts('\\node[shape=or  port] {}; \\node[shape={op amp}, red] {}; \\node[shape={and\n\t port}] {};')).toEqual(['node[or port]', 'node[op amp]', 'node[and port]']);
+		});
+
+		// CircuiTikZ 1.8.7 draws an npn for each of these.
+		it.each(['{npn}', '{{npn}}', '{{{npn}}}', '{ npn }', '{\n\tnpn\n}', '{ {npn} }', ' {npn} '])('reads shape=%j as npn', (value) => {
+			expect(parts(`\\node[shape=${value}] {}; \\node[red, shape =${value}, blue] {};`)).toEqual(['node[npn]', 'node[npn]']);
 		});
 
 		it('names nothing in a to[...] that only bends a wire', () => {
@@ -156,6 +174,11 @@ describe('the benchmark', () => {
 				'\\draw (0,0) to[V=12 V] (0,2) to[D, invert] (2,2);',
 				'\\draw (0,0) to[V, l=12 V, invert] (0,2) to[D] (2,2);'
 			));
+			expect(controls('\\draw (0,0) to[voltage  source=5 V] (0,2);')).toEqual(wrapped(
+				'\\draw (0,0) to[voltage  source=5 V, invert] (0,2);',
+				'\\draw (0,0) to[voltage source, l=5 V, invert] (0,2);'
+			));
+			expect(controls('\\draw (0,0) to[voltage  source] (0,2);')).toEqual(wrapped('\\draw (0,0) to[voltage  source, invert] (0,2);'));
 			expect(controls('\\draw (0,0) to[I=$a,b=c$, color=red] (0,2);')).toEqual(wrapped(
 				'\\draw (0,0) to[I=$a,b=c$, color=red, invert] (0,2);',
 				'\\draw (0,0) to[I, l=$a,b=c$, color=red, invert] (0,2);'
@@ -411,11 +434,24 @@ describe('the benchmark', () => {
 				expect(problemsOf([benchCase('dot', wrap('\\draw (0,0) node[circ]{} to[thR] (2,0);'), { connectivity: null, unmapped: ['circ', 'thR'] })])).toEqual(['dot lists circ in unmapped, but draws no such part.']);
 			});
 
+			it('on an unmapped name the converter maps, so no list goes stale when a part is added', () => {
+				const listing = (body, unmapped) => problemsOf([benchCase('old', wrap(body), { connectivity: null, unmapped })]);
+				const stale = (name) => [`old lists ${name} in unmapped, but the converter maps it; take it out, and write the nets when no other is left.`];
+				expect(listing('\\draw (0,0) node[ground]{} to[thR] (2,0);', ['thR', 'ground'])).toEqual(stale('ground'));
+				expect(listing('\\draw (0,0) to[rmeter, t=$+$] (2,0) to[thR] (4,0);', ['rmeter', 'thR'])).toEqual(stale('rmeter'));
+				// Refused for another reason, with every part mapped.
+				expect(listing('\\draw (0,0) to[R, wrong=1] (2,0);', ['R'])).toEqual(stale('R'));
+				// The converter maps to[R], but not the node[R] a circuit can define for itself.
+				expect(listing('\\draw (0,0) to[R] (2,0) node[R](A){};', ['R'])).toEqual([]);
+			});
+
 			it('on a part with no mapping that unmapped leaves out', () => {
 				const gate = benchCase('gate', wrap('\\draw (0,0) to[thR] (2,0) node[flipflop JK]{};'), { connectivity: null, unmapped: ['thR'] });
 				expect(problemsOf([gate])).toEqual(['gate draws node[flipflop JK], which the converter does not map, so list it in unmapped.']);
 				const short = benchCase('short', wrap('\\draw (0,0) to[thR] (2,0) node[npn]{};'), { connectivity: null, unmapped: ['thR'] });
 				expect(problemsOf([short])).toEqual(['short draws node[npn], which the converter does not map, so list it in unmapped.']);
+				const shaped = benchCase('shaped', wrap('\\draw (0,0) node[shape={or  port}](A){} to[thR] (2,0);'), { connectivity: null, unmapped: ['thR'] });
+				expect(problemsOf([shaped])).toEqual(['shaped draws node[or port], which the converter does not map, so list it in unmapped.']);
 			});
 
 			it('but not on a mark without terminals in a case that has its nets, which only the coverage counts', () => {
@@ -460,6 +496,19 @@ describe('the benchmark', () => {
 				it('drawn in another order, or with its nets written in another', () => {
 					expect(copy('\\draw (0,2) to[R] (2,2) -- (2,0) -- (0,0) to[battery1] (0,2);')).toEqual(REPEATS);
 					expect(copy(LOOP.split('\n')[1], { connectivity: LOOP_NETS.map((net) => [...net].reverse()).reverse() })).toEqual(REPEATS);
+				});
+
+				it('without nets, when only blanks and comments differ', () => {
+					const bare = (id, body) => benchCase(id, wrap(body), { connectivity: null, unmapped: ['thR'] });
+					expect(problemsOf([bare('one', '\\draw (0,0) to[thR] (2,0);'), bare('two', '  \\draw (0,0)\n\tto[thR] (2,0); % the same')])).toEqual(['two repeats one: the same text, but for blanks and comments.']);
+					expect(problemsOf([bare('one', '\\draw (0,0) to[thR, l=5\\%] (2,0);'), bare('two', '\\draw (0,0) to[thR, l=5\\% x] (2,0);')])).toEqual([]);
+				});
+
+				// `\\\\` is a line break, so the % after it starts a comment; in `\\\\\\%` the last backslash escapes it.
+				it('without nets, when the comment follows a line break', () => {
+					const bare = (id, text) => benchCase(id, wrap(`\\draw (0,0) to[thR] (2,0) node[align=left] {a${text}\nb};`), { connectivity: null, unmapped: ['thR'] });
+					expect(problemsOf([bare('one', '\\\\'), bare('two', '\\\\% a note')])).toEqual(['two repeats one: the same text, but for blanks and comments.']);
+					expect(problemsOf([bare('one', '\\\\\\%'), bare('two', '\\\\\\% no note')])).toEqual([]);
 				});
 
 				it('with a wire written as to[short]', () => expect(copy('\\draw (0,0) to[battery1] (0,2) to[R] (2,2) to[short] (2,0) to [short] (0,0);')).toEqual(REPEATS));
@@ -524,6 +573,47 @@ describe('the benchmark', () => {
 			expect(new Set(lines).size).toBe(lines.length);
 			const read = split === 'dev' ? Object.values(manual.ranksRead).map(([first, last]) => last - first + 1) : Object.values(manual.holdout.read);
 			expect(lines.length).toBe(read.reduce((sum, count) => sum + count, 0));
+		});
+
+		describe('the TeX.SE answers', () => {
+			const load = async () => ({
+				texse: JSON.parse(await readFile(join(repository, 'benchmark', 'manifest.json'), 'utf8')).texse,
+				cases: (await loadBenchmark(repository)).filter((c) => c.id.startsWith('texse-'))
+			});
+
+			it('are each kept, a near copy, not compiled alone or no circuit, 25 kept of each family the pattern sorted them into', async () => {
+				const { texse, cases } = await load();
+				const lists = [...cases.map((c) => Number(c.id.slice('texse-'.length))), ...Object.values(texse.nearCopies).flat(), ...Object.values(texse.notCompiledAlone).flat(), ...Object.values(texse.noCircuit).flat()];
+				expect(new Set(lists).size).toBe(lists.length);
+				const read = Object.values(texse.ranksRead).map(([first, last]) => last - first + 1);
+				expect(lists.length).toBe(read.reduce((sum, count) => sum + count, 0));
+				expect(cases).toHaveLength(100);
+				expect(Object.values(texse.kept).map((ids) => ids.length)).toEqual([25, 25, 25, 25]);
+				expect(Object.values(texse.kept).flat().sort((a, b) => a - b)).toEqual(cases.map((c) => Number(c.id.slice('texse-'.length))).sort((a, b) => a - b));
+				const ids = new Set((await loadBenchmark(repository)).map((c) => c.id));
+				for (const kept of Object.keys(texse.nearCopies)) expect(ids).toContain(kept);
+			});
+
+			it('are read in the order of their hash, with the last rank kept', async () => {
+				const { texse, cases } = await load();
+				const hashes = new Map(cases.map((c) => [Number(c.id.slice('texse-'.length)), createHash('sha256').update(normalise(c.input)).digest('hex')]));
+				for (const ids of Object.values(texse.kept)) {
+					const order = ids.map((id) => hashes.get(id));
+					expect(order).toEqual([...order].sort());
+				}
+			});
+
+			it('each carry the author, the link, the CC BY-SA version and the snapshot date their licence needs, and the README the notice', async () => {
+				const { cases } = await load();
+				const readme = await readFile(join(repository, 'benchmark', 'README.md'), 'utf8');
+				for (const { id, meta } of cases) {
+					expect(meta.source).toBe(`https://tex.stackexchange.com/a/${id.slice('texse-'.length)}`);
+					expect(meta.author).toMatch(/^[^()]+( \(https:\/\/tex\.stackexchange\.com\/users\/\d+\/\S+\))?$/); // no link for a deleted account
+					expect(meta.licence).toMatch(/^CC-BY-SA-(2\.5|3\.0|4\.0)$/);
+					expect(meta.snapshot).toMatch(/^\d{4}-\d\d-\d\d$/);
+				}
+				for (const version of ['2.5', '3.0', '4.0']) expect(readme).toContain(`https://creativecommons.org/licenses/by-sa/${version}/`);
+			});
 		});
 
 		it('has the exe holdout the manifest counts, and the counts of each family in benchmark/README.md', async () => {

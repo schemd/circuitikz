@@ -1,0 +1,22 @@
+\begin{circuitikz}[scale = 2]
+  \draw                                             (0, 0)
+        to[american voltage source, v^ = $e(t)$]    (0, 3)
+        to[R, l^ = $R_1$, -*]                       (1.5, 3)
+        to[R,l_= $R_2(t)$]                          (1.5, 1.5)
+        to[L, l^ = $i_L(t)$, i = $ \ $, -*]         (1.5, 0)
+        to[short]                                   (0, 0);
+  \draw                                             (1.5, 0)
+        to[short, -*]                               (3, 0)
+        to[C, l^ = $v_c(t)$, -*]                    (3, 3)
+        to[short]                                   (1.5, 3);
+  \draw                                             (3, 3)
+        to[short]                                   (4.5, 3)
+        to[R,i>^=$f(v_c)$]                          (4.5, 0)
+        to[short]                                   (3, 0);
+
+  \node at (1.25, .75) {$L$};
+  \node at (3.35, 1.5) {$C$};
+  \node at (3.1, 1.65) {$+$};
+  \node[align = left] at (5.1, 1.5) {Nonlinear \\ resistor};
+  \draw[thick,->,>=stealth] (1.2,2.1)--(1.7,2.35);
+\end{circuitikz}

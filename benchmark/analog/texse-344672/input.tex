@@ -1,0 +1,24 @@
+\begin{circuitikz}
+%circuit node[label={$V_{in}$}]
+\draw (0, 0) to[short,o-]  (10, 0)
+(7,-4) -- (10,-4)
+(0,-7) to[short,o-o]  (10,-7);
+%composants
+\draw (3,-4) to [Schottky diode] (3,0)
+(7,0) to [ecapacitor] (7,-4)
+(10,-4) to [R] (10,0)
+(3,-4) to [inductor,l_=\SI{2}{\henry}] (7,-4);
+%mosfet
+\draw (3,-5.5) node[njfet] (fet) {} 
+(fet.G) node[anchor=south]  {G}
+(fet.D) node[anchor=north east] {D}
+(fet.S) node[anchor=south east] {S};
+\draw (9.5,-2.6) node[rotate=90,right]{10 $k \Omega$};
+% circuit & labels
+\draw (7.7,-2.4) node [rotate=90,right]{\SI{1}{\micro\farad}};
+\draw (fet.D) -- (3,-4);
+\draw (3,-7) -- (fet.S)
+(5,-7) node[ground] {};
+\draw [->,>=latex] (0,-6.8) -- (0,-0.2) node[below=0.7cm,right=0.1cm] {$V_{in}$};
+\draw [->,>=latex] (10.5,-3.6) -- (10.5,-0.4) node[below=0.7cm,right=0.1cm] {$V_{out}$};
+\end{circuitikz}

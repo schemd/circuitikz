@@ -1,0 +1,24 @@
+{
+	"source": "https://tex.stackexchange.com/a/717174",
+	"author": "Sebastiano (https://tex.stackexchange.com/users/117876/sebastiano)",
+	"licence": "CC-BY-SA-4.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "passive",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": [
+		[
+			"L1.in",
+			"X1.node"
+		],
+		[
+			"L1.out",
+			"R1.in"
+		],
+		[
+			"R1.out",
+			"G1.in"
+		]
+	]
+}

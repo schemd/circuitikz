@@ -1,0 +1,39 @@
+\begin{circuitikz}
+  \draw (0,0) node[en amp](aop2){AO2};
+  \draw (aop2.+)
+    to[short] ++(-0.5,0)
+    to[open, v<=$v_2$] ++(0,-1) node[ground]{};
+  \draw (aop2.out)
+    -- ++(0.5,0) coordinate (out2)
+    to [R=$R$] ++(0,2) coordinate (RP)
+    to [pR, wiper pos=0.3, mirror, n=curseur, l=$P$] ++(0,2) coordinate (PR)
+    to [R=$R$] ++(0,2) coordinate (out1)
+    -- ++(-0.5,0) node[en amp, noinv input up, anchor=out](aop1){};
+  \draw (aop2.-)
+    --(aop2.- |- RP)
+    to[short] (RP);
+  \draw (RP)
+    -| (curseur.wiper)
+    to[short] (curseur.wiper);
+  \draw (PR) -| (aop1.-);
+  \draw (aop1.+)
+    -- ++(-1,0)
+    to[open, v<=$v_1$] ++(0,-1) node[ground]{};
+  \draw (out2)
+    -- ++(1,0)
+    to[short] ++(0,2.7) coordinate (in+3') % <<< defined here
+    to[R, l_=$R'_1$] ++(2,0) coordinate (in+3)
+    -- ++(0.5,0)  node[en amp, anchor=+](aop3){AO3};
+  \draw (in+3)
+    to[R, l_=$R'_2$] ++(0,-2) node[ground]{};
+  \draw (out1)
+    -- ++(1,0) to[short] (in+3'|-aop3.-)   % <<< used here
+    to[R=$R_1$] ++(2,0) coordinate (in-3)
+    -- ++(0.5,0);
+  \draw (in-3)
+    --++(0,1.4) coordinate (R)
+    to[R=$R_2$] (R-|aop3.out)
+    to[short] (aop3.out)
+    -- ++(0.5,0)
+    to[open, v<=$v_s$] ++(0,-1) node[ground]{};
+  \end{circuitikz}

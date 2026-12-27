@@ -1,0 +1,26 @@
+{
+	"source": "https://tex.stackexchange.com/a/707611",
+	"author": "matexmatics (https://tex.stackexchange.com/users/290058/matexmatics)",
+	"licence": "CC-BY-SA-4.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": [
+		[
+			"V1.positive",
+			"R2.out",
+			"R3.out"
+		],
+		[
+			"V1.negative",
+			"R1.in"
+		],
+		[
+			"R1.out",
+			"R2.in",
+			"R3.in"
+		]
+	]
+}

@@ -1,0 +1,38 @@
+\begin{circuitikz}[every pin/.append style={align=left, text=blue}]
+    \scriptsize
+%---------------------------------------------------------------%
+% circuit part
+  \draw
+  (0, 0) node[op amp] (opamp) {\textcolor{blue}{OA}}
+  (opamp.-) to[R] (-3, 0.5)
+  (opamp.-) to[short,*-] ++(0,1.5) coordinate (leftC)
+  to[C] (leftC -| opamp.out)
+  to[short,-*] (opamp.out);
+%---------------------------------------------------------------%
+% explanation part
+
+\node[pin=above left: \textcolor{red}{opamp.-}: coordinates of\\
+                      OA's inverting (negative)\\
+                      input] at (opamp.-) {};
+\node[pin=above left: \textcolor{red}{++(0,1.5)} -- vertical offset \\
+                      OA's inverting imput named     \\
+                      "opamp.-" determine position   \\
+                      of the coordinate (leftC)
+                      ] at ($(opamp.-)+(0,1.5)$) {};
+\node[pin=above right: \textcolor{red}{leftC $-|$ opamp.out}:\\
+                      determine the coordinate of\\
+                      intersection of lines:\\
+                      horizontal from C and \\
+                      vertical from OA output\\
+                      (see dashed red lines)] at (leftC -| opamp.out) {};
+    \draw[dashed, red]  (leftC) -- + (31mm,0)
+                        (opamp.out) -- + (0,31mm);
+\node[pin=below right:\textcolor{red}{opamp} is name of     \\
+                      coordinates {(0,0)}. They\\
+                      determine the position\\
+                      of OA] at (0,0) {};
+\node[pin=below left:OA's non inverting input\\
+                      (not used)] at (opamp.+) {};
+\node[pin=above right:\textcolor{red}{opamp.out} is name of     \\
+                      OA's output coordinates] at (opamp.out) {};
+    \end{circuitikz}

@@ -1,0 +1,8 @@
+\begin{circuitikz}[scale=0.8,transform shape]
+\draw (0,0) to[sV,l_=$240 \angle{0^\circ} \si{\volt}$,name=vf](0,1.5)to [L,l=$\mathrm{j}0.12\ \si{\ohm}$](0,2.5) to [R=$0.08\ \si{\ohm}$](0,4)to [short,-o](2,4);
+\node at (2,4) [above]{A};
+\draw (2,4)to [short](3,4) to [R,l=$0.2\ \si{\ohm}$](4.5,4)to[L,l=$\mathrm{j}0.5\ \si{\ohm}$](6,4)to [short,i=$I_A$,-o](6.5,4)to [short](7.5,4) to [short,i=$I_P$](7.5,3.5)to[R,l=$8\ \si{\ohm}$](7.5,2.25)to[L,l=$\mathrm{j}5\ \si{\ohm}$](7.5,1)to [short](7.5,0)to[short](0,0);
+\draw[red,thick,rounded corners,-latex] (2,0.5)--(2,3.5)--++(0:4.5)--++(-90:2.9)--++(180:3.75)node[above]{KVL};
+\node at (vf.45){$+$};
+\draw (8.35,4) to [open,v^=$V_P$] (8.35,0);
+\end{circuitikz}

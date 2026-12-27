@@ -1,0 +1,30 @@
+\begin{circuitikz}[semithick]
+\draw   (2,2) node[nand port, fill=green]   (N1a) {}
+        (2,0) node[nand port]               (N1b) {}
+        (N1a.out) -- ++(0,-0.5) -- ($(N1b.in 1) +(0, 0.5)$) -- (N1b.in 1)
+        (N1b.out) -- ++(0,+0.5) -- ($(N1a.in 2) +(0,-0.5)$) -- (N1a.in 2)
+        
+        (N1a.out) to [short,-o] ++(0.5,0) node[right] {$Q$}
+        (N1b.out) to [short,-o] ++(0.5,0) node[right] {$\bar{Q}$}
+%
+        (N1a.in 1) -- ++ (-1,0) node[nand port, anchor=out, left] (N2b) {}
+                      ++ ( 0,2) node[nand port, anchor=out, left, fill=red] (N2a) {} 
+        ;
+\draw[blue]
+        (N1b.in 2) -- ++ (-1,0) node[nand port, anchor=out, number inputs=3,
+                                     left, fill=cyan] (N3b) {}
+                      ++ (0,-2) node[nand port, anchor=out, left] (N3a) {}
+        (N3b.out) -- ++(0,-0.5) -- ($(N3a.in 1) +(0,0.5)$) -- (N3a.in 1)
+        (N3b.in 1) --++(0, 0.5) -- ($(N2b.out) +(0,-0.5)$) -- (N2b.out)
+        (N2b.out) -- ++(0, 0.5) -- ($(N2a.in 2) +(0,-0.5)$) -- (N2a.in 2)
+        ;
+\path[draw=green]
+        (N2a.out) -- ++(0,-0.5) -- ($(N2b.in 1) +(0, 0.5)$) -- (N2b.in 1)
+        (N3a.out) -- ++(0,+0.5) -- ($(N3b.in 3) +(0,-0.5)$) -- (N3b.in 3)
+        (N3b.in 3) --++(-0.5,0) |- (N2a.in 1)
+        (N3a.in 2) to[short,-o, l=\emph{data}] ++(-1,0)
+        ;
+\draw   (N3b.in 2) -- ++ (-1,0) |- (N2b.in 2) coordinate[pos=0.25] (in)
+        (in) to [short, -o, l=\emph{clock}] ++ (-1.2,0)
+        ;
+    \end{circuitikz}

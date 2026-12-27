@@ -1,0 +1,12 @@
+\begin{circuitikz}
+    \draw (0,0) to [american voltage source, invert, l=$V_s$] (0,6)
+                to [R, l=$R_1$] ++(2.5,0)
+                to [L, l_=$L$] ++(2.5,0)
+                to [C, l=$C$, i=$i_C$, v^<=$v_C$,
+                    %% this will add curvature (default bump b is 1.5)
+                    %% and move the current nearer to the component (default 0.5)
+                    voltage/bump b=3, current/distance=0.2] ++ (0,-6)
+                to [short] ++(-5,0);
+    \draw (2.5,6) to [R, l=$R_2$, *-*] ++(0,-6);
+    \draw (0,0) node[ground, label=west:G] (GND) {};
+\end{circuitikz}

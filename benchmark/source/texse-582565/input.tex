@@ -1,0 +1,9 @@
+\begin{circuitikz}
+\node[spdt, rotate=90] (sw) {};
+\draw   (sw.in)     to [L={$(L,r)$}] ++ (0,-2)
+                    to [R=$R$] ++ (0,-2) coordinate (aux1)
+        (sw.out 2)  node[above] {(2)}   to [short] ++ (+1,0) |- (aux1)
+        (sw.out 1)  node[above] {(1)}   to [short] ++ (-1,0) coordinate (aux2)
+                    to [vsource, a=$E$]    (aux2 |- aux1)
+                    to [short] (aux1);
+    \end{circuitikz}

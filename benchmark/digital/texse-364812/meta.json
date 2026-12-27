@@ -1,0 +1,42 @@
+{
+	"source": "https://tex.stackexchange.com/a/364812",
+	"author": "Moriambar (https://tex.stackexchange.com/users/89949/moriambar)",
+	"licence": "CC-BY-SA-3.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "digital",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": [
+		[
+			"U1.in1"
+		],
+		[
+			"U1.out1",
+			"U2.in1",
+			"U3.in1"
+		],
+		[
+			"U2.out1",
+			"U4.in1",
+			"U5.in1"
+		],
+		[
+			"U3.out1",
+			"U6.in1",
+			"U7.in1"
+		],
+		[
+			"U4.out1"
+		],
+		[
+			"U5.out1"
+		],
+		[
+			"U6.out1"
+		],
+		[
+			"U7.out1"
+		]
+	]
+}

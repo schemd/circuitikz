@@ -1,0 +1,41 @@
+{
+	"source": "https://tex.stackexchange.com/a/296482",
+	"author": "Peter Grill (https://tex.stackexchange.com/users/4301/peter-grill)",
+	"licence": "CC-BY-SA-4.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": [
+		[
+			"V1.positive",
+			"R4.out",
+			"G1.in"
+		],
+		[
+			"V1.negative",
+			"R1.in",
+			"R5.in"
+		],
+		[
+			"R1.out",
+			"R2.in",
+			"R6.out"
+		],
+		[
+			"R2.out",
+			"R3.in"
+		],
+		[
+			"R3.out",
+			"R4.in",
+			"R7.out"
+		],
+		[
+			"R5.out",
+			"R6.in",
+			"R7.in"
+		]
+	]
+}

@@ -1,0 +1,28 @@
+{
+	"source": "https://tex.stackexchange.com/a/111305",
+	"author": "Claudio Fiandrino (https://tex.stackexchange.com/users/13304/claudio-fiandrino)",
+	"licence": "CC-BY-SA-3.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}. The leads of the second resistor (R1 here) cross the two vertical wires with no dot, so they are read as not joined.",
+	"connectivity": [
+		[
+			"B1.positive",
+			"R1.out"
+		],
+		[
+			"B1.negative",
+			"R1.in"
+		],
+		[
+			"R2.in",
+			"R3.out"
+		],
+		[
+			"R2.out",
+			"R3.in"
+		]
+	]
+}

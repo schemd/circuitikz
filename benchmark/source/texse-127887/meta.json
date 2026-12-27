@@ -1,0 +1,32 @@
+{
+	"source": "https://tex.stackexchange.com/a/127887",
+	"author": "Claudio Fiandrino (https://tex.stackexchange.com/users/13304/claudio-fiandrino)",
+	"licence": "CC-BY-SA-3.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "holdout",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": [
+		[
+			"B1.positive",
+			"B2.positive",
+			"R4.in"
+		],
+		[
+			"B1.negative",
+			"R1.in",
+			"R2.in"
+		],
+		[
+			"R1.out",
+			"B2.negative",
+			"R3.out"
+		],
+		[
+			"R2.out",
+			"R3.in",
+			"R4.out"
+		]
+	]
+}

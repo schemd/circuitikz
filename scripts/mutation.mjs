@@ -3243,6 +3243,90 @@ const mutants = [
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
+		name: "benchmark: several blanks in a name are one",
+		file: 'scripts/benchmark.mjs',
+		from: "oneBlank(item.split('=')[0])",
+		to: "item.split('=')[0]",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: several blanks in a shape are one",
+		file: 'scripts/benchmark.mjs',
+		from: "oneBlank(item.slice(item.indexOf('=') + 1))",
+		to: "item.slice(item.indexOf('=') + 1)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a shape may stand in braces",
+		file: 'scripts/benchmark.mjs',
+		from: ".replace(/^[{ ]+|[} ]+$/g, '')",
+		to: "",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: every pair of braces around a shape goes",
+		file: 'scripts/benchmark.mjs',
+		from: "/^[{ ]+|[} ]+$/g",
+		to: "/^ *[{]? *| *[}]? *$/g",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: blanks may stand between a shape and its braces",
+		file: 'scripts/benchmark.mjs',
+		from: "/^[{ ]+|[} ]+$/g",
+		to: "/^[{]+|[}]+$/g",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the brace after a shape goes too",
+		file: 'scripts/benchmark.mjs',
+		from: "/^[{ ]+|[} ]+$/g",
+		to: "/^[{ ]+|[} ]+$/",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a node may name its shape by the shape key",
+		file: 'scripts/benchmark.mjs',
+		from: "scope === 'node' && keyOf(item) === 'shape' ?",
+		to: "false ?",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: only a node has a shape key",
+		file: 'scripts/benchmark.mjs',
+		from: "scope === 'node' && keyOf(item) === 'shape'",
+		to: "keyOf(item) === 'shape'",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a control cuts a value at its =",
+		file: 'scripts/benchmark.mjs',
+		from: "`l${item.slice(item.indexOf('='))}`",
+		to: "`l${item.slice(keyOf(item).length)}`",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a name with no value has none to move",
+		file: 'scripts/benchmark.mjs',
+		from: "POLAR.has(keyOf(item)) && item.includes('=')",
+		to: "POLAR.has(keyOf(item)) && item !== keyOf(item)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a copy without nets may differ in comments",
+		file: 'scripts/benchmark.mjs',
+		from: "blankComments(tex).replace(",
+		to: "tex.replace(",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a copy without nets may differ in blanks",
+		file: 'scripts/benchmark.mjs',
+		from: ".replace(/\\s+/g, '');",
+		to: ";",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
 		name: "benchmark: an excluded case is in no denominator",
 		file: 'scripts/benchmark.mjs',
 		from: "const counted = rows.filter((row) => row.status !== 'excluded');",
@@ -3289,14 +3373,14 @@ const mutants = [
 		file: 'scripts/support.mjs',
 		from: "/(^|[^\\\\])((?:\\\\\\\\)*)(%.*)$/gm",
 		to: "/(^|[^])((?:\\\\\\\\)*)(%.*)$/gm",
-		tests: ['tests/support-matrix.test.mjs']
+		tests: ['tests/support-matrix.test.mjs', 'tests/benchmark.test.mjs']
 	},
 	{
 		name: "option lists: a % after a line break is a comment",
 		file: 'scripts/support.mjs',
 		from: "((?:\\\\\\\\)*)(%.*)",
 		to: "()(%.*)",
-		tests: ['tests/support-matrix.test.mjs']
+		tests: ['tests/support-matrix.test.mjs', 'tests/benchmark.test.mjs']
 	},
 	{
 		name: "option lists: \\to is an arrow",
@@ -3350,8 +3434,8 @@ const mutants = [
 	{
 		name: "benchmark: a part's name is not always its first key",
 		file: 'scripts/benchmark.mjs',
-		from: "items.map(keyOf).find((key) => Object.hasOwn(inventory[scope], key) || unmapped.includes(key))",
-		to: "items.map(keyOf)[0]",
+		from: "items.map((item) => nameOf(scope, item)).find((key) => Object.hasOwn(inventory[scope], key) || unmapped.includes(key))",
+		to: "items.map((item) => nameOf(scope, item))[0]",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -3434,7 +3518,7 @@ const mutants = [
 	{
 		name: "benchmark: only a value on the name moves",
 		file: 'scripts/benchmark.mjs',
-		from: "POLAR.has(keyOf(item)) && item !== keyOf(item) ?",
+		from: "POLAR.has(keyOf(item)) && item.includes('=') ?",
 		to: "POLAR.has(keyOf(item)) ?",
 		tests: ['tests/benchmark.test.mjs']
 	},
@@ -3548,6 +3632,27 @@ const mutants = [
 		file: 'scripts/benchmark.mjs',
 		from: "if (absent !== undefined) return",
 		to: "if (false) return",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: unmapped lists no part the converter maps",
+		file: 'scripts/benchmark.mjs',
+		from: "else if (staleOf(benchCase) !== undefined)",
+		to: "else if (false)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a name mapped as to[...] can be unmapped as node[...]",
+		file: 'scripts/benchmark.mjs',
+		from: "partsOf(input, unmapped).filter((part) => !KNOWN.has(part));",
+		to: "partsOf(input, unmapped).filter((part) => !KNOWN.has(part) && !KNOWN.has(part.replace('node', 'to')));",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a case that converts is told to write its nets, not to shorten its list",
+		file: 'scripts/benchmark.mjs',
+		from: "else if (staleOf(benchCase)",
+		to: "if (staleOf(benchCase)",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -4038,6 +4143,20 @@ const mutants = [
 		file: 'scripts/support.mjs',
 		from: "if (!readable(status === 'rejected' ? option.decision : option.treatment))",
 		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an option rule without limitations has no such key",
+		file: 'scripts/support.mjs',
+		from: "if (option.limitations !== undefined) out.limitations",
+		to: "out.limitations",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an option rule keeps the limitations it names",
+		file: 'scripts/support.mjs',
+		from: "if (option.limitations !== undefined) out.limitations = option.limitations;",
+		to: "",
 		tests: ['tests/support-matrix.test.mjs']
 	},
 	{
