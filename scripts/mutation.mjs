@@ -4037,8 +4037,29 @@ const mutants = [
 	{
 		name: "support matrix: an option rule says why",
 		file: 'scripts/support.mjs',
-		from: "typeof option.decision !== 'string' : typeof option.treatment !== 'string'",
-		to: "false : false",
+		from: "if (!readable(status === 'rejected' ? option.decision : option.treatment))",
+		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: a rejected option rule says its decision, not a treatment",
+		file: 'scripts/support.mjs',
+		from: "if (!readable(status === 'rejected' ? option.decision : option.treatment))",
+		to: "if (!readable(option.decision ?? option.treatment))",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: the decision of a rejected part is not blank",
+		file: 'scripts/support.mjs',
+		from: "if (status === 'rejected' && !readable(review.decision))",
+		to: "if (status === 'rejected' && typeof review.decision !== 'string')",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: the treatment and the decision of an option rule are not blank",
+		file: 'scripts/support.mjs',
+		from: "if (!readable(status === 'rejected' ? option.decision : option.treatment))",
+		to: "if (typeof (status === 'rejected' ? option.decision : option.treatment) !== 'string')",
 		tests: ['tests/support-matrix.test.mjs']
 	},
 	{
@@ -4112,14 +4133,14 @@ const mutants = [
 		tests: ['tests/support-matrix.test.mjs']
 	},
 	{
-		name: "support matrix: each limitation is a text",
+		name: "support matrix: what the README prints is a text",
 		file: 'scripts/support.mjs',
 		from: "typeof text === 'string' && text.trim() !== ''",
 		to: "String(text).trim() !== ''",
 		tests: ['tests/support-matrix.test.mjs']
 	},
 	{
-		name: "support matrix: a limitation is not blank",
+		name: "support matrix: what the README prints is not blank",
 		file: 'scripts/support.mjs',
 		from: "typeof text === 'string' && text.trim() !== ''",
 		to: "typeof text === 'string' && text !== ''",
@@ -4128,8 +4149,8 @@ const mutants = [
 	{
 		name: "support matrix: every limitation is checked, not only the first",
 		file: 'scripts/support.mjs',
-		from: "limitations.every((text)",
-		to: "limitations.slice(0, 1).every((text)",
+		from: "limitations.every(readable)",
+		to: "limitations.slice(0, 1).every(readable)",
 		tests: ['tests/support-matrix.test.mjs']
 	},
 	{

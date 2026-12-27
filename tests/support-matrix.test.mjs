@@ -30,6 +30,9 @@ const MALFORMED_LIMITATIONS = [
 	['a bare text', 'flip'], ['an object', {}], ['an object with a length', { length: 1, 0: 'x' }], ['null, not a list', null], ['true', true]
 ];
 
+// What the README prints as it is: no text, and no text to read.
+const UNREADABLE = [undefined, null, 7, ['x'], '', '   ', '\t\n'];
+
 describe('the support matrix', () => {
 	describe('reading the fixtures', () => {
 		it('finds each kind and key of to[...] and node[...], ignoring commas inside a label', () => {
@@ -197,6 +200,17 @@ describe('the support matrix', () => {
 			expect(buildMatrix(narrowed({ options: [rule] }), { complete: false }).problems).toEqual([problem]);
 		});
 
+		it.each(UNREADABLE)('fail on a treatment or a decision that is %j', (text) => {
+			for (const [example, key, need] of [
+				['R, l=y', 'treatment', 'exact in support/inventory.json, so it needs a treatment saying what the converter does.'],
+				['R, mirror', 'treatment', 'presentation in support/inventory.json, so it needs a treatment saying what the converter does.'],
+				['R, v=y', 'decision', 'rejected in support/inventory.json, so it needs the decision that refused it.']
+			]) {
+				const status = need.split(' ')[0];
+				expect(buildMatrix(narrowed({ options: [{ scope: 'to', example, status, emits: 'e', treatment: 't', decision: '#1', [key]: text }] }), { complete: false }).problems).toEqual([`Option to[${example}] is ${need}`]);
+			}
+		});
+
 		// Whatever is there gets into the matrix and the README, so a warning excuses none of it (#84).
 		it.each(MALFORMED_LIMITATIONS)('fail on limitations that are %s, with a warning or without', (_, limitations) => {
 			const problem = (example) => `Option to[${example}] is presentation in support/inventory.json, but has limitations ${JSON.stringify(limitations)}; use a list of texts, none of them blank.`;
@@ -269,6 +283,10 @@ describe('the support matrix', () => {
 			expect(problemsOf(narrowed({ to: { V: { ...real.inventory.to.V, limitations } } }))).toEqual([
 				`to[V] is presentation in support/inventory.json, but has limitations ${JSON.stringify(limitations)}; use a list of texts, none of them blank.`
 			]);
+		});
+
+		it.each(UNREADABLE)('on a rejected entry whose decision is %j', (decision) => {
+			expect(problemsOf(narrowed({ to: { nopbc: { label: 'l', status: 'rejected', decision } } }))).toEqual(['to[nopbc] is rejected in support/inventory.json, so it needs the decision that refused it.']);
 		});
 
 		it('on names out of order, so the inventory diffs cleanly', () => {

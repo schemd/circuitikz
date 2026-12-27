@@ -209,7 +209,8 @@ function targetProblems(where, target, terminals, contract) {
 }
 
 /** Whether limitations, if there are any, are a list of texts that say something: the matrix and the README print them all. */
-const printable = (limitations) => limitations === undefined || Array.isArray(limitations) && limitations.every((text) => typeof text === 'string' && text.trim() !== '');
+const readable = (text) => typeof text === 'string' && text.trim() !== '';
+const printable = (limitations) => limitations === undefined || Array.isArray(limitations) && limitations.every(readable);
 const unprintable = (said, limitations) => `${said}, but has limitations ${JSON.stringify(limitations)}; use a list of texts, none of them blank.`;
 
 /**
@@ -244,7 +245,7 @@ export function buildMatrix(repo, { complete }) {
 			if (status === 'exact' && review.limitations !== undefined) { problems.push(`${said}, so it can have no limitations.`); continue; }
 			if (!printable(review.limitations)) { problems.push(unprintable(said, review.limitations)); continue; }
 			if (status === 'presentation' && !(review.limitations?.length > 0)) { problems.push(`${said}, so it needs limitations naming what is not drawn.`); continue; }
-			if (status === 'rejected' && typeof review.decision !== 'string') { problems.push(`${said}, so it needs the decision that refused it.`); continue; }
+			if (status === 'rejected' && !readable(review.decision)) { problems.push(`${said}, so it needs the decision that refused it.`); continue; }
 			if (!SUPPORTED.has(status)) {
 				const refused = probe(repo.convert, scope, name).errors;
 				if (refused === undefined) { problems.push(`${said}, but the converter accepts it; review it.`); continue; }
@@ -296,7 +297,7 @@ export function buildMatrix(repo, { complete }) {
 		rules.add(show(scope, example));
 		if (!['exact', 'presentation', 'rejected'].includes(status)) { problems.push(`Option ${show(scope, example)} has status ${JSON.stringify(status)} in support/inventory.json; use exact, presentation or rejected.`); continue; }
 		const where = `Option ${show(scope, example)} is ${status} in support/inventory.json`;
-		if (status === 'rejected' ? typeof option.decision !== 'string' : typeof option.treatment !== 'string') {
+		if (!readable(status === 'rejected' ? option.decision : option.treatment)) {
 			problems.push(status === 'rejected' ? `${where}, so it needs the decision that refused it.` : `${where}, so it needs a treatment saying what the converter does.`);
 			continue;
 		}
