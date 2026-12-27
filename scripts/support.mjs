@@ -228,6 +228,11 @@ function targetProblems(where, target, terminals, contract) {
 	return problems;
 }
 
+/** Whether limitations, if there are any, are a list of texts that say something: the matrix and the README print them all. */
+const readable = (text) => typeof text === 'string' && text.trim() !== '';
+const printable = (limitations) => limitations === undefined || Array.isArray(limitations) && limitations.every(readable);
+const unprintable = (said, limitations) => `${said}, but has limitations ${JSON.stringify(limitations)}; use a list of texts, none of them blank.`;
+
 /**
  * Build the matrix from a repository: `inventory`, `contracts` ({version, json, checksum}), `fixtures` (from fixtureUses),
  * `convert`, `definitions` and `nodes` (the converter's tables, each node with its anchors), `version` and `peer` (from package.json). With
@@ -257,9 +262,10 @@ export function buildMatrix(repo, { complete }) {
 			const review = repo.inventory[scope][name], where = show(scope, name), { status } = review;
 			const said = `${where} is ${status} in support/inventory.json`;
 			if (!STATUSES.includes(status)) { problems.push(`${where} has status ${JSON.stringify(status)} in support/inventory.json; use exact, presentation, rejected or unassessed.`); continue; }
-			if (status === 'presentation' && !(review.limitations?.length > 0)) { problems.push(`${said}, so it needs limitations naming what is not drawn.`); continue; }
 			if (status === 'exact' && review.limitations !== undefined) { problems.push(`${said}, so it can have no limitations.`); continue; }
-			if (status === 'rejected' && typeof review.decision !== 'string') { problems.push(`${said}, so it needs the decision that refused it.`); continue; }
+			if (!printable(review.limitations)) { problems.push(unprintable(said, review.limitations)); continue; }
+			if (status === 'presentation' && !(review.limitations?.length > 0)) { problems.push(`${said}, so it needs limitations naming what is not drawn.`); continue; }
+			if (status === 'rejected' && !readable(review.decision)) { problems.push(`${said}, so it needs the decision that refused it.`); continue; }
 			if (!SUPPORTED.has(status)) {
 				const refused = probe(repo, scope, name).errors;
 				if (refused === undefined) { problems.push(`${said}, but the converter accepts it; review it.`); continue; }
@@ -311,22 +317,24 @@ export function buildMatrix(repo, { complete }) {
 		rules.add(show(scope, example));
 		if (!['exact', 'presentation', 'rejected'].includes(status)) { problems.push(`Option ${show(scope, example)} has status ${JSON.stringify(status)} in support/inventory.json; use exact, presentation or rejected.`); continue; }
 		const where = `Option ${show(scope, example)} is ${status} in support/inventory.json`;
-		if (status === 'rejected' ? typeof option.decision !== 'string' : typeof option.treatment !== 'string') {
+		if (!readable(status === 'rejected' ? option.decision : option.treatment)) {
 			problems.push(status === 'rejected' ? `${where}, so it needs the decision that refused it.` : `${where}, so it needs a treatment saying what the converter does.`);
 			continue;
 		}
 		if (status !== 'rejected' && typeof option.emits !== 'string') { problems.push(`${where}, so it needs emits, the part the converter writes for it.`); continue; }
+		if (status !== 'presentation' && option.limitations !== undefined) { problems.push(`${where}, so it can have no limitations.`); continue; }
+		if (!printable(option.limitations)) { problems.push(unprintable(where, option.limitations)); continue; }
 		const on = option.on ?? 'R';
 		const result = scope === 'to' || scope === 'node' ? probe(repo, scope, example) : scope === 'draw' ? probe(repo, 'to', on, '', example) : probe(repo, 'to', on, example);
 		const [warning] = result.warnings;
 		if (status === 'rejected' ? result.error === undefined : result.error !== undefined) { problems.push(result.error === undefined ? `${where}, but the converter accepts it.` : `${where}, but the converter refuses it: ${result.error}`); continue; }
 		if (status === 'exact' && warning !== undefined) { problems.push(`${where}, but the converter gives a warning: ${warning}`); continue; }
-		if (status === 'presentation' && warning === undefined) { problems.push(`${where}, but the converter gives no warning.`); continue; }
+		if (status === 'presentation' && warning === undefined && !(option.limitations?.length > 0)) { problems.push(`${where}, but the converter gives no warning and it names no limitation.`); continue; }
 		if (status !== 'rejected' && emitted(result) !== option.emits) { problems.push(`${where}, which says it emits ${option.emits}, but the converter emits ${emitted(result)}.`); continue; }
 		const out = { scope, example, status };
 		if (option.on !== undefined) out.on = option.on;
-		if (status === 'rejected') out.decision = option.decision; else Object.assign(out, { treatment: option.treatment, emits: option.emits });
-		if (status !== 'exact') out.diagnostics = status === 'rejected' ? result.errors : result.warnings;
+		if (status === 'rejected') out.decision = option.decision; else Object.assign(out, { treatment: option.treatment, limitations: option.limitations, emits: option.emits });
+		if (status === 'rejected' || warning !== undefined) out.diagnostics = status === 'rejected' ? result.errors : result.warnings;
 		options.push(out);
 	}
 
@@ -407,7 +415,7 @@ export function renderBlock(matrix) {
 		START,
 		'<!-- Generated by `bun run support` from support/inventory.json and the converter; edit those, not this block. -->',
 		'',
-		`Every name CircuiTikZ ${matrix.upstream.version} (${code(matrix.upstream.revision)}) has, as this release converts it, checked against @schemd/core ${matrix.core.contracts.join(', ')}. **exact** converts and draws as CircuiTikZ does. **presentation** converts with the same connections, but something visible is drawn differently or not at all. **rejected** is refused by a decision in the issue named. **unassessed** is refused because nobody has reviewed it yet. The status is the part's own drawing without ${code('invert')}, which CircuiTikZ draws as a mirror image and core by turning the part round, so an arrow or a lever can change side; what happens to ${code('NAME=text')} is in its own column, so an **exact** part can still lose the arrow CircuiTikZ draws for its text, or refuse the text with ${code('invert')}. Each name's ${code('invert')}, ${code('minCore')} and ${code('fixtures')} are in support/matrix.json only.`,
+		`Every name CircuiTikZ ${matrix.upstream.version} (${code(matrix.upstream.revision)}) has, as this release converts it, checked against @schemd/core ${matrix.core.contracts.join(', ')}. **exact** converts and draws as CircuiTikZ does. **presentation** converts with the same connections, but something visible is drawn differently or not at all. **rejected** is refused by a decision in the issue named. **unassessed** is refused because nobody has reviewed it yet. The status is the part's own drawing without ${code('invert')}, whose own row says what can look different; what happens to ${code('NAME=text')} is in its own column, so an **exact** part can still lose the arrow CircuiTikZ draws for its text, or refuse the text with ${code('invert')}. Each name's ${code('invert')}, ${code('minCore')} and ${code('fixtures')} are in support/matrix.json only.`,
 		'',
 		'| Status | `to[...]` names | `node[...]` names |',
 		'| --- | --- | --- |',
@@ -433,7 +441,7 @@ export function renderBlock(matrix) {
 		'',
 		'| Option | Status | Treatment or decision |',
 		'| --- | --- | --- |',
-		...matrix.options.map((o) => `| ${code(show(o.scope, o.example))} | ${o.status} | ${cell(o.treatment ?? o.decision)} |`),
+		...matrix.options.map((o) => `| ${code(show(o.scope, o.example))} | ${o.status} | ${cell(o.decision ?? [o.treatment, ...(o.limitations ?? [])].join(' '))} |`),
 		END
 	].join('\n');
 }

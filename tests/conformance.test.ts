@@ -68,6 +68,8 @@ describe('conformance corpus', () => {
 
 		it('records where it came from and what it pins', () => {
 			expect(meta.origin.length).toBeGreaterThan(0);
+			// CircuiTikZ mirrors an inverted symbol; it is core that turns it round (R-4.4.2).
+			expect(meta.origin).not.toMatch(/round \(xscale -1\)/);
 			expect(meta.note.length).toBeGreaterThan(0);
 			expect(input).toMatch(/^\\begin\{circuitikz\}/);
 		});
