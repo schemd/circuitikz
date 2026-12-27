@@ -438,7 +438,10 @@ describe('the benchmark', () => {
 				const listing = (body, unmapped) => problemsOf([benchCase('old', wrap(body), { connectivity: null, unmapped })]);
 				const stale = (name) => [`old lists ${name} in unmapped, but the converter maps it; take it out, and write the nets when no other is left.`];
 				expect(listing('\\draw (0,0) node[ground]{} to[thR] (2,0);', ['thR', 'ground'])).toEqual(stale('ground'));
-				expect(listing('\\draw (0,0) to[rmeter, t=$+$] (2,0) to[thR] (4,0);', ['rmeter', 'thR'])).toEqual(stale('rmeter'));
+				// rmeter is mapped with t=A or t=V alone (R-4.4.2), so one with another t keeps it in the list.
+				expect(listing('\\draw (0,0) to[rmeter, t = V] (2,0) to[thR] (4,0);', ['rmeter', 'thR'])).toEqual(stale('rmeter'));
+				expect(listing('\\draw (0,0) to[rmeter, t=$+$] (2,0) to[R] (4,0);', ['rmeter'])).toEqual([]);
+				expect(listing('\\draw (0,0) to[rmeter, t=A] (2,0) to[rmeter] (4,0);', ['rmeter'])).toEqual([]);
 				// Refused for another reason, with every part mapped.
 				expect(listing('\\draw (0,0) to[R, wrong=1] (2,0);', ['R'])).toEqual(stale('R'));
 				// The converter maps to[R], but not the node[R] a circuit can define for itself.
