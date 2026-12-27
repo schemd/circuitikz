@@ -1,8 +1,10 @@
+/// <reference types="vite/client" />
 import { describe, expect, it } from 'vitest';
 
 import { convertCircuitikz } from '../src/index.js';
 import { LIMITS } from '../src/limits.js';
 import type { Circuit } from '../src/circuit.js';
+import readme from '../README.md?raw';
 import { accepted, graphOf, random, wrap } from './support.js';
 
 /**
@@ -353,6 +355,17 @@ describe('an open pole, `o` in a pole key, is a terminal (R-5.1.1, R-5.3.2)', ()
 		// 256 parts and 256 poles, each written by two parts but the last one.
 		expect(limits(row(256, ', -o').replace(' to[R, -o]', ' to[R, -o]'))).toEqual([]);
 		expect(limits(row(256, ', o-o'))).toMatchObject([{ code: 'limit' }]);
+	});
+
+	it('has room at the lengths the README gives, wherever the circuit falls on the 12-unit grid core routes on', () => {
+		const [, one, two, lead] = /up to ([\d.]+) units for a part with one at an end, ([\d.]+) for each of two parts\s.*?([\d.]+) of wire/s.exec(readme)!;
+		const paths = [
+			...['o-', '-o', 'o-o'].flatMap((key) => [`to[R, ${key}] ++(${one},0)`, `to[R, ${key}] ++(-${one},0)`, `to[R, ${key}] ++(0,${one})`, `to[R, ${key}] ++(0,-${one})`]),
+			...[[`${two},0`, `${two},0`], [`-${two},0`, `-${two},0`], [`0,${two}`, `0,${two}`], [`0,-${two}`, `0,-${two}`], [`${two},0`, `0,-${two}`]].map(([a, b]) => `to[R, -o] ++(${a}) to[R] ++(${b})`),
+			`node[not port] (A) {} (A.in) -- ++(-${lead},0) node[ocirc]{}`, `node[not port] (A) {} (A.out) -- ++(${lead},0) node[ocirc]{}`
+		];
+		const short = paths.flatMap((path) => Array.from({ length: 12 }, (_, i) => `\\draw (-9,9) node[ground]{} (${i / 100},${i / 100}) ${path};`)).filter((body) => !convertCircuitikz(wrap(body)).ok);
+		expect(short).toEqual([]);
 	});
 
 	it('is refused, at its key or at the part, where schemd has no room for it', () => {
