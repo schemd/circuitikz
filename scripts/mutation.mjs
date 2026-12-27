@@ -3246,8 +3246,29 @@ const mutants = [
 	{
 		name: "benchmark: several blanks in a name are one",
 		file: 'scripts/benchmark.mjs',
-		from: "item.split('=')[0].replace(/\\s+/g, ' ')",
+		from: "oneBlank(item.split('=')[0])",
 		to: "item.split('=')[0]",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: several blanks in a shape are one",
+		file: 'scripts/benchmark.mjs',
+		from: "oneBlank(item.slice(item.indexOf('=') + 1))",
+		to: "item.slice(item.indexOf('=') + 1)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a shape may stand in braces",
+		file: 'scripts/benchmark.mjs',
+		from: ".replace(/^\\{(.*)\\}$/, '$1')",
+		to: "",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: only one pair of braces around a shape goes",
+		file: 'scripts/benchmark.mjs',
+		from: ".replace(/^\\{(.*)\\}$/, '$1')",
+		to: ".replace(/[{}]/g, '')",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{

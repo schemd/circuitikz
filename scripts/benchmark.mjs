@@ -40,10 +40,12 @@ const KNOWN = new Set([...DEFINITIONS.flatMap(([names]) => names.map((name) => `
 const NO_PART = new Set(['to[short]', 'to[open]', ...['circ', 'ocirc', 'diamondpole', 'odiamondpole', 'squarepole', 'osquarepole', 'rectjoinfill'].map((name) => `node[${name}]`)]);
 /** The parts whose two ends differ in kind, not only in name: turning one round is a different circuit. */
 const POLAR = new Set(DEFINITIONS.filter(([, d]) => ['source', 'diode', 'meter'].includes(d.kind)).flatMap(([names]) => names));
-/** The name of a key. TeX reads several blanks as one, so `or  port` is `or port`. */
-const keyOf = (item) => item.split('=')[0].replace(/\s+/g, ' ');
-/** The name an item can give a part: its key, or in a node the value of `shape=`. */
-const nameOf = (scope, item) => scope === 'node' && keyOf(item) === 'shape' ? item.slice(item.indexOf('=') + 1) : keyOf(item);
+/** TeX reads several blanks as one, so `or  port` is `or port`. */
+const oneBlank = (text) => text.replace(/\s+/g, ' ');
+/** The name of a key. */
+const keyOf = (item) => oneBlank(item.split('=')[0]);
+/** The name an item can give a part: its key, or in a node the value of `shape=`, without the braces around it. */
+const nameOf = (scope, item) => scope === 'node' && keyOf(item) === 'shape' ? oneBlank(item.slice(item.indexOf('=') + 1)).replace(/^\{(.*)\}$/, '$1') : keyOf(item);
 /** The text without its comments and blanks, to find two copies of one input. */
 const bare = (tex) => tex.replace(/(?<!\\)%.*$/gm, '').replace(/\s+/g, '');
 const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;

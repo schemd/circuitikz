@@ -76,6 +76,10 @@ describe('the benchmark', () => {
 			expect(parts('\\draw (0,0) node[red, shape=ground]{} to[R] (2,0) node[shape = op amp] (a) {} to[shape=C] (4,0) node[shape=circle]{};')).toEqual(['node[ground]', 'to[R]', 'node[op amp]']);
 		});
 
+		it('reads the value of the shape key as TeX does, several blanks as one and without the braces around it', () => {
+			expect(parts('\\node[shape=or  port] {}; \\node[shape={op amp}, red] {}; \\node[shape={and\n\t port}] {}; \\node[shape={{npn}}] {};')).toEqual(['node[or port]', 'node[op amp]', 'node[and port]']);
+		});
+
 		it('names nothing in a to[...] that only bends a wire', () => {
 			expect(parts('\\draw (0,0) to[out=60, in=120] (2,0) to[bend left] (4,0) to[] (6,0) to[R] (8,0);')).toEqual(['to[R]']);
 			// A key of Object.prototype is no CircuiTikZ name.
@@ -430,6 +434,8 @@ describe('the benchmark', () => {
 				expect(problemsOf([gate])).toEqual(['gate draws node[flipflop JK], which the converter does not map, so list it in unmapped.']);
 				const short = benchCase('short', wrap('\\draw (0,0) to[thR] (2,0) node[npn]{};'), { connectivity: null, unmapped: ['thR'] });
 				expect(problemsOf([short])).toEqual(['short draws node[npn], which the converter does not map, so list it in unmapped.']);
+				const shaped = benchCase('shaped', wrap('\\draw (0,0) node[shape={or  port}](A){} to[thR] (2,0);'), { connectivity: null, unmapped: ['thR'] });
+				expect(problemsOf([shaped])).toEqual(['shaped draws node[or port], which the converter does not map, so list it in unmapped.']);
 			});
 
 			it('but not on a mark without terminals in a case that has its nets, which only the coverage counts', () => {
