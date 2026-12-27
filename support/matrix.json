@@ -1034,7 +1034,7 @@
 		{"scope":"to","example":"R, l_=x","status":"exact","treatment":"The label, on the clockwise side of the segment through label-pos (R-5.3.2).","emits":"resistor \"x\" [label-pos=bottom], in → out"},
 		{"scope":"to","example":"R, a=x","status":"exact","treatment":"The label, on the clockwise side of the segment through label-pos (R-5.3.2).","emits":"resistor \"x\" [label-pos=bottom], in → out"},
 		{"scope":"to","example":"R, a_=x","status":"exact","treatment":"The label, on the clockwise side of the segment through label-pos (R-5.3.2).","emits":"resistor \"x\" [label-pos=bottom], in → out"},
-		{"scope":"to","example":"D, invert","status":"exact","treatment":"Swaps the part's terminals (R-4.4.2).","emits":"diode, cathode → anode"},
+		{"scope":"to","example":"D, invert","status":"presentation","treatment":"Swaps the part's terminals (R-4.4.2).","limitations":["CircuiTikZ mirrors the symbol and core turns it round, so what is drawn on one side of the path, such as an arrow or a lever, changes side."],"emits":"diode, cathode → anode"},
 		{"scope":"to","example":"rmeter, t=A","status":"exact","treatment":"The meter type on rmeter: t=A is an ammeter (R-4.4.2).","emits":"meter [type=ammeter], in → out"},
 		{"scope":"to","example":"rmeter, t=V","status":"exact","treatment":"The meter type on rmeter: t=V is a voltmeter (R-4.4.2).","emits":"meter [type=voltmeter], in → out"},
 		{"scope":"to","example":"rmeter, t=W","status":"rejected","decision":"#64","diagnostics":["rmeter without t=A or t=V is not supported; use the documented CircuiTikZ subset instead."]},
