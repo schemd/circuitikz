@@ -8,22 +8,65 @@
 		],
 		"dev": {
 			"passed": 0,
-			"total": 45,
+			"total": 61,
 			"rate": 0,
 			"wilson": [
 				0,
-				0.0787
+				0.0592
 			]
 		},
 		"holdout": {
-			"passed": 0,
-			"total": 0,
-			"rate": null,
-			"wilson": null
+			"passed": 1,
+			"total": 24,
+			"rate": 0.0417,
+			"wilson": [
+				0.0074,
+				0.2024
+			]
 		}
 	},
 	"families": {
 		"passive": {
+			"dev": {
+				"passed": 0,
+				"total": 23,
+				"rate": 0,
+				"wilson": [
+					0,
+					0.1431
+				]
+			},
+			"holdout": {
+				"passed": 0,
+				"total": 11,
+				"rate": 0,
+				"wilson": [
+					0,
+					0.2588
+				]
+			}
+		},
+		"source": {
+			"dev": {
+				"passed": 0,
+				"total": 14,
+				"rate": 0,
+				"wilson": [
+					0,
+					0.2153
+				]
+			},
+			"holdout": {
+				"passed": 1,
+				"total": 6,
+				"rate": 0.1667,
+				"wilson": [
+					0.0301,
+					0.5635
+				]
+			}
+		},
+		"analog": {
 			"dev": {
 				"passed": 0,
 				"total": 14,
@@ -35,53 +78,22 @@
 			},
 			"holdout": {
 				"passed": 0,
-				"total": 0,
-				"rate": null,
-				"wilson": null
-			}
-		},
-		"source": {
-			"dev": {
-				"passed": 0,
-				"total": 12,
-				"rate": 0,
-				"wilson": [
-					0,
-					0.2425
-				]
-			},
-			"holdout": {
-				"passed": 0,
-				"total": 0,
-				"rate": null,
-				"wilson": null
-			}
-		},
-		"analog": {
-			"dev": {
-				"passed": 0,
-				"total": 12,
-				"rate": 0,
-				"wilson": [
-					0,
-					0.2425
-				]
-			},
-			"holdout": {
-				"passed": 0,
-				"total": 0,
-				"rate": null,
-				"wilson": null
-			}
-		},
-		"digital": {
-			"dev": {
-				"passed": 0,
 				"total": 7,
 				"rate": 0,
 				"wilson": [
 					0,
 					0.3543
+				]
+			}
+		},
+		"digital": {
+			"dev": {
+				"passed": 0,
+				"total": 10,
+				"rate": 0,
+				"wilson": [
+					0,
+					0.2775
 				]
 			},
 			"holdout": {
@@ -102,30 +114,77 @@
 				]
 			},
 			"holdout": {
-				"passed": 0,
-				"total": 0,
-				"rate": null,
-				"wilson": null
+				"passed": 2,
+				"total": 2,
+				"rate": 1,
+				"wilson": [
+					0.3424,
+					1
+				]
 			}
 		}
 	},
 	"coverage": {
 		"headline": {
 			"dev": {
-				"recognised": 109,
-				"total": 196,
-				"rate": 0.5561,
+				"recognised": 122,
+				"total": 273,
+				"rate": 0.4469,
 				"unrecognised": [
 					{
 						"name": "node[npn]",
 						"count": 6
 					},
 					{
+						"name": "node[nujt]",
+						"count": 6
+					},
+					{
+						"name": "node[pujt]",
+						"count": 6
+					},
+					{
+						"name": "to[three-pins jumper]",
+						"count": 6
+					},
+					{
+						"name": "node[dipchip]",
+						"count": 4
+					},
+					{
 						"name": "node[vcc]",
 						"count": 4
 					},
 					{
+						"name": "to[currtap]",
+						"count": 4
+					},
+					{
+						"name": "node[nigbt]",
+						"count": 3
+					},
+					{
+						"name": "node[or port]",
+						"count": 3
+					},
+					{
 						"name": "node[pnp]",
+						"count": 3
+					},
+					{
+						"name": "node[rotary switch ->]",
+						"count": 3
+					},
+					{
+						"name": "node[rotary switch -]",
+						"count": 3
+					},
+					{
+						"name": "node[rotary switch <-]",
+						"count": 3
+					},
+					{
+						"name": "node[rotary switch]",
 						"count": 3
 					},
 					{
@@ -133,8 +192,28 @@
 						"count": 3
 					},
 					{
+						"name": "to[dcvsource]",
+						"count": 3
+					},
+					{
+						"name": "to[mic]",
+						"count": 3
+					},
+					{
 						"name": "to[rmeterwa]",
 						"count": 3
+					},
+					{
+						"name": "to[sR]",
+						"count": 3
+					},
+					{
+						"name": "node[Lnigbt]",
+						"count": 2
+					},
+					{
+						"name": "node[Lpigbt]",
+						"count": 2
 					},
 					{
 						"name": "node[american or port]",
@@ -146,6 +225,10 @@
 					},
 					{
 						"name": "node[bjtpnp]",
+						"count": 2
+					},
+					{
+						"name": "node[bnc]",
 						"count": 2
 					},
 					{
@@ -169,11 +252,19 @@
 						"count": 2
 					},
 					{
+						"name": "node[pigbt]",
+						"count": 2
+					},
+					{
 						"name": "node[pmosd]",
 						"count": 2
 					},
 					{
 						"name": "node[waves]",
+						"count": 2
+					},
+					{
+						"name": "to[dcisource]",
 						"count": 2
 					},
 					{
@@ -189,15 +280,35 @@
 						"count": 2
 					},
 					{
+						"name": "to[tlmic]",
+						"count": 2
+					},
+					{
 						"name": "node[american and port]",
 						"count": 1
 					},
 					{
-						"name": "node[dipchip]",
+						"name": "node[eground]",
 						"count": 1
 					},
 					{
 						"name": "node[elmech]",
+						"count": 1
+					},
+					{
+						"name": "node[iecplugL]",
+						"count": 1
+					},
+					{
+						"name": "node[iecplugR]",
+						"count": 1
+					},
+					{
+						"name": "node[iecsocketL]",
+						"count": 1
+					},
+					{
+						"name": "node[iecsocketR]",
 						"count": 1
 					},
 					{
@@ -209,10 +320,6 @@
 						"count": 1
 					},
 					{
-						"name": "node[nigbt]",
-						"count": 1
-					},
-					{
 						"name": "node[nmosd]",
 						"count": 1
 					},
@@ -221,23 +328,15 @@
 						"count": 1
 					},
 					{
-						"name": "node[rotary switch ->]",
-						"count": 1
-					},
-					{
-						"name": "node[rotary switch -]",
-						"count": 1
-					},
-					{
-						"name": "node[rotary switch <-]",
-						"count": 1
-					},
-					{
-						"name": "node[rotary switch]",
+						"name": "node[potentiometershape]",
 						"count": 1
 					},
 					{
 						"name": "node[tgate]",
+						"count": 1
+					},
+					{
+						"name": "node[tlmicshape]",
 						"count": 1
 					},
 					{
@@ -293,10 +392,6 @@
 						"count": 1
 					},
 					{
-						"name": "to[dcvsource]",
-						"count": 1
-					},
-					{
 						"name": "to[generic]",
 						"count": 1
 					},
@@ -310,10 +405,6 @@
 					},
 					{
 						"name": "to[loudspeaker]",
-						"count": 1
-					},
-					{
-						"name": "to[mic]",
 						"count": 1
 					},
 					{
@@ -359,9 +450,9 @@
 				]
 			},
 			"holdout": {
-				"recognised": 0,
-				"total": 0,
-				"rate": null
+				"recognised": 54,
+				"total": 136,
+				"rate": 0.3971
 			}
 		},
 		"exe": {
@@ -372,9 +463,9 @@
 				"unrecognised": []
 			},
 			"holdout": {
-				"recognised": 0,
-				"total": 0,
-				"rate": null
+				"recognised": 6,
+				"total": 6,
+				"rate": 1
 			}
 		}
 	},
@@ -386,52 +477,65 @@
 			"passed": []
 		},
 		"holdout": {
-			"caught": 0,
+			"caught": 3,
 			"refused": 0,
 			"passed": 0
 		}
 	},
 	"blockers": [
 		{
-			"message": "Expected one supported component kind in to[...]; correct the statement before converting it.",
-			"count": 13,
-			"cases": [
-				"manual-l11539",
-				"manual-l11626",
-				"manual-l2787",
-				"manual-l3054",
-				"manual-l3597",
-				"manual-l3666",
-				"manual-l3770",
-				"manual-l5370",
-				"manual-l6215",
-				"manual-l6990",
-				"manual-l7364",
-				"manual-l7416",
-				"manual-l7532"
-			]
-		},
-		{
 			"message": "\\ctikzset is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 12,
+			"count": 20,
 			"cases": [
 				"manual-l10057",
 				"manual-l11539",
+				"manual-l2350",
 				"manual-l3054",
+				"manual-l3127",
 				"manual-l3197",
+				"manual-l3786",
+				"manual-l5240",
+				"manual-l5261",
 				"manual-l5351",
 				"manual-l5671",
 				"manual-l623",
 				"manual-l6441",
 				"manual-l7155",
+				"manual-l7315",
+				"manual-l7389",
 				"manual-l7532",
 				"manual-l8017",
-				"manual-l8313"
+				"manual-l8313",
+				"manual-l9214"
+			]
+		},
+		{
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it.",
+			"count": 18,
+			"cases": [
+				"manual-l11539",
+				"manual-l11626",
+				"manual-l2350",
+				"manual-l2787",
+				"manual-l3054",
+				"manual-l3127",
+				"manual-l3435",
+				"manual-l3597",
+				"manual-l3666",
+				"manual-l3770",
+				"manual-l3786",
+				"manual-l5370",
+				"manual-l6215",
+				"manual-l6990",
+				"manual-l7364",
+				"manual-l7389",
+				"manual-l7416",
+				"manual-l7532"
 			]
 		},
 		{
 			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 10,
+			"count": 11,
 			"cases": [
 				"manual-l11626",
 				"manual-l11642",
@@ -440,6 +544,7 @@
 				"manual-l11703",
 				"manual-l1411",
 				"manual-l3054",
+				"manual-l5261",
 				"manual-l5883",
 				"manual-l7364",
 				"manual-l7416"
@@ -447,11 +552,12 @@
 		},
 		{
 			"message": "Option american is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 8,
+			"count": 9,
 			"cases": [
 				"manual-l10057",
 				"manual-l11236",
 				"manual-l11703",
+				"manual-l2350",
 				"manual-l3197",
 				"manual-l3597",
 				"manual-l3666",
@@ -469,6 +575,17 @@
 				"manual-l11626",
 				"manual-l3597",
 				"manual-l3666"
+			]
+		},
+		{
+			"message": "Option red is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 5,
+			"cases": [
+				"manual-l5261",
+				"manual-l5883",
+				"manual-l7045",
+				"manual-l7155",
+				"manual-l7364"
 			]
 		},
 		{
@@ -493,6 +610,16 @@
 			]
 		},
 		{
+			"message": "Node option dipchip is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 4,
+			"cases": [
+				"manual-l7763",
+				"manual-l7773",
+				"manual-l7813",
+				"manual-l8859"
+			]
+		},
+		{
 			"message": "Option i is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 4,
 			"cases": [
@@ -503,13 +630,12 @@
 			]
 		},
 		{
-			"message": "Option red is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 4,
+			"message": "Coordinate C is not defined; define it before using it.",
+			"count": 3,
 			"cases": [
-				"manual-l5883",
-				"manual-l7045",
-				"manual-l7155",
-				"manual-l7364"
+				"manual-l5261",
+				"manual-l7589",
+				"manual-l8859"
 			]
 		},
 		{
@@ -522,11 +648,28 @@
 			]
 		},
 		{
-			"message": "Coordinate C is not defined; define it before using it.",
+			"message": "\\end is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 3,
+			"cases": [
+				"manual-l11703",
+				"manual-l7315",
+				"manual-l7589"
+			]
+		},
+		{
+			"message": "Coordinate A is not defined; define it before using it.",
 			"count": 2,
 			"cases": [
-				"manual-l7589",
-				"manual-l8859"
+				"manual-l5261",
+				"manual-l7155"
+			]
+		},
+		{
+			"message": "Coordinate B is not defined; define it before using it.",
+			"count": 2,
+			"cases": [
+				"manual-l5261",
+				"manual-l7589"
 			]
 		},
 		{
@@ -578,6 +721,14 @@
 			]
 		},
 		{
+			"message": "Node option nigbt is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 2,
+			"cases": [
+				"manual-l4010",
+				"manual-l5240"
+			]
+		},
+		{
 			"message": "Node option npn is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 2,
 			"cases": [
@@ -591,6 +742,38 @@
 			"cases": [
 				"manual-l10948",
 				"manual-l4010"
+			]
+		},
+		{
+			"message": "Node option rotary switch - is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 2,
+			"cases": [
+				"manual-l7155",
+				"manual-l7315"
+			]
+		},
+		{
+			"message": "Node option rotary switch -> is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 2,
+			"cases": [
+				"manual-l7155",
+				"manual-l7315"
+			]
+		},
+		{
+			"message": "Node option rotary switch <- is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 2,
+			"cases": [
+				"manual-l7155",
+				"manual-l7315"
+			]
+		},
+		{
+			"message": "Node option rotary switch is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 2,
+			"cases": [
+				"manual-l7155",
+				"manual-l7315"
 			]
 		},
 		{
@@ -618,11 +801,35 @@
 			]
 		},
 		{
+			"message": "Option dcvsource is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"manual-l3127",
+				"manual-l6215"
+			]
+		},
+		{
+			"message": "Option fill is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"manual-l3127",
+				"manual-l3435"
+			]
+		},
+		{
 			"message": "Option l2_ is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 2,
 			"cases": [
 				"manual-l10057",
 				"manual-l9260"
+			]
+		},
+		{
+			"message": "Option mic is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 2,
+			"cases": [
+				"manual-l3770",
+				"manual-l3786"
 			]
 		},
 		{
@@ -642,11 +849,11 @@
 			]
 		},
 		{
-			"message": "\\end is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "\\path is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 2,
 			"cases": [
-				"manual-l11703",
-				"manual-l7589"
+				"manual-l4202",
+				"manual-l5671"
 			]
 		},
 		{
@@ -678,6 +885,13 @@
 			]
 		},
 		{
+			"message": "(T.tap) is not supported; use (Tstart) or (Tend) instead.",
+			"count": 1,
+			"cases": [
+				"manual-l7389"
+			]
+		},
+		{
 			"message": "(TRI.G) is not supported; use (TRIstart) or (TRIend) instead.",
 			"count": 1,
 			"cases": [
@@ -685,10 +899,17 @@
 			]
 		},
 		{
-			"message": "Coordinate A is not defined; define it before using it.",
+			"message": "(ct.tap) is not supported; use (ctstart) or (ctend) instead.",
 			"count": 1,
 			"cases": [
-				"manual-l7155"
+				"manual-l3435"
+			]
+		},
+		{
+			"message": "(ct2.tap) is not supported; use (ct2start) or (ct2end) instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3435"
 			]
 		},
 		{
@@ -699,17 +920,31 @@
 			]
 		},
 		{
-			"message": "Coordinate B is not defined; define it before using it.",
-			"count": 1,
-			"cases": [
-				"manual-l7589"
-			]
-		},
-		{
 			"message": "Coordinate B-out 1 is not defined; define it before using it.",
 			"count": 1,
 			"cases": [
 				"manual-l7155"
+			]
+		},
+		{
+			"message": "Coordinate B1 is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l4125"
+			]
+		},
+		{
+			"message": "Coordinate D is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l5261"
+			]
+		},
+		{
+			"message": "Coordinate P is not defined; define it before using it.",
+			"count": 1,
+			"cases": [
+				"manual-l1298"
 			]
 		},
 		{
@@ -745,6 +980,13 @@
 			"count": 1,
 			"cases": [
 				"manual-l7045"
+			]
+		},
+		{
+			"message": "Coordinate T is already defined; give the second definition a different name.",
+			"count": 1,
+			"cases": [
+				"manual-l7389"
 			]
 		},
 		{
@@ -874,6 +1116,20 @@
 			]
 		},
 		{
+			"message": "Node option bnc is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l4125"
+			]
+		},
+		{
+			"message": "Node option color is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l3786"
+			]
+		},
+		{
 			"message": "Node option cute spdt up is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
@@ -881,10 +1137,10 @@
 			]
 		},
 		{
-			"message": "Node option dipchip is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"message": "Node option eground is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
-				"manual-l8859"
+				"manual-l4125"
 			]
 		},
 		{
@@ -899,6 +1155,34 @@
 			"count": 1,
 			"cases": [
 				"manual-l5671"
+			]
+		},
+		{
+			"message": "Node option iecplugL is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l4202"
+			]
+		},
+		{
+			"message": "Node option iecplugR is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l4202"
+			]
+		},
+		{
+			"message": "Node option iecsocketL is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l4202"
+			]
+		},
+		{
+			"message": "Node option iecsocketR is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l4202"
 			]
 		},
 		{
@@ -923,17 +1207,17 @@
 			]
 		},
 		{
-			"message": "Node option nigbt is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
-			"count": 1,
-			"cases": [
-				"manual-l4010"
-			]
-		},
-		{
 			"message": "Node option nmosd is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l5351"
+			]
+		},
+		{
+			"message": "Node option nujt is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l5261"
 			]
 		},
 		{
@@ -951,38 +1235,17 @@
 			]
 		},
 		{
+			"message": "Node option potentiometershape is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+			"count": 1,
+			"cases": [
+				"manual-l1298"
+			]
+		},
+		{
 			"message": "Node option right is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
 			"count": 1,
 			"cases": [
 				"manual-l5883"
-			]
-		},
-		{
-			"message": "Node option rotary switch - is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
-			"count": 1,
-			"cases": [
-				"manual-l7155"
-			]
-		},
-		{
-			"message": "Node option rotary switch -> is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
-			"count": 1,
-			"cases": [
-				"manual-l7155"
-			]
-		},
-		{
-			"message": "Node option rotary switch <- is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
-			"count": 1,
-			"cases": [
-				"manual-l7155"
-			]
-		},
-		{
-			"message": "Node option rotary switch is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
-			"count": 1,
-			"cases": [
-				"manual-l7155"
 			]
 		},
 		{
@@ -1011,6 +1274,13 @@
 			"count": 1,
 			"cases": [
 				"manual-l6215"
+			]
+		},
+		{
+			"message": "Option -d is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l10645"
 			]
 		},
 		{
@@ -1098,10 +1368,38 @@
 			]
 		},
 		{
+			"message": "Option bipole nodes is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l10645"
+			]
+		},
+		{
 			"message": "Option bipole voltage style is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
 				"manual-l10057"
+			]
+		},
+		{
+			"message": "Option bipoles/currtap/.cd is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3435"
+			]
+		},
+		{
+			"message": "Option bipoles/currtap/dot size is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3435"
+			]
+		},
+		{
+			"message": "Option bipoles/currtap/fill is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3435"
 			]
 		},
 		{
@@ -1154,10 +1452,24 @@
 			]
 		},
 		{
-			"message": "Option dcvsource is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option currtap is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"manual-l6215"
+				"manual-l3435"
+			]
+		},
+		{
+			"message": "Option dash is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3435"
+			]
+		},
+		{
+			"message": "Option dcisource is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3127"
 			]
 		},
 		{
@@ -1245,13 +1557,6 @@
 			]
 		},
 		{
-			"message": "Option mic is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 1,
-			"cases": [
-				"manual-l3770"
-			]
-		},
-		{
 			"message": "Option ooosource is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1322,6 +1627,13 @@
 			]
 		},
 		{
+			"message": "Option sR is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l2350"
+			]
+		},
+		{
 			"message": "Option sec is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1347,6 +1659,34 @@
 			"count": 1,
 			"cases": [
 				"manual-l3054"
+			]
+		},
+		{
+			"message": "Option thickness is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3435"
+			]
+		},
+		{
+			"message": "Option three-pins jumper is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l7389"
+			]
+		},
+		{
+			"message": "Option tjumper connections is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l7389"
+			]
+		},
+		{
+			"message": "Option tlmic is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l3786"
 			]
 		},
 		{
@@ -1413,13 +1753,6 @@
 			]
 		},
 		{
-			"message": "\\path is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 1,
-			"cases": [
-				"manual-l5671"
-			]
-		},
-		{
 			"message": "edge is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1482,6 +1815,14 @@
 			"status": "refused",
 			"code": "unsupported",
 			"message": "Option voltage shift is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "manual-l10645",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option -d is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
 			"id": "manual-l10948",
@@ -1556,6 +1897,14 @@
 			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
+			"id": "manual-l1298",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option potentiometershape is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
+		},
+		{
 			"id": "manual-l1411",
 			"family": "source",
 			"split": "dev",
@@ -1570,6 +1919,14 @@
 			"status": "refused",
 			"code": "unsupported",
 			"message": "Option european is not supported, as it also sets styles schemd has no mapping for; use [european resistors, european inductors]."
+		},
+		{
+			"id": "manual-l2350",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
 			"id": "manual-l250",
@@ -1589,11 +1946,19 @@
 		},
 		{
 			"id": "manual-l3054",
-			"family": "passive",
+			"family": "source",
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
 			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "manual-l3127",
+			"family": "source",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
 		},
 		{
 			"id": "manual-l3197",
@@ -1602,6 +1967,14 @@
 			"status": "refused",
 			"code": "unsupported",
 			"message": "Option american is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "manual-l3435",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
 		},
 		{
 			"id": "manual-l3597",
@@ -1628,6 +2001,14 @@
 			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
 		},
 		{
+			"id": "manual-l3786",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
+		},
+		{
 			"id": "manual-l3951",
 			"family": "passive",
 			"split": "dev",
@@ -1642,6 +2023,38 @@
 			"status": "refused",
 			"code": "unsupported",
 			"message": "Node option npn is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
+		},
+		{
+			"id": "manual-l4125",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option bnc is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
+		},
+		{
+			"id": "manual-l4202",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\path is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "manual-l5240",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option nigbt is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
+		},
+		{
+			"id": "manual-l5261",
+			"family": "analog",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
 			"id": "manual-l535",
@@ -1748,12 +2161,28 @@
 			"message": "\\ctikzset is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
+			"id": "manual-l7315",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\ctikzset is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
 			"id": "manual-l7364",
 			"family": "passive",
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
 			"message": "Option scale is not supported; use the documented CircuiTikZ subset instead."
+		},
+		{
+			"id": "manual-l7389",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
 		},
 		{
 			"id": "manual-l7416",
@@ -1796,6 +2225,30 @@
 			"message": "schemd has no room to route the wires around this and what is at line 5, column 16; move the two further apart, lengthen the segments next to them, or shorten a long label beside them."
 		},
 		{
+			"id": "manual-l7763",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option dipchip is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
+		},
+		{
+			"id": "manual-l7773",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option dipchip is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
+		},
+		{
+			"id": "manual-l7813",
+			"family": "digital",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "Node option dipchip is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
+		},
+		{
 			"id": "manual-l8017",
 			"family": "digital",
 			"split": "dev",
@@ -1818,6 +2271,14 @@
 			"status": "refused",
 			"code": "unsupported",
 			"message": "Node option dipchip is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port."
+		},
+		{
+			"id": "manual-l9214",
+			"family": "passive",
+			"split": "dev",
+			"status": "refused",
+			"code": "unsupported",
+			"message": "\\ctikzset is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
 			"id": "manual-l9260",

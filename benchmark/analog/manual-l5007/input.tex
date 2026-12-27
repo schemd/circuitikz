@@ -1,0 +1,6 @@
+\begin{circuitikz}
+\draw (0,0) node[bjtnpn, emitters=2,
+    component text=up](B){pB} ++(2,0)
+    node[bjtnpn](C){pC} (B.nobase) -- (C.base)
+    ++(2,1); %adjust bounding box
+\end{circuitikz}
