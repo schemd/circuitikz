@@ -152,8 +152,8 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 		const from = vertex(segment.from, segment.fromSpan, pin), to = vertex(segment.to, segment.toSpan, pin);
 		// Two poles at one point are one terminal, or core would refuse the second as drawn over the first (#53).
 		if (terminals.has(from) && spec?.kind === 'testpoint') continue;
-		const ground = spec?.kind === 'ground';
-		vertices[from]!.degree += 1; if (!ground) vertices[to]!.degree += 1;
+		// A ground and a test point have one end, at their point.
+		vertices[from]!.degree += 1; if (spec?.kind !== 'ground' && spec?.kind !== 'testpoint') vertices[to]!.degree += 1;
 		if (spec === undefined || spec.kind === 'wire') {
 			if (join(from, to)) links.push({ from, to, order: index * 2, wire: true, span: segment.span });
 			continue;
@@ -194,7 +194,7 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 	}
 	if (parts.length === 0) unsupported(diagnostics, 'A circuit without components', span);
 	// A dot that is no junction joins nothing, and schemd draws none there; a key with two of them says so once.
-	for (const [at, key] of new Map(dots.filter(({ from }) => !anchors.has(byX.get(from.x)?.get(from.y) ?? -1)).map(({ span: at, spec }) => [at, spec!.label!]))) presentation(diagnostics, key, at);
+	for (const [at, key] of new Map(dots.filter(({ from }) => (vertices[byX.get(from.x)?.get(from.y) ?? -1]?.degree ?? 0) < 3).map(({ span: at, spec }) => [at, spec!.label!]))) presentation(diagnostics, key, at);
 	let extra = vertices.length;
 	const addTerminal = (part: Part, index: number, at: number, port: string, start: boolean, ground: boolean): void => {
 		const terminal = `${part.id}.${port}`, order = index * 2 + (start ? 0 : 1);

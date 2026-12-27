@@ -537,7 +537,8 @@ with two edge ends is a corner, or two components meeting directly, and emits no
 router draws its bends. A ground counts as one edge end at its point: where two components meet, a
 ground makes a junction, and at the end of a wire it is what the wire reaches. Grounds on different
 nets stay on different nets; nothing joins two grounds but the path between them. At a point with an external
-terminal no junction is emitted: what would meet at the junction meets at its `node`.
+terminal no junction is emitted: what would meet at the junction meets at its `node`. The terminal counts as one
+edge end there, as a ground does.
 
 A **dot** (`node[circ]{}`, or `*` in a pole key) says that the wires through its point meet there. So a dot is an
 endpoint of every wire it lies on: the two halves join, and with whatever else ends there they make the junction.

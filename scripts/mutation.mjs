@@ -2797,9 +2797,16 @@ const mutants = [
 	{
 		name: "a ground is one edge end at its point",
 		file: 'src/graph.ts',
-		from: "if (!ground) vertices[to]!.degree += 1;",
-		to: "vertices[to]!.degree += 1;",
+		from: "if (spec?.kind !== 'ground' && spec?.kind !== 'testpoint') vertices[to]!.degree += 1;",
+		to: "if (spec?.kind !== 'testpoint') vertices[to]!.degree += 1;",
 		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
+	},
+	{
+		name: "an open circle is one edge end at its point",
+		file: 'src/graph.ts',
+		from: "if (spec?.kind !== 'ground' && spec?.kind !== 'testpoint') vertices[to]!.degree += 1;",
+		to: "if (spec?.kind !== 'ground') vertices[to]!.degree += 1;",
+		tests: ['tests/nodes.test.ts']
 	},
 	{
 		name: 'a ground is no component segment to measure',
@@ -4666,8 +4673,22 @@ const mutants = [
 	{
 		name: 'a dot that is a junction gives no warning',
 		file: 'src/graph.ts',
-		from: '!anchors.has(byX.get(from.x)?.get(from.y) ?? -1)',
+		from: '(vertices[byX.get(from.x)?.get(from.y) ?? -1]?.degree ?? 0) < 3',
 		to: 'true',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a dot on an open circle that joins nothing gives the warning too',
+		file: 'src/graph.ts',
+		from: '(vertices[byX.get(from.x)?.get(from.y) ?? -1]?.degree ?? 0) < 3',
+		to: '!anchors.has(byX.get(from.x)?.get(from.y) ?? -1)',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a dot where two ends meet joins nothing',
+		file: 'src/graph.ts',
+		from: '?? -1]?.degree ?? 0) < 3',
+		to: '?? -1]?.degree ?? 0) < 2',
 		tests: ['tests/nodes.test.ts']
 	},
 	{

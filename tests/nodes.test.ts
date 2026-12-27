@@ -362,8 +362,13 @@ describe('an open pole, `o` in a pole key, is a terminal (R-5.1.1, R-5.3.2)', ()
 		const paths = [
 			...['o-', '-o', 'o-o'].flatMap((key) => [`to[R, ${key}] ++(${one},0)`, `to[R, ${key}] ++(-${one},0)`, `to[R, ${key}] ++(0,${one})`, `to[R, ${key}] ++(0,-${one})`]),
 			...[[`${two},0`, `${two},0`], [`-${two},0`, `-${two},0`], [`0,${two}`, `0,${two}`], [`0,-${two}`, `0,-${two}`], [`${two},0`, `0,-${two}`]].map(([a, b]) => `to[R, -o] ++(${a}) to[R] ++(${b})`),
-			`node[not port] (A) {} (A.in) -- ++(-${lead},0) node[ocirc]{}`, `node[not port] (A) {} (A.out) -- ++(${lead},0) node[ocirc]{}`
+			// From a pin, on and to each side, to a loose circle and to one with a part after it.
+			...[['', 1, 0], [', rotate=90', 0, 1], [', rotate=180', -1, 0], [', rotate=270', 0, -1]].flatMap(([turn, x, y]) => [['out', 1], ['in', -1]].flatMap(([pin, way]) => {
+				const [a, b] = [Number(x) * Number(way), Number(y) * Number(way)], by = (dx: number, dy: number, length: string) => `++(${dx * Number(length)},${dy * Number(length)})`;
+				return [[a, b], [-b, a], [b, -a]].flatMap(([dx, dy]) => ['', ` to[R] ${by(dx!, dy!, two!)}`].map((after) => `node[not port${turn}] (A) {} (A.${pin}) -- ${by(dx!, dy!, lead!)} node[ocirc]{}${after}`));
+			}))
 		];
+		expect(paths).toHaveLength(12 + 5 + 48);
 		const short = paths.flatMap((path) => Array.from({ length: 12 }, (_, i) => `\\draw (-9,9) node[ground]{} (${i / 100},${i / 100}) ${path};`)).filter((body) => !convertCircuitikz(wrap(body)).ok);
 		expect(short).toEqual([]);
 	});
@@ -393,6 +398,23 @@ describe('a dot, an open pole and a ground as nodes (R-4.2.1, R-4.3.2)', () => {
 		const body = '\\draw (0,0) to[R] (2,0) node[circ]{} to[C] (4,0);\n\\node[circ] at (9,9) {};';
 		expect(found(body)).toEqual([`2:25-29 ${ignored('circ')}`, `3:1-6 ${ignored('circ')}`]);
 		expect(found(body, { strict: true })).toHaveLength(2);
+	});
+
+	it.each([
+		['one end meets', '\\draw (0,0) to[R, -o] (2,0) node[circ]{};', '2:29-33', 'circ'],
+		['one end meets, with the dot in its key', '\\draw (0,0) to[R, -*] (2,0) node[ocirc]{};', '2:19-21', '-*']
+	])('warns at a dot on an open circle where only %s, and draws the circle', (_, body, at, key) => {
+		expect(found(body)).toEqual([`${at} ${ignored(key)}`]);
+		expect(found(body, { strict: true })).toHaveLength(1);
+		const result = convertCircuitikz(wrap(body));
+		expect(result.source).toBe(converted(body.replace(/ node\[circ\]\{\}|, -\*/, '')));
+	});
+
+	it.each(['ground', 'ocirc'])('counts node[%s] as one of the three ends a dot needs', (shape) => {
+		const dot = (after: string) => `\\draw (0,0) to[R] (3,0) node[circ]{} node[${shape}]{}${after};\n\\draw (0,0) node[ground]{};`;
+		expect(found(dot(''))).toEqual([`2:25-29 ${ignored('circ')}`]);
+		expect(found(dot(' to[C] (6,0)'))).toEqual([]);
+		expect(found(dot(' to[C] (6,0) (3,0) to[L] (3,3)'))).toEqual([]);
 	});
 
 	it.each([
@@ -631,7 +653,7 @@ describe('node[not port] is a part with pins (R-4.3.1, R-4.3.2, R-4.4.1)', () =>
 		expect(graphOf(wrap(gates(LIMITS.components))).diagnostics).toEqual([]);
 		// One terminal, however many nodes draw it, and a dot is no part.
 		const poles = '\n\\node[ocirc] at (0,9) {};\n\\node[ocirc] at (0,9) {};\n\\node[circ] at (0,9) {};';
-		expect(graphOf(wrap(gates(LIMITS.components - 1) + poles)).diagnostics).toEqual([]);
+		expect(graphOf(wrap(gates(LIMITS.components - 1) + poles)).diagnostics.map((d) => d.message)).toEqual([ignored('circ').replace('warning ', '')]);
 		expect(found(gates(LIMITS.components + 1))).toEqual(['514:1-6 limit The components limit is 512; split the circuit across several documents.']);
 	});
 });

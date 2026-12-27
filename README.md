@@ -145,7 +145,7 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
   stay apart, and a wire that ends inside another is an error. An open circle is an external terminal. It needs
   more room than the other marks, because core 1.9.0 starts the wires of its test point from the left of the circle:
   up to 1.55 units for a part with one at an end, 2.13 for each of two parts with one between them, and
-  0.14 of wire between one and a pin of a gate. With less, the circuit is a `geometry` error.
+  0.47 of wire between one and a pin of a gate. With less, the circuit is a `geometry` error.
 - **Polarity:** batteries place their positive plate at the start of the segment by default (or at
   the end under `\begin{circuitikz}[voltage dir=RP]` / `[voltage dir=EF]`; `old`/`noold` clear the
   flag; last option wins). Voltage sources (`V`, `sV`) are positive at the start too, except under
