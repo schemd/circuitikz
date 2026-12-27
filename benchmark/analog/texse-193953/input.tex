@@ -1,0 +1,9 @@
+\begin{circuitikz}[scale=1.4]
+\draw (0,0) node[ground] {};
+\draw (0,0) to[R=$R_2$] (0,1.4) -- (0,2);
+\draw (0,2) -- (0,2.6) to[R=$R_1$] (0,4) -- (2,4);
+\draw (2,2) node[pnp,] (pnp) {}     (pnp.B) [short,-*] to (0,2);% "short" is a plain wire
+\draw (2,4) to[R,l_=$R_E$] (2,2.6) -- (pnp.E); % Switch label side
+\draw (2,0) node[ground] {};
+\draw (2,0) to[R=$R_C$] (2,1.4) -- (pnp.C);
+\end{circuitikz}

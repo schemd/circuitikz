@@ -1,0 +1,10 @@
+\begin{circuitikz}[
+    ]
+        \draw (0,0)
+        to [Tnigfete, nogate, bodydiode, invert, name=s1, -*] ++(2,0)
+        coordinate(one)
+        to [Tnigfete, nogate, bodydiode, invert, name=s2] ++(2,0);
+        \draw (s1.center) node[above=0.4cm] {S1}
+              (s2.center) node[above=0.4cm] {S2};
+        \draw (one) to[short, *-o] ++(0,1);
+\end{circuitikz}

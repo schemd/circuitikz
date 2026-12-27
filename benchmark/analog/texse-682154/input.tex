@@ -1,0 +1,5 @@
+\begin{circuitikz}[]
+    \node [dipchip, rotate=180](NE) at(0,0) {\ctikzflipxy{NE555}};
+    \draw (NE.pin 3) node[above, font=\tiny\ttfamily]{OUT} -- ++(1,0)
+        node[npn, anchor=B](Q){};
+\end{circuitikz}

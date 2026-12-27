@@ -1,0 +1,21 @@
+\begin{circuitikz}[european resistors]
+%\ctikzset{label/align=rotate} % something other...
+
+\draw[] (0,0) 
+   to[sinusoidal voltage source, l=$u(t)$] (0,3)
+   to[vR=$R$, f>^=$i(t)$] (4,3)
+   to[L=$L$] (4,0)
+   to[ecapacitor=$C$] (0,0);
+
+\draw[blue] (3,0) to[resistor, *-*, name=R] (3,3);
+
+\draw[blue, thick] ([shift={(-0.3,0.55)}]R.center) -- ([shift={(0.3,-0.25)}]R.center);
+\draw[blue, thick] ([shift={(0.3,-0.25)}]R.center) -- ([shift={(0.3,-0.55)}]R.center);
+
+% theta
+\node[blue] at ([shift={(0.4,-0.35)}]R.center) {\tiny$\vartheta$};
+
+% arrows
+\draw[blue, ->, >=stealth, very thin] ([shift={(0.5,-0.43)}]R.center) -- ++(0,0.12);
+\draw[blue, <-, >=stealth, very thin] ([shift={(0.6,-0.43)}]R.center) -- ++(0,0.12);
+\end{circuitikz}

@@ -1,0 +1,33 @@
+\begin{circuitikz} \draw
+    % Create the gates.
+    (3,2) node[and port] (and1) {}
+    (5,-1) node[and port] (and2) {}
+    (7,1) node[or port] (or1) {}
+    (0.5,0.5) node[rotate=90,not port] (not1) {}
+    (2,-2) node[not port] (not2) {}
+
+    %Create the proprositional variables, and final output.
+    (and1.in 1) node[left=2cm](p) {p}
+    (and1.in 2) node[below left=2cm](r) {r}
+    (r) node[below=2cm](q) {q}
+    (or1.out) node[right=0.2cm](answer) {$(p \land r) \lor (\neg r \land         
+    \neg q)$}
+
+    %Feed AND gates to the OR gate.
+    (and1.out) -| (or1.in 1)
+    (and2.out) -| (or1.in 2)
+
+    %Feed not1 to and1.
+    (not1.out) |- (and1.in 2)
+
+    %Feed p and r to the first AND gate.
+    (p) -| (and1.in 1)
+
+    %Feed r into and1 via not1.
+    (0.5,-0.5) to[short,*-] (not1.in)
+
+    %Feed r and q (through NOT gate) to second AND gate.
+    (r) -| (and2.in 1)
+    (q) -| (not2.in)
+    (not2.out) -| (and2.in 2);
+    \end{circuitikz}

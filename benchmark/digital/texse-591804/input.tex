@@ -1,0 +1,23 @@
+\begin{circuitikz}[scale=0.5, transform shape]
+    
+    % AND logic gates
+    \node[ieeestd and port] (and1) at (0,2) {};
+    \node[ieeestd and port] (and2) at (0,-2) {};
+    % NOR logic gates
+    \draw (and1.out) -- ++(2.5,0) node[ieeestd nor port,anchor=in 1] (nor1) {};
+    \draw (and2.out) -- ++(2.5,0) node[ieeestd nor port,anchor=in 2] (nor2) {};
+    \draw (nor1.in 2) -| ++ (-0.2,-0.85) -- ++(3,-1.5) coordinate(a) |- (nor2.out);
+    \draw (nor2.in 1) -| ++ (-0.2,0.85) -- ++(3,1.5) |- (nor1.out);
+    % Labels
+    \draw (and1.in 2) -- ++(-0.75,0) node[left]{J};
+    \draw (and2.in 1) -- ++(-0.75,0) node[left]{K};
+    \draw (nor1.out -| a) -- ++(0.75,0) node[right]{$\mathrm{\bar Q}$};
+    \draw (nor2.out -| a) -- ++(0.75,0) node[right]{$\mathrm{Q}$};
+    % Additional
+    \draw (and1.in 1) -- ++(0,.5)
+        to (6.7,2.8) to (6.7,1.715)
+    ;
+    \draw (and2.in 2) -- ++(0,-.5)
+        to (6.7,-2.8) to (6.7,-1.715)
+    ;
+  \end{circuitikz}

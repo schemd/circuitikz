@@ -1,0 +1,15 @@
+{
+	"source": "https://tex.stackexchange.com/a/301299",
+	"author": "John Kormylo (https://tex.stackexchange.com/users/34505/john-kormylo)",
+	"licence": "CC-BY-SA-3.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "digital",
+	"split": "holdout",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": null,
+	"unmapped": [
+		"xor port",
+		"and port"
+	]
+}

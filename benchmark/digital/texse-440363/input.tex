@@ -1,0 +1,16 @@
+\begin{circuitikz}
+
+\begin{scope}[yshift=0cm]
+ \draw
+   (0,0) node[nand port](mynand1){}
+   (3,0) node[nand port](mynand2){}
+   (mynand1.out) -- (mynand2.in 1);
+\end{scope}
+\begin{scope}[yshift=2cm]
+ \draw
+   (0,0) node[nand port](mynand1){}
+   (3,0) node[nand port](mynand2){}
+   (mynand1.out) -- (mynand2.in 2);
+\end{scope}
+
+\end{circuitikz}

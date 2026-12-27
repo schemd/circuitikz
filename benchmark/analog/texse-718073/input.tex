@@ -1,0 +1,8 @@
+\begin{circuitikz}
+    \draw (0,0) node[npn](npn){};
+    \draw (npn.C) to[R,l=$R$] ++(0,2) node[vcc]{};
+    \draw (npn.C) to[short,*-] ++(2,0) node[anchor=west](led){};
+    \draw (npn.E) node[ground]{};
+    Add your symbol.
+    \node at (led) {\includegraphics[width=0.7cm]{example-image-c}};
+\end{circuitikz}

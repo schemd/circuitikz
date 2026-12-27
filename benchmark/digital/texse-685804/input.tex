@@ -1,0 +1,22 @@
+\begin{circuitikz}
+\node [and port] (and0) at (0,2) {and0};
+\draw (and0.in 2) -- ++(-1,0) node[left] {$A$};
+\draw (and0.out)  -- ++(1,0) node[right] {$B$};
+
+\node [or  port] (or0)  at (3,0) {or0};
+\draw (and0.in 2) node[circ]{} |- (or0.in 1);
+\draw (or0.in 2) -- (or0.in 2 -| and0.out)
+    to[short, -*] (and0.out);
+
+% You can "drop" a pole in several positions in a |- or -|
+% path, either by using the default position for "nodes on the path"
+% positioning...
+\draw (4,2) node[circ]{} -|        % this is at pos=0
+    node[circ, color=blue]{} (5,0) % this is at pos=0.5
+    node[circ, color=red]{};       % this is at pos=1
+% or explicitly with `pos`
+\draw (4,1.5) -| (4.5, 0)
+    node[pos=0, circ]{}
+    node[pos=0.5, circ, color=blue]{}  
+    node[pos=1, circ, color=red]{};
+\end{circuitikz}

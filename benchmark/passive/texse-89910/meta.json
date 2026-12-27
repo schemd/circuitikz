@@ -1,0 +1,46 @@
+{
+	"source": "https://tex.stackexchange.com/a/89910",
+	"author": "ArTourter (https://tex.stackexchange.com/users/12332/artourter)",
+	"licence": "CC-BY-SA-3.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "passive",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": [
+		[
+			"S1.in"
+		],
+		[
+			"S1.out",
+			"S2.in"
+		],
+		[
+			"S3.in"
+		],
+		[
+			"S3.out",
+			"S4.in"
+		],
+		[
+			"S5.in"
+		],
+		[
+			"S5.out",
+			"S6.in"
+		],
+		[
+			"S7.in"
+		],
+		[
+			"S7.out",
+			"S8.in"
+		],
+		[
+			"S2.out",
+			"S4.out",
+			"S6.out",
+			"S8.out"
+		]
+	]
+}

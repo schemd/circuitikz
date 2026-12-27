@@ -1,0 +1,13 @@
+\begin{circuitikz} \draw
+    (0,4) node[xor port] (g5) {$g_5$}
+    (0,6) node[xor port] (g4) {$g_4$}
+    (3,5) node[or port] (g2) {$g_2$}
+    (g4.in 1) node[anchor=east] {$a_3$}
+    (g4.in 2) node[anchor=east] {$b_3$}
+    (g5.in 1) node[anchor=east] {$a_2$}
+    (g5.in 2) node[anchor=east] {$b_2$}
+
+    (g4.out) |- node[above right]{${w_4}$} (g2.in 1)
+    (g5.out) |- node[below right]{${w_3}$} (g2.in 2)
+    ;
+\end{circuitikz}

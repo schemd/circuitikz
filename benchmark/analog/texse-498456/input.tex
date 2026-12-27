@@ -1,0 +1,7 @@
+\begin{circuitikz}[american]
+     \node (0,0)  [nigfete,bodydiode,rotate=90, nogate,
+label={[shift={(0,0.4cm)}]$S_1$}](nigf1){}--(2,0) node[nigfete,bodydiode,rotate=90, nogate,
+label={[shift={(0,0.4cm)}]$S_2$}](nigf2){};
+    \draw (nigf1.S) to (nigf2.D);
+    \draw ($(nigf1.S)!0.5!(nigf2.D)$) to [short,*-]+(90:1);
+    \end{circuitikz}

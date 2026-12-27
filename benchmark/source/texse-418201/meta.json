@@ -1,0 +1,24 @@
+{
+	"source": "https://tex.stackexchange.com/a/418201",
+	"author": "dylanweber (https://tex.stackexchange.com/users/156237/dylanweber)",
+	"licence": "CC-BY-SA-4.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "holdout",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": [
+		[
+			"V1.negative",
+			"L1.out"
+		],
+		[
+			"V1.positive",
+			"C1.in"
+		],
+		[
+			"C1.out",
+			"L1.in"
+		]
+	]
+}

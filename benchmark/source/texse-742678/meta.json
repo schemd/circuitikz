@@ -1,0 +1,25 @@
+{
+	"source": "https://tex.stackexchange.com/a/742678",
+	"author": "karlh (https://tex.stackexchange.com/users/305442/karlh)",
+	"licence": "CC-BY-SA-4.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": [
+		[
+			"I1.positive",
+			"R1.out",
+			"L1.out",
+			"C1.out",
+			"G1.in"
+		],
+		[
+			"I1.negative",
+			"R1.in",
+			"L1.in",
+			"C1.in"
+		]
+	]
+}

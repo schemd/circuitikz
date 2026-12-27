@@ -1,0 +1,11 @@
+\begin{circuitikz}[american, scale = 1.5][american voltages]
+\draw (0,0)
+  to[V=$V_{in}$] (0,2) % The voltage source
+  to[R, v^<=$R_1$] (2,2) % The resistor
+  to[C, v^<=$C_1$] (2,1) % Capacitor One
+  to[C, v^<=$C_2$] (2,0) %Capacitor Two
+  to[L, v^<=$L_1$] (0,0); %Inductor One
+
+\draw [magenta,latex-] (1.0,0.5) node[above,color=magenta]{$i_a$} arc (-90:165:5mm); 
+
+\end{circuitikz}

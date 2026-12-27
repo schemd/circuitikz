@@ -21,6 +21,7 @@ baseline is a commit of its own, whose diff shows what moved.
 - `meta.json`:
   - `source`: where it came from;
   - `licence`;
+  - `author` and `snapshot`, for a TeX.SE answer: who wrote it, and the day its text was last checked;
   - `upstream`: the CircuiTikZ it was reviewed against;
   - `family`: `passive`, `source`, `analog`, `digital` or `exe`;
   - `split`: `dev` or `holdout`;
@@ -73,7 +74,8 @@ denominator.
     `battery1`, and `sground` is not `ground`.
 - **Near copies:** two cases with the same multiset of parts and the same nets count as one; the earlier
   case is kept. The run fails on a near copy.
-  - A case without nets cannot be compared this way; the reviewer compares those.
+  - A case without nets cannot be compared this way. The run fails if its text repeats another's but for blanks and
+    comments, and the reviewer compares the rest.
 
 `baseline.json` reports:
 
@@ -99,14 +101,15 @@ copies dropped, the inputs that do not compile alone, and the excluded cases wit
 checks it against the cases.
 
 The first slice held `dev` cases only. The second adds the `holdout` of the manual and of eXeLearning's
-prompt, and 16 `dev` circuits of the manual that the first had left out. TeX.SE answers come next.
+prompt, 16 `dev` circuits of the manual that the first had left out, and 100 circuits from TeX.SE answers,
+25 for each family of the pattern below.
 
 | Family | Source | `dev` cases | `holdout` cases | Notes |
 | --- | --- | --- | --- | --- |
-| `passive` | CircuiTikZ manual | 23 | 11 | 7 with nets, 27 `unmapped` |
-| `source` | CircuiTikZ manual | 14 | 6 | 6 with nets, 14 `unmapped` |
-| `analog` | CircuiTikZ manual | 14 | 7 | 21 `unmapped` |
-| `digital` | CircuiTikZ manual | 10 | 0 | 10 `unmapped` |
+| `passive` | CircuiTikZ manual, TeX.SE | 31 | 13 | 12 with nets, 32 `unmapped` |
+| `source` | CircuiTikZ manual, TeX.SE | 47 | 10 | 28 with nets, 29 `unmapped` |
+| `analog` | CircuiTikZ manual, TeX.SE | 37 | 11 | 48 `unmapped` |
+| `digital` | CircuiTikZ manual, TeX.SE | 27 | 9 | 36 `unmapped` |
 | `exe` | eXeLearning's prompt | 18 | 2 | 16 scored, 4 `excluded` |
 
 ### The CircuiTikZ manual
@@ -177,6 +180,42 @@ The manual is © 2007-2026 Massimo Redaelli, 2013-2026 Stefan Erhardt, 2015-2026
 2018-2026 Romano Giannetti. It may be distributed and/or modified under the LaTeX Project Public
 License and/or the GNU Public License. These excerpts are distributed unchanged under the
 [LPPL 1.3c](https://www.latex-project.org/lppl/lppl-1-3c/).
+
+### TeX.SE answers
+
+These cases come from the answers to the questions tagged `circuitikz` on
+[TeX - LaTeX Stack Exchange](https://tex.stackexchange.com), read with its public API on 25 December 2026:
+1,260 questions and 1,699 answers, 1,082 of them with a complete `circuitikz` environment. The case
+`texse-N` is the first environment of answer N.
+
+- **Answers only**, because questions often show code that does not work, and **one circuit per answer**, because
+  many answers draw the same one several times.
+- **Order:** the manual's pattern sorted the 1,082 into families, and each family was read in hash order, `dev` and
+  `holdout` together, until 25 circuits were kept:
+  - `passive`: ranks 0-89 of 583;
+  - `source`: ranks 0-49 of 192;
+  - `analog`: ranks 0-48 of 194;
+  - `digital`: ranks 0-48 of 113.
+- **Family:** the reviewer then set it by the parts drawn, as for the manual. 12 of the 25 `passive` have a
+  source, 2 have transistors and 1 has a chip, mostly because the pattern does not see `to [V` with a space, so the 100
+  cases are 10 `passive`, 37 `source`, 27 `analog` and 26 `digital`.
+- **Rendering:** the environment alone, as for the manual. Settings in the answer's preamble do not count, because the
+  converter never sees them. 66 of the 238 read do not compile alone, mostly for want of a style or a macro
+  from the preamble.
+- **Included** and **near copies** follow the manual's rules. 60 draw no circuit. 12 are near copies: the one read first is
+  kept, taking the families in the order above, and a circuit already in the set is kept over any answer. One,
+  answer 95137, repeats `run1-1` of eXeLearning's prompt.
+- **Nets:** read on the render before the converter was run. A wire that ends on another wire, or on the lead of a
+  part, is joined to it; two wires that only cross, with no dot, are not.
+
+`manifest.json` lists every answer read, by its id: kept, a near copy, not compiled alone or no circuit. A test checks
+that they add up to the ranks.
+
+**Third-party licence notice.** Each `benchmark/*/texse-*/input.tex` is an unchanged excerpt of a post by a contributor
+to TeX - LaTeX Stack Exchange, and is not under this package's MIT licence. Its `meta.json` names the author, links
+the answer and gives the licence of that revision: [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/),
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) or
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). None of these files is in the npm package.
 
 ### eXeLearning's prompt
 

@@ -1,0 +1,25 @@
+\begin{circuitikz}
+\tikzset{every pin/.append style={pin distance=11mm,
+                                  pin edge={<-,shorten <=2pt,semithick,cyan},
+                                  align=center, text=cyan}}
+\ctikzset{bipoles/length=1cm}
+\draw   (0,0)   node[below] {$+$}
+                to [short,i=\textcolor{cyan}{$i_1{=}\frac{v_I}{R_1}$},o-]    ++ (1,0)
+                to [R=$R_1$,-*] ++ (2.0,0)
+                coordinate[pin={[xshift=1em]240:{$v_I=0$}\\ (Virtual ground)}] (aux1)
+                to [short,i=\textcolor{cyan}{$i_1{=}0$}]    ++ (1,0)
+                node [op amp, anchor=-] (amp) {}
+        (aux1)  -- ++ (0,2)
+                to [short,i=\textcolor{cyan}{$i_2{=}i_1=\frac{v_I}{R_1}$}]    ++ (1,0)
+                to [R=$R_2$]    ++ (2,0)
+                |- (amp.out)
+                to [short,-o]   ++ (2,0)
+                node[below] {$+$}
+                to [open,l=\textcolor{cyan}{$v_o{=}0-\frac{v_1}{R_1}$}] ++ (0,-2)
+                node[ground,label=$-$] (aux2) {}
+        (amp.+) -| (aux1 |- aux2)
+                node[ground] {}
+        (0,0)   to [open,l_=\textcolor{cyan}{$v_I$}] (0,0 |- aux2)
+                node[ground,label=$-$] (aux2) {}
+        ;
+    \end{circuitikz}

@@ -1,0 +1,11 @@
+\begin{circuitikz}
+\draw (0, 4)node[xor port] (xorone){}
+(0, 2)node[and port] (and){}
+(xorone.in 1) node[left=0.5cm](a) {A}
+(xorone.in 2) node[left=0.5cm](b) {B}
+
+(a.east) to[short,-*] (xorone.in 1) |- (and.in 1)
+(b.east) to[short,-*] ($(b.east)!.5!(xorone.in 2)$) coordinate (branch)
+    -- (xorone.in 2)
+(branch) |- (and.in 2);  
+\end{circuitikz}

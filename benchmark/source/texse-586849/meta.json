@@ -1,0 +1,28 @@
+{
+	"source": "https://tex.stackexchange.com/a/586849",
+	"author": "SebGlav (https://tex.stackexchange.com/users/204164/sebglav)",
+	"licence": "CC-BY-SA-4.0",
+	"snapshot": "2026-12-26",
+	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
+	"family": "source",
+	"split": "dev",
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
+	"connectivity": [
+		[
+			"V1.positive",
+			"R1.out"
+		],
+		[
+			"V1.negative",
+			"E1.in"
+		],
+		[
+			"E1.out",
+			"E2.in"
+		],
+		[
+			"E2.out",
+			"R1.in"
+		]
+	]
+}

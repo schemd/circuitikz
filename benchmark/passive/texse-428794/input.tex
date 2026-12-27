@@ -1,0 +1,14 @@
+\begin{circuitikz}[baseline=(current bounding box.center)]
+                        \draw(0,0)
+                        to[short,*-*](4,0)
+                        ;
+                        \draw(0,1.5)
+                        to[short,*-](0.2,1.5)
+                        to[/tikz/circuitikz/bipoles/length=0.8cm,L,l_=$ L_f $] (2,1.5)
+                        to[/tikz/circuitikz/bipoles/length=0.8cm,L,l_=$ L_f $] (3.8,1.5)
+                        to[short,-*](4,1.5)
+                        ;
+                        \draw(2,1.5)
+                        to[/tikz/circuitikz/bipoles/length=0.8cm,C=$ C_f $] (2,0)
+                        ;   
+                    \end{circuitikz}
