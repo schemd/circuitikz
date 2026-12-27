@@ -3651,8 +3651,22 @@ const mutants = [
 	{
 		name: "benchmark: a name mapped as to[...] can be unmapped as node[...]",
 		file: 'scripts/benchmark.mjs',
-		from: "partsOf(input, unmapped).filter((part) => !KNOWN.has(part));",
-		to: "partsOf(input, unmapped).filter((part) => !KNOWN.has(part) && !KNOWN.has(part.replace('node', 'to')));",
+		from: "=> KNOWN.has(`${scope}[${name}]`) && (inventory[scope][name].with?",
+		to: "=> KNOWN.has(`to[${name}]`) && (inventory.to[name].with?",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a name mapped with an option alone is unmapped without it",
+		file: 'scripts/benchmark.mjs',
+		from: "(inventory[scope][name].with?.some((option) => items.includes(option)) ?? true)",
+		to: "true",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a name stays in unmapped while one of its parts is unmapped",
+		file: 'scripts/benchmark.mjs',
+		from: "lists.every((list) => !list.items.some((item) => nameOf(list.scope, item) === name) || mapped(list, name))",
+		to: "lists.some((list) => list.items.some((item) => nameOf(list.scope, item) === name) && mapped(list, name))",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{

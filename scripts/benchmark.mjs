@@ -151,10 +151,12 @@ function caseProblems({ id, family, input, meta }) {
 	return unlisted === undefined ? [] : [`${id} draws ${unlisted}, which the converter does not map, so list it in unmapped.`];
 }
 
-/** The first name in a case's `unmapped` that the converter maps now: every part it names is mapped. */
+/** The first name in a case's `unmapped` that the converter maps now, wherever the circuit draws it. A name such as `rmeter`
+ * is mapped only with one of the options support/inventory.json gives in `with`. */
 function staleOf({ input, meta: { unmapped = [] } }) {
-	const parts = partsOf(input, unmapped).filter((part) => !KNOWN.has(part));
-	return unmapped.find((name) => !parts.some((part) => part.endsWith(`[${name}]`)));
+	const mapped = ({ scope, items }, name) => KNOWN.has(`${scope}[${name}]`) && (inventory[scope][name].with?.some((option) => items.includes(option)) ?? true);
+	const lists = optionLists(input);
+	return unmapped.find((name) => lists.every((list) => !list.items.some((item) => nameOf(list.scope, item) === name) || mapped(list, name)));
 }
 
 /** The share of the parts `cases` draw that the converter maps, and the ones it does not, most used first. */

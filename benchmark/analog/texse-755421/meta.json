@@ -9,6 +9,7 @@
 	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
 	"connectivity": null,
 	"unmapped": [
+		"rmeter",
 		"op amp"
 	]
 }
