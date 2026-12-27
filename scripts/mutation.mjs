@@ -3636,6 +3636,27 @@ const mutants = [
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
+		name: "benchmark: unmapped lists no part the converter maps",
+		file: 'scripts/benchmark.mjs',
+		from: "else if (staleOf(benchCase) !== undefined)",
+		to: "else if (false)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a name mapped as to[...] can be unmapped as node[...]",
+		file: 'scripts/benchmark.mjs',
+		from: "partsOf(input, unmapped).filter((part) => !KNOWN.has(part));",
+		to: "partsOf(input, unmapped).filter((part) => !KNOWN.has(part) && !KNOWN.has(part.replace('node', 'to')));",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a case that converts is told to write its nets, not to shorten its list",
+		file: 'scripts/benchmark.mjs',
+		from: "else if (staleOf(benchCase)",
+		to: "if (staleOf(benchCase)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
 		name: "benchmark: unmapped lists every part without a mapping",
 		file: 'scripts/benchmark.mjs',
 		from: "return unlisted === undefined ? []",

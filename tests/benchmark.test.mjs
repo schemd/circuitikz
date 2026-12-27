@@ -434,6 +434,17 @@ describe('the benchmark', () => {
 				expect(problemsOf([benchCase('dot', wrap('\\draw (0,0) node[circ]{} to[thR] (2,0);'), { connectivity: null, unmapped: ['circ', 'thR'] })])).toEqual(['dot lists circ in unmapped, but draws no such part.']);
 			});
 
+			it('on an unmapped name the converter maps, so no list goes stale when a part is added', () => {
+				const listing = (body, unmapped) => problemsOf([benchCase('old', wrap(body), { connectivity: null, unmapped })]);
+				const stale = (name) => [`old lists ${name} in unmapped, but the converter maps it; take it out, and write the nets when no other is left.`];
+				expect(listing('\\draw (0,0) node[ground]{} to[thR] (2,0);', ['thR', 'ground'])).toEqual(stale('ground'));
+				expect(listing('\\draw (0,0) to[rmeter, t=$+$] (2,0) to[thR] (4,0);', ['rmeter', 'thR'])).toEqual(stale('rmeter'));
+				// Refused for another reason, with every part mapped.
+				expect(listing('\\draw (0,0) to[R, wrong=1] (2,0);', ['R'])).toEqual(stale('R'));
+				// The converter maps to[R], but not the node[R] a circuit can define for itself.
+				expect(listing('\\draw (0,0) to[R] (2,0) node[R](A){};', ['R'])).toEqual([]);
+			});
+
 			it('on a part with no mapping that unmapped leaves out', () => {
 				const gate = benchCase('gate', wrap('\\draw (0,0) to[thR] (2,0) node[flipflop JK]{};'), { connectivity: null, unmapped: ['thR'] });
 				expect(problemsOf([gate])).toEqual(['gate draws node[flipflop JK], which the converter does not map, so list it in unmapped.']);

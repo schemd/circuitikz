@@ -151,6 +151,12 @@ function caseProblems({ id, family, input, meta }) {
 	return unlisted === undefined ? [] : [`${id} draws ${unlisted}, which the converter does not map, so list it in unmapped.`];
 }
 
+/** The first name in a case's `unmapped` that the converter maps now: every part it names is mapped. */
+function staleOf({ input, meta: { unmapped = [] } }) {
+	const parts = partsOf(input, unmapped).filter((part) => !KNOWN.has(part));
+	return unmapped.find((name) => !parts.some((part) => part.endsWith(`[${name}]`)));
+}
+
 /** The share of the parts `cases` draw that the converter maps, and the ones it does not, most used first. */
 function coverageOf(cases) {
 	const parts = cases.flatMap((c) => partsOf(c.input, c.meta.unmapped)), counts = new Map();
@@ -172,6 +178,7 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 		const { row, errors } = evaluate(benchCase, deps);
 		rows.push(row);
 		if (row.status === 'unreviewed') problems.push(`${row.id} converts, so write the connectivity read on its render in place of unmapped.`);
+		else if (staleOf(benchCase) !== undefined) problems.push(`${row.id} lists ${staleOf(benchCase)} in unmapped, but the converter maps it; take it out, and write the nets when no other is left.`);
 		if (row.status === 'refused' && errors.length === 0) problems.push(`${row.id} is refused, but no diagnostic is an error.`);
 		if (row.control === 'passed') problems.push(`${row.id}: its negative control, with invert turned on one polar part, still has the reviewed nets.`);
 		if (row.split === 'dev') for (const message of new Set(errors.map((error) => error.message))) blockers.set(message, [...(blockers.get(message) ?? []), row.id]);
