@@ -204,6 +204,15 @@ describe('the support matrix', () => {
 			expect(renderBlock(matrix)).toContain(`| \`to[D, invert]\` | presentation | Swaps the part's terminals (R-4.4.2). ${limitations[0]} |`);
 		});
 
+		// core draws a test point as a larger circle with a dot in it, whichever way the circle is written (#53).
+		it('say that an open circle is drawn another way, as node[ocirc] does', () => {
+			const { limitations } = real.inventory.node.ocirc;
+			const poles = matrix.options.filter(({ emits }) => emits?.includes('testpoint'));
+			expect(poles.map(({ example }) => example)).toEqual(['R, -o', 'R, o-', 'R, o-o', 'R, *-o', 'R, o-*']);
+			for (const pole of poles) expect(pole, pole.example).toMatchObject({ status: 'presentation', limitations });
+			expect(renderBlock(matrix)).toContain(`| \`to[R, -o]\` | presentation | An open circle at the end of the path is an external terminal, core's test point (R-4.4.1). ${limitations[0]} |`);
+		});
+
 		it.each([
 			[{ scope: 'to', example: 'R, l=y', status: 'exactt', treatment: 't' }, 'Option to[R, l=y] has status "exactt" in support/inventory.json; use exact, presentation or rejected.'],
 			[{ scope: 'to', example: 'R, l=y', status: 'unassessed', treatment: 't' }, 'Option to[R, l=y] has status "unassessed" in support/inventory.json; use exact, presentation or rejected.'],
@@ -523,7 +532,7 @@ describe('the support matrix', () => {
 				const wanted = [['R, name=x', 'resistor, in → out'], ['R, *-', 'resistor, in → out'], ['R, o-', 'resistor, in → out, 1 testpoint'], ['R, -o', 'resistor, in → out, 1 testpoint'], ['R, o-o', 'resistor, in → out, 2 testpoints']];
 				for (const [example, emits] of wanted) expect(rule('to', example), example).toMatchObject({ emits });
 				expect(problemsOf(narrowed({ options: wanted.map(([example]) => rule('to', example)) }))).toEqual([]);
-				expect(problemsOf(narrowed({ options: [{ ...rule('to', 'R, o-o'), emits: 'resistor, in → out' }] }))).toEqual(['Option to[R, o-o] is exact in support/inventory.json, which says it emits resistor, in → out, but the converter emits resistor, in → out, 2 testpoints.']);
+				expect(problemsOf(narrowed({ options: [{ ...rule('to', 'R, o-o'), emits: 'resistor, in → out' }] }))).toEqual(['Option to[R, o-o] is presentation in support/inventory.json, which says it emits resistor, in → out, but the converter emits resistor, in → out, 2 testpoints.']);
 			});
 
 			it('runs a node option with the anchors of the shape it names', () => {

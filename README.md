@@ -292,11 +292,11 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[R, -*]` | presentation | A dot at the end of the path joins every wire through that point (R-5.1.4). Where fewer than three ends meet it joins nothing, and is ignored with a warning. |
 | `to[R, *-]` | presentation | A dot at the start of the path joins every wire through that point (R-5.1.4). Where fewer than three ends meet it joins nothing, and is ignored with a warning. |
 | `to[R, *-*]` | presentation | A dot at each end of the path joins every wire through that point (R-5.1.4). Where fewer than three ends meet it joins nothing, and is ignored with a warning. |
-| `to[R, -o]` | exact | An open circle at the end of the path is an external terminal, core's test point (R-4.4.1). |
-| `to[R, o-]` | exact | An open circle at the start of the path is an external terminal, core's test point (R-4.4.1). |
-| `to[R, o-o]` | exact | An open circle at each end of the path is an external terminal, core's test point (R-4.4.1). |
-| `to[R, *-o]` | presentation | A dot at the start of the path, as *- draws, and an external terminal at the end, as -o draws. |
-| `to[R, o-*]` | presentation | An external terminal at the start of the path, as o- draws, and a dot at the end, as -* draws. |
+| `to[R, -o]` | presentation | An open circle at the end of the path is an external terminal, core's test point (R-4.4.1). CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
+| `to[R, o-]` | presentation | An open circle at the start of the path is an external terminal, core's test point (R-4.4.1). CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
+| `to[R, o-o]` | presentation | An open circle at each end of the path is an external terminal, core's test point (R-4.4.1). CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
+| `to[R, *-o]` | presentation | A dot at the start of the path, as *- draws, and an external terminal at the end, as -o draws. CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
+| `to[R, o-*]` | presentation | An external terminal at the start of the path, as o- draws, and a dot at the end, as -* draws. CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
 | `to[R, v=x]` | rejected | #59 |
 | `to[R, v_=x]` | rejected | #59 |
 | `to[R, v^=x]` | rejected | #59 |
