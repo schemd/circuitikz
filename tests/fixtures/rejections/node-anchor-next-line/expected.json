@@ -1,0 +1,18 @@
+[
+  {
+    "code": "unsupported",
+    "message": "(A.north) is not supported; use (A.in), (A.in 1) or (A.out) instead.",
+    "line": 4,
+    "column": 1,
+    "endColumn": 6,
+    "severity": "error"
+  },
+  {
+    "code": "unsupported",
+    "message": "(A. south) is not supported; use (A.in), (A.in 1) or (A.out) instead.",
+    "line": 5,
+    "column": 11,
+    "endColumn": 16,
+    "severity": "error"
+  }
+]

@@ -61,10 +61,11 @@ const BUDGETS = [
 		   Raised for 0.5.0 by nodes (#53): names and anchors, dots that cut the
 		   wires through them, external terminals, \node statements and the table
 		   of node shapes with its first gate, not port, placed by anchor= and
-		   rotate=, measure 13129 B gzip / 11903 B brotli, +1668 B gzip / +1544 B
-		   brotli on the 11461 B / 10359 B before them. A gate or a transistor
-		   after this one is a row of that table. */
-		maxGzipBytes: 13 * 1024,
+		   rotate=, measure 13233 B gzip / 11971 B brotli, +1747 B gzip / +1612 B
+		   brotli on the 11486 B / 10359 B before them. gzip has half a KiB of
+		   room because zlib builds differ by up to 0.1 KiB on the same bundle. A
+		   gate or a transistor after this one is a row of that table. */
+		maxGzipBytes: 13.5 * 1024,
 		maxBrotliBytes: 12 * 1024
 	}
 ];

@@ -46,6 +46,8 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   CircuiTikZ mirrors the symbol and core turns it round, so an arrow or a lever changes side. An option in the
   matrix can now have `limitations`, as a part can. No conversion changes. See
   [#82](https://github.com/schemd/circuitikz/pull/82).
+- Report a blank line between `to` or `node` and its options as a `syntax` error at that line, where TikZ stops.
+  The error was `unsupported` at `to` or `node`, as if it had no options (R-4.1.3).
 
 ## [0.4.0] - 2026-12-25
 

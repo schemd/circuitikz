@@ -194,7 +194,9 @@ The pole keys of `to[...]` (R-4.4.2) are `unsupported` here and in the options o
 never reach the output. A line that is empty or holds only blanks is a paragraph break, `\par`, as in
 TeX, even after a comment. It is allowed where TikZ skips it: between statements and between the
 parts of a path. Inside an option list, a coordinate or a name, CircuiTikZ stops with “Paragraph ended
-before … was complete”, so the converter reports a `syntax` error at the blank line.
+before … was complete”, and TikZ stops at one between `to`, `node` or `\node` and what follows it, so the
+converter reports a `syntax` error at the blank line. It does the same in the text of a node, where
+CircuiTikZ reads on, because a label is one line.
 
 **R-4.1.4** Lines end at `\n`, `\r\n` or `\r`. Columns count UTF-16 code units, one-based, as
 `@schemd/core` counts. A tab is one column.
@@ -856,7 +858,7 @@ in `scripts/check-bundle-size.mjs` saying what was added and how many bytes it m
 | M4 (0.1.0) | 10.5 KiB | 9.5 KiB |
 | 0.3.0 (#43) | 11 KiB | 10 KiB |
 | 0.3.0 (#47) | 11.5 KiB | 10.5 KiB |
-| 0.5.0 (#53) | 13 KiB | 12 KiB |
+| 0.5.0 (#53) | 13.5 KiB | 12 KiB |
 
 ### 8.6 Packaging and runtime
 

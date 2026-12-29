@@ -124,7 +124,8 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 		const start = take(), statement = start.value !== 'node';
 		const refuse = (construct: string, span: Span): undefined => refuseNode(diagnostics, construct, Object.keys(NODES), span);
 		if (at('(')) return refuse('Node name', tok());
-		const keys = at('[') ? options() : [];
+		if (at('\\par')) { expect('['); return undefined; }
+		const keys = options();
 		if (keys === undefined) return undefined;
 		if (keys.length === 0 || !statement && at('at')) return refuse(start.value, start);
 		const shape = keys.find((key) => key.value === undefined && Object.hasOwn(NODES, key.name)), row = shape && NODES[shape.name], pins = row?.pins;
@@ -149,6 +150,9 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 		if (statement && where === undefined || !expect('{')) return undefined;
 		if (pins !== undefined && closes(cursor)) {
 			for (let depth = 0; depth > 0 || !at('}'); text.push(take())) depth += Number(at('{')) - Number(at('}'));
+			// A label is one line (R-4.1.3). Its closing brace is known, so the node keeps its name and what follows is still read.
+			const blank = text.find((token) => token.value === '\\par');
+			if (blank !== undefined) { syntax(diagnostics, '}', blank); text.length = 0; }
 		} else if (pins === undefined && !at('}') && !at('\\par') && !boundary() && !(statementStart() && !closes(cursor))) {
 			refuse('Node text', tok()); cursor -= 1; return undefined;
 		}
@@ -214,6 +218,7 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 			take();
 			let componentKeys: readonly Key[] = [];
 			if (op === 'to') {
+				if (at('\\par')) { expect('['); return undefined; }
 				if (!at('[')) { unsupported(diagnostics, 'to without [...]', operation); return undefined; }
 				const parsed = options();
 				if (parsed === undefined) return undefined;

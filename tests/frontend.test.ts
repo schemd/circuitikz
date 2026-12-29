@@ -273,7 +273,10 @@ describe('span-aware parser and resolver', () => {
 		{ name: 'in a coordinate name', text: '\\begin{circuitikz}\\coordinate (a\n\nb) at (0,0);', expected: 'Expected ); correct the statement before converting it.' },
 		{ name: 'in an inline name', text: '\\begin{circuitikz}\\draw (0,0) coordinate (a\n\nb) to[R] (2,0);', expected: 'Expected ); correct the statement before converting it.' },
 		{ name: 'before a segment\'s coordinate', text: '\\begin{circuitikz}\\draw (0,0) --\n\n(2,0);', expected: 'Expected (; correct the statement before converting it.' },
-		{ name: 'before at', text: '\\begin{circuitikz}\\coordinate (a)\n\nat (0,0);', expected: 'Expected at; correct the statement before converting it.' }
+		{ name: 'before at', text: '\\begin{circuitikz}\\coordinate (a)\n\nat (0,0);', expected: 'Expected at; correct the statement before converting it.' },
+		{ name: 'before the options of to[...]', text: '\\begin{circuitikz}\\draw (0,0) to\n\n[R] (2,0);', expected: 'Expected [; correct the statement before converting it.' },
+		{ name: 'before the options of a node', text: '\\begin{circuitikz}\\draw (0,0) node\n\n[ground]{};', expected: 'Expected [; correct the statement before converting it.' },
+		{ name: 'before the options of \\node', text: '\\begin{circuitikz}\\node\n\n[not port] at (0,0) {};', expected: 'Expected [; correct the statement before converting it.' }
 	])('stops at a paragraph break $name, as TeX does', ({ text, expected }) => {
 		const result = convertCircuitikz(text + '\n\\draw (0,0) to[R] (0,2);\n\\end{circuitikz}');
 		expect(result.ok).toBe(false);
@@ -480,7 +483,7 @@ describe('node[ground]{} at a point of a path (R-4.3.2)', () => {
 		['a node with empty options', '\\draw (0,0) node[]{};', 'unsupported', NOT('node'), 13, 17],
 		['a node placed with at', '\\draw (0,0) node at (1,0) [ground] {};', 'unsupported', NOT('node'), 13, 17],
 		['a node placed with at after its options', '\\draw (0,0) node[ground] at (1,0) {};', 'unsupported', NOT('node'), 13, 17],
-		['a paragraph break after node', '\\draw (0,0) node\n\n[ground]{};', 'unsupported', NOT('node'), 13, 17],
+		['a paragraph break after node', '\\draw (0,0) node\n\n[ground]{};', 'syntax', 'Expected [; correct the statement before converting it.', 1, 1, 3],
 		['a node name before the options', '\\draw (0,0) node (g) [ground] {};', 'unsupported', NOT('Node name'), 18, 19],
 		['a node name after the options', '\\draw (0,0) node[ground] (g) {};', 'unsupported', NOT('Node name'), 26, 27],
 		['another ground shape', '\\draw (0,0) node[rground]{};', 'unsupported', NOT('Node option rground'), 18, 25],

@@ -522,7 +522,34 @@ describe('node[not port] is a part with pins (R-4.3.1, R-4.3.2, R-4.4.1)', () =>
 		expect(converted('\\node[not port] at (0,0) { {$X$} };')).toBe('not:U1 "X" at (150, 80) #blue\n');
 		const body = '\\node[not port] at (0,0) {A;B};';
 		expect(found(body)).toEqual([`${spot(body, ';')} ${refused('Label character ;')}`]);
-		expect(found('\\node[not port] at (0,0) {A{b\\draw}\n\nc};\n\\draw (Q) -- (0,0);')).toHaveLength(5);
+		expect(found('\\node[not port] at (0,0) {A{b\\draw}c};\n\\draw (Q) -- (0,0);')).toHaveLength(4);
+	});
+
+	// CircuiTikZ reads on there, but a label is one line, and l={...} stops at the same place (R-4.1.3).
+	it.each([
+		['between two words', 'A\n\nB', 3], ['alone', '\n\n', 3], ['first', '\n\nB', 3], ['last', 'A\n\n', 3], ['after a comment', 'A%\n\nB', 3], ['on the third line', 'A\nB\n\nC', 4],
+		['in braces', 'A {b\n\nc} d', 3], ['in math', '$A\n\nB$', 3], ['after a brace that closed', '{A}\n\n{B}', 3], ['before a \\draw', '{A\n\n\\draw (0,0)} ;', 3], ['twice', 'A\n\nB\n\nC', 3],
+		['after what no label takes', '\\foo\n\nB', 3]
+	])('stops at a blank line in its text, %s, and reads the next statement', (_, text, line) => {
+		for (const start of ['\\node[not port] at (0,0)', '\\draw (0,0) node[not port]', '\\draw (0,0) node[not port] (A)']) {
+			expect(found(`${start} {${text}};\n\\node[circ, x] at (0,0) {};`), start).toEqual([
+				`${line}:1-1 syntax Expected }; correct the statement before converting it.`,
+				`${3 + text.split('\n').length - 1}:13-14 ${node('Node option x')}`
+			]);
+		}
+	});
+
+	it('keeps the name and the pins of a gate with a blank line in its text, and reads the rest of its statement', () => {
+		const blank = '3:1-1 syntax Expected }; correct the statement before converting it.';
+		expect(found('\\node[not port] (A) at (0,0) {X\n\nY};\n\\draw (A.out) to[R] (3,0) (A.in) -- (-3,0);')).toEqual([blank]);
+		expect(found('\\draw (0,0) node[not port] (A) {X\n\nY} (A.out) to[R] (3,0) node[circ, x]{};\n\\draw (A.north) -- (0,3);')).toEqual([
+			blank, `4:35-36 ${node('Node option x')}`, `5:7-16 ${missing('A')}`]);
+		expect(found('\\draw (0,0) node[not port] (A) {X\n\nY};\n\\draw (A.north) -- (0,3);')).toEqual([blank, `5:10-15 ${instead('A.north', '(A.in), (A.in 1) or (A.out)')}`]);
+	});
+
+	it('stops at a \\par in its text as at a blank line', () => {
+		const body = '\\node[not port] at (0,0) {A \\par B};';
+		expect(found(body)).toEqual([`${spot(body, '\\par')} syntax Expected }; correct the statement before converting it.`]);
 	});
 
 	it('is reached by its pins, wherever a point may be written', () => {
@@ -562,6 +589,21 @@ describe('node[not port] is a part with pins (R-4.3.1, R-4.3.2, R-4.4.1)', () =>
 	])('refuses %s, and names its pins', (_, reference, text, written) => {
 		const body = `\\draw (0,0) node[not port] (A) {};\n\\draw ${reference} to[R] (3,0);`;
 		expect(found(body)).toEqual([`${spot(body, text === '(A)' ? '\n\\draw ^(A)' : text)} ${written === '' ? refused('This coordinate form') : instead(written, '(A.in), (A.in 1) or (A.out)')}`]);
+	});
+
+	// A comment joins two lines and a line break is a space, so the anchor can start in the token after its dot, or on the next line.
+	it.each([
+		['A.%\nnorth', '4:1-6', 'A.north'], ['A.%\n\t north', '4:3-8', 'A.north'], ['A%\n.north', '4:2-7', 'A.north'], ['A%\n.%\nnorth', '5:1-6', 'A.north'],
+		['A.\nnorth', '4:1-6', 'A. north'], ['A. north', '3:11-16', 'A. north'], ['A.  north', '3:12-17', 'A. north'], ['A. in', '3:11-13', 'A. in'],
+		['A.north%\n east', '3:10-15', 'A.northeast'], ['A.%\nnorth east', '4:1-11', 'A.north east'], ['A.n%\north', '3:10-11', 'A.north'], ['A.%\n-1', '4:1-3', 'A.-1']
+	])('refuses (%j) at the first character of its anchor', (reference, at, written) => {
+		expect(found(`\\node[not port] (A) at (0,0) {};\n\\draw (${reference}) to[R] (-3,0);`)).toEqual([`${at} ${instead(written, '(A.in), (A.in 1) or (A.out)')}`]);
+	});
+
+	it('reaches a pin whose name a comment splits, at any place', () => {
+		for (let i = 1; i < 'A.out'.length; i += 1) {
+			expect(converted(`\\node[not port] (A) at (0,0) {};\n\\draw (${'A.out'.slice(0, i)}%\n${'A.out'.slice(i)}) to[R] (3,0);`)).toBe(converted('\\node[not port] (A) at (0,0) {};\n\\draw (A.out) to[R] (3,0);'));
+		}
 	});
 
 	it.each([
@@ -646,6 +688,25 @@ describe('node[not port] is a part with pins (R-4.3.1, R-4.3.2, R-4.4.1)', () =>
 		for (const [body, expected] of [['\\draw (0,0) to[R', 'a closing ] with balanced braces and math delimiters'], ['\\draw (0,0', ')']] as const) {
 			expect(found(`${body}\n\\node[circ, x] at (0,0) {};`)).toEqual([`3:1-6 syntax Expected ${expected}; correct the statement before converting it.`, `3:13-14 ${node('Node option x')}`]);
 		}
+	});
+
+	// Read back from tectonic with CircuiTikZ 1.8.7: a blank line is skipped after \draw, between the parts of a path and before the ;.
+	// Everywhere else TikZ stops, but for the text of a node (R-4.1.3).
+	it.each([
+		[['\\node', '[', 'not port', ',', 'anchor', '=', 'in', ']', '(', 'A', ')', 'at', '(', '1', ',', '0', ')', '{', '$', 'X', '$', '}', ';'], [';']],
+		[['\\draw', '(', '0', ',', '0', ')', 'node', '[', 'not port', ',', 'rotate', '=', '90', ']', '(', 'A', ')', '{', 'X', '}', '(', 'A.in', ')', 'to', '[', 'R', ',', 'l', '=', 'Y', ']', '++', '(', '0', ',', '-', '2', ')', ';'],
+			['(', 'node', 'to', ';']],
+		[['\\draw', '[', 'thin', ']', '(', '0', ',', '0', ')', 'coordinate', '(', 'B', ')', 'to', '[', 'R', ']', '(', '2', ',', '0', ')', '--', '+', '(', '0', ',', '2', ')', 'node', '[', 'ground', ']', '{', '}', ';'],
+			['[', '(', 'coordinate', 'to', '--', 'node', ';']],
+		[['\\coordinate', '(', 'A', ')', 'at', '(', '1', ',', '0', ')', ';'], [';']]
+	])('skips a blank line where TikZ does and is a syntax error at it anywhere else: %s', (parts, skipped) => {
+		const read = (body: string) => found(`${body}\n\\draw (9,9) to[R] (11,9);`), messages = (body: string) => read(body).map((one) => one.replace(/^\S+ /, '')), whole = messages(parts.join(' ')), places: string[] = [];
+		for (let i = 1; i < parts.length; i += 1) {
+			const body = `${parts.slice(0, i).join(' ')}\n\n${parts.slice(i).join(' ')}`, errors = read(body).filter((one) => !one.includes('warning'));
+			if (errors.length === 0) { places.push(parts[i]!); expect(messages(body), body).toEqual(whole); }
+			else expect(errors, body).toEqual([expect.stringMatching(/^3:1-1 syntax Expected .+; correct the statement before converting it\.$/)]);
+		}
+		expect([...new Set(places)].sort()).toEqual([...skipped].sort());
 	});
 
 	it('counts against the components ceiling, as a ground does', () => {

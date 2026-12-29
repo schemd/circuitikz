@@ -4524,6 +4524,27 @@ const mutants = [
 		tests: ['tests/nodes.test.ts']
 	},
 	{
+		name: 'an anchor in the token after its dot starts there',
+		file: 'src/coordinates.ts',
+		from: 'skip === at.value.length ? tokens[dot + 1]! :',
+		to: 'false ? tokens[dot + 1]! :',
+		tests: ['tests/nodes.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'an anchor of two words starts at the first',
+		file: 'src/coordinates.ts',
+		from: 'tokens[dot + 1]!',
+		to: 'tokens.at(-1)!',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'an anchor in the token of its dot starts after it',
+		file: 'src/coordinates.ts',
+		from: '(skip === at.value.length ?',
+		to: '(tokens[dot + 1] ?',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
 		name: 'n= is name=',
 		file: 'src/components.ts',
 		from: "(key.name === 'name' || key.name === 'n')",
@@ -4858,6 +4879,41 @@ const mutants = [
 		from: "depth > 0 || !at('}');",
 		to: "!at('}');",
 		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: "a blank line in a gate's text is an error",
+		file: 'src/parser.ts',
+		from: 'if (blank !== undefined)',
+		to: 'if (false)',
+		tests: ['tests/nodes.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: "a gate's text with a blank line is not read as a label too",
+		file: 'src/parser.ts',
+		from: "syntax(diagnostics, '}', blank); text.length = 0;",
+		to: "syntax(diagnostics, '}', blank);",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: "a gate with a blank line in its text keeps its name",
+		file: 'src/parser.ts',
+		from: "syntax(diagnostics, '}', blank); text.length = 0;",
+		to: "syntax(diagnostics, '}', blank); return undefined;",
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a blank line before the options of a node is the error',
+		file: 'src/parser.ts',
+		from: "if (at('\\\\par')) { expect('['); return undefined; }\n\t\tconst keys = options();",
+		to: 'const keys = options();',
+		tests: ['tests/frontend.test.ts', 'tests/nodes.test.ts', 'tests/rejections.test.ts']
+	},
+	{
+		name: 'a blank line before the options of to[...] is the error',
+		file: 'src/parser.ts',
+		from: "if (at('\\\\par')) { expect('['); return undefined; }\n\t\t\t\tif (!at('['))",
+		to: "if (!at('['))",
+		tests: ['tests/frontend.test.ts', 'tests/nodes.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: "a gate's text left open is a syntax error",

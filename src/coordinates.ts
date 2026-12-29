@@ -62,8 +62,10 @@ export function nameOf(tokens: readonly Token[], span: Span, diagnostics: Diagno
 export function coordinate(tokens: readonly Token[], mode: 'absolute' | '+' | '++', span: Span, diagnostics: Diagnostics): Coordinate | undefined {
 	const name = textOf(tokens), parts = name.split('.');
 	if (mode === 'absolute' && parts.length < 3 && parts.every(isName)) {
-		const at = tokens.find((t) => t.value.includes('.')), skip = at ? at.value.indexOf('.') + 1 : 0;
-		return { kind: 'reference', name, anchor: at && through({ ...at, start: at.start + skip, column: at.column + skip }, tokens.at(-1)!), span };
+		const dot = tokens.findIndex((t) => t.value.includes('.')), at = tokens[dot], skip = at ? at.value.indexOf('.') + 1 : 0;
+		// After a blank or a commented line break the anchor is the next token, which the names above make sure of.
+		const first = at && (skip === at.value.length ? tokens[dot + 1]! : { ...at, start: at.start + skip, column: at.column + skip });
+		return { kind: 'reference', name, anchor: first && through(first, tokens.at(-1)!), span };
 	}
 	const comma = tokens.findIndex((t) => t.value === ',');
 	if (comma < 0) { unsupported(diagnostics, 'This coordinate form', span); return undefined; }
