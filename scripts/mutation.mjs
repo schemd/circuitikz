@@ -3644,7 +3644,7 @@ const mutants = [
 	{
 		name: "benchmark: unmapped lists no part the converter maps",
 		file: 'scripts/benchmark.mjs',
-		from: "else if (staleOf(benchCase) !== undefined)",
+		from: "else if (stale !== undefined)",
 		to: "else if (false)",
 		tests: ['tests/benchmark.test.mjs']
 	},
@@ -3672,8 +3672,8 @@ const mutants = [
 	{
 		name: "benchmark: a case that converts is told to write its nets, not to shorten its list",
 		file: 'scripts/benchmark.mjs',
-		from: "else if (staleOf(benchCase)",
-		to: "if (staleOf(benchCase)",
+		from: "else if (stale !==",
+		to: "if (stale !==",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{

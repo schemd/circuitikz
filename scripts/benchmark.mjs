@@ -179,8 +179,9 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 		if (own.length > 0) continue;
 		const { row, errors } = evaluate(benchCase, deps);
 		rows.push(row);
+		const stale = staleOf(benchCase);
 		if (row.status === 'unreviewed') problems.push(`${row.id} converts, so write the connectivity read on its render in place of unmapped.`);
-		else if (staleOf(benchCase) !== undefined) problems.push(`${row.id} lists ${staleOf(benchCase)} in unmapped, but the converter maps it; take it out, and write the nets when no other is left.`);
+		else if (stale !== undefined) problems.push(`${row.id} lists ${stale} in unmapped, but the converter maps it; take it out, and write the nets when no other is left.`);
 		if (row.status === 'refused' && errors.length === 0) problems.push(`${row.id} is refused, but no diagnostic is an error.`);
 		if (row.control === 'passed') problems.push(`${row.id}: its negative control, with invert turned on one polar part, still has the reviewed nets.`);
 		if (row.split === 'dev') for (const message of new Set(errors.map((error) => error.message))) blockers.set(message, [...(blockers.get(message) ?? []), row.id]);
