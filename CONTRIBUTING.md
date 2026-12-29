@@ -68,7 +68,9 @@ equivalent: remove it and say why.
 
 Mutants run in parallel, one for each processor. `AGAIN` in the output means that a mutant's tests only
 ran out of time, which a busy machine can cause by itself; that mutant is tried again alone at the end,
-and its last line is the one that counts.
+and its last line is the one that counts. CI shares the list among several jobs, `Mutants (1 of 2)` and so
+on. To repeat one of them, run `node scripts/mutation.mjs --shard=1/2`. If they get close to their time
+limit, add the next number to `shard` in `.github/workflows/ci.yml`.
 
 ## Fixtures
 

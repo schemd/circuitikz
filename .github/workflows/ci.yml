@@ -48,7 +48,7 @@ jobs:
 
   # The lock holds the newest core of the peer range, so every other job runs on that one. This one
   # installs the oldest core the range allows over the lock, saving nothing, and runs the gates that
-  # reach core again. Coverage, mutants and size measure this package, not core, and stay in Verify.
+  # reach core again. Coverage, mutants and size measure this package, not core, and run only on the lock.
   oldest-core:
     name: Oldest core of the peer range
     runs-on: ubuntu-latest
@@ -75,15 +75,37 @@ jobs:
       - name: Smoke-test the built package
         run: bun run test:smoke
 
+  # Every mutant, shared among these jobs. For one more job, add the next number to the list: GitHub
+  # counts the jobs, so each one knows its part. Each checks the whole list and a green baseline first.
+  mutants:
+    name: Mutants (${{ matrix.shard }} of ${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: bun ci
+      - name: Kill every mutant of this part
+        run: node scripts/mutation.mjs --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
   verify:
-    needs: [consumer, oldest-core]
+    needs: [consumer, oldest-core, mutants]
     if: ${{ always() }}
     name: Verify
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
-      - name: Require every package consumer, and the oldest core, to pass
-        if: needs.consumer.result != 'success' || needs.oldest-core.result != 'success'
+      - name: Require every package consumer, the oldest core and every mutant to pass
+        if: needs.consumer.result != 'success' || needs.oldest-core.result != 'success' || needs.mutants.result != 'success'
         run: exit 1
 
       - name: Checkout repository
@@ -115,9 +137,6 @@ jobs:
           echo '```txt' >> "$GITHUB_STEP_SUMMARY"
           bun run test:coverage | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Kill every mutant
-        run: bun run test:mutation
 
       - name: Run 20000 reproducible fuzz cases
         run: bun run test:fuzz:contract

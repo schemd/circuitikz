@@ -74,6 +74,20 @@ export async function runSuites(cwd, files, { limit = 45_000, cache } = {}) {
 }
 
 /**
+ * The mutants that `args` ask for: all of them with no argument, or one part of them with
+ * `--shard=PART/PARTS`, so that CI can share them among jobs (R-8.2.1).
+ *
+ * The parts take turns, since the mutants of a slow suite stand together in the list. Any other
+ * argument, a part past the last or more parts than mutants gives `undefined`: a part that tries
+ * nothing must not pass for one that killed everything.
+ */
+export function shardOf(mutants, args) {
+	if (args.length === 0) return mutants;
+	const [, part, parts] = (/^--shard=([1-9]\d*)\/([1-9]\d*)$/.exec(args[0]) ?? []).map(Number);
+	return args.length === 1 && part <= parts && parts <= mutants.length ? mutants.filter((_, index) => index % parts === part - 1) : undefined;
+}
+
+/**
  * Try every mutant, one at a time in each of `sandboxes`, and give the results
  * in the order of the list (R-8.2.1).
  *

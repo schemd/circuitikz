@@ -21,13 +21,14 @@
  * The suites must pass before any mutant is applied. As many mutants run at once
  * as the machine has processors, each in a sandbox of its own. `mutation-run.mjs`
  * gives each run its verdict and shares the mutants out (R-8.2.1);
- * the `tests/mutation-*.test.mjs` files check it.
+ * the `tests/mutation-*.test.mjs` files check it. With `--shard=1/2` it tries the
+ * first of two parts of the list, as each job of CI does.
  */
 import { cp, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runSuites, tryMutants } from './mutation-run.mjs';
+import { runSuites, shardOf, tryMutants } from './mutation-run.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -3769,6 +3770,48 @@ const mutants = [
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
+		name: 'mutation gate: a part takes its own turn',
+		file: 'scripts/mutation-run.mjs',
+		from: 'index % parts === part - 1',
+		to: 'index % parts === 0',
+		tests: ['tests/mutation-shard.test.mjs']
+	},
+	{
+		name: 'mutation gate: the parts take turns',
+		file: 'scripts/mutation-run.mjs',
+		from: 'index % parts === part - 1',
+		to: 'Math.floor((index * parts) / mutants.length) === part - 1',
+		tests: ['tests/mutation-shard.test.mjs']
+	},
+	{
+		name: 'mutation gate: there is no part past the last',
+		file: 'scripts/mutation-run.mjs',
+		from: 'part <= parts && ',
+		to: '',
+		tests: ['tests/mutation-shard.test.mjs']
+	},
+	{
+		name: 'mutation gate: no part is empty',
+		file: 'scripts/mutation-run.mjs',
+		from: ' && parts <= mutants.length',
+		to: '',
+		tests: ['tests/mutation-shard.test.mjs']
+	},
+	{
+		name: 'mutation gate: one argument at most',
+		file: 'scripts/mutation-run.mjs',
+		from: 'args.length === 1 && ',
+		to: '',
+		tests: ['tests/mutation-shard.test.mjs']
+	},
+	{
+		name: 'mutation gate: a part is a whole number written once',
+		file: 'scripts/mutation-run.mjs',
+		from: '\\/([1-9]\\d*)$/.exec',
+		to: '\\/([1-9]\\d*)/.exec',
+		tests: ['tests/mutation-shard.test.mjs']
+	},
+	{
 		name: "mutation gate: a run keeps its modules out of the shared cache",
 		file: 'scripts/mutation-run.mjs',
 		from: ", VITEST_FS_MODULE_CACHE_PATH: cache ?? join(directory, 'cache')",
@@ -4449,6 +4492,12 @@ const mutants = [
 	}
 ];
 
+const shard = shardOf(mutants, process.argv.slice(2));
+if (shard === undefined) {
+	console.error('Usage: node scripts/mutation.mjs [--shard=PART/PARTS], with PART from 1 to PARTS');
+	process.exit(2);
+}
+
 async function sourceFiles(directory) {
 	const entries = await readdir(join(root, directory), { withFileTypes: true });
 	const files = await Promise.all(
@@ -4493,16 +4542,16 @@ const sandboxes = [];
 try {
 	for (let i = 0; i < availableParallelism(); i++) sandboxes.push(await mkdtemp(join(tmpdir(), 'schemd-circuitikz-mutation-')));
 	await Promise.all(sandboxes.map(fill));
-	const baseline = await suites(sandboxes[0], [...new Set(mutants.flatMap((mutant) => mutant.tests))], true);
+	const baseline = await suites(sandboxes[0], [...new Set(shard.flatMap((mutant) => mutant.tests))], true);
 	if (baseline.verdict !== 'passed') throw new Error(`Mutation baseline is not green (${baseline.verdict}); fix the tests first.\n${baseline.output}`);
 
-	const results = await tryMutants(mutants, sandboxes, attempt, (mutant, verdict) => console[verdict === 'passed' ? 'error' : 'log'](`${LINES[verdict]}  ${mutant.name}`));
-	const survivors = mutants.filter((_, index) => results[index].verdict === 'passed');
+	const results = await tryMutants(shard, sandboxes, attempt, (mutant, verdict) => console[verdict === 'passed' ? 'error' : 'log'](`${LINES[verdict]}  ${mutant.name}`));
+	const survivors = shard.filter((_, index) => results[index].verdict === 'passed');
 	if (survivors.length > 0) {
-		for (const mutant of survivors) console.error(`\n--- ${mutant.name} ---\n${results[mutants.indexOf(mutant)].output.trim()}`);
+		for (const mutant of survivors) console.error(`\n--- ${mutant.name} ---\n${results[shard.indexOf(mutant)].output.trim()}`);
 		process.exitCode = 1;
 	} else {
-		console.log(`\nMutation score: 100% (${mutants.length}/${mutants.length} killed)`);
+		console.log(`\nMutation score: 100% (${shard.length}/${shard.length} killed${shard === mutants ? '' : `, of ${mutants.length} in the list`})`);
 	}
 } finally {
 	await Promise.all(sandboxes.map((sandbox) => rm(sandbox, { recursive: true, force: true })));
