@@ -4954,35 +4954,35 @@ const mutants = [
 	{
 		name: "in 1 is core's in1",
 		file: 'src/components.ts',
-		from: "28, 'in1', -62",
-		to: "28, 'in2', -62",
+		from: "28, 'in1', -25",
+		to: "28, 'in2', -25",
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: "in 2 is core's in2",
 		file: 'src/components.ts',
-		from: "-28, 'in2', -62",
-		to: "-28, 'in1', -62",
+		from: "-28, 'in2', -25",
+		to: "-28, 'in1', -25",
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'the line of an input is in the way',
 		file: 'src/components.ts',
-		from: "28, 'in1', -62",
+		from: "28, 'in1', -25",
 		to: "28, 'in1', -139",
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'the line of the second input is in the way',
 		file: 'src/components.ts',
-		from: "-28, 'in2', -62",
+		from: "-28, 'in2', -25",
 		to: "-28, 'in2', -139",
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'the line of the output is in the way',
 		file: 'src/components.ts',
-		from: "'out1', -62",
+		from: "'out1', -116",
 		to: "'out1', 15",
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
@@ -5069,6 +5069,27 @@ const mutants = [
 		from: 'vertex(lead.from, segment.span, true)',
 		to: 'vertex(lead.from, segment.span, false)',
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the line of an input goes on across the body',
+		file: 'src/components.ts',
+		from: "28, 'in1', -25",
+		to: "28, 'in1', -62",
+		tests: ['tests/gates.test.ts']
+	},
+	{
+		name: 'the line of the second input goes on across the body',
+		file: 'src/components.ts',
+		from: "-28, 'in2', -25",
+		to: "-28, 'in2', -62",
+		tests: ['tests/gates.test.ts']
+	},
+	{
+		name: 'the line of the output goes back to the back of the body',
+		file: 'src/components.ts',
+		from: "'out1', -116",
+		to: "'out1', -62",
+		tests: ['tests/gates.test.ts']
 	},
 	{
 		name: 'circ is a dot',

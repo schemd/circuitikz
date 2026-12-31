@@ -582,9 +582,10 @@ splits no component: a point inside one is an error with or without it. A pin co
 error is at the first reference to its point, be it in a path, in a `\coordinate` or where a `\node` is put, or at
 its node when there is none.
 
-A node with pins is a segment along the line it draws from each pin to its body, and for `not port` along its whole
-length. CircuiTikZ draws a T where something ends on one of those lines, so without this a part that ends there
-would be left unconnected with no message. Between the lines of two inputs there is nothing to end on.
+A node with pins is a segment along the line of each pin, from the pin to the far side of its body. CircuiTikZ
+draws a T where something ends on one, and a third input drawn by hand ends at the body between the other two, so
+without this a part that ends there would be left unconnected with no message. The gates share the largest of their
+bodies, that of `and port`. Before the body, between the lines of its inputs, there is nothing to end on.
 
 ### 5.2 Connections
 

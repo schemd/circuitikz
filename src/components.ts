@@ -132,8 +132,8 @@ export const poleOf = (dot: boolean, key: string): PartSpec =>
  * below the point (R-5.3.2). All three hang from the same anchor (pgfcircmonopoles.tex lines 62-83). */
 const groundOf = (style: string): NodeShape => ({ part: plain(def('ground', 'G', 'slate', style, 'in', 'in', 'in')), pins: undefined });
 
-/** A pin, at its offset from the node's point in schemd units, y up, at CircuiTikZ's default size. The line drawn from it goes
- * across to `inner`, where the body or another pin's line has it. */
+/** A pin, at its offset from the node's point in schemd units, y up, at CircuiTikZ's default size. What is drawn on its
+ * line goes across to `inner`, the far side of the body there. */
 export interface Pin extends Point { readonly port: string; readonly inner: number }
 /** A shape drawn as a node: its part, and its pins by CircuiTikZ anchor. With no pins it is drawn at its point. Its last pin is its
  * part's last terminal, and its length goes from the first one's side to there. The next gates, transistors and op-amps are rows
@@ -147,9 +147,10 @@ export const NODES: Readonly<Record<string, NodeShape>> = {
 	ground: groundOf('earth'), sground: groundOf('signal'), cground: groundOf('chassis'),
 	circ: { part: poleOf(true, 'circ'), pins: undefined }, ocirc: { part: poleOf(false, 'ocirc'), pins: undefined },
 	'not port': NOT, 'american not port': NOT,
-	// The gates of two inputs, which the default style draws as the American one. Their point is 0.154 units before the output.
+	// The gates of two inputs, which the default style draws as the American one. Their point is 0.154 units before the output,
+	// and the largest body, that of and, goes from 1.157 units before the point to 0.246 on the lines of its inputs.
 	...Object.fromEntries(['and', 'or', 'nand', 'nor', 'xor', 'xnor'].flatMap((kind) => {
-		const row = gate(kind, { 'in 1': pin(-139, 28, 'in1', -62), 'in 2': pin(-139, -28, 'in2', -62), out: pin(15, 0, 'out1', -62) });
+		const row = gate(kind, { 'in 1': pin(-139, 28, 'in1', -25), 'in 2': pin(-139, -28, 'in2', -25), out: pin(15, 0, 'out1', -116) });
 		return [[`${kind} port`, row], [`american ${kind} port`, row]];
 	}))
 };

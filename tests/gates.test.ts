@@ -123,7 +123,10 @@ describe('what a gate draws is in the way of what passes through it (R-5.1.7, R-
 
 	it.each([
 		['the line of its first input', '(-1.3,0.28)', [-130, 28], 2], ['the line of its second input', '(-1.3,-0.28)', [-130, -28], -2],
-		['the line of its output', '(0.1,0)', [10, 0], 2], ['its body, on the line of an input', '(-0.9,0.28)', [-90, 28], 2]
+		['the line of its output', '(0.1,0)', [10, 0], 2], ['its body, on the line of an input', '(-0.9,0.28)', [-90, 28], 2],
+		// A third input drawn by hand ends at the back of the body, 1.157 units before the point, or a little inside it.
+		['its body, between its inputs', '(-0.9,0)', [-90, 0], 2], ['the back of its body', '(-1.15,0)', [-115, 0], 2],
+		['the front of its body, on the line of its first input', '(-0.3,0.28)', [-30, 28], 2], ['the front of its body, on the line of its second input', '(-0.3,-0.28)', [-30, -28], -2]
 	])('a part that ends on %s is an error, not a connection', (_, point, [x, y], up) => {
 		expect(found(`${AND}\\draw ${point} to[R] ++(0,${up});`)).toEqual([`3:7-${7 + point.length} ${interior(x!, y!)}`]);
 	});
@@ -132,8 +135,8 @@ describe('what a gate draws is in the way of what passes through it (R-5.1.7, R-
 		expect(found(`${AND}\\draw ${wire} to[R] ++(0,3);`).map((one) => one.replace(/^\S+ /, ''))).toEqual([OVERLAP]);
 	});
 
-	it('leaves the gap between its inputs free', () => {
-		expect(converted(`${AND}\\draw (-1.39,0) to[R] (-3.39,0);`)).toContain('resistor:R1');
+	it.each(['(-1.39,0)', '(-1.16,0)'])('leaves the gap between its inputs free, before its body: %s', (point) => {
+		expect(converted(`${AND}\\draw ${point} to[R] ++(-2,0);`)).toContain('resistor:R1');
 	});
 
 	it('lets a wire cross it, as it crosses any part', () => {
