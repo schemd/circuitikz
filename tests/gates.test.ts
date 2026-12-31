@@ -208,6 +208,25 @@ describe('a voltage from a pin of a gate (R-4.5.5, R-5.3.7)', () => {
 		for (const pin of ['in 1', 'in 2', 'out']) for (const turn of [0, 90, 180, 270]) for (const by of ['(0,1.6)', '(1.6,0)', '(0,-1.6)', '(-1.6,0)', '(2,2)', '(-2,2)'])
 			expect(side(pin, by, `and port, rotate=${turn}`), `${pin} ${turn} ${by}`).toHaveLength(2);
 	});
+
+	it('is on the side of the longer axis between its ends where core draws them, and not where CircuiTikZ does', () => {
+		// From the middle of the gate, y down. Core's inputs are 8 units from its axis, and CircuiTikZ's 28.
+		const drawn = { 'in 1': [-48, -8], 'in 2': [-48, 8], out: [48, 0] } as const;
+		for (const pin of ['in 1', 'in 2', 'out'] as const) for (const turn of [0, 90, 180, 270]) for (const x of [-2, 2]) for (const y of [-2, 2]) for (let by = -60; by <= 60; by += 4) {
+			const to = `(${x},${(y * 100 + by) / 100})`, source = converted(`\\node[and port, rotate=${turn}] (A) at (0,0) {};\n\\draw (A.${pin}) to[open, v=E, -o] ++${to};`);
+			const place = (id: string) => new RegExp(`${id} at \\((\\d+), (\\d+)\\)`).exec(source)!.slice(1).map(Number), gate = place('and:U1'), circle = place('testpoint:X1');
+			let [px, py]: readonly number[] = drawn[pin];
+			for (let i = 0; i < turn / 90; i += 1) [px, py] = [py!, -px!];
+			const dx = circle[0]! - gate[0]! - px!, dy = circle[1]! - gate[1]! - py!;
+			expect(source, `${pin} ${turn} ${to}`).toContain(`[side=${Math.abs(dx) >= Math.abs(dy) ? dx > 0 ? 'bottom' : 'top' : dy > 0 ? 'left' : 'right'}]`);
+		}
+	});
+
+	it.each([[0, 'left', 'right'], [90, 'bottom', 'top'], [180, 'right', 'left'], [270, 'top', 'bottom']])('goes between the two inputs of one gate, turned by %i degrees', (turn, down, up) => {
+		const gate = `\\node[and port, rotate=${turn}] (A) at (0,0) {};\n`;
+		expect(converted(`${gate}\\draw (A.in 1) to[open, v=E] (A.in 2);`)).toContain(`\nvoltage "E" across U1.in1 -> U1.in2 [side=${down}]\n`);
+		expect(converted(`${gate}\\draw (A.in 2) to[open, v=E] (A.in 1);`)).toContain(`\nvoltage "E" across U1.in2 -> U1.in1 [side=${up}]\n`);
+	});
 });
 
 describe('networks of gates (R-6.1)', () => {

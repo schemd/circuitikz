@@ -276,8 +276,8 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `node[circ]` | presentation | `junction` | `node` |  | — | A dot joins every wire through its point; where fewer than three ends meet it joins nothing, and is ignored with a warning. |
 | `node[ground]` | exact | `ground [style=earth label-pos=right]` | `in` |  | — |  |
 | `node[nigbt]` | presentation | `transistor [type=nigbt]` | `G`, `gate`: `gate`; `C`, `collector`: `drain`; `E`, `emitter`: `source` |  | — | CircuiTikZ draws no circle round it; core draws its own symbol, with one. |
-| `node[njfet]` | presentation | `transistor [type=njfet]` | `G`, `gate`: `gate`; `D`, `drain`: `drain`; `S`, `source`: `source` |  | — | CircuiTikZ draws no circle round it; core draws its own symbol, with one. |
-| `node[nmos]` | presentation | `transistor [type=nmos]` | `G`, `gate`: `gate`; `D`, `drain`: `drain`; `S`, `source`: `source` |  | — | CircuiTikZ draws no circle round it; core draws its own symbol, with one. |
+| `node[njfet]` | presentation | `transistor [type=njfet]` | `G`, `gate`: `gate`; `D`, `drain`: `drain`; `S`, `source`: `source` |  | — | CircuiTikZ draws no circle round it, and its gate level with the source; core draws one, and the gate in the middle. |
+| `node[nmos]` | presentation | `transistor [type=nmos]` | `G`, `gate`: `gate`; `D`, `drain`: `drain`; `S`, `source`: `source` |  | — | CircuiTikZ draws neither a circle nor an arrow; core draws its own symbol, with both. |
 | `node[npn]` | presentation | `transistor [type=npn]` | `B`, `base`: `base`; `C`, `collector`: `collector`; `E`, `emitter`: `emitter` |  | — | CircuiTikZ draws no circle round it; core draws its own symbol, with one. |
 | `node[ocirc]` | presentation | `testpoint` | `node` |  | — | CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
 | `node[sground]` | exact | `ground [style=signal label-pos=right]` | `in` |  | — |  |

@@ -83,6 +83,33 @@ describe('the connections of a transistor (R-5.1, R-5.2)', () => {
 	});
 });
 
+describe('a voltage from a pin of a transistor (R-4.5.5, R-5.3.7)', () => {
+	it.each([[0, 'left', 'right'], [90, 'bottom', 'top'], [180, 'right', 'left'], [270, 'top', 'bottom']])('goes between its two far pins, turned by %i degrees', (turn, down, up) => {
+		for (const [kind, { names }] of Object.entries(KINDS)) {
+			const [, high, low] = Object.keys(names) as [string, string, string], node = `\\node[${kind}, rotate=${turn}] (Q) at (0,0) {};\n`, at = (port: string) => `(Q.${names[port]![0]})`;
+			expect(converted(`${node}\\draw ${at(high)} to[open, v=$V$] ${at(low)};`), kind).toContain(`\nvoltage "V" across Q1.${high} -> Q1.${low} [side=${down}]\n`);
+			expect(converted(`${node}\\draw ${at(low)} to[open, v=$V$] ${at(high)};`), kind).toContain(`\nvoltage "V" across Q1.${low} -> Q1.${high} [side=${up}]\n`);
+		}
+	});
+
+	it('goes from its base to its emitter, along the longer way core draws between them', () => {
+		expect(converted(`${NPN}\\draw (Q.B) to[open, v=$V_{BE}$] (Q.E);`)).toContain('\nvoltage "V_{BE}" across Q1.base -> Q1.emitter [side=bottom]\n');
+	});
+
+	it('is on the side of the longer axis between its ends where core draws them, and not where CircuiTikZ does', () => {
+		// From the middle of core's transistor, y down. Its far pins are 22 units from its axis, and CircuiTikZ's 77.
+		const drawn = [[-42, 0], [42, -22], [42, 22]] as const;
+		for (const [kind, { names }] of Object.entries(KINDS)) for (const [i, port] of Object.keys(names).entries()) for (const turn of [0, 90, 180, 270]) for (const x of [-3, 3]) for (const y of [-3, 3]) for (let by = -80; by <= 80; by += 8) {
+			const to = `(${x},${(y * 100 + by) / 100})`, source = converted(`\\node[${kind}, rotate=${turn}] (Q) at (0,0) {};\n\\draw (Q.${names[port]![0]}) to[open, v=E, -o] ++${to};`);
+			const place = (id: string) => new RegExp(`${id} at \\((\\d+), (\\d+)\\)`).exec(source)!.slice(1).map(Number), body = place('transistor:Q1'), circle = place('testpoint:X1');
+			let [px, py]: readonly number[] = drawn[i]!;
+			for (let k = 0; k < turn / 90; k += 1) [px, py] = [py!, -px!];
+			const dx = circle[0]! - body[0]! - px!, dy = circle[1]! - body[1]! - py!;
+			expect(source, `${kind} ${port} ${turn} ${to}`).toContain(`[side=${Math.abs(dx) >= Math.abs(dy) ? dx > 0 ? 'bottom' : 'top' : dy > 0 ? 'left' : 'right'}]`);
+		}
+	});
+});
+
 describe('what a transistor draws is in the way of what passes through it (R-5.1.7, R-5.1.8)', () => {
 	it.each([
 		['the line of its base', '(-0.7,0) to[R] ++(0,2)', -70, 0], ['the line of its collector', '(0,0.6) to[R] ++(2,0)', 0, 60], ['the line of its emitter', '(0,-0.6) to[R] ++(2,0)', 0, -60],

@@ -71,9 +71,13 @@ const BUDGETS = [
 		   12083 B brotli on main to 14332 B / 12934 B (+934 B / +851 B).
 		   Review of #89 added cycle detection for marked wires, terminal-based
 		   placement on opens, battery signs, label visibility and two refusal
-		   checks. The bundle now measures 14788 B / 13341 B (+456 B / +407 B). */
-		maxGzipBytes: 15 * 1024,
-		maxBrotliBytes: 13.5 * 1024
+		   checks. The bundle now measures 14788 B / 13341 B (+456 B / +407 B).
+		   Raised for 0.5.0 by transistors (#56): their four rows, with a pin that
+		   draws across to its neighbour, measure 15350 B gzip / 13856 B brotli,
+		   +197 B / +180 B on the 15153 B / 13676 B with the gates of #58, 32 B over
+		   13.5 KiB brotli. gzip fits by 10 B, less than zlib builds differ. */
+		maxGzipBytes: 15.5 * 1024,
+		maxBrotliBytes: 14 * 1024
 	}
 ];
 

@@ -65,11 +65,11 @@ const mutants = [
 		tests: ['tests/measurements.test.ts']
 	},
 	{
-		name: "gate terminals use the gate half length",
+		name: "a voltage from a gate starts where core draws its pin",
 		file: 'src/graph.ts',
-		from: "spec.prefix === 'U' ? 48 : 42",
-		to: "42",
-		tests: ['tests/measurements.test.ts']
+		from: "if (lead) return [pin.terminal, lead.drawn];",
+		to: "",
+		tests: ['tests/measurements.test.ts', 'tests/gates.test.ts']
 	},
 	{
 		name: "a discarded wire makes the retained branch ambiguous",
@@ -5099,6 +5099,13 @@ const mutants = [
 		tests: ['tests/nodes.test.ts']
 	},
 	{
+		name: 'a gate ends at its last pin',
+		file: 'src/coordinates.ts',
+		from: 'rows.at(-1)![1]',
+		to: 'rows[1]![1]',
+		tests: ['tests/nodes.test.ts', 'tests/gates.test.ts']
+	},
+	{
 		name: "a \\node out of range is reported at its point",
 		file: 'src/coordinates.ts',
 		from: 'resolve(statement.at, base, first), statement.at.span);',
@@ -5206,8 +5213,8 @@ const mutants = [
 	{
 		name: 'each kind of gate is its own',
 		file: 'src/components.ts',
-		from: 'const row = gate(kind, [',
-		to: "const row = gate('and', [",
+		from: 'const row = gate(kind, {',
+		to: "const row = gate('and', {",
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
@@ -5216,6 +5223,48 @@ const mutants = [
 		from: 'leads.set(port,',
 		to: 'leads.set(pin,',
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'a gate lies level with its point',
+		file: 'src/coordinates.ts',
+		from: 'put(rows[0]![1].drawn.x, 0)',
+		to: 'put(rows[0]![1].drawn.x, rows[0]![1].drawn.y)',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the inputs of a gate are off its axis in core too',
+		file: 'src/coordinates.ts',
+		from: 'put(core.x, core.y)',
+		to: 'put(core.x, 0)',
+		tests: ['tests/gates.test.ts']
+	},
+	{
+		name: 'a pin is found among the ones of its node by its place',
+		file: 'src/graph.ts',
+		from: 'from.x === p.x && from.y === p.y',
+		to: 'from.x === p.x',
+		tests: ['tests/gates.test.ts']
+	},
+	{
+		name: "core's first input is eight units above the axis",
+		file: 'src/components.ts',
+		from: "'in1', -25, -110, 8)",
+		to: "'in1', -25, -110, 28)",
+		tests: ['tests/gates.test.ts']
+	},
+	{
+		name: "core's second input is eight units below the axis",
+		file: 'src/components.ts',
+		from: "'in2', -25, -110, -8)",
+		to: "'in2', -25, -110, 8)",
+		tests: ['tests/gates.test.ts']
+	},
+	{
+		name: "core's inverter is 96 units long",
+		file: 'src/components.ts',
+		from: "'in1', 70, -48), NOT",
+		to: "'in1', 70, -42), NOT",
+		tests: ['tests/measurements.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'the sheet reaches every pin',
@@ -5274,20 +5323,6 @@ const mutants = [
 		tests: ['tests/gates.test.ts']
 	},
 	{
-		name: 'a node with pins starts where core draws its start',
-		file: 'src/coordinates.ts',
-		from: 'put(axis![0], 0)',
-		to: 'put(0, 0)',
-		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
-	},
-	{
-		name: 'a node with pins ends where core draws its end',
-		file: 'src/coordinates.ts',
-		from: 'put(axis![1], 0)',
-		to: 'put(0, 1)',
-		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
-	},
-	{
 		name: 'the line of a pin goes to its own end',
 		file: 'src/coordinates.ts',
 		from: 'put(inner.x, inner.y)',
@@ -5297,35 +5332,35 @@ const mutants = [
 	{
 		name: "a transistor's far pins are in line with core's",
 		file: 'src/components.ts',
-		from: 'axis: [-84, 0] }',
-		to: 'axis: [-84, 10] }',
+		from: 'ports[0]!, 0, -84)',
+		to: 'ports[0]!, 0, -98)',
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'the collector is above the emitter',
 		file: 'src/components.ts',
-		from: 'pin(0, 77, b, 0, -77), bottom = pin(0, -77, c, 0)',
-		to: 'pin(0, 77, c, 0, -77), bottom = pin(0, -77, b, 0)',
+		from: 'pin(0, 77, ports[1]!, 0, 0, 22, -77), pin(0, -77, ports[2]!, 0, 0, -22)',
+		to: 'pin(0, 77, ports[2]!, 0, 0, 22, -77), pin(0, -77, ports[1]!, 0, 0, -22)',
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'all between the collector and the emitter is in the way',
 		file: 'src/components.ts',
-		from: 'b, 0, -77)',
-		to: 'b, 0, 10)',
+		from: '0, 0, 22, -77)',
+		to: '0, 0, 22, 10)',
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: "the line of a transistor's base is in the way",
 		file: 'src/components.ts',
-		from: 'near = pin(x, y, a, 0)',
-		to: 'near = pin(x, y, a, x)',
+		from: 'pin(x, y, ports[0]!, 0,',
+		to: 'pin(x, y, ports[0]!, x,',
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'a pin has a long name too',
 		file: 'src/components.ts',
-		from: ', [controls!]: near',
+		from: ', [name, pins[i]!]',
 		to: '',
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
@@ -5353,9 +5388,30 @@ const mutants = [
 	{
 		name: 'an IGBT has a collector and an emitter that core calls drain and source',
 		file: 'src/components.ts',
-		from: ", ['gate', 'drain', 'source'])",
-		to: ')',
+		from: "'emitter'], FET)",
+		to: "'emitter'])",
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'a pin has its capital as a name',
+		file: 'src/components.ts',
+		from: 'name[0]!.toUpperCase()',
+		to: 'name[0]!',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'core draws the collector 22 units above the axis',
+		file: 'src/components.ts',
+		from: '0, 0, 22, -77)',
+		to: '0, 0, 77, -77)',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'core draws the emitter 22 units below the axis',
+		file: 'src/components.ts',
+		from: 'ports[2]!, 0, 0, -22)',
+		to: 'ports[2]!, 0, 0, 22)',
+		tests: ['tests/transistors.test.ts']
 	},
 	{
 		name: "a transistor's letter is Q",

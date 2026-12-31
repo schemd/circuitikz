@@ -644,8 +644,10 @@ for `right`, `down`, `left`, `up` respectively); when labelled with `l_=`, `a=`,
 `label-pos` on the clockwise side (`bottom`, `left`, `top`, `right`), independent of `invert` or
 `voltage dir`. A node with pins is placed the same way between the side of its inputs and its output, so a turn is an
 `orientation`: none for `rotate=0`, `up` for `90`, `left` for `180` and `down` for `270`. Core draws every gate 96 units
-long, and CircuiTikZ draws `not port` 140 and the others 154, so their wires are longer by the difference. A transistor
-is 84 units long in core. Its centre is 42 before its point, so its last two pins are in line with CircuiTikZ's. A junction and an external terminal sit at
+long, and CircuiTikZ draws `not port` 140 and the others 154, so their wires are longer by the difference. Its two inputs are
+8 units from its axis, and CircuiTikZ's 28, which decides the side of a voltage measured from one (R-5.3.7). A transistor
+is 84 units long in core. Its centre is 42 before its point, so its last two pins are in line with CircuiTikZ's, 22 from its axis where CircuiTikZ
+has 77. A junction and an external terminal sit at
 their vertex. A ground hangs below its
 point, as CircuiTikZ draws it. Its offsets are fixed: its `in` is 84 schemd units (0.84 TikZ units)
 straight below the point and its centre 126 below (#34). Its `in` is joined to the point's net by an
@@ -922,6 +924,7 @@ in `scripts/check-bundle-size.mjs` saying what was added and how many bytes it m
 | 0.3.0 (#47) | 11.5 KiB | 10.5 KiB |
 | 0.5.0 (#53) | 13.5 KiB | 12 KiB |
 | 0.5.0 (#54, #59) | 15 KiB | 13.5 KiB |
+| 0.5.0 (#56) | 15.5 KiB | 14 KiB |
 
 ### 8.6 Packaging and runtime
 
