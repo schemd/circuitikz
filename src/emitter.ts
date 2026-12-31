@@ -15,6 +15,8 @@ export interface Emission {
 const DIRS = ['right', 'down', 'left', 'up'] as const;
 const SIDES: readonly SchematicLabelPosition[] = ['top', 'right', 'bottom', 'left'];
 
+const direction = (dx: number, dy: number): number => dx < 0 ? 2 : dy < 0 ? 1 : dy > 0 ? 3 : 0;
+
 /** Write the schemd document of a circuit the graph accepted (R-5.3): parts in order of first appearance,
  * junctions by ID, one blank line, then the connections in the graph's order. Every number is an integer. */
 export function emit(circuit: Circuit, title: string, labels: SchematicLabelMode = 'both'): Emission {
@@ -35,7 +37,7 @@ export function emit(circuit: Circuit, title: string, labels: SchematicLabelMode
 		// TikZ's y grows upward and schemd's downward: a part drawn toward smaller y points down the page.
 		// Core draws a part from its canonical port to its other one, so a part that starts at the other is turned round.
 		const dx = b.x - a.x, dy = b.y - a.y;
-		const dir = dx < 0 ? 2 : dy < 0 ? 1 : dy > 0 ? 3 : 0;
+		const dir = direction(dx, dy);
 		const orientation = DIRS[part.first === canonical ? dir : dir ^ 2]!;
 		// A part with no label is declared with none, so core draws only its designator (R-4.5.4).
 		const opts: string[] = [];
@@ -51,5 +53,16 @@ export function emit(circuit: Circuit, title: string, labels: SchematicLabelMode
 	}
 	if (circuit.connections.length > 0) lines.push('');
 	for (const connection of circuit.connections) add(`${connection.from} -> ${connection.to} #${connection.color} [ortho]`, connection.span);
+	if (circuit.measurements) {
+		lines.push('');
+		for (const { segment: { from, to }, mark, start, end } of circuit.measurements) {
+			const { current, label, reverse, below, before } = mark;
+			const dir = direction(to.x - from.x, to.y - from.y);
+			const side = SIDES[below ? dir ^ 2 : dir];
+			// Core measures before/after along the arrow. TeX uses the original path.
+			const position = current ? before !== reverse ? ' pos=before' : ' pos=after' : '';
+			add(`${current ? 'current' : 'voltage'} "${label}" ${current ? 'along' : 'across'} ${reverse ? end : start} -> ${reverse ? start : end} [side=${side}${position}]`, mark.span);
+		}
+	}
 	return { source: `${lines.join('\n')}\n`, fence: labels === 'both' ? { bounds: 'auto', title } : { bounds: 'auto', title, labels }, sourceMap };
 }

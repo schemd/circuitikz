@@ -167,7 +167,7 @@ describe('the benchmark', () => {
 			expect(controls('\\draw (0,0) to [sI] (0,2);')).toEqual(wrapped('\\draw (0,0) to [sI, invert] (0,2);'));
 		});
 
-		// The converter refuses invert beside V= and I= (#47), so the value moves to l=, which is a plain label.
+		// Also try the plain label form when testing polarity independently of the reference.
 		it('offers a value on the name as l= too, after every part as it is written', () => {
 			expect(controls('\\draw (0,0) to[V=12 V] (0,2) to[D] (2,2);')).toEqual(wrapped(
 				'\\draw (0,0) to[V=12 V, invert] (0,2) to[D] (2,2);',
@@ -212,8 +212,8 @@ describe('the benchmark', () => {
 		});
 
 		it('keeps a refusal, with its code and message', () => {
-			expect(scoreCase(benchCase('refused', wrap('\\draw (0,0) to[R, v=$v$] (2,0);'), { connectivity: [['R1.in'], ['R1.out']] }))).toEqual({
-				id: 'refused', family: 'passive', split: 'dev', status: 'refused', code: 'unsupported', message: 'Option v is not supported; use the documented CircuiTikZ subset instead.'
+			expect(scoreCase(benchCase('refused', wrap('\\draw (0,0) to[R, f=$v$] (2,0);'), { connectivity: [['R1.in'], ['R1.out']] }))).toEqual({
+				id: 'refused', family: 'passive', split: 'dev', status: 'refused', code: 'unsupported', message: 'Option f is not supported; use the documented CircuiTikZ subset instead.'
 			});
 		});
 
@@ -255,7 +255,7 @@ describe('the benchmark', () => {
 
 	describe('the report', () => {
 		const exe = benchCase('exe-lamp', wrap('\\draw (0,0) to[battery1, l=9 V] (0,2) to[lamp] (2,2) -- (2,0) -- (0,0);'), { family: 'exe', connectivity: [['B1.negative', 'E1.in'], ['E1.out', 'B1.positive']] });
-		const refused = benchCase('refused', wrap('\\draw (0,0) to[R, v=$v$] (2,0);'), { connectivity: [['R1.in'], ['R1.out']] });
+		const refused = benchCase('refused', wrap('\\draw (0,0) to[R, f=$v$] (2,0);'), { connectivity: [['R1.in'], ['R1.out']] });
 		const unmapped = benchCase('unmapped', wrap('\\draw (0,0) to[thR] (2,0);'), { family: 'source', connectivity: null, unmapped: ['thR'] });
 		const excluded = benchCase('invalid', wrap('\\draw (0,0) to[lD] (2,0) to[R] (4,0);'), { family: 'exe', connectivity: null, excluded: 'lD is not a CircuiTikZ 1.8.7 name; the render stops on it.' });
 
@@ -269,10 +269,10 @@ describe('the benchmark', () => {
 		});
 
 		it('lists every error message as a blocker, by count and then by message, with the cases it stops', () => {
-			const another = benchCase('refused-2', wrap('\\draw (0,0) to[L, v=$v$] (2,0);'), { connectivity: [['L1.in'], ['L1.out']] });
+			const another = benchCase('refused-2', wrap('\\draw (0,0) to[L, f=$I$] (2,0);'), { connectivity: [['L1.in'], ['L1.out']] });
 			const { report } = buildReport([refused, unmapped, another]);
 			expect(report.blockers).toEqual([
-				{ message: 'Option v is not supported; use the documented CircuiTikZ subset instead.', count: 2, cases: ['refused', 'refused-2'] },
+				{ message: 'Option f is not supported; use the documented CircuiTikZ subset instead.', count: 2, cases: ['refused', 'refused-2'] },
 				{ message: 'Expected one supported component kind in to[...]; correct the statement before converting it.', count: 1, cases: ['unmapped'] },
 				{ message: 'Option thR is not supported; use the documented CircuiTikZ subset instead.', count: 1, cases: ['unmapped'] }
 			]);
@@ -339,7 +339,7 @@ describe('the benchmark', () => {
 				const found = Array.from({ length: 200 }, (_, k) => tex(k)).find((t) => splitOf(t) === 'holdout');
 				return benchCase(`held-${found.length}`, found, overrides);
 			};
-			const refusedHeld = held((k) => wrap(`\\draw (0,0) to[R, v=$v_{${k}}$] (2,0);`), { connectivity: [['R1.in'], ['R1.out']] });
+			const refusedHeld = held((k) => wrap(`\\draw (0,0) to[R, f=$v_{${k}}$] (2,0);`), { connectivity: [['R1.in'], ['R1.out']] });
 			const wrongHeld = held((k) => wrap(`\\draw (0,0) to[battery1] (0,2) to[R=${k}] (2,2) to[lamp] (2,0) -- (0,0);`), { connectivity: [['B1.positive', 'R1.in'], ['R1.out', 'E1.in'], ['E1.out', 'B1.negative']] });
 			const caughtControl = held((k) => wrap(`\\draw (0,0) to[V=$E_{${k}}$] (0,2) to[C] (2,2) -- (2,0) -- (0,0);`), { connectivity: [['V1.negative', 'C1.in'], ['C1.out', 'V1.positive']] });
 			const excludedHeld = held((k) => wrap(`\\draw (0,0) to[lD=${k}] (2,0);`), { connectivity: null, excluded: 'lD' });
@@ -410,7 +410,7 @@ describe('the benchmark', () => {
 
 			it('takes every terminal name core has', () => {
 				const nets = [['Q1.base', 'U1.in1'], ['U2.v+', 'U2.v-'], ['T1.primary-in'], ['amp1.EN']];
-				expect(problemsOf([benchCase('named', wrap('\\draw (0,0) to[R, v=$v$] (2,0);'), { connectivity: nets })])).toEqual([]);
+				expect(problemsOf([benchCase('named', wrap('\\draw (0,0) to[R, f=$v$] (2,0);'), { connectivity: nets })])).toEqual([]);
 			});
 
 			it.each([['empty', ''], ['blank', '  '], ['null', null], ['true', true]])('on an exclusion with no reason: %s', (_, reason) => {

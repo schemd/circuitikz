@@ -105,7 +105,7 @@ function documentOf(source) {
 		const kept = optionsOf(options).filter((option) => !option.startsWith('orientation='));
 		return { id, label, target: kept.length > 0 ? `${kind} [${kept.join(' ')}]` : kind };
 	});
-	const links = connections.split('\n').filter((line) => line.length > 0).map((line) => /^(\S+)\.(\S+) -> (\S+)\.(\S+)/.exec(line).slice(1));
+	const links = connections.split('\n').filter((line) => line.endsWith('[ortho]')).map((line) => /^(\S+)\.(\S+) -> (\S+)\.(\S+)/.exec(line).slice(1));
 	const direct = (id, other) => {
 		const link = links.find(([a, , b]) => (a === id && b === other) || (a === other && b === id));
 		return link === undefined ? undefined : link[0] === id ? link[1] : link[3];
@@ -142,17 +142,18 @@ function probe({ convert, nodes }, scope, form, environment = '', draw = '') {
 	const result = convert(wrap(environment, `${command} (0,0) to[R] (0,2) to[${form}] (2,2) to[R] (2,0);`));
 	const warnings = messagesOf(result, 'warning');
 	if (!result.ok) return { error: errorOf(result), errors: messagesOf(result, 'error'), warnings };
+	const mark = result.source.match(/^(?:voltage|current) .+$/m)?.[0];
 	const { parts: drawn, port, poles } = documentOf(result.source), parts = drawn.filter((part) => !poles.includes(part));
-	if (parts.length === 2) return { target: port(parts[0].id, parts[1].id) === undefined ? 'nothing' : 'wire', terminals: [], warnings };
+	if (parts.length === 2) return { target: port(parts[0].id, parts[1].id) === undefined ? 'nothing' : 'wire', terminals: [], warnings, mark };
 	const [first, middle, last] = parts;
-	return { target: middle.target, label: middle.label, terminals: [port(middle.id, first.id), port(middle.id, last.id)], poles: poles.length, warnings };
+	return { target: middle.target, label: middle.label, terminals: [port(middle.id, first.id), port(middle.id, last.id)], poles: poles.length, warnings, mark };
 }
 
 /** What `invert` does to a form whose terminals are `terminals`. */
 const invertOf = (inverted, terminals) => inverted.error !== undefined ? 'refused' : JSON.stringify(inverted.terminals) === JSON.stringify([...terminals].reverse()) ? 'swaps' : 'keeps';
 
 /** A probe as one line: the part with its label and options, its terminals, and the test points its poles add. */
-const emitted = (found) => `${found.label === undefined ? found.target : found.target.replace(/^\S+/, (kind) => `${kind} ${found.label}`)}${found.terminals.length > 0 ? `, ${found.terminals.join(' → ')}` : ''}${found.poles > 0 ? `, ${found.poles} testpoint${found.poles > 1 ? 's' : ''}` : ''}`;
+const emitted = (found) => `${found.label === undefined ? found.target : found.target.replace(/^\S+/, (kind) => `${kind} ${found.label}`)}${found.terminals.length > 0 ? `, ${found.terminals.join(' → ')}` : ''}${found.mark ? `, ${found.mark}` : ''}${found.poles > 0 ? `, ${found.poles} testpoint${found.poles > 1 ? 's' : ''}` : ''}`;
 
 /** What one form converts to, with `invert`, with `NAME=text` and under every environment option the inventory marks
  * exact. A refusal comes back as `error`, with the environment it was under; a label whose text is lost is a problem. */
@@ -183,7 +184,7 @@ function describe(repo, scope, name, form, labelKey, problems) {
 	/* The text goes inside the symbol, as in to[inline not=x], so it is no label. */
 	if (labelKey === undefined) return described;
 	if (!labelled.ok) { described.label = { key: labelKey, status: 'rejected', diagnostics: messagesOf(labelled, 'error') }; return described; }
-	described.label = ARROWS[labelKey[0]] === undefined ? { key: labelKey, status: 'exact' } : { key: labelKey, status: 'presentation', note: `CircuiTikZ draws the text with a ${ARROWS[labelKey[0]]} arrow; only the text is kept.` };
+	described.label = ARROWS[labelKey[0]] === undefined ? { key: labelKey, status: 'exact' } : { key: labelKey, status: 'presentation', note: `Core places the ${ARROWS[labelKey[0]]} reference beside the part.` };
 	if (!repo.convert(wrap('', `\\draw (0,0) to[${name}=x, invert${form ? `, ${form}` : ''}] (2,0);`)).ok) described.label.invert = 'refused';
 	return described;
 }
@@ -411,7 +412,7 @@ export function renderBlock(matrix) {
 		const target = forms.map(([form, d]) => `${code(d.target)}${form ? ` with ${code(form)}` : ''}`).join('; ');
 		const terminals = forms.map(([, d]) => d.anchors === undefined ? ends(d.terminals) : reaches(d.anchors)).filter((t, i, all) => all.indexOf(t) === i).join('; ');
 		const environments = Object.entries(first.environments ?? {}).map(([env, change]) => `${code(env)}: ${[change.target && code(change.target), change.terminals && ends(change.terminals)].filter(Boolean).join(', ')}`).join('; ');
-		const labels = forms.filter(([, d]) => d.label !== undefined).map(([form, { label: l }]) => [form, `${l.status === 'exact' ? 'kept' : l.status === 'rejected' ? 'refused' : 'text only'}${l.invert === 'refused' ? '; refused with `invert`' : ''}`]);
+		const labels = forms.filter(([, d]) => d.label !== undefined).map(([form, { label: l }]) => [form, `${l.status === 'exact' ? 'kept' : l.status === 'rejected' ? 'refused' : 'reference'}${l.invert === 'refused' ? '; refused with `invert`' : ''}`]);
 		const label = labels.length === 0 ? '—' : labels.every(([, text]) => text === labels[0][1]) ? labels[0][1] : labels.map(([form, text]) => `${text} with ${code(form)}`).join('; ');
 		const names = group.map((e) => show(e.scope, e.name)).map(code).join(', ');
 		rows.push(`| ${names} | ${first.status} | ${target} | ${terminals} | ${environments} | ${label} | ${cell((first.limitations ?? []).join(' '))} |`);
@@ -423,7 +424,7 @@ export function renderBlock(matrix) {
 		START,
 		'<!-- Generated by `bun run support` from support/inventory.json and the converter; edit those, not this block. -->',
 		'',
-		`Every name CircuiTikZ ${matrix.upstream.version} (${code(matrix.upstream.revision)}) has, as this release converts it, checked against @schemd/core ${matrix.core.contracts.join(', ')}. **exact** converts and draws as CircuiTikZ does. **presentation** converts with the same connections, but something visible is drawn differently or not at all. **rejected** is refused by a decision in the issue named. **unassessed** is refused because nobody has reviewed it yet. The status is the part's own drawing without ${code('invert')}, whose own row says what can look different; what happens to ${code('NAME=text')} is in its own column, so an **exact** part can still lose the arrow CircuiTikZ draws for its text, or refuse the text with ${code('invert')}. Each name's ${code('invert')}, ${code('minCore')} and ${code('fixtures')} are in support/matrix.json only.`,
+		`Every name CircuiTikZ ${matrix.upstream.version} (${code(matrix.upstream.revision)}) has, as this release converts it, checked against @schemd/core ${matrix.core.contracts.join(', ')}. **exact** converts and draws as CircuiTikZ does. **presentation** converts with the same connections, but something visible is drawn differently or not at all. **rejected** is refused by a decision in the issue named. **unassessed** is refused because nobody has reviewed it yet. The status is the part's own drawing without ${code('invert')}, whose own row says what can look different; what happens to ${code('NAME=text')} is in its own column, where **reference** means a separate voltage or current mark. Each name's ${code('invert')}, ${code('minCore')} and ${code('fixtures')} are in support/matrix.json only.`,
 		'',
 		'| Status | `to[...]` names | `node[...]` names |',
 		'| --- | --- | --- |',

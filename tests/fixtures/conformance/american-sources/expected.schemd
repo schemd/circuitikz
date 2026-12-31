@@ -1,0 +1,11 @@
+source:V1 at (180, 280) #blue [type=voltage-dc]
+source:B1 at (380, 280) #blue [type=battery orientation=left]
+source:I1 at (580, 280) #blue [type=current-dc orientation=left]
+source:I2 at (580, 80) #blue [type=current-dc orientation=left]
+source:V2 at (380, 80) #blue [type=voltage-dc orientation=left]
+source:V3 at (180, 80) #blue [type=voltage-dc]
+
+V1.positive -> B1.positive #blue [ortho]
+B1.negative -> I1.positive #blue [ortho]
+I2.positive -> V2.negative #blue [ortho]
+V2.positive -> V3.positive #blue [ortho]

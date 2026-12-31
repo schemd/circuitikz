@@ -78,7 +78,7 @@ export function partsOf(tex, unmapped = []) {
 }
 
 /** The candidates for a negative control: the input with `invert` turned on each polar part in order, as it is written,
- * and then with a value on the name moved to `l=`, since the converter refuses `invert` beside `V=` and `I=` (#47). */
+ * and then with a value on the name moved to `l=`, to check the same polarity without an external reference. */
 export function controlsOf(tex) {
 	const polar = optionLists(tex).filter(({ items }) => items.some((item) => POLAR.has(keyOf(item))));
 	const labelled = polar.map((list) => ({ ...list, items: list.items.flatMap((item) => POLAR.has(keyOf(item)) && item.includes('=') ? [keyOf(item), `l${item.slice(item.indexOf('='))}`] : [item]) }));

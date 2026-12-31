@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "Option american voltages is not supported; use the documented CircuiTikZ subset instead.",
+    "line": 1,
+    "column": 20,
+    "endColumn": 37,
+    "severity": "error"
+  }
+]

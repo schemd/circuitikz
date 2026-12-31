@@ -64,9 +64,13 @@ const BUDGETS = [
 		   rotate=, measure 13233 B gzip / 11971 B brotli, +1747 B gzip / +1612 B
 		   brotli on the 11486 B / 10359 B before them. gzip has half a KiB of
 		   room because zlib builds differ by up to 0.1 KiB on the same bundle. A
-		   gate or a transistor after this one is a row of that table. */
-		maxGzipBytes: 13.5 * 1024,
-		maxBrotliBytes: 12 * 1024
+		   gate or a transistor after this one is a row of that table.
+		   American source aliases (#54) add 21 B gzip and 21 B brotli.
+		   Independent references (#59), including wire and open terminal
+		   resolution, limits, source maps and diagnostics, bring 13398 B gzip /
+		   12083 B brotli on main to 14332 B / 12934 B (+934 B / +851 B). */
+		maxGzipBytes: 14.5 * 1024,
+		maxBrotliBytes: 13 * 1024
 	}
 ];
 

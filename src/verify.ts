@@ -1,7 +1,7 @@
 import { buildNetlist, compileSchematic, SCHEMATIC_LIMITS, SchematicSyntaxError } from '@schemd/core';
 import type { Span } from './ast.js';
 import type { Circuit, Junction, Part } from './circuit.js';
-import { crowded, internal, limit, overlapping } from './diagnostics.js';
+import { crowded, internal, limit, overlapping, unsupported } from './diagnostics.js';
 import type { Diagnostics } from './diagnostics.js';
 import type { Emission } from './emitter.js';
 import { GROUND, SCALE } from './limits.js';
@@ -43,7 +43,15 @@ export function verify(circuit: Circuit, output: Emission, d: Diagnostics, begin
 	} catch (error) {
 		problem = String(error);
 		// A refusal is core's own error, thrown while the document compiles. Its message is the sentence, behind the line when it has one.
-		const known = !compiled && error instanceof SchematicSyntaxError ? CROWDED.exec(error.message.slice(error.line === undefined ? 0 : `Line ${error.line}: `.length)) : null;
+		const refusal = !compiled && error instanceof SchematicSyntaxError ? error : undefined;
+		const reason = refusal?.message.slice(refusal.line === undefined ? 0 : `Line ${refusal.line}: `.length);
+		const known = CROWDED.exec(reason ?? '');
+		// Core alone knows where a routed wire runs and whether two marks compete.
+		if (circuit.measurements && refusal?.line !== undefined &&
+			/^(?:Competing (?:voltage|current) annotation|Annotation terminals coincide|side=\w+ runs along this annotation)/.test(reason!)) {
+			const index = refusal.line - output.sourceMap[output.sourceMap.length - circuit.measurements.length]!.schemdLine;
+			return unsupported(d, 'A competing or misplaced reference', circuit.measurements[index]!.mark.span);
+		}
 		const named = [drawn(known?.[1]), drawn(known?.[2] ?? known?.[5])];
 		// A ground is never moved, so when it has no room the error is at its node, whichever of the two core names first (#34).
 		const grounded = (item: Part | Junction | undefined): boolean => item !== undefined && 'spec' in item && item.spec.kind === 'ground';

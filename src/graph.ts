@@ -1,6 +1,6 @@
 import { SCHEMATIC_LIMITS } from '@schemd/core';
 import type { Point, Span } from './ast.js';
-import type { Circuit, Connection, Junction, Part, Segment } from './circuit.js';
+import type { Circuit, Connection, Junction, Measurement, Part, Segment } from './circuit.js';
 import { Diagnostics, componentGeometry, interior, limit, overlap, presentation, unsupported } from './diagnostics.js';
 import { LIMITS, MARGIN, SCALE } from './limits.js';
 import { canonical } from './topology.js';
@@ -100,8 +100,16 @@ interface Link { readonly from: number; readonly to: number; readonly order: num
  * `references` has the first reference to each pin, by its point as `(x,y)`. */
 export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics: Diagnostics, references: ReadonlyMap<string, Span> = new Map()): Circuit | undefined {
 	const dots = drawn.filter(({ spec }) => spec?.kind === 'dot');
-	// A wire that goes nowhere draws nothing.
-	const placed = drawn.filter((segment) => segment.spec?.kind !== 'dot' && !(isWire(segment) && segment.from.x === segment.to.x && segment.from.y === segment.to.y));
+	// Keep only annotated paths, in input order. Reuse the terminal names
+	// when they are known, including for a measurement drawn before its parts.
+	let targets: Map<Segment, [string, string] | undefined> | undefined;
+	// Neither an open nor a zero-length wire contributes to the graph.
+	const placed = drawn.filter((segment) => {
+		const spec = segment.spec;
+		if (spec?.marks) (targets ??= new Map()).set(segment, undefined);
+		return spec?.kind !== 'dot' && spec?.kind !== 'open' && !(isWire(segment) && segment.from.x === segment.to.x && segment.from.y === segment.to.y);
+	});
+
 	const origin = placed[0]?.from ?? { x: 0, y: 0 };
 	let { x: minX, y: minY } = origin, { x: maxX, y: maxY } = origin;
 	for (const { from, to, spec, span: at, leads } of placed) {
@@ -204,16 +212,18 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 	// A dot that is no junction joins nothing, and schemd draws none there; a key with two of them says so once.
 	for (const [at, key] of new Map(dots.filter(({ from }) => (vertices[byX.get(from.x)?.get(from.y) ?? -1]?.degree ?? 0) < 3).map(({ span: at, spec }) => [at, spec!.label!]))) presentation(diagnostics, key, at);
 	let extra = vertices.length;
-	const addTerminal = (part: Part, index: number, at: number, port: string, start: boolean, ground: boolean): void => {
+	const addTerminal = (part: Part, index: number, at: number, port: string, start: boolean, ground: boolean): string => {
 		const terminal = `${part.id}.${port}`, order = index * 2 + (start ? 0 : 1);
 		reach(at, terminal);
 		const id = extra++;
 		anchors.set(id, { terminal, color: part.spec.color, order, start, span: part.span, ground });
 		links.push({ from: start ? at : id, to: start ? id : at, wire: false, order, span: part.span });
+		return terminal;
 	};
-	for (const [index, ends] of partAt) for (const [i, [part, port, end]] of ends.entries()) {
+	for (const [index, ends] of partAt) {
 		// The last terminal of a part is its end.
-		addTerminal(part, index, end, port, i < ends.length - 1, part.spec.kind === 'ground');
+		const [start, end] = ends.map(([part, port, at], i) => addTerminal(part, index, at, port, i < ends.length - 1, part.spec.kind === 'ground'));
+		if (segments[index]!.spec!.marks) targets!.set(segments[index]!, [start!, end!]);
 	}
 	const adjacency: number[][] = Array.from({ length: extra }, () => []);
 	for (let i = 0; i < links.length; i += 1) { const e = links[i]!; adjacency[e.from]!.push(i); adjacency[e.to]!.push(i); }
@@ -227,11 +237,12 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 	for (const [origin, anchor] of anchors) {
 		for (const first of adjacency[origin]!) {
 			if (visited[first] !== 0) continue;
-			let at = origin, next = first, earliestWire: Link | undefined, earliestForward = false, lastWire: Link | undefined;
+			let at = origin, next = first, earliestWire: Link | undefined, earliestForward = false, multiple = false, lastWire: Link | undefined;
 			for (;;) {
 				const edge = links[next]!; visited[next] = 1;
 				const stepForward = edge.from === at;
 				if (edge.wire) {
+					multiple = lastWire !== undefined;
 					lastWire = edge;
 					if (earliestWire === undefined || edge.order < earliestWire.order) { earliestWire = edge; earliestForward = stepForward; }
 				}
@@ -245,6 +256,14 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 				if (lastWire !== undefined && vertices[at]!.degree === 1 && !ambiguous && expected.has(find(at))) unsupported(diagnostics, 'A wire with an unconnected end', lastWire.span);
 				continue;
 			}
+			if (targets && earliestWire && !multiple) {
+				const wire = segments[earliestWire.order / 2]!;
+				// A loop back to the same component would measure through the part in core.
+				// A split wire loses the identity of the original segment.
+				if (targets.has(wire) && anchor.terminal.split('.')[0] !== other.terminal.split('.')[0]) {
+					targets.set(wire, earliestForward ? [anchor.terminal, other.terminal] : [other.terminal, anchor.terminal]);
+				}
+			}
 			let forward = earliestWire !== undefined ? earliestForward : anchor.order < 0 ? other.start : true;
 			const order = earliestWire !== undefined ? earliestWire.order : anchor.order < 0 ? other.order : anchor.order;
 			const source = earliestWire !== undefined ? earliestWire.span : other.span;
@@ -254,5 +273,27 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 		}
 	}
 	connections.sort((a, b) => a.order - b.order);
-	return { vertices, parts, junctions, connections, expected: canonical([...expected.values()]), bounds: { minX, maxY } };
+	let measurements: Measurement[] | undefined;
+	if (targets) {
+		// An open must already have a pole, junction or a single incident part
+		// at either end. Do not choose between terminals on the same net.
+		const terminal = (p: Point): string | undefined => {
+			const id = byX.get(p.x)?.get(p.y);
+			if (id === undefined) return undefined;
+			const edges = adjacency[id]!;
+			const link = edges.length === 1 ? links[edges[0]!] : undefined;
+			return anchors.get(id)?.terminal ?? (link && !link.wire ? anchors.get(link.from === id ? link.to : link.from)!.terminal : undefined);
+		};
+		measurements = [];
+		for (const [segment, target] of targets) {
+			const open = segment.spec!.kind === 'open';
+			const [start, end] = open ? [terminal(segment.from), terminal(segment.to)] : target ?? [];
+			if (!start || !end || start === end) {
+				unsupported(diagnostics, open ? 'Voltage without two distinct, unambiguous terminals' : 'Current without one unambiguous wire', segment.spec!.marks![0]!.span);
+				continue;
+			}
+			for (const mark of segment.spec!.marks!) measurements.push({ segment, mark, start, end });
+		}
+	}
+	return { vertices, parts, junctions, connections, measurements, expected: canonical([...expected.values()]), bounds: { minX, maxY } };
 }

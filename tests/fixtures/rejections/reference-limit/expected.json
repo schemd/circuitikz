@@ -1,0 +1,10 @@
+[
+  {
+    "code": "limit",
+    "message": "The reference limit is 512; split the drawing.",
+    "line": 35,
+    "column": 8,
+    "endColumn": 9,
+    "severity": "error"
+  }
+]

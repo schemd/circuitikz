@@ -1,0 +1,25 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb), tex/pgfcirccurrent.tex 25\u2013116 and tex/pgfcircvoltage.tex 25\u201389, tests/renders/references.tex, #59",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "J points right while the source points left. K points left on the first lead, M points right along the short. U has positive at the end. E measures from X1 to the isolated X2.",
+  "connectivity": [
+    [
+      "I1.negative"
+    ],
+    [
+      "I1.positive",
+      "P1.in"
+    ],
+    [
+      "P1.out",
+      "P2.in"
+    ],
+    [
+      "P2.out",
+      "X1.node"
+    ],
+    [
+      "X2.node"
+    ]
+  ]
+}

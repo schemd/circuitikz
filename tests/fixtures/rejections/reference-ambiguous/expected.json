@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "Voltage without two distinct, unambiguous terminals is not supported; use the documented CircuiTikZ subset instead.",
+    "line": 2,
+    "column": 51,
+    "endColumn": 52,
+    "severity": "error"
+  }
+]

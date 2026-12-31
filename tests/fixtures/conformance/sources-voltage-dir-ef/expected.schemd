@@ -1,7 +1,7 @@
-source:V1 "E" at (80, 180) #blue [type=voltage-dc orientation=down]
+source:V1 at (80, 180) #blue [type=voltage-dc orientation=down]
 resistor:R1 "R_1" at (180, 80) #amber
-source:I1 "J" at (380, 80) #blue [type=current-dc orientation=left]
-source:B1 "B" at (480, 180) #blue [type=battery orientation=down]
+source:I1 at (380, 80) #blue [type=current-dc orientation=left]
+source:B1 at (480, 180) #blue [type=battery orientation=down]
 source:V2 at (380, 280) #blue [type=voltage-ac]
 source:I2 at (180, 280) #blue [type=current-ac]
 
@@ -11,3 +11,7 @@ R1.out -> I1.positive #amber [ortho]
 I1.negative -> B1.negative #blue [ortho]
 B1.positive -> V2.positive #blue [ortho]
 V2.negative -> I2.positive #blue [ortho]
+
+voltage "E" across V1.positive -> V1.negative [side=left]
+current "J" along I1.positive -> I1.negative [side=top pos=after]
+voltage "B" across B1.negative -> B1.positive [side=right]

@@ -43,8 +43,8 @@ These hold for every commit on `main`.
 ### 2.1 Dependencies
 
 **R-2.1.1** `package.json` has no `dependencies`, `optionalDependencies` or `bundleDependencies`.
-`@schemd/core` is the single `peerDependency`, with the same range as its `devDependency`: `^1.9.0`,
-the first release to accept `standard=iec` on a fixed `inductor`, which the European inductor needs
+`@schemd/core` is the single `peerDependency`, with the same range as its `devDependency`: `^1.10.0`,
+the first release with voltage and current references (#59). 1.9.0 was the first to accept `standard=iec` on a fixed `inductor`, which the European inductor needs
 (R-4.4.1, #52). 1.7.0 was the first with the switch types `spst-closed` and `pushbutton-nc`, and a `pushbutton` drawn as
 one rather than as `spst` (R-4.4.1, #42). 1.5.0 was the first to accept `label-pos`, which a ground is
 emitted with (R-5.3.2), and 1.4.0 the first to measure the sheet from the drawing (R-5.3.1).
@@ -106,8 +106,8 @@ route the document (R-6.3). That time is core's, and the ceilings of R-2.5.3 bou
 to route. *Proved by the fuzz contract (R-8.3) and the pathological inputs in R-8.3.4.*
 
 **R-2.5.3** Every resource has a ceiling with a diagnostic (`limit`), checked before the work it
-bounds: source length, statements, path elements per statement, components, junctions, distinct
-segment directions, and brace nesting depth. The defaults are constants in one module, each with a
+bounds: source length, statements, path elements per statement, components, junctions, voltage and current
+references (512 combined, from core’s `maxAnnotations`), distinct segment directions and brace nesting depth. Each has a
 test at the ceiling and one past it.
 
 ---
@@ -320,6 +320,8 @@ fixture pins it.
 | `european inductor`; `L` and `inductor` under `[european inductors]` | `inductor [standard=iec]` | `in` → `out` | #52 |
 | `battery1` | `source [type=battery]` | `positive` → `negative` (see R-4.4.3) | M2 |
 | `battery`, `battery2` | `source [type=battery]` | `positive` → `negative` (see R-4.4.3) | M3 |
+| `american voltage source`, `vsourceAM` | `source [type=voltage-dc]` | as `V` | #54 |
+| `american current source`, `isourceAM` | `source [type=current-dc]` | as `I` | #54 |
 | `V`, `vsource`, `voltage source`, `european voltage source` | `source [type=voltage-dc]` | `positive` → `negative` (see R-4.4.3) | 0.3.0 (#47) |
 | `sV`, `vsourcesin`, `sinusoidal voltage source` | `source [type=voltage-ac]` | `positive` → `negative` (see R-4.4.3) | 0.3.0 (#47) |
 | `I`, `isource`, `current source`, `european current source` | `source [type=current-dc]` | `positive` → `negative` | 0.3.0 (#47) |
@@ -387,8 +389,7 @@ symbols core has none of, and are `unsupported` (R-4.3.2).
 
 `open` draws nothing between its two points (`tex/pgfcircbipoles.tex`, shape open), so it adds no part
 and no wire, and the parts on either side stay apart; eXeLearning's AI prompt lists it. A label or
-`invert` on it is `unsupported`, as on `short`, since nothing would show it; its usual `v=` waits for
-annotations (#59). Like `short`, it does not count against the components ceiling (R-2.5.3). A wire
+`invert` on it is `unsupported`, as on `short`, since nothing would show it; a voltage measurement is separate (R-4.5.5). Like `short`, it does not count against the components ceiling (R-2.5.3). A wire
 that leads only to an `open` ends unconnected and is refused (R-5.1.6), unless an open circle there makes it
 a terminal, as in `to[open, o-o]`.
 
@@ -420,14 +421,12 @@ does not draw. `rmeter` is CircuiTikZ's generic round meter, symmetric, drawing 
 The European sources draw symmetric shapes (`tex/pgfcircbipoles.tex`, shapes vsource, vsourcesin,
 isource and isourcesin; names at lines 3939-3947, 3974-3978, 4047-4053 and 4069-4072), so which end is
 `positive` is an import convention, settled in [#47](https://github.com/schemd/circuitikz/issues/47) and
-given in R-4.4.3. Designators are `V` and `I`. `V=text` and `I=text` keep the text as the label;
-CircuiTikZ also draws a voltage or current arrow there, which is lost, as `battery1=text`'s is. Since that
-arrow stays forward under `invert`, an inverted `V=text` or `I=text` (any name of these four rows, with a
-value) is `unsupported`, with a message that keeps the source kind and moves the value to `l=` for a plain label (`to[I,invert,l=$J$]`).
-The American sources (`american voltage source`, `american current source`, and the
-`[american voltages]` and `[american currents]` styles), the controlled sources (`cV`, `cI`…), which need
-control ports a `to[...]` cannot give, `dcvsource`, `dcisource`, the noise and other shaped sources, and
-`vsourceEU`/`isourceEU` stay `unsupported`.
+given in R-4.4.3. Designators are `V` and `I`.
+American sources use the same table. CircuiTikZ 1.8.7 (be9cedb), `tex/pgfcircbipoles.tex`,
+vsourceAM (lines 2369–2388) and isourceAM (3457–3483), draws the positive sign at the end
+under old and RP and the current arrow towards the end in every mode, before inversion.
+The explicit family wins. Only `voltage dir` affects this table. Global voltage and current styles,
+controlled sources, other DC aliases, noise sources and `vsourceEU`/`isourceEU` remain unsupported.
 
 Every other name, including transistors and op-amps, is `unsupported`.
 
@@ -435,9 +434,10 @@ Every other name, including transistors and op-amps, is `unsupported`.
 
 | Key | Treatment |
 | --- | --- |
-| `NAME=text`, `l=text` | The label, with default placement (R-5.3.2) |
+| `NAME=text` (except sources), `l=text` | The label, with default placement (R-5.3.2) |
 | `l^=text`, `a^=text` | The label, placed on the counter-clockwise side of the `\draw` segment via `label-pos` (R-5.3.2) |
 | `l_=text`, `a=text`, `a_=text` | The label, placed on the clockwise side of the `\draw` segment via `label-pos` (R-5.3.2) |
+| `v`, `i` and source values | Independent references (R-4.5.5) |
 | `invert` | Swaps the terminals; pinned by a fixture for every name of every polar kind. CircuiTikZ mirrors the symbol (`tex/pgfcircpath.tex`, lines 214-216) and core turns it round, so what is drawn on one side of the path, such as the arrow of `vR` and `vC`, can change side. The connections are the same |
 | `t=A`, `t=V` | On `rmeter` only: the meter type (R-4.4.1); `unsupported` anywhere else, or a second time |
 | `name=text`, `n=text` | Names the part and the two points of its path (R-4.3.1), once |
@@ -493,7 +493,7 @@ gives the shortest length that fits.
   does not toggle.
 - Empty entries (`[]`, `[R,]`, `[,thick]`) are ignored, as pgfkeys ignores them.
 
-### 4.5 Labels
+### 4.5 Labels and references
 
 **R-4.5.1** A label is transcribed and never embellished: `R=100` labels the part `100`, not
 `100 Ω`.
@@ -518,8 +518,24 @@ character, `{`/`}` grouping included, is an `unsupported` error naming the chara
 
 **R-4.5.4** A part with no label is emitted with no label, so only its designator is drawn (#2 §2).
 `@schemd/core` has accepted such a declaration since 1.2.0
-([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.9.0`. A junction
+([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.10.0`. A junction
 is also emitted without a label.
+
+**R-4.5.5** (#59) On a two-terminal part, allow one ordinary label and one non-empty
+value per quantity, each using R-4.5.1–3. `V=`, `sV=`, batteries and aliases supply `v=`,
+`I=`, `sI=` and aliases supply `i=`. Duplicate quantities are syntax errors at the second key.
+The part must precede a reference. A side (`^` counter-clockwise, `_` clockwise) and then a
+direction (`>` forward, `<` backward) are optional. Only `i` also takes direction before side.
+Reject other suffixes and `f`. Allow `open,v=` between distinct identifiable terminals and
+`short,i=` along a unique connection. Refuse ambiguous targets. Never create a terminal for a mark.
+
+Use the order of keys in `pgfcircvoltage.tex` (25–89) and `pgfcirccurrent.tex` (25–116).
+Voltage defaults forward above voltage sources (including batteries), otherwise backward below
+in old and RP, forward below elsewhere. On current sources it defaults forward under RP,
+backward under old, and opposite the current otherwise. Current defaults forward above.
+On voltage sources outside old and RP it defaults opposite the voltage, below for a backward
+voltage. Explicit modifiers override those defaults. Inversion changes the ports alone.
+See `tests/renders/references.tex` for the pinned comparisons.
 
 ---
 
@@ -646,6 +662,12 @@ connection takes the colour of the part it starts from.
 junctions in ID order, then one blank line, then connections in the order R-5.2.2 produces them. The document ends in
 exactly one `\n`, and there is no trailing whitespace on any line.
 
+**R-5.3.7** Append references in path and key order in a separate block, mapping each line to
+its option. Core points voltage at its first (positive) terminal. A forward CircuiTikZ voltage has
+positive at the start except in old and RP. Current points from first to second. Side follows
+R-5.3.2. Preserve the current lead where possible. Core chooses the exact spacing and route.
+References do not participate in R-6 connectivity.
+
 ### 5.4 Presentation-only keys
 
 **R-5.4.1** The keys listed as presentation in R-4.1.2 and R-4.4.2 change only how CircuiTikZ
@@ -688,8 +710,7 @@ fixed.
 circuit by its topology. Core may still refuse the document, because schemd draws parts larger than
 CircuiTikZ does at R-5.3.1's scale: two parts close together overlap, or a wire has no room to leave
 a terminal. That is the author's to fix, so it is a `geometry` error at the TeX, not an `internal`
-one. A sheet also has a largest size, which the labels of a drawing count towards. Exactly these six
-wordings of core's are translated:
+one. A sheet also has a largest size, which the labels of a drawing count towards. The six size and routing refusals are listed below.
 
 | Core says | Diagnostic |
 | --- | --- |
@@ -699,6 +720,9 @@ wordings of core's are translated:
 | `No orthogonal route from X.p to Y.q clears every component and earlier trace` | the same |
 | `X.p and Y.q sit too close to route apart as separate nets` | the same |
 | `The drawing spans WxH, which is more than the … units a sheet may measure on a side` | `limit`, at `\begin{circuitikz}`: the sheet size, 10485.76 TikZ units, which the circuit and its labels must fit in |
+
+For references, core detects competing annotations, coincident terminals and a side parallel to
+the routed mark. These are `unsupported` at the offending key (R-5.3.7).
 
 The first five are `geometry` errors at the first thing core names, except that a ground comes first
 whenever core names one beside something else: a ground is never moved, so the error is at it (#34).
@@ -878,6 +902,7 @@ in `scripts/check-bundle-size.mjs` saying what was added and how many bytes it m
 | 0.3.0 (#43) | 11 KiB | 10 KiB |
 | 0.3.0 (#47) | 11.5 KiB | 10.5 KiB |
 | 0.5.0 (#53) | 13.5 KiB | 12 KiB |
+| 0.5.0 (#54, #59) | 14.5 KiB | 13 KiB |
 
 ### 8.6 Packaging and runtime
 
