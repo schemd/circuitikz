@@ -24,6 +24,10 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   `american` names, `american not port` included, are the same gates. A part that ends on the line of a pin, which
   looks connected in the TeX, is a `geometry` error. `number inputs=` and the other standards stay refused. See
   [#58](https://github.com/schemd/circuitikz/issues/58).
+- Convert the transistors `npn`, `nmos`, `njfet` and `nigbt`, as nodes, to core's `transistor` of that type. Wires reach them
+  by `(Q.B)`, `(Q.C)` and `(Q.E)`, by `(Q.G)`, `(Q.D)` and `(Q.S)`, or by the whole names. `pnp`, `pmos`, `pjfet`, `pigbt` and
+  op-amps stay refused, because core draws their pins the other way up
+  ([schemd/core#55](https://github.com/schemd/core/issues/55)). See [#56](https://github.com/schemd/circuitikz/issues/56).
 - Name the ends of a part: `to[R, name=A]` or `to[R, n=A]` defines `(Astart)` and `(Aend)`
   ([#53](https://github.com/schemd/circuitikz/issues/53)).
 - Join the wires that cross or end at a dot, `node[circ]{}` or the `*` of `*-`, `-*` and `*-*`. A wire that ended

@@ -136,11 +136,14 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
 | `node[sground]{}`, `node[cground]{}` | `ground [style=signal …]`, `ground [style=chassis …]` (`#slate`) | as `node[ground]{}` |
 | `node[not port]{}` | `not` (`#blue`) | `in1` → `out1` (anchors `in` or `in 1`, and `out`) |
 | `node[and port]{}`, `node[or port]{}`, `node[nand port]{}`, `node[nor port]{}`, `node[xor port]{}`, `node[xnor port]{}` | `and`, `or`, `nand`, `nor`, `xor`, `xnor` (`#blue`) | `in1`, `in2` → `out1` (anchors `in 1`, `in 2` and `out`) |
+| `node[npn]{}` | `transistor [type=npn]` (`#rose`) | `base`, `collector`, `emitter` (anchors `B`, `C`, `E` or the whole names) |
+| `node[nmos]{}`, `node[njfet]{}` | `transistor [type=nmos]`, `[type=njfet]` (`#rose`) | `gate`, `drain`, `source` (anchors `G`, `D`, `S` or the whole names) |
+| `node[nigbt]{}` | `transistor [type=nigbt]` (`#rose`) | `gate`, `drain`, `source` (anchors `G`, `C`, `E` or `gate`, `collector`, `emitter`) |
 | `node[ocirc]{}`, and the `o` of `o-`, `-o`, `o-o`, `o-*` and `*-o` | `testpoint` (`#slate`), one for each point | `node`, at the point |
 | `node[circ]{}`, and the `*` of `*-`, `-*`, `*-*`, `*-o` and `o-*` | a junction of every wire through its point | — |
 
 - **Nodes:** `node[SHAPE] (name) {}` goes right after a point of a `\draw` path, and `\node[SHAPE] (name) at (x,y) {};`
-  anywhere a statement can. A gate has its pins where CircuiTikZ draws them, or the pin that `anchor=` names at the
+  anywhere a statement can. A gate or a transistor has its pins where CircuiTikZ draws them, or the pin that `anchor=` names at the
   point, and `rotate=` turns it by quarters. The text of its braces is its label. `american and port` and the other
   `american` names are the same gates. Grounds take no name.
 - **Dots and open circles:** a dot joins the wires that cross or end at its point. Without one, wires that cross
@@ -169,7 +172,7 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
   switch carries none and terminal connectivity is unchanged.
 - **Excluded:** potentiometers (`pR`), whose wiper core has no port for, and the `wiper` anchor of `vR`
   and `vC`, the deprecated `polar capacitor` (`pC`; write `cC` or `eC` with the positive plate at the
-  start), impedances such as `generic` and `cpe`, the pressed push buttons `nopbc` and `ncpbo`, American, controlled, DC-only and noise sources, `afuse`, meters other than `ammeter`, `voltmeter` and `rmeter` with `t=A` or `t=V`, ground shapes other than `ground`, `sground` and `cground`, transistors,
+  start), impedances such as `generic` and `cpe`, the pressed push buttons `nopbc` and `ncpbo`, American, controlled, DC-only and noise sources, `afuse`, meters other than `ammeter`, `voltmeter` and `rmeter` with `t=A` or `t=V`, ground shapes other than `ground`, `sground` and `cground`, transistors other than `npn`, `nmos`, `njfet` and `nigbt`,
   op-amps, gates with more than two inputs (`number inputs=`) or of another standard (`european and port`, `ieeestd and port`), flip-flops, mirrored nodes, nodes that are only text, `v=`/`i=` branch annotations, `fixbatteries`, `[european]`, and
   preamble options (`RPvoltages`/`EFvoltages`, `[european]`/`[american]` on the package).
 
@@ -366,7 +369,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
   `coordinate (name)`, and `cycle` (after wire operations only). Numbers accept at most two decimal
   places (parsed as exact integers).
 - **Named parts:** `to[R, name=A]` (or `n=A`) names the two ends of its path `(Astart)` and `(Aend)`, and
-  `node[not port] (A) {}` its pins `(A.in)` and `(A.out)`, and any other gate `(A.in 1)`, `(A.in 2)` and `(A.out)`. Other anchors, such as `(A.north)`, are not terminals
+  `node[not port] (A) {}` its pins `(A.in)` and `(A.out)`, any other gate `(A.in 1)`, `(A.in 2)` and `(A.out)`, and a transistor `(A.B)`, `(A.C)` and `(A.E)`, or its own. Other anchors, such as `(A.north)`, are not terminals
   and are refused. A name is defined once, before it is used, and never becomes a schemd ID.
 - **Path operations:** `--`, `|-`, `-|`, `to[...]`, and `node[SHAPE]{}` immediately after a point.
 - **Component geometry:** components must be horizontal or vertical and at least `0.84` TikZ units

@@ -6,9 +6,40 @@
 	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
 	"family": "analog",
 	"split": "holdout",
-	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
-	"connectivity": null,
-	"unmapped": [
-		"njfet"
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}. Nets read on the CircuiTikZ 1.8.7 render, with the pins of #56. The gate starts 0.02 units after the end of the wire to it, under it.",
+	"connectivity": [
+		[
+			"R1.in",
+			"X1.node"
+		],
+		[
+			"C1.out",
+			"P1.in",
+			"P2.out",
+			"R1.out",
+			"R2.in"
+		],
+		[
+			"C1.in",
+			"P2.in",
+			"P3.in",
+			"Q1.source",
+			"R2.out",
+			"X2.node",
+			"X4.node"
+		],
+		[
+			"P1.out",
+			"Q1.gate"
+		],
+		[
+			"P4.in",
+			"Q1.drain"
+		],
+		[
+			"P3.out",
+			"P4.out",
+			"X3.node"
+		]
 	]
 }

@@ -164,14 +164,14 @@ describe('the support matrix', () => {
 	});
 
 	describe('a name that is not supported', () => {
-		const { matrix, problems } = buildMatrix(narrowed({ to: pick('to', 'nopbc', 'thR'), node: pick('node', 'rground', 'nmos') }), { complete: false });
+		const { matrix, problems } = buildMatrix(narrowed({ to: pick('to', 'nopbc', 'thR'), node: pick('node', 'rground', 'pmos') }), { complete: false });
 
 		it('is rejected with the decision and the diagnostic, or unassessed with neither', () => {
 			expect(problems).toEqual([]);
 			expect(entry(matrix, 'to', 'nopbc')).toEqual({ scope: 'to', name: 'nopbc', status: 'rejected', decision: '#42', diagnostics: ['Expected one supported component kind in to[...]; correct the statement before converting it.', 'Option nopbc is not supported; use the documented CircuiTikZ subset instead.'] });
 			expect(entry(matrix, 'to', 'thR')).toEqual({ scope: 'to', name: 'thR', status: 'unassessed' });
 			expect(entry(matrix, 'node', 'rground')).toMatchObject({ status: 'rejected', decision: '#64' });
-			expect(entry(matrix, 'node', 'nmos')).toEqual({ scope: 'node', name: 'nmos', status: 'unassessed' });
+			expect(entry(matrix, 'node', 'pmos')).toEqual({ scope: 'node', name: 'pmos', status: 'unassessed' });
 		});
 
 		it('is counted', () => {

@@ -4896,13 +4896,6 @@ const mutants = [
 		tests: ['tests/nodes.test.ts']
 	},
 	{
-		name: 'a gate ends at its last pin',
-		file: 'src/coordinates.ts',
-		from: 'last = rows.at(-1)![1]',
-		to: 'last = rows[1]![1]',
-		tests: ['tests/nodes.test.ts', 'tests/gates.test.ts']
-	},
-	{
 		name: "a \\node out of range is reported at its point",
 		file: 'src/coordinates.ts',
 		from: 'resolve(statement.at, base, first), statement.at.span);',
@@ -5010,8 +5003,8 @@ const mutants = [
 	{
 		name: 'each kind of gate is its own',
 		file: 'src/components.ts',
-		from: 'const row = gate(kind, {',
-		to: "const row = gate('and', {",
+		from: 'const row = gate(kind, [',
+		to: "const row = gate('and', [",
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
@@ -5019,20 +5012,6 @@ const mutants = [
 		file: 'src/coordinates.ts',
 		from: 'leads.set(port,',
 		to: 'leads.set(pin,',
-		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
-	},
-	{
-		name: 'a line that starts at a pin ends across from it',
-		file: 'src/coordinates.ts',
-		from: 'to = put(inner, y);',
-		to: 'to = put(inner, 0);',
-		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
-	},
-	{
-		name: 'a gate lies along its output',
-		file: 'src/coordinates.ts',
-		from: 'put(rows[0]![1].x, last.y)',
-		to: 'put(rows[0]![1].x, rows[0]![1].y)',
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
@@ -5090,6 +5069,97 @@ const mutants = [
 		from: "'out1', -116",
 		to: "'out1', -62",
 		tests: ['tests/gates.test.ts']
+	},
+	{
+		name: 'a node with pins starts where core draws its start',
+		file: 'src/coordinates.ts',
+		from: 'put(axis![0], 0)',
+		to: 'put(0, 0)',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'a node with pins ends where core draws its end',
+		file: 'src/coordinates.ts',
+		from: 'put(axis![1], 0)',
+		to: 'put(0, 1)',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the line of a pin goes to its own end',
+		file: 'src/coordinates.ts',
+		from: 'put(inner.x, inner.y)',
+		to: 'put(inner.x, 0)',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "a transistor's far pins are in line with core's",
+		file: 'src/components.ts',
+		from: 'axis: [-84, 0] }',
+		to: 'axis: [-84, 10] }',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the collector is above the emitter',
+		file: 'src/components.ts',
+		from: 'pin(0, 77, b, 0, -77), bottom = pin(0, -77, c, 0)',
+		to: 'pin(0, 77, c, 0, -77), bottom = pin(0, -77, b, 0)',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'all between the collector and the emitter is in the way',
+		file: 'src/components.ts',
+		from: 'b, 0, -77)',
+		to: 'b, 0, 10)',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "the line of a transistor's base is in the way",
+		file: 'src/components.ts',
+		from: 'near = pin(x, y, a, 0)',
+		to: 'near = pin(x, y, a, x)',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'a pin has a long name too',
+		file: 'src/components.ts',
+		from: ', [controls!]: near',
+		to: '',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the gate of a njfet is level with its source side',
+		file: 'src/components.ts',
+		from: "'njfet', -98, -27,",
+		to: "'njfet', -98, 0,",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the gate of an nmos is 0.98 units away',
+		file: 'src/components.ts',
+		from: "'nmos', -98, 0,",
+		to: "'nmos', -84, 0,",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the base of an npn is 0.84 units away',
+		file: 'src/components.ts',
+		from: "'npn', -84, 0,",
+		to: "'npn', -98, 0,",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'an IGBT has a collector and an emitter that core calls drain and source',
+		file: 'src/components.ts',
+		from: ", ['gate', 'drain', 'source'])",
+		to: ')',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "a transistor's letter is Q",
+		file: 'src/components.ts',
+		from: "def('transistor', 'Q'",
+		to: "def('transistor', 'V'",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'circ is a dot',

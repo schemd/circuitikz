@@ -286,13 +286,13 @@ describe('the benchmark', () => {
 
 		describe('coverage', () => {
 			const none = { recognised: 0, total: 0, rate: null };
-			const npn = benchCase('npn', wrap('\\draw (0,0) to[R] (2,0) node[npn, anchor=B](Q){} (Q.E) node[ground]{};'), { family: 'analog', connectivity: null, unmapped: ['npn'] });
+			const pnp = benchCase('pnp', wrap('\\draw (0,0) to[R] (2,0) node[pnp, anchor=B](Q){} (Q.E) node[ground]{};'), { family: 'analog', connectivity: null, unmapped: ['pnp'] });
 
 			it('is the share of the parts drawn, to[...] and node[...], that the converter maps', () => {
-				const { report, problems } = buildReport([benchCase('loop', LOOP), unmapped, npn]);
+				const { report, problems } = buildReport([benchCase('loop', LOOP), unmapped, pnp]);
 				expect(problems).toEqual([]);
 				expect(report.coverage.headline).toEqual({
-					dev: { recognised: 4, total: 6, rate: 0.6667, unrecognised: [{ name: 'node[npn]', count: 1 }, { name: 'to[thR]', count: 1 }] }, holdout: none
+					dev: { recognised: 4, total: 6, rate: 0.6667, unrecognised: [{ name: 'node[pnp]', count: 1 }, { name: 'to[thR]', count: 1 }] }, holdout: none
 				});
 			});
 
@@ -310,8 +310,8 @@ describe('the benchmark', () => {
 			});
 
 			it('counts a name once for each part, most used first and then by name', () => {
-				const many = benchCase('many', wrap('\\draw (0,0) to[thR] (2,0) to[pR] (4,0) to[thR] (6,0) node[npn]{};'), { connectivity: null, unmapped: ['thR', 'pR', 'npn'] });
-				expect(buildReport([many]).report.coverage.headline.dev.unrecognised).toEqual([{ name: 'to[thR]', count: 2 }, { name: 'node[npn]', count: 1 }, { name: 'to[pR]', count: 1 }]);
+				const many = benchCase('many', wrap('\\draw (0,0) to[thR] (2,0) to[pR] (4,0) to[thR] (6,0) node[pnp]{};'), { connectivity: null, unmapped: ['thR', 'pR', 'pnp'] });
+				expect(buildReport([many]).report.coverage.headline.dev.unrecognised).toEqual([{ name: 'to[thR]', count: 2 }, { name: 'node[pnp]', count: 1 }, { name: 'to[pR]', count: 1 }]);
 			});
 
 			it('leaves out a case that is not scored', () => {
@@ -451,8 +451,8 @@ describe('the benchmark', () => {
 			it('on a part with no mapping that unmapped leaves out', () => {
 				const gate = benchCase('gate', wrap('\\draw (0,0) to[thR] (2,0) node[flipflop JK]{};'), { connectivity: null, unmapped: ['thR'] });
 				expect(problemsOf([gate])).toEqual(['gate draws node[flipflop JK], which the converter does not map, so list it in unmapped.']);
-				const short = benchCase('short', wrap('\\draw (0,0) to[thR] (2,0) node[npn]{};'), { connectivity: null, unmapped: ['thR'] });
-				expect(problemsOf([short])).toEqual(['short draws node[npn], which the converter does not map, so list it in unmapped.']);
+				const short = benchCase('short', wrap('\\draw (0,0) to[thR] (2,0) node[pnp]{};'), { connectivity: null, unmapped: ['thR'] });
+				expect(problemsOf([short])).toEqual(['short draws node[pnp], which the converter does not map, so list it in unmapped.']);
 				const shaped = benchCase('shaped', wrap('\\draw (0,0) node[shape={european or  port}](A){} to[thR] (2,0);'), { connectivity: null, unmapped: ['thR'] });
 				expect(problemsOf([shaped])).toEqual(['shaped draws node[european or port], which the converter does not map, so list it in unmapped.']);
 			});

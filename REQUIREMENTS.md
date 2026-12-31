@@ -261,6 +261,7 @@ one of:
 | `circ` | the point | `unsupported` | none | A dot, which joins every wire through the point (R-5.1.4) |
 | `ocirc` | the point | `unsupported` | none | An external terminal at the point (R-5.1.1) |
 | `not port`, and `and port`, `or port`, `nand port`, `nor port`, `xor port` and `xnor port`, each with `american` before it or not | the part, reached by its pins | its label (R-4.5) | `anchor=`, `rotate=` | A part with pins (R-4.4.1) |
+| `npn`, `nmos`, `njfet`, `nigbt` | the part, reached by its pins | its label (R-4.5) | `anchor=`, `rotate=` | A part with pins (R-4.4.1) |
 
 A part with pins has its pins where R-4.4.1 says, from the point. `anchor=` puts one of them there instead, and of several the
 last one wins. `rotate=` turns the node counter-clockwise about the point; it takes `0`, `90`, `180`, `270` and
@@ -343,6 +344,9 @@ fixture pins it.
 | `node[not port]{}` at a point (R-4.3.2) | `not` | `in` and `in 1` are `in1`, `out` is `out1`, 0.7 units left and right of the point | 0.5.0 (#53) |
 | `node[and port]{}`, and the same with `or`, `nand`, `nor`, `xor` and `xnor`, at a point (R-4.3.2) | `and`, `or`, `nand`, `nor`, `xor`, `xnor` | `in 1` is `in1` and `in 2` is `in2`, 1.39 units left of the point and 0.28 above and below it; `out` is `out1`, 0.15 units right of it | 0.5.0 (#58) |
 | `node[american NAME port]{}` for the seven above | as `node[NAME port]{}` | the same | 0.5.0 (#58) |
+| `node[npn]{}` at a point (R-4.3.2) | `transistor [type=npn]` | `B` or `base` is `base`, 0.84 units left of the point; `C` or `collector` is `collector` and `E` or `emitter` is `emitter`, 0.77 above and below it | 0.5.0 (#56) |
+| `node[nmos]{}`, `node[njfet]{}` | `transistor [type=nmos]`, `[type=njfet]` | `G` or `gate` is `gate`, 0.98 units left, and 0.27 below too on an njfet; `D` or `drain` and `S` or `source` as above | 0.5.0 (#56) |
+| `node[nigbt]{}` | `transistor [type=nigbt]` | `G` or `gate` is `gate`, 0.84 units left; `C` or `collector` is `drain` and `E` or `emitter` is `source`, core's names for them | 0.5.0 (#56) |
 
 A row maps a CircuiTikZ shape to the schemd part with the same terminals, not to its exact glyph.
 The European resistor and the European inductor are the exceptions, because core draws their glyphs: CircuiTikZ draws
@@ -397,8 +401,7 @@ a circle with a dot in it (`tex/pgfcircpath.tex`, lines 351-363; shape ocirc). T
 many poles and nodes draw a circle there. The other poles, `d` and the squares, are `unsupported`.
 
 `not port` is a triangle with a circle at its output (`tex/pgfcirctripoles.tex`, lines 798-832), as core draws
-`not`. `in 1` is another name of its anchor `in`. The parts with pins that follow, transistors and op-amps (#56),
-are rows of the same table with their fixtures, never grammar.
+`not`. `in 1` is another name of its anchor `in`. Each part with pins is a row of the same table with its fixtures, never grammar.
 
 The gates of two inputs have the same pins in the six shapes, read with `\pgfpointanchor`: `in 1` at
 (-1.386, 0.28), `in 2` at (-1.386, -0.28) and `out` at (0.154, 0), rounded to hundredths. Their point is near the
@@ -406,6 +409,11 @@ output, and not in the middle of the drawing, as that of `not port` is. Core dra
 turn needs a mirror. `american NAME port` always draws the shape that `NAME port` has with no style, and every other
 style of the environment is `unsupported`, so the two are one row. Other shapes (`european`, `ieeestd`, `schmitt`,
 `buffer`) and `number inputs=` are `unsupported`.
+
+The transistors (`tex/pgfcirctripoles.tex`, shapes npn, nmos, njfet and nigbt) are those whose upper pin is the upper
+one in core too. `pnp`, `pmos`, `pjfet`, `pigbt` and `op amp` are the other way up, and a turn cannot change that, so they
+are `unsupported` until core can mirror a part (schemd/core#55). CircuiTikZ takes any of the twelve pin names on any
+transistor. The converter takes the ones of its own kind, so `(Q.G)` on an `npn` is an error and not its base.
 
 `lamp`, `bulb`, `fuse`, `ammeter` and `voltmeter` draw symmetric shapes (`tex/pgfcircbipoles.tex`, shapes
 ammeter, voltmeter, fuse, lamp and bulb), so their terminals follow the path like a resistor's. Core draws
@@ -429,7 +437,7 @@ The American sources (`american voltage source`, `american current source`, and 
 control ports a `to[...]` cannot give, `dcvsource`, `dcisource`, the noise and other shaped sources, and
 `vsourceEU`/`isourceEU` stay `unsupported`.
 
-Every other name, including transistors and op-amps, is `unsupported`.
+Every other name, including the other transistors and op-amps, is `unsupported`.
 
 **R-4.4.2** Keys inside `to[...]`:
 
@@ -585,7 +593,8 @@ its node when there is none.
 A node with pins is a segment along the line of each pin, from the pin to the far side of its body. CircuiTikZ
 draws a T where something ends on one, and a third input drawn by hand ends at the body between the other two, so
 without this a part that ends there would be left unconnected with no message. The gates share the largest of their
-bodies, that of `and port`. Before the body, between the lines of its inputs, there is nothing to end on.
+bodies, that of `and port`. On a transistor everything between its collector and its emitter, or its drain and its
+source, is in the way. Before the body, between the lines of its inputs, there is nothing to end on.
 
 ### 5.2 Connections
 
@@ -614,7 +623,8 @@ for `right`, `down`, `left`, `up` respectively); when labelled with `l_=`, `a=`,
 `label-pos` on the clockwise side (`bottom`, `left`, `top`, `right`), independent of `invert` or
 `voltage dir`. A node with pins is placed the same way between the side of its inputs and its output, so a turn is an
 `orientation`: none for `rotate=0`, `up` for `90`, `left` for `180` and `down` for `270`. Core draws every gate 96 units
-long, and CircuiTikZ draws `not port` 140 and the others 154, so their wires are longer by the difference. A junction and an external terminal sit at
+long, and CircuiTikZ draws `not port` 140 and the others 154, so their wires are longer by the difference. A transistor
+is 84 units long in core. Its centre is 42 before its point, so its last two pins are in line with CircuiTikZ's. A junction and an external terminal sit at
 their vertex. A ground hangs below its
 point, as CircuiTikZ draws it. Its offsets are fixed: its `in` is 84 schemd units (0.84 TikZ units)
 straight below the point and its centre 126 below (#34). Its `in` is joined to the point's net by an
@@ -629,7 +639,7 @@ moves a ground: one that lands on another part is core's refusal, a `geometry` e
 
 **R-5.3.3** **IDs.** These are assigned in order of first appearance in the TeX. The prefix is per
 kind: `R`, `C`, `L`, `B` (battery), `D`, `S` (switch), `E` (lamp), `F` (fuse), `P` (meter), `G`
-(ground), `U` (gate), `X` (external terminal) and `J` (junction); `E`, `F`, `P` and `X` follow IEC 81346-2.
+(ground), `U` (gate), `Q` (transistor), `X` (external terminal) and `J` (junction); `E`, `F`, `P` and `X` follow IEC 81346-2.
 Each prefix counts from 1. A name in the TeX is never an ID (R-4.3.3). An ID never depends on anything later in the file.
 
 **R-5.3.4** **Numbers.** Every emitted coordinate is an integer. Positions are exact, because
@@ -639,7 +649,7 @@ test pins the direction it goes.
 
 **R-5.3.5** **Colours.** These are fixed per kind: resistor `#amber`, capacitor `#cyan`, inductor
 `#purple`, battery `#blue`, diode `#rose`, switch `#emerald`, lamp (`load`) `#amber`, fuse
-(`protection`) `#rose`, meter `#slate`, gate `#blue`, ground, external terminal and junction `#slate`. A
+(`protection`) `#rose`, meter `#slate`, gate `#blue`, transistor `#rose`, ground, external terminal and junction `#slate`. A
 connection takes the colour of the part it starts from.
 
 **R-5.3.6** **Layout of the document.** Components appear in order of first appearance, then
