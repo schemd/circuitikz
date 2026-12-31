@@ -10,7 +10,9 @@ export interface Junction { readonly id: string; readonly vertex: number; readon
 export interface Connection { readonly from: string; readonly to: string; readonly color: string; readonly span: Span; readonly order: number }
 export interface Measurement {
 	readonly mark: Mark;
-	readonly segment: Segment;
+	readonly from: Point;
+	readonly to: Point;
+	readonly wire: boolean;
 	readonly start: string;
 	readonly end: string;
 }

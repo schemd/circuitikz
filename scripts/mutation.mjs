@@ -37,6 +37,104 @@ const EXEMPT = new Set(['src/ast.ts', 'src/circuit.ts', 'src/index.ts', 'src/typ
 
 const mutants = [
 	{
+		name: "a current on a short uses the routed side",
+		file: 'src/emitter.ts',
+		from: "wire ? 'auto'",
+		to: "false ? 'auto'",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "the longer terminal axis determines the side",
+		file: 'src/emitter.ts',
+		from: "Math.abs(dx) >= Math.abs(dy)",
+		to: "dy === 0",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "open voltage measures actual port offsets",
+		file: 'src/graph.ts',
+		from: "[start, from] = terminal(from);",
+		to: "[start] = terminal(from);",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "a ground port lies below its path endpoint",
+		file: 'src/graph.ts',
+		from: "p.y - GROUND + 42",
+		to: "p.y",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "gate terminals use the gate half length",
+		file: 'src/graph.ts',
+		from: "spec.prefix === 'U' ? 48 : 42",
+		to: "42",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "a discarded wire makes the retained branch ambiguous",
+		file: 'src/graph.ts',
+		from: "else if (measureWire) (chords",
+		to: "else if (false) (chords",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "a measured bridge beside a cycle is valid",
+		file: 'src/graph.ts',
+		from: "if (chords) {",
+		to: "if (chords) { for (const wire of targets!.keys()) targets!.set(wire, undefined);",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "the battery reference follows its plate setting",
+		file: 'src/components.ts',
+		from: "part.variant === 'battery' ? styles.fixBatteries : old",
+		to: "old",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "a current reads the preceding arrow before battery sign conversion",
+		file: 'src/components.ts',
+		from: "!prior?.backward",
+		to: "!prior?.reverse",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "source shorthand respects hidden values",
+		file: 'src/emitter.ts',
+		from: "labels === 'none' || labels === 'id'",
+		to: "labels === 'none'",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "explicit measurements retain their text",
+		file: 'src/emitter.ts',
+		from: "mark.shorthand && (labels",
+		to: "(labels",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "a reference can use all 256 units",
+		file: 'src/components.ts',
+		from: "text.length > 256",
+		to: "text.length >= 256",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "a reference label is bounded before core sees it",
+		file: 'src/components.ts',
+		from: "text.length > 256",
+		to: "false",
+		tests: ['tests/rejections.test.ts']
+	},
+	{
+		name: "overlap is diagnosed at the offending reference",
+		file: 'src/verify.ts',
+		from: "Annotation overlaps line \\d+|",
+		to: "",
+		tests: ['tests/rejections.test.ts']
+	},
+	{
 		name: 'American voltage alias keeps its voltage poles',
 		file: 'src/components.ts',
 		from: "'vsourceAM', 'american voltage source',",
@@ -1818,7 +1916,7 @@ const mutants = [
 		name: "a wire that closes a cycle adds no link",
 		file: "src/graph.ts",
 		from: "if (join(from, to)) links.push(",
-		to: "join(from, to); links.push(",
+		to: "if (join(from, to) || true) links.push(",
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -3127,14 +3225,14 @@ const mutants = [
 	{
 		name: "old and RP read a voltage as a rise",
 		file: 'src/components.ts',
-		from: "backward !== old",
+		from: "backward !== rise",
 		to: "backward",
 		tests: ['tests/references.test.ts']
 	},
 	{
 		name: "a source reads the preceding reference direction",
 		file: 'src/components.ts',
-		from: "!prior?.reverse",
+		from: "!prior?.backward",
 		to: "true",
 		tests: ['tests/references.test.ts']
 	},
@@ -3211,8 +3309,8 @@ const mutants = [
 	{
 		name: "a short cut at a dot has no single target",
 		file: 'src/graph.ts',
-		from: "const open = segment.spec!.kind === 'open';",
-		to: "const open = segment.spec!.kind === 'open'; if (!open && !target) continue;",
+		from: "const open = path.spec!.kind === 'open';",
+		to: "const open = path.spec!.kind === 'open'; if (!open && !target) continue;",
 		tests: ['tests/references.test.ts']
 	},
 	{

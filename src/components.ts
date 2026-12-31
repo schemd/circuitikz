@@ -1,5 +1,5 @@
 import type { Key, Point, Span } from './ast.js';
-import { Diagnostics, presentation, syntax, unsupported } from './diagnostics.js';
+import { Diagnostics, limit, presentation, syntax, unsupported } from './diagnostics.js';
 import { labelOf } from './labels.js';
 import { textOf } from './lexer.js';
 
@@ -22,6 +22,8 @@ export interface Definition {
 }
 export interface Mark {
 	readonly current: boolean;
+	readonly shorthand: boolean;
+	readonly backward: boolean;
 	readonly label: string;
 	readonly reverse: boolean;
 	readonly below: boolean;
@@ -177,17 +179,19 @@ export function presentationKey(key: Key, diagnostics: Diagnostics): boolean {
 
 /** pgfcircvoltage.tex:56–89 and pgfcirccurrent.tex:83–116. On a source the
  * other quantity can depend on a preceding arrow. Inversion never enters here. */
-function markOf(part: Definition, styles: Styles, key: string, label: string, span: Span, current: boolean, prior: Mark | undefined): Mark {
+function markOf(part: Definition, styles: Styles, key: string, label: string, span: Span, current: boolean, shorthand: boolean, prior: Mark | undefined): Mark {
 	const old = styles.flipVoltages;
 	const voltageSource = part.kind === 'source' && part.prefix !== 'I';
 	const currentSource = part.prefix === 'I';
 	const opposite = !old && (current ? voltageSource : currentSource);
-	const automatic = opposite ? !prior?.reverse : !current && !voltageSource && old && !(currentSource && styles.fixBatteries);
+	const automatic = opposite ? !prior?.backward : !current && !voltageSource && old && !(currentSource && styles.fixBatteries);
 	const backward = key.includes('<') || !key.includes('>') && automatic;
 	const below = key.includes('_') || !key.includes('^') && (current ? opposite && !automatic : !voltageSource);
 	const before = key.length === 3 ? '<>'.includes(key[1]!) : opposite && automatic || key === 'i<';
-	// Core names the positive terminal first. In old and RP a forward arrow points to it.
-	return { current, label, below, before, reverse: current ? backward : backward !== old, span };
+	// Core names the positive terminal first. Battery signs follow fixbatteries
+	// (pgfcircvoltage.tex:411–431). The next key still reads the raw arrow.
+	const rise = part.variant === 'battery' ? styles.fixBatteries : old;
+	return { current, shorthand, label, below, before, backward, reverse: current ? backward : backward !== rise, span };
 }
 
 /** Resolve one explicit kind, its label and its references; conflicts are errors, never precedence guesses. */
@@ -226,7 +230,10 @@ export function partOf(keys: readonly Key[], source: string, styles: Styles, spa
 				else if (!key.value!.length) syntax(diagnostics, 'a non-empty label', key.span);
 				else {
 					const text = labelOf(key.value!, source, diagnostics);
-					if (text !== undefined) (marks ??= []).push(markOf(definition!, styles, reference, text, key.span, current, prior));
+					if (text !== undefined) {
+						if (text.length > 256) limit(diagnostics, 'reference label length', 256, 'shorten the label', key.span);
+						else (marks ??= []).push(markOf(definition!, styles, reference, text, key.span, current, found !== undefined, prior));
+					}
 				}
 			} else if (labelled) syntax(diagnostics, 'exactly one label-bearing option', key.span);
 			else {

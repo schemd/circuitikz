@@ -2,7 +2,7 @@ import { SCHEMATIC_LIMITS } from '@schemd/core';
 import type { Point, Span } from './ast.js';
 import type { Circuit, Connection, Junction, Measurement, Part, Segment } from './circuit.js';
 import { Diagnostics, componentGeometry, interior, limit, overlap, presentation, unsupported } from './diagnostics.js';
-import { LIMITS, MARGIN, SCALE } from './limits.js';
+import { GROUND, LIMITS, MARGIN, SCALE } from './limits.js';
 import { canonical } from './topology.js';
 
 /** A segment on its line, by its place in the list. */
@@ -102,11 +102,15 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 	const dots = drawn.filter(({ spec }) => spec?.kind === 'dot');
 	// Keep only annotated paths, in input order. Reuse the terminal names
 	// when they are known, including for a measurement drawn before its parts.
+	let measureWire = false;
 	let targets: Map<Segment, [string, string] | undefined> | undefined;
 	// Neither an open nor a zero-length wire contributes to the graph.
 	const placed = drawn.filter((segment) => {
 		const spec = segment.spec;
-		if (spec?.marks) (targets ??= new Map()).set(segment, undefined);
+		if (spec?.marks) {
+			(targets ??= new Map()).set(segment, undefined);
+			if (spec.kind === 'wire') measureWire = true;
+		}
 		return spec?.kind !== 'dot' && spec?.kind !== 'open' && !(isWire(segment) && segment.from.x === segment.to.x && segment.from.y === segment.to.y);
 	});
 
@@ -133,6 +137,7 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 	const vertices: { x: number; y: number; span: Span; degree: number }[] = [];
 	const byX = new Map<number, Map<number, number>>();
 	const parents: number[] = [];
+	let chords: [number, number][] | undefined;
 	const find = (id: number): number => {
 		let root = id;
 		while (parents[root] !== root) root = parents[root]!;
@@ -169,6 +174,7 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 		for (const end of ends) vertices[end]!.degree += 1;
 		if (spec === undefined || spec.kind === 'wire') {
 			if (join(from, to)) links.push({ from, to, order: index * 2, wire: true, span: segment.span });
+			else if (measureWire) (chords ??= []).push([from, to]);
 			continue;
 		}
 		const count = (counts.get(spec.prefix) ?? 0) + 1; counts.set(spec.prefix, count);
@@ -273,26 +279,69 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 		}
 	}
 	connections.sort((a, b) => a.order - b.order);
+	// A discarded wire closes a cycle through the retained wire forest. Each
+	// edge on that tree path has an alternative route, regardless of input order.
+	// Net construction is complete, so reuse its disjoint sets to skip paths
+	// already processed. Root each affected tree once and climb each edge once.
+	if (chords) {
+		const depth = new Uint32Array(vertices.length), up = new Int32Array(vertices.length);
+		for (const [a, b] of chords) {
+			if (!depth[a]) {
+				const queue = [a];
+				depth[a] = 1; parents[a] = a;
+				for (const at of queue) for (const i of adjacency[at]!) {
+					const edge = links[i]!;
+					const next = edge.from === at ? edge.to : edge.from;
+					if (!edge.wire || depth[next]) continue;
+					depth[next] = depth[at]! + 1; up[next] = i; parents[next] = next;
+					queue.push(next);
+				}
+			}
+			let x = find(a), y = find(b);
+			while (x !== y) {
+				if (depth[x]! < depth[y]!) [x, y] = [y, x];
+				const edge = links[up[x]!]!, wire = segments[edge.order / 2]!;
+				if (targets!.has(wire)) targets!.set(wire, undefined);
+				parents[x] = find(edge.from === x ? edge.to : edge.from);
+				x = parents[x]!;
+			}
+		}
+	}
 	let measurements: Measurement[] | undefined;
 	if (targets) {
 		// An open must already have a pole, junction or a single incident part
 		// at either end. Do not choose between terminals on the same net.
-		const terminal = (p: Point): string | undefined => {
+		const terminal = (p: Point): [string | undefined, Point] => {
 			const id = byX.get(p.x)?.get(p.y);
-			if (id === undefined) return undefined;
+			if (id === undefined) return [undefined, p];
+			const pole = anchors.get(id);
+			if (pole) return [pole.terminal, p];
 			const edges = adjacency[id]!;
 			const link = edges.length === 1 ? links[edges[0]!] : undefined;
-			return anchors.get(id)?.terminal ?? (link && !link.wire ? anchors.get(link.from === id ? link.to : link.from)!.terminal : undefined);
+			if (!link || link.wire) return [undefined, p];
+			const pin = anchors.get(link.from === id ? link.to : link.from)!;
+			if (pin.ground) return [pin.terminal, { x: p.x, y: p.y - GROUND + 42 }];
+			// R-5.3.2 puts the part at the midpoint rounded down after
+			// the y flip. Its terminal is inset from the end of the part it is nearer to.
+			const { from, to, spec } = partAt.get(link.order >> 1)![0]![0], away = ({ x, y }: Point): number => Math.abs(p.x - x) + Math.abs(p.y - y);
+			const [near, far] = away(from) < away(to) ? [from, to] : [to, from];
+			const dx = far.x - near.x, dy = far.y - near.y, half = spec.prefix === 'U' ? 48 : 42;
+			return [pin.terminal, { x: near.x + Math.floor(dx / 2) - Math.sign(dx) * half,
+				y: near.y + Math.ceil(dy / 2) - Math.sign(dy) * half }];
 		};
 		measurements = [];
-		for (const [segment, target] of targets) {
-			const open = segment.spec!.kind === 'open';
-			const [start, end] = open ? [terminal(segment.from), terminal(segment.to)] : target ?? [];
+		for (const [path, target] of targets) {
+			const open = path.spec!.kind === 'open';
+			let { from, to } = path, [start, end] = target ?? [];
+			if (open) {
+				[start, from] = terminal(from);
+				[end, to] = terminal(to);
+			}
 			if (!start || !end || start === end) {
-				unsupported(diagnostics, open ? 'Voltage without two distinct, unambiguous terminals' : 'Current without one unambiguous wire', segment.spec!.marks![0]!.span);
+				unsupported(diagnostics, open ? 'Voltage without two distinct, unambiguous terminals' : 'Current without one unambiguous wire', path.spec!.marks![0]!.span);
 				continue;
 			}
-			for (const mark of segment.spec!.marks!) measurements.push({ segment, mark, start, end });
+			for (const mark of path.spec!.marks!) measurements.push({ from, to, wire: path.spec!.kind === 'wire', mark, start, end });
 		}
 	}
 	return { vertices, parts, junctions, connections, measurements, expected: canonical([...expected.values()]), bounds: { minX, maxY } };

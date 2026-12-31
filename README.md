@@ -82,7 +82,7 @@ Invalid option keys, types, or ranges throw `TypeError`.
 | `title` | non-empty string, ≤ 120 code units | `'Converted CircuiTikZ circuit'` | Fence title |
 | `strict` | boolean | `false` | Promote presentation warnings to errors |
 | `maxSourceLength` | integer `1`…`1_000_000` | `100_000` | Maximum TeX input length (UTF-16 code units) |
-| `labels` | `'both' \| 'value' \| 'id' \| 'none'` | `'both'` | Sheet-level label visibility (`fence.labels` omitted when `'both'`) |
+| `labels` | `'both' \| 'value' \| 'id' \| 'none'` | `'both'` | `id` and `none` hide values, including source shorthand such as `V=E`. Arrows and explicit `v=` and `i=` labels remain visible. `fence.labels` is omitted for `both`. |
 
 ### Exports
 
@@ -417,17 +417,22 @@ runs from `R1.in` to `R1.out`. Each reference has a separate line and a source m
 | `I=J`, `sI=J` and aliases | A current reference. `invert` reverses the component alone. |
 | `voltmeter,v=U` or `ammeter,i=J` | A measured quantity through the meter's two terminals. |
 | `open,v=U,o-o` | Measure between the two test points. Without circles each end must already identify one terminal or junction. |
-| `short,i=J` | Measure along one direct connection. A cut, discarded or contracted multi-segment wire is ambiguous. |
+| `short,i=J` | Measure along one direct connection. The wire must have no alternative wire path between its ends and must survive as one connection. |
 
 Write the kind first, then at most one `v` and one `i`, counting source shorthand.
 Each takes the same non-empty text or maths as a label. Use `^` for the counter-clockwise
 side or `_` for the clockwise side, then `>` for forward or `<` for backward. For currents
 `i>^` puts the arrow before the part and `i^>` after it. Both point forward. The same
-order applies to `<`. Core controls the exact placement along a routed wire.
+order applies to `<`. For an open, the longer axis between the actual terminals determines
+the side, with a horizontal tie-break. For a short, core chooses the side and position
+on the routed wire because the arrow can fall beyond a corner.
 
 Core draws a voltage arrow towards the positive terminal. A forward CircuiTikZ voltage
 arrow denotes a drop by default and under `noold` or `EF`, and a rise under `old` or
-`RP`. The arrow can therefore appear reversed in core. The [render input](tests/renders/references.tex)
+`RP`. Batteries follow the long plate in all five modes. For `battery1=E`, the positive
+end is at the start of the path except under `RP` and `EF`. Adding `invert` moves the
+plate alone. Use `battery1,v<=E` to reverse the reference.
+The [render input](tests/renders/references.tex)
 and [direction rules](REQUIREMENTS.md#45-labels-and-references) cover all five modes.
 
 `to[V=E,v=U]` supplies two voltage references and fails at `v`. `to[R,v>^=U]` has the
@@ -449,6 +454,7 @@ Ignored with a `warning` (or `error` under `strict: true`): `mirror`, `thick`, `
 | Components (including grounds, gates and external terminals) | `512` |
 | Junctions | `512` |
 | Voltage and current references combined | `512` |
+| Reference label after transcription | `256` UTF-16 code units |
 | Distinct segment directions | `64` |
 | Brace nesting depth | `32` |
 

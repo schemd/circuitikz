@@ -10,6 +10,6 @@ P2.out -> X1.node #slate [ortho]
 
 current "J" along I1.negative -> I1.positive [side=top pos=after]
 current "K" along P1.out -> P1.in [side=bottom pos=after]
-current "M" along P1.out -> P2.in [side=top pos=before]
+current "M" along P1.out -> P2.in [side=auto pos=before]
 voltage "U" across P2.out -> P2.in [side=top]
 voltage "E" across X1.node -> X2.node [side=bottom]

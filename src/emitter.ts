@@ -55,13 +55,16 @@ export function emit(circuit: Circuit, title: string, labels: SchematicLabelMode
 	for (const connection of circuit.connections) add(`${connection.from} -> ${connection.to} #${connection.color} [ortho]`, connection.span);
 	if (circuit.measurements) {
 		lines.push('');
-		for (const { segment: { from, to }, mark, start, end } of circuit.measurements) {
+		for (const { from, to, wire, mark, start, end } of circuit.measurements) {
 			const { current, label, reverse, below, before } = mark;
-			const dir = direction(to.x - from.x, to.y - from.y);
-			const side = SIDES[below ? dir ^ 2 : dir];
+			const dx = to.x - from.x, dy = to.y - from.y;
+			const dir = Math.abs(dx) >= Math.abs(dy) ? direction(dx, 0) : direction(0, dy);
+			// A routed short can turn before its arrow. Only core knows that tangent.
+			const side = wire ? 'auto' : SIDES[below ? dir ^ 2 : dir];
+			const text = mark.shorthand && (labels === 'none' || labels === 'id') ? '' : ` "${label}"`;
 			// Core measures before/after along the arrow. TeX uses the original path.
 			const position = current ? before !== reverse ? ' pos=before' : ' pos=after' : '';
-			add(`${current ? 'current' : 'voltage'} "${label}" ${current ? 'along' : 'across'} ${reverse ? end : start} -> ${reverse ? start : end} [side=${side}${position}]`, mark.span);
+			add(`${current ? 'current' : 'voltage'}${text} ${current ? 'along' : 'across'} ${reverse ? end : start} -> ${reverse ? start : end} [side=${side}${position}]`, mark.span);
 		}
 	}
 	return { source: `${lines.join('\n')}\n`, fence: labels === 'both' ? { bounds: 'auto', title } : { bounds: 'auto', title, labels }, sourceMap };

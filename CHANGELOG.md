@@ -44,6 +44,9 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 - Require `@schemd/core` `^1.10.0` for references. A value on a source, including a battery,
   now produces a voltage or current reference. Use `l=` to retain an ordinary label.
   `to[I=J,invert]` now keeps J pointing forward while the source points backwards.
+  The `id` and `none` label modes still hide source values. Arrows and explicit `v=` and
+  `i=` labels remain visible. Reference labels can contain up to 256 UTF-16 code units
+  after transcription.
 
 - **`*-`, `-*`, `*-*`, `o-`, `-o` and `o-o` in `to[...]` are no longer ignored with a warning.** An open circle adds
   an `X1` to the document and an `X1.node` to its nets, and a dot can join two wires that converted apart. A

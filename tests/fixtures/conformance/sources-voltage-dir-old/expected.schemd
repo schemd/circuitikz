@@ -14,4 +14,4 @@ V2.positive -> I2.positive #blue [ortho]
 
 voltage "E" across V1.positive -> V1.negative [side=left]
 current "J" along I1.positive -> I1.negative [side=top pos=after]
-voltage "B" across B1.negative -> B1.positive [side=right]
+voltage "B" across B1.positive -> B1.negative [side=right]

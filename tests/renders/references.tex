@@ -7,12 +7,14 @@
 \begin{document}
 \begin{circuitikz}
 \foreach \mode [count=\j] in {default,old,noold,RP,EF}{
-\begin{scope}[yshift=-\j*4.5cm]
+\begin{scope}[yshift=-\j*6cm]
 \ifnum\j>1 \ctikzset{voltage dir=\mode}\fi
 \node at (-1,0){\mode};
 \draw (0,0) to[american voltage source=A] ++(2,0) to[battery1=B] ++(2,0) to[american current source=C] ++(2,0) to[R,v=D,i=J] ++(2,0) to[V=E] ++(2,0) to[I=F] ++(2,0) to[open,v=G,o-o] ++(2,0);
 \draw (14,-1.5) to[vsourceAM=A,invert] ++(-2,0) to[battery1=B,invert] ++(-2,0) to[isourceAM=C,invert] ++(-2,0) to[R,v^>=D,i<_=J] ++(-2,0) to[V=E,invert] ++(-2,0) to[I=F,invert] ++(-2,0) to[short,i=G] ++(-2,0);
 \draw (0,-3) to[V,i=J] ++(2,0) to[I,v=E] ++(2,0) to[ammeter,i<=K] ++(2,0) to[voltmeter,v_<=U] ++(2,0) to[V,v<=L,i=M] ++(2,0) to[I,i<=N,v=P] ++(2,0) to[isourceAM=C,invert] ++(2,0);
+% Compare forward, inverted and backward battery references with the printed signs.
+\draw[american voltages] (0,-4.5) to[battery1=B] ++(2,0) to[battery1=B,invert] ++(2,0) to[battery1,v<=Q] ++(2,0);
 \end{scope}}
 \end{circuitikz}
 \end{document}

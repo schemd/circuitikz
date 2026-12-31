@@ -48,7 +48,7 @@ export function verify(circuit: Circuit, output: Emission, d: Diagnostics, begin
 		const known = CROWDED.exec(reason ?? '');
 		// Core alone knows where a routed wire runs and whether two marks compete.
 		if (circuit.measurements && refusal?.line !== undefined &&
-			/^(?:Competing (?:voltage|current) annotation|Annotation terminals coincide|side=\w+ runs along this annotation)/.test(reason!)) {
+			/^(?:Competing (?:voltage|current) annotation|Annotation overlaps line \d+|Annotation terminals coincide|side=\w+ runs along this annotation)/.test(reason!)) {
 			const index = refusal.line - output.sourceMap[output.sourceMap.length - circuit.measurements.length]!.schemdLine;
 			return unsupported(d, 'A competing or misplaced reference', circuit.measurements[index]!.mark.span);
 		}

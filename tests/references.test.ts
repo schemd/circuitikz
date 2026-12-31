@@ -71,7 +71,7 @@ describe('source and reference directions on the pinned render (#54, #59)', () =
 
 	it('resolves a gap between isolated terminals and a short drawn against anchor order', () => {
 		const result = convertCircuitikz(wrap('\\draw (0,0) to[R] (2,0) (4,0) to[C] (6,0);\n\\draw (4,0) to[short,i=J] (2,0);'));
-		expect(result.source).toContain('current "J" along C1.in -> R1.out [side=bottom pos=after]');
+		expect(result.source).toContain('current "J" along C1.in -> R1.out [side=auto pos=after]');
 		const isolated = convertCircuitikz(wrap('\\draw (0,0) to[R] (2,0) to[open,v=E] (4,0) to[C] (6,0);'));
 		expect(isolated.source).toContain('voltage "E" across R1.out -> C1.in');
 	});
