@@ -570,7 +570,8 @@ point, which makes a real vertex and, by R-5.1.4, a junction. The converter neve
 because that would create a connection from geometry (#2 §5). A dot at the point is the author's own word that
 the wires join, so with one there is no error, and two wires that cross at a dot join too (R-5.1.4). A dot
 splits no component: a point inside one is an error with or without it. A pin counts as an endpoint, and the
-error is at the first reference to it, or at its node when there is none.
+error is at the first reference to its point, be it in a path, in a `\coordinate` or where a `\node` is put, or at
+its node when there is none.
 
 ### 5.2 Connections
 
@@ -638,7 +639,8 @@ draws, never what connects to what. The converter ignores them and emits a `warn
 saying it was ignored and that schemd draws its own style. So does a dot that joins nothing (R-5.1.4), once for
 each key or node that draws one. No other construct can produce a warning.
 
-**R-5.4.2** With `strict: true`, every such warning is an `error` instead.
+**R-5.4.2** With `strict: true`, every such warning is an `error` instead, and the list is otherwise the same: the
+graph is built and core is asked as without it, so a warning hides no other problem (R-3.4).
 
 **R-5.4.3** The list grows only by a pull request to this file, and each addition says why the key
 cannot change topology.

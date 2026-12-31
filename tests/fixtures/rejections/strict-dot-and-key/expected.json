@@ -1,0 +1,18 @@
+[
+  {
+    "code": "unsupported",
+    "message": "Presentation option -* was ignored; schemd draws its own style.",
+    "line": 2,
+    "column": 19,
+    "endColumn": 21,
+    "severity": "error"
+  },
+  {
+    "code": "unsupported",
+    "message": "Presentation option thick was ignored; schemd draws its own style.",
+    "line": 2,
+    "column": 23,
+    "endColumn": 28,
+    "severity": "error"
+  }
+]

@@ -199,6 +199,17 @@ describe('a dot, `*` in a pole key, is an explicit junction (R-5.1.4, R-5.1.8)',
 		expect(found('\\draw (0,0) to[R, -*] (2,0);', { strict: true })).toEqual([`2:19-21 ${ignored('-*').replace('warning', 'unsupported')}`]);
 	});
 
+	it('gives its warning beside any other one, strict or not, and beside what the graph refuses (R-3.4, R-5.4.2)', () => {
+		const listed = (body: string) => {
+			const plain = convertCircuitikz(wrap(body)), strict = convertCircuitikz(wrap(body), { strict: true });
+			expect(strict).toEqual({ ok: false, source: undefined, fence: undefined, sourceMap: [], diagnostics: plain.diagnostics.map((d) => ({ ...d, severity: 'error' })) });
+			return found(body);
+		};
+		expect(listed('\\draw (0,0) to[R, -*, thick] (2,0);')).toEqual([`2:19-21 ${ignored('-*')}`, `2:23-28 ${ignored('thick')}`]);
+		expect(listed('\\draw[thick] (0,0) to[R] (2,0) node[circ]{};')).toEqual([`2:7-12 ${ignored('thick')}`, `2:32-36 ${ignored('circ')}`]);
+		expect(listed(`${TEE}\\draw[thin] (4,0) to[C, -*] (4,-2);`)).toEqual([`3:7-11 ${ignored('thin')}`, `3:13-18 ${interior(400, 0)}`, `3:25-27 ${ignored('-*')}`]);
+	});
+
 	it('cuts no part: a point inside one is still an error, and a dot drawn over one is ignored', () => {
 		expect(found('\\draw (0,0) to[R] (4,0);\n\\draw (2,0) to[C, *-] (2,2);')).toEqual([`3:7-12 ${interior(200, 0)}`, `3:19-21 ${ignored('*-')}`]);
 		expect(found('\\draw (0,0) to[R] (4,0);\n\\draw (2,0) to[short, *-] (2,0);')).toEqual([`3:23-25 ${ignored('*-')}`]);
@@ -647,6 +658,80 @@ describe('node[not port] is a part with pins (R-4.3.1, R-4.3.2, R-4.4.1)', () =>
 		expect(found(`${NOT}\\draw (-3,0) to[R] (-1,0) -- (1,0) to[R] (3,0);`)).toEqual([`2:13-17 ${OVERLAP}`]);
 		expect(found(`${NOT}\\draw (0,3) to[R] (0,1) -- (0,0);`)).toEqual([`3:28-33 ${interior(0, 0)}`]);
 		expect(converted(`${NOT}\\draw (0,3) to[R] (0,1) -- (0,-1) to[R] (0,-3);`)).toContain('R1.out -> R2.in');
+	});
+
+	describe('an error at a pin is at the first reference to it (R-5.1.8)', () => {
+		const NOT = '\\node[not port] (A) at (0,0) {};\n', WIRE = '\n\\draw (0.7,2) to[R] (0.7,1) -- (0.7,-1) to[R] (0.7,-2);';
+		it.each([
+			['a second gate put there', '\\node[not port, anchor=in] (B) at (A.out) {};'],
+			['a second gate put there in a path', '\\draw (A.out) node[not port, anchor=in] {};'],
+			['a \\coordinate', '\\coordinate (P) at (A.out);'],
+			['a \\coordinate, and its name in a path later', '\\coordinate (P) at (A.out);\n\\draw (P) to[C] (3,0);'],
+			['a \\coordinate, and the pin itself in a path later', '\\coordinate (P) at (A.out);\n\\draw (A.out) to[C] (3,0);'],
+			['a point that a path only moves to', '\\draw (9,9) to[C] (12,9) (A.out);'],
+			['a point that a path leaves at once', '\\draw (A.out) (9,9) to[C] (12,9);'],
+			['a wire that goes nowhere', '\\draw (A.out) -- (A.out);'],
+			['a relative point from it', '\\draw (A.out) ++(5,5) to[C] ++(2,0);'],
+			['a ground', '\\node[ground] at (A.out) {};'],
+			['an open circle', '\\node[ocirc] at (A.out) {};'],
+			['a part', '\\draw (A.out) to[C] (3,0);'],
+			['a part that ends there', '\\draw (3,0) to[C] (A.out);'],
+			['the corner of a wire', '\\draw (3,3) to[C] (3,2) |- (A.out);'],
+			['two references, of which it is the first', '\\coordinate (P) at (A.out);\n\\coordinate (Q) at (A.%\nout);']
+		])('%s', (_, body) => {
+			expect(found(NOT + body + WIRE)).toEqual([`${spot(NOT + body, '(A.out)')} ${interior(70, 0)}`]);
+			// The wire can come first too: what it passes through is found once everything is drawn.
+			expect(found(`${WIRE.slice(1)}\n${NOT}${body}`)).toEqual([`${spot(`${WIRE.slice(1)}\n${NOT}${body}`, '(A.out)')} ${interior(70, 0)}`]);
+		});
+
+		it('is found by the point, so in and in 1 are one pin, and so are two pins at one point', () => {
+			const wire = '\n\\draw (-0.7,2) to[R] (-0.7,1) -- (-0.7,-1) to[R] (-0.7,-2);';
+			for (const [first, second] of [['in', 'in 1'], ['in 1', 'in']]) {
+				const body = `${NOT}\\coordinate (P) at (A.${first});\n\\coordinate (Q) at (A.${second});${wire}`;
+				expect(found(body)).toEqual([`${spot(body, `(A.${first})`)} ${interior(-70, 0)}`]);
+			}
+			const pair = `${NOT}\\node[not port] (B) at (1.4,0) {};\n`;
+			for (const [first, second] of [['A.out', 'B.in'], ['B.in', 'A.out']]) {
+				const body = `${pair}\\coordinate (P) at (${first});\n\\coordinate (Q) at (${second});${WIRE}`;
+				expect(found(body)).toEqual([`${spot(body, `(${first})`)} ${interior(70, 0)}`]);
+			}
+		});
+
+		it('is the end of a part or a wire at the same point when that comes first, however it is written', () => {
+			const part = '\\draw (0.7,0) to[C] (3,0);', name = '\\coordinate (P) at (A.out);';
+			expect(found(`${NOT}${part}\n${name}${WIRE}`)).toEqual([`3:7-14 ${interior(70, 0)}`]);
+			expect(found(`${NOT}${name}\n${part}${WIRE}`)).toEqual([`3:20-27 ${interior(70, 0)}`]);
+			expect(found(`${part}\n${NOT}${name}${WIRE}`)).toEqual([`2:7-14 ${interior(70, 0)}`]);
+		});
+
+		it('is the node when nothing refers to that pin, though something refers to the other one', () => {
+			expect(found(NOT + WIRE.slice(1))).toEqual([`2:1-6 ${interior(70, 0)}`]);
+			expect(found(`${NOT}\\coordinate (P) at (A.in);${WIRE}`)).toEqual([`2:1-6 ${interior(70, 0)}`]);
+			expect(found(`\\draw (0,0) node[not port] (A) {} (A.in) to[C] (-3,0);${WIRE}`)).toEqual([`2:13-17 ${interior(70, 0)}`]);
+		});
+
+		it('stays at the end of the path for a point that is no pin, whatever names it before', () => {
+			const body = '\\coordinate (M) at (4,0);\n\\coordinate (N) at (M);\n\\draw (0,0) to[R] (2,0) -- (6,0) to[R] (8,0);\n\\draw (N) to[C] (4,-2);';
+			expect(found(body)).toEqual([`5:7-10 ${interior(400, 0)}`]);
+		});
+
+		it('is the first reference inside a part too, which a dot does not cut', () => {
+			const body = `\\draw (0.7,2) to[R] (0.7,-2);\n${NOT}\\coordinate (P) at (A.out);\n\\node[circ] at (P) {};`;
+			expect(found(body)).toEqual([`${spot(body, '(A.out)')} ${interior(70, 0)}`, `5:1-6 ${ignored('circ')}`]);
+		});
+	});
+
+	it('gives a junction of gates alone the first reference to its point, and any other the path that ends there', () => {
+		const junction = (body: string) => {
+			const { junctions } = accepted(body), { line, column, endColumn } = junctions[0]!.span;
+			expect(junctions).toHaveLength(1);
+			return `${line}:${column}-${endColumn}`;
+		};
+		const gates = '\\node[not port] (A) at (0,0) {};\n\\node[not port, anchor=in, rotate=90] at (A.out) {};\n';
+		expect(junction(`${gates}\\node[not port, anchor=in, rotate=-90] at (A.out) {};`)).toBe(spot(gates, '(A.out)'));
+		expect(junction(`${gates}\\draw (0.7,0) -- (2,0) to[R] (4,0);`)).toBe('4:7-14');
+		expect(junction('\\node[not port] (A) at (0,0) {};\n\\coordinate (P) at (A.out);\n\\draw (P) to[R] (3,0) (P) to[C] (0.7,2);')).toBe('4:7-10');
+		expect(junction('\\draw (3,0) to[R] (0.7,0) to[C] (0.7,2);\n\\node[not port] (A) at (0,0) {};\n\\coordinate (P) at (A.out);')).toBe('2:19-26');
 	});
 
 	it('joins a wire through a pin with a dot on it', () => {

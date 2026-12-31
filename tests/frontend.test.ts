@@ -655,8 +655,9 @@ describe('public M1 API', () => {
 			...['thick', 'thin', 'dashed', 'mirror', 'line width'].map((k) => `Presentation option ${k} was ignored; schemd draws its own style.`)
 		]);
 		const strict = convertCircuitikz(source, { strict: true });
-		expect(strict.diagnostics.every((d) => d.severity === 'error')).toBe(true);
-		expect(strict.diagnostics).toHaveLength(6);
+		// The same list, with the circuit that has no parts, and only the severity changes (R-5.4.2).
+		expect(strict.diagnostics).toEqual(result.diagnostics.map((d) => ({ ...d, severity: 'error' })));
+		expect(strict.diagnostics).toHaveLength(7);
 	});
 
 	// "Package pgf Error: Unknown arrow tip kind '*'": CircuiTikZ reads them as poles inside to[...] alone.

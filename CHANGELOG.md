@@ -48,6 +48,9 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   [#82](https://github.com/schemd/circuitikz/pull/82).
 - Report a blank line between `to` or `node` and its options as a `syntax` error at that line, where TikZ stops.
   The error was `unsupported` at `to` or `node`, as if it had no options (R-4.1.3).
+- List every problem with `strict: true`. An ignored option, such as `thick`, was an error before the circuit was
+  checked, so two wires drawn one over the other, a dead end or a circuit with no room were reported only once the
+  option was gone. The list is now the one without `strict`, with errors for warnings (R-3.4, R-5.4.2).
 
 ## [0.4.0] - 2026-12-25
 

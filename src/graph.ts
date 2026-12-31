@@ -95,8 +95,9 @@ interface Anchor { readonly terminal: string; readonly color: string; readonly o
 interface Link { readonly from: number; readonly to: number; readonly order: number; readonly wire: boolean; readonly span: Span }
 
 /** Build expected nets before emission and independently contract a source-ordered
- * wire forest into terminal/junction connections. No emitted text is read here. */
-export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics: Diagnostics): Circuit | undefined {
+ * wire forest into terminal/junction connections. No emitted text is read here.
+ * `references` has the first reference to each pin, by its point as `(x,y)`. */
+export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics: Diagnostics, references: ReadonlyMap<string, Span> = new Map()): Circuit | undefined {
 	const dots = drawn.filter(({ spec }) => spec?.kind === 'dot');
 	// A wire that goes nowhere draws nothing.
 	const placed = drawn.filter((segment) => segment.spec?.kind !== 'dot' && !(isWire(segment) && segment.from.x === segment.to.x && segment.from.y === segment.to.y));
@@ -133,14 +134,14 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 		if (left < right) parents[right] = left; else parents[left] = right;
 		return true;
 	};
-	/** The pins that only their gate has drawn: whatever refers to one next is where a message about it points (#53). */
+	/** The pins that only their gate has drawn: the path that ends at one next gives the point its span (#53). */
 	const pins = new Set<number>();
 	const vertex = (p: Point, source: Span, pin: boolean): number => {
 		let col = byX.get(p.x), id = col?.get(p.y);
 		if (id === undefined) {
 			id = parents.length; parents.push(id);
 			if (col === undefined) { col = new Map(); byX.set(p.x, col); }
-			col.set(p.y, id); vertices.push({ x: p.x, y: p.y, span: source, degree: 0 });
+			col.set(p.y, id); vertices.push({ x: p.x, y: p.y, span: pin && references.get(`(${p.x},${p.y})`) || source, degree: 0 });
 			if (pin) pins.add(id);
 		} else if (!pin && pins.delete(id)) vertices[id]!.span = source;
 		return id;
@@ -169,7 +170,10 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 	if (over !== undefined) { limit(diagnostics, 'components', LIMITS.components, 'split the circuit across several documents', over.span); return undefined; }
 	const dotted = new Set(dots.map(({ from }) => byX.get(from.x)?.get(from.y)));
 	if (!ambiguous) for (const [id, v] of vertices.entries()) {
-		if (through(lines, v).some((index) => !dotted.has(id) || !isWire(placed[index]!))) { interior(diagnostics, `(${v.x},${v.y})`, v.span); ambiguous = true; }
+		if (through(lines, v).some((index) => !dotted.has(id) || !isWire(placed[index]!))) {
+			const point = `(${v.x},${v.y})`, first = references.get(point);
+			interior(diagnostics, point, first !== undefined && first.start < v.span.start ? first : v.span); ambiguous = true;
+		}
 	}
 	const junctions: Junction[] = [], anchors = new Map<number, Anchor>();
 	const expected = new Map<number, string[]>();

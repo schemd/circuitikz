@@ -8,9 +8,9 @@ import { scan, textOf } from './lexer.js';
 import { optionsOf } from './options.js';
 import { parse } from './parser.js';
 import { verify } from './verify.js';
-import type { Key, ResolvedSegment } from './ast.js';
+import type { Key, ResolvedSegment, Span } from './ast.js';
 import type { Segment } from './circuit.js';
-import type { CircuitikzConversion, ConvertCircuitikzOptions } from './types.js';
+import type { CircuitikzConversion, CircuitikzDiagnostic, ConvertCircuitikzOptions } from './types.js';
 
 /** CircuiTikZ's choices for voltage dir, pgfcirc.defines.tex: the first two set \ifpgf@circ@fixbatteries, the others clear it.
  * The value is read as TeX reads it, so a comment inside it joins its two halves; the subset takes it as one bare word. */
@@ -82,14 +82,16 @@ export function convertCircuitikz(source: string, options?: ConvertCircuitikzOpt
 		if (diagnostics.items.length === 0) {
 			const tree = parse(tokens, diagnostics, (keys, environment) => keysOf(keys, diagnostics, environment));
 			if (tree !== undefined) {
-				const segments = segmentsOf(resolveCoordinates(tree, diagnostics), source, stylesOf(tree.keys), diagnostics);
-				const failed = (): boolean => diagnostics.items.some((item) => item.severity === 'error');
+				const references = new Map<string, Span>();
+				const segments = segmentsOf(resolveCoordinates(tree, diagnostics, references), source, stylesOf(tree.keys), diagnostics);
+				const failed = (items: readonly CircuitikzDiagnostic[] = diagnostics.items): boolean => items.some((item) => item.severity === 'error');
 				// The graph is built only from a path that resolved and parsed cleanly, so its findings are never cascades.
-				const circuit = failed() ? undefined : buildCircuit(segments, tree.span, diagnostics);
+				const circuit = failed() ? undefined : buildCircuit(segments, tree.span, diagnostics, references);
 				if (circuit !== undefined && !failed()) {
 					const output = emit(circuit, settings.title, settings.labels);
 					verify(circuit, output, diagnostics, tree.span);
-					if (!failed()) return { ok: true, ...output, diagnostics: diagnostics.sorted() };
+					const found = diagnostics.sorted();
+					if (!failed(found)) return { ok: true, ...output, diagnostics: found };
 				}
 			}
 		}

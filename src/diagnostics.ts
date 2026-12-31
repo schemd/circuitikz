@@ -2,7 +2,8 @@ import type { Span } from './ast.js';
 import { SCALE } from './limits.js';
 import type { CircuitikzDiagnostic, CircuitikzDiagnosticCode } from './types.js';
 
-/** Central diagnostic sink; stable sorting preserves phase order at ties. */
+/** Central diagnostic sink; stable sorting preserves phase order at ties. `strict` makes a warning an error only in the
+ * sorted list, so that it hides nothing a later phase finds (R-3.4, R-5.4.2). */
 export class Diagnostics {
 	readonly items: CircuitikzDiagnostic[] = [];
 
@@ -10,11 +11,11 @@ export class Diagnostics {
 
 	add(code: CircuitikzDiagnosticCode, message: string, span: Span, warning = false): void {
 		this.items.push({ code, message, line: span.line, column: span.column, endColumn: span.endColumn,
-			severity: warning && !this.strict ? 'warning' : 'error' });
+			severity: warning ? 'warning' : 'error' });
 	}
 
 	sorted(): CircuitikzDiagnostic[] {
-		return [...this.items].sort((a, b) => a.line - b.line || a.column - b.column);
+		return this.items.map((item) => this.strict ? { ...item, severity: 'error' as const } : item).sort((a, b) => a.line - b.line || a.column - b.column);
 	}
 }
 

@@ -262,9 +262,23 @@ const mutants = [
 	{
 		name: 'strict escalates presentation warnings',
 		file: 'src/diagnostics.ts',
-		from: 'warning && !this.strict ? \'warning\' : \'error\'',
-		to: 'warning ? \'warning\' : \'error\'',
+		from: "this.strict ? { ...item, severity: 'error' as const } : item",
+		to: 'item',
 		tests: ['tests/frontend.test.ts']
+	},
+	{
+		name: 'strict hides nothing a later phase finds',
+		file: 'src/diagnostics.ts',
+		from: "severity: warning ? 'warning' : 'error'",
+		to: "severity: warning && !this.strict ? 'warning' : 'error'",
+		tests: ['tests/rejections.test.ts']
+	},
+	{
+		name: 'strict returns no document beside a warning',
+		file: 'src/convert.ts',
+		from: 'const found = diagnostics.sorted();',
+		to: 'const found = diagnostics.items;',
+		tests: ['tests/rejections.test.ts']
 	},
 	{
 		name: 'coordinate precision is never rounded',
@@ -2019,8 +2033,8 @@ const mutants = [
 	{
 		name: 'an endpoint inside a segment is ambiguous geometry',
 		file: 'src/graph.ts',
-		from: 'v.span); ambiguous = true; }',
-		to: 'v.span); }',
+		from: 'first : v.span); ambiguous = true;',
+		to: 'first : v.span);',
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -2524,7 +2538,7 @@ const mutants = [
 	{
 		name: 'a document the oracle refused is not returned',
 		file: 'src/convert.ts',
-		from: 'if (!failed()) return { ok: true, ...output',
+		from: 'if (!failed(found)) return { ok: true, ...output',
 		to: 'return { ok: true, ...output',
 		tests: ['tests/oracle.test.ts', 'tests/oracle-internal.test.ts']
 	},
@@ -4734,10 +4748,59 @@ const mutants = [
 		tests: ['tests/nodes.test.ts']
 	},
 	{
-		name: 'an error at a pin is at the first reference to it',
+		name: 'a junction at a pin is where a path ends at it',
 		file: 'src/graph.ts',
 		from: 'else if (!pin && pins.delete(id)) vertices[id]!.span = source;',
 		to: '',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a junction of gates alone is at the first reference to its point',
+		file: 'src/graph.ts',
+		from: 'span: pin && references.get(`(${p.x},${p.y})`) || source',
+		to: 'span: source',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'a junction a path drew before the gate stays there',
+		file: 'src/graph.ts',
+		from: 'span: pin && references.get(',
+		to: 'span: references.get(',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'an error at a pin is at the first reference to it, though a path ends there later',
+		file: 'src/graph.ts',
+		from: 'first !== undefined && first.start < v.span.start ? first : v.span',
+		to: 'v.span',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'an error at a pin is at the path that ends there before any reference',
+		file: 'src/graph.ts',
+		from: 'first !== undefined && first.start < v.span.start ? first : v.span',
+		to: 'first ?? v.span',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'the first reference to a pin is kept, and not the last',
+		file: 'src/coordinates.ts',
+		from: 'key !== undefined && !references.has(key)',
+		to: 'key !== undefined',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'only a pin has its references kept',
+		file: 'src/coordinates.ts',
+		from: 'key = point && at.anchor && ',
+		to: 'key = point && ',
+		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'the graph knows the references that draw nothing',
+		file: 'src/convert.ts',
+		from: 'buildCircuit(segments, tree.span, diagnostics, references)',
+		to: 'buildCircuit(segments, tree.span, diagnostics)',
 		tests: ['tests/nodes.test.ts']
 	},
 	{

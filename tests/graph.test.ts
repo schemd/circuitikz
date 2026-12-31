@@ -99,7 +99,7 @@ describe('convert runs every input through the graph', () => {
 		expect(convertCircuitikz(wrap('\\draw (0,0) to[R,scale=2] (1,1);')).diagnostics.map((d) => d.code)).toEqual(['unsupported']);
 	});
 
-	it('still builds the graph after a presentation warning, and stops when strict makes it an error', () => {
+	it('still builds the graph after a presentation warning, which strict makes an error', () => {
 		const input = wrap('\\draw[thick] (0,0) to[R] (2,0);');
 		expect(convertCircuitikz(input)).toMatchObject({ ok: true, source: 'resistor:R1 at (180, 80) #amber\n' });
 		expect(convertCircuitikz(input).diagnostics.map((d) => [d.severity, d.message])).toEqual([

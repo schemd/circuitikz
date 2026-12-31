@@ -48,7 +48,7 @@ describe('what convertCircuitikz asks of core (R-6.3)', () => {
 		['a circuit as wide as a sheet may be', wrap(`\\draw (0,0) to[C=${'a'.repeat(16)}] (0,2) -- (10484.16,2) to[C=${'a'.repeat(16)}] (10484.16,0);`), undefined, { compileSchematic: 1 }, { ok: false, codes: ['limit'] }],
 		['a circuit the graph refuses', wrap('\\draw (0,0) to[R] (1,1);'), undefined, {}, { ok: false, codes: ['geometry'] }],
 		['a document that is not a circuit', 'no circuit here', undefined, {}, { ok: false, codes: ['unsupported'] }],
-		['a presentation key that strict makes an error', INPUT, { strict: true }, {}, { ok: false, codes: ['unsupported'] }]
+		['a presentation key that strict makes an error', INPUT, { strict: true }, { compileSchematic: 1, buildNetlist: 1 }, { ok: false, codes: ['unsupported'] }]
 	] as const)('is to compile the document once, to read its netlist if there is one, and nothing else: %s', (_, input, options, asked, answer) => {
 		// The answer is pinned beside the count: a row counts the path its name says, and no other that asks as often.
 		const result = convertCircuitikz(input, options);

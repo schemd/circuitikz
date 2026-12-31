@@ -85,8 +85,9 @@ export function coordinate(tokens: readonly Token[], mode: 'absolute' | '+' | '+
  * A name defined from a point that already failed is kept with no position: it is defined, so
  * a second definition is still reported, and using it adds no second error for the same cause.
  * A part's name has no position either, and is kept in `parts` with the points to use instead, as the author would write them.
- * A pin is kept as `name.anchor`, which is no name, since a name holds no dot. */
-export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics): ResolvedSegment[] {
+ * A pin is kept as `name.anchor`, which is no name, since a name holds no dot. The first reference to each one goes to
+ * `references` by its point, as `(x,y)`, whether it draws anything or not (R-5.1.8). */
+export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics, references = new Map<string, Span>()): ResolvedSegment[] {
 	const names = new Map<string, Point | undefined>(), parts = new Map<string, readonly string[]>();
 	const segments: ResolvedSegment[] = [];
 	const define = (name: string, point: Point | undefined, span: Span): boolean => {
@@ -109,7 +110,9 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics): 
 			const name = at.name.split('.', 1)[0]!, points = parts.get(name);
 			if (!names.has(name)) reference(diagnostics, name, false, at.span);
 			else if (!names.has(at.name) || points !== undefined && at.anchor === undefined) choice(diagnostics, `(${at.name})`, points ?? [`(${name})`], at.anchor ?? at.span);
-			return names.get(at.name);
+			const point = names.get(at.name), key = point && at.anchor && `(${point.x},${point.y})`;
+			if (key !== undefined && !references.has(key)) references.set(key, at.span);
+			return point;
 		}
 		if (at.kind === 'cycle') return first;
 		if (at.mode === 'absolute') return { x: at.x, y: at.y };
