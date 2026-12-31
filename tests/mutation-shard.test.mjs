@@ -64,11 +64,13 @@ describe('the mutants in CI', () => {
 	});
 
 	it('are waited for by Verify, which fails when a part did not pass', async () => {
-		const { verify } = await jobs(), needs = verify.find((line) => line.startsWith('needs: ['));
+		const all = await jobs(), { verify } = all, needs = verify.find((line) => line.startsWith('needs: ['));
 		expect(needs.slice(8, -1).split(', ')).toContain('mutants');
 		const fail = verify.findIndex((line) => line.startsWith('if: needs.') && line.split(' || ').some((one) => one.replace(/^if: /, '') === "needs.mutants.result != 'success'"));
 		expect(fail).toBeGreaterThan(-1);
 		expect(verify[fail + 1]).toBe('run: exit 1');
+		// continue-on-error lets a failure through, so neither Verify nor a job it waits for has it, on a step or on the job.
+		for (const name of ['verify', ...needs.slice(8, -1).split(', ')]) expect(all[name].join('\n'), name).not.toMatch(/^(?:- )?continue-on-error:/m);
 	});
 
 	it('run nowhere else', async () => {
