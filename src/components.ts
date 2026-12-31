@@ -1,5 +1,5 @@
 import type { Key, Point, Span } from './ast.js';
-import { Diagnostics, presentation, syntax, unsupported } from './diagnostics.js';
+import { Diagnostics, limit, presentation, syntax, unsupported } from './diagnostics.js';
 import { labelOf } from './labels.js';
 import { textOf } from './lexer.js';
 
@@ -20,7 +20,18 @@ export interface Definition {
 	 * so a `standard` on the host's Object.prototype is never read in its place (R-2.2.1). */
 	readonly standard: 'iec' | undefined;
 }
+export interface Mark {
+	readonly current: boolean;
+	readonly shorthand: boolean;
+	readonly backward: boolean;
+	readonly label: string;
+	readonly reverse: boolean;
+	readonly below: boolean;
+	readonly before: boolean;
+	readonly span: Span;
+}
 export interface PartSpec extends Definition {
+	readonly marks: readonly Mark[] | undefined;
 	readonly label: string | undefined;
 	readonly labelSide: LabelSide | undefined;
 	readonly inverted: boolean;
@@ -88,11 +99,11 @@ export const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] 
 	[['american inductor', 'cute inductor'], { ...INDUCTOR }],
 	[['european inductor'], IEC_INDUCTOR],
 	[['battery1', 'battery', 'battery2'], source('B', 'battery')],
-	// The European sources (lines 3939-3947, 3974-3978 and their current twins), symmetric: #47 settled the terminal at
+	// American signs (2369-2388) and arrow (3457-3483) confirm #47 for the symmetric European sources at
 	// the start, positive unless voltage dir=old or RP turns V and sV round; I and sI ignore voltage dir.
-	[['V', 'vsource', 'voltage source', 'european voltage source'], source('V', 'voltage-dc')],
+	[['V', 'vsourceAM', 'american voltage source', 'vsource', 'voltage source', 'european voltage source'], source('V', 'voltage-dc')],
 	[['sV', 'vsourcesin', 'sinusoidal voltage source'], source('V', 'voltage-ac')],
-	[['I', 'isource', 'current source', 'european current source'], source('I', 'current-dc')],
+	[['I', 'isourceAM', 'american current source', 'isource', 'current source', 'european current source'], source('I', 'current-dc')],
 	[['sI', 'isourcesin', 'sinusoidal current source'], source('I', 'current-ac')],
 	[['D', 'diode', 'empty diode', 'full diode'], DIODE],
 	[['zD'], { ...DIODE, variant: 'zener' }],
@@ -118,7 +129,7 @@ for (const [names, definition] of DEFINITIONS) for (const name of names) BY_NAME
 const BARE_PRESENTATION = new Set('mirror thick thin dashed'.split(' '));
 const LABEL_SIDES: Readonly<Record<string, LabelSide | null>> = { l: null, 'l^': 'ccw', l_: 'cw', a: 'cw', 'a^': 'ccw', a_: 'cw' };
 
-const plain = (definition: Definition, label?: string): PartSpec => ({ ...definition, label, labelSide: undefined, inverted: false });
+const plain = (definition: Definition, label?: string): PartSpec => ({ ...definition, marks: undefined, label, labelSide: undefined, inverted: false });
 
 /** The pole keys of a to[...] that draw dots and open circles (pgfcircpath.tex lines 351-363). The other poles are refused. */
 export const isPole = (key: Key): boolean => key.value === undefined && /^(?:[*o]-[*o]?|-[*o])$/.test(key.name);
@@ -178,27 +189,65 @@ export function presentationKey(key: Key, diagnostics: Diagnostics): boolean {
 	return false;
 }
 
-/** Resolve one explicit kind and one label; conflicts are errors, never precedence guesses. */
+/** pgfcircvoltage.tex:56–89 and pgfcirccurrent.tex:83–116. On a source the
+ * other quantity can depend on a preceding arrow. Inversion never enters here. */
+function markOf(part: Definition, styles: Styles, key: string, label: string, span: Span, current: boolean, shorthand: boolean, prior: Mark | undefined): Mark {
+	const old = styles.flipVoltages;
+	const voltageSource = part.kind === 'source' && part.prefix !== 'I';
+	const currentSource = part.prefix === 'I';
+	const opposite = !old && (current ? voltageSource : currentSource);
+	const automatic = opposite ? !prior?.backward : !current && !voltageSource && old && !(currentSource && styles.fixBatteries);
+	const backward = key.includes('<') || !key.includes('>') && automatic;
+	const below = key.includes('_') || !key.includes('^') && (current ? opposite && !automatic : !voltageSource);
+	const before = key.length === 3 ? '<>'.includes(key[1]!) : opposite && automatic || key === 'i<';
+	// Core names the positive terminal first. Battery signs follow fixbatteries
+	// (pgfcircvoltage.tex:411–431). The next key still reads the raw arrow.
+	const rise = part.variant === 'battery' ? styles.fixBatteries : old;
+	return { current, shorthand, label, below, before, backward, reverse: current ? backward : backward !== rise, span };
+}
+
+/** Resolve one explicit kind, its label and its references; conflicts are errors, never precedence guesses. */
 export function partOf(keys: readonly Key[], source: string, styles: Styles, span: Span, diagnostics: Diagnostics): PartSpec | undefined {
 	let definition: Definition | undefined, label: string | undefined, labelSide: LabelSide | undefined;
-	let labelled = false, invert = false, annotated = false, named = false, t: Key | undefined;
+	let labelled = false, invert = false, named = false, t: Key | undefined;
+	let marks: Mark[] | undefined;
 	for (const key of keys) {
 		const found = BY_NAME.get(key.name);
-		let labelKey = false, side: LabelSide | undefined;
+		let labelKey = false, side: LabelSide | undefined, reference: string | undefined;
 		if (found !== undefined) {
 			// A refused second kind is reported once, not also as a second label.
 			if (definition !== undefined) syntax(diagnostics, 'exactly one component kind in to[...]', key.span);
-			else { definition = found; annotated = labelKey = key.value !== undefined; }
+			else {
+				definition = found;
+				labelKey = key.value !== undefined;
+				if (found.kind === 'source') reference = found.prefix === 'I' ? 'i' : 'v';
+			}
 		} else if (key.value !== undefined && Object.hasOwn(LABEL_SIDES, key.name)) {
 			labelKey = true;
 			side = LABEL_SIDES[key.name] ?? undefined;
+		} else if (definition && key.value !== undefined && /^(?:[vi][_^]?[<>]?|i[<>][_^])$/.test(key.name)) {
+			labelKey = true;
+			reference = key.name;
 		} else if (key.name === 'invert' && key.value === undefined) invert = true;
 		else if (isNameKey(key) && !named) named = true;
 		else if (isPole(key)) continue;
 		else if (key.name === 't' && key.value !== undefined && t === undefined) t = key;
 		else if (!presentationKey(key, diagnostics)) unsupported(diagnostics, `Option ${key.name}`, key.span);
 		if (labelKey) {
-			if (labelled) syntax(diagnostics, 'exactly one label-bearing option', key.span);
+			if (reference !== undefined) {
+				const current = reference[0] === 'i';
+				const prior = marks?.[0];
+				if (definition!.kind === (current ? 'open' : 'wire')) unsupported(diagnostics, current ? 'Current through an open' : 'Voltage across a short', key.span);
+				else if (prior && (prior.current === current || marks!.length === 2)) syntax(diagnostics, 'one reference per quantity', key.span);
+				else if (!key.value!.length) syntax(diagnostics, 'a non-empty label', key.span);
+				else {
+					const text = labelOf(key.value!, source, diagnostics);
+					if (text !== undefined) {
+						if (text.length > 256) limit(diagnostics, 'reference label length', 256, 'shorten the label', key.span);
+						else (marks ??= []).push(markOf(definition!, styles, reference, text, key.span, current, found !== undefined, prior));
+					}
+				}
+			} else if (labelled) syntax(diagnostics, 'exactly one label-bearing option', key.span);
 			else {
 				labelled = true; labelSide = side;
 				if (key.value!.length === 0) syntax(diagnostics, 'a non-empty label', key.span);
@@ -213,13 +262,8 @@ export function partOf(keys: readonly Key[], source: string, styles: Styles, spa
 		definition = text === 'A' ? AMMETER : text === 'V' ? VOLTMETER : undefined;
 		if (definition === undefined) { unsupported(diagnostics, 'rmeter without t=A or t=V', span); return undefined; }
 	}
-	const { kind, variant } = definition;
-	// #47: invert leaves the arrow of V= and I= pointing forward, which a label cannot show.
-	if (invert && annotated && kind === 'source' && variant !== 'battery') {
-		diagnostics.add('unsupported', 'Option invert on a source with V= or I= is not supported, as CircuiTikZ keeps that arrow forward; keep the source kind and move the value to l= for a plain label.', span);
-		return undefined;
-	}
+	const { variant } = definition;
 	if ((definition.kind === 'wire' || definition.kind === 'open') && (labelled || invert)) unsupported(diagnostics, `Labels or invert on ${definition.kind === 'wire' ? 'short wires' : 'open'}`, span);
 	const styled = definition === RESISTOR && styles.european ? IEC : definition === VARIABLE && styles.european ? IEC_VARIABLE : definition === INDUCTOR && styles.europeanInductors ? IEC_INDUCTOR : definition;
-	return { ...styled, label, labelSide, inverted: invert !== (variant === 'battery' ? styles.fixBatteries : variant.startsWith('voltage') && styles.flipVoltages) };
+	return { ...styled, marks, label, labelSide, inverted: invert !== (variant === 'battery' ? styles.fixBatteries : variant.startsWith('voltage') && styles.flipVoltages) };
 }

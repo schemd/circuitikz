@@ -556,7 +556,7 @@ describe('what core makes of every random circuit the graph accepts (R-3.3, ahea
 			const body = bare.replace(/to\[(?:R|C|L|battery1)/g, (operation) => {
 				const [written, read] = LABELS[turn++ % LABELS.length]!;
 				labels.push(read);
-				return written === '' ? operation : `${operation}=${written}`;
+				return written === '' ? operation : `${operation}${operation.endsWith('battery1') ? ',l' : ''}=${written}`;
 			});
 			const label = `seed ${seed}:\n${body}`;
 			const { circuit, diagnostics } = graphOf(wrap(body));

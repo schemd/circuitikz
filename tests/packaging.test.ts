@@ -96,9 +96,8 @@ describe('dependency contract', () => {
 	it('peers on @schemd/core alone, and tests against the same range', () => {
 		expect(manifest.peerDependencies).toEqual({ '@schemd/core': manifest.devDependencies['@schemd/core'] });
 		expect(manifest.peerDependencies['@schemd/core']).toMatch(/^\^1\.\d+\.\d+$/);
-		// The European inductor is emitted as inductor [standard=iec], which core accepts from 1.9.0 on; 1.8 refuses
-		// standard on an inductor (R-2.1.1, #52).
-		expect(manifest.peerDependencies['@schemd/core']).toBe('^1.9.0');
+		// Core 1.10 introduces voltage and current references (#59).
+		expect(manifest.peerDependencies['@schemd/core']).toBe('^1.10.0');
 	});
 
 	it('supports the Node.js line @schemd/core supports', () => {

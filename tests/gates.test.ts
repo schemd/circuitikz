@@ -192,6 +192,24 @@ describe('the room a gate needs in schemd (R-6.5)', () => {
 	});
 });
 
+describe('a voltage from a pin of a gate (R-4.5.5, R-5.3.7)', () => {
+	/** The side of the reference, for an open from a pin to a circle, which core has to accept. */
+	const side = (pin: string, by: string, node = 'and port') => /^voltage "E" across (\S+) -> X1\.node \[side=(\w+)\]$/m.exec(converted(`\\node[${node}] (A) at (0,0) {};\n\\draw (A.${pin}) to[open, v=E, -o] ++${by};`))?.slice(1);
+
+	it('is on the side its two ends in schemd leave free, from any pin', () => {
+		expect(side('out', '(4,0)')).toEqual(['U1.out1', 'bottom']);
+		expect(side('out', '(0,3)')).toEqual(['U1.out1', 'right']);
+		expect(side('in 1', '(0,3)')).toEqual(['U1.in1', 'right']);
+		expect(side('in 2', '(0,-3)')).toEqual(['U1.in2', 'left']);
+		expect(side('in 2', '(-3,0)')).toEqual(['U1.in2', 'top']);
+	});
+
+	it('is on a side core accepts, from every pin, at every turn and in every direction', () => {
+		for (const pin of ['in 1', 'in 2', 'out']) for (const turn of [0, 90, 180, 270]) for (const by of ['(0,1.6)', '(1.6,0)', '(0,-1.6)', '(-1.6,0)', '(2,2)', '(-2,2)'])
+			expect(side(pin, by, `and port, rotate=${turn}`), `${pin} ${turn} ${by}`).toHaveLength(2);
+	});
+});
+
 describe('networks of gates (R-6.1)', () => {
 	it('gives the nets a random network was drawn from', () => {
 		let joined = 0;

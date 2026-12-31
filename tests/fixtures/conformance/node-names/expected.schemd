@@ -1,4 +1,4 @@
-source:B1 "V_1" at (80, 230) #blue [type=battery orientation=up]
+source:B1 at (80, 230) #blue [type=battery orientation=up]
 resistor:R1 "R_1" at (280, 80) #amber
 capacitor:C1 "C_1" at (480, 230) #cyan [orientation=down]
 inductor:L1 "L_1" at (780, 230) #purple [orientation=down]
@@ -16,3 +16,5 @@ J3.node -> J1.node #slate [ortho]
 J2.node -> L1.in #slate [ortho]
 L1.out -> J3.node #purple [ortho]
 J1.node -> G1.in #slate [ortho]
+
+voltage "V_1" across B1.negative -> B1.positive [side=left]

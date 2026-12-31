@@ -1,0 +1,31 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex vsourceAM (2369–2388) and isourceAM (3457–3483), #54, R-4.4.3",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "EF puts the positive sign at the start and the long plate at the end. The path runs left. On the rightward path the inverted symbols meet at opposite poles.",
+  "connectivity": [
+    [
+      "V1.positive"
+    ],
+    [
+      "V1.negative",
+      "B1.negative"
+    ],
+    [
+      "B1.positive",
+      "I1.positive"
+    ],
+    [
+      "I1.negative"
+    ],
+    [
+      "I2.negative"
+    ],
+    [
+      "I2.positive",
+      "V2.negative"
+    ],
+    [
+      "V2.positive"
+    ]
+  ]
+}

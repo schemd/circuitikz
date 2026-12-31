@@ -7,21 +7,21 @@
 			"digital"
 		],
 		"dev": {
-			"passed": 1,
+			"passed": 3,
 			"total": 142,
-			"rate": 0.007,
+			"rate": 0.0211,
 			"wilson": [
-				0.0012,
-				0.0388
+				0.0072,
+				0.0603
 			]
 		},
 		"holdout": {
-			"passed": 1,
+			"passed": 2,
 			"total": 43,
-			"rate": 0.0233,
+			"rate": 0.0465,
 			"wilson": [
-				0.0041,
-				0.1206
+				0.0128,
+				0.1546
 			]
 		}
 	},
@@ -48,21 +48,21 @@
 		},
 		"source": {
 			"dev": {
-				"passed": 0,
+				"passed": 2,
 				"total": 47,
-				"rate": 0,
+				"rate": 0.0426,
 				"wilson": [
-					0,
-					0.0756
+					0.0117,
+					0.1425
 				]
 			},
 			"holdout": {
-				"passed": 1,
+				"passed": 2,
 				"total": 10,
-				"rate": 0.1,
+				"rate": 0.2,
 				"wilson": [
-					0.0179,
-					0.4042
+					0.0567,
+					0.5098
 				]
 			}
 		},
@@ -130,9 +130,9 @@
 	"coverage": {
 		"headline": {
 			"dev": {
-				"recognised": 475,
+				"recognised": 482,
 				"total": 685,
-				"rate": 0.6934,
+				"rate": 0.7036,
 				"unrecognised": [
 					{
 						"name": "node[op amp]",
@@ -148,10 +148,6 @@
 					},
 					{
 						"name": "node[pujt]",
-						"count": 6
-					},
-					{
-						"name": "to[american voltage source]",
 						"count": 6
 					},
 					{
@@ -419,10 +415,6 @@
 						"count": 1
 					},
 					{
-						"name": "to[american current source]",
-						"count": 1
-					},
-					{
 						"name": "to[amp]",
 						"count": 1
 					},
@@ -535,55 +527,17 @@
 	"mismatches": [],
 	"controls": {
 		"dev": {
-			"caught": 14,
+			"caught": 16,
 			"refused": [],
 			"passed": []
 		},
 		"holdout": {
-			"caught": 3,
+			"caught": 4,
 			"refused": 0,
 			"passed": 0
 		}
 	},
 	"blockers": [
-		{
-			"message": "Expected one supported component kind in to[...]; correct the statement before converting it.",
-			"count": 32,
-			"cases": [
-				"manual-l11539",
-				"manual-l11626",
-				"manual-l2350",
-				"manual-l2787",
-				"manual-l3054",
-				"manual-l3127",
-				"manual-l3435",
-				"manual-l3597",
-				"manual-l3666",
-				"manual-l3770",
-				"manual-l3786",
-				"manual-l5370",
-				"manual-l6215",
-				"manual-l6990",
-				"manual-l7364",
-				"manual-l7389",
-				"manual-l7416",
-				"manual-l7532",
-				"texse-165221",
-				"texse-172145",
-				"texse-274935",
-				"texse-299006",
-				"texse-328655",
-				"texse-344672",
-				"texse-365853",
-				"texse-460360",
-				"texse-498502",
-				"texse-532940",
-				"texse-621361",
-				"texse-631398",
-				"texse-747972",
-				"texse-763276"
-			]
-		},
 		{
 			"message": "\\ctikzset is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 29,
@@ -617,6 +571,40 @@
 				"texse-617527",
 				"texse-705091",
 				"texse-713973"
+			]
+		},
+		{
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it.",
+			"count": 28,
+			"cases": [
+				"manual-l11539",
+				"manual-l11626",
+				"manual-l2350",
+				"manual-l2787",
+				"manual-l3054",
+				"manual-l3127",
+				"manual-l3435",
+				"manual-l3597",
+				"manual-l3666",
+				"manual-l3770",
+				"manual-l3786",
+				"manual-l5370",
+				"manual-l6215",
+				"manual-l6990",
+				"manual-l7364",
+				"manual-l7389",
+				"manual-l7416",
+				"manual-l7532",
+				"texse-165221",
+				"texse-274935",
+				"texse-328655",
+				"texse-344672",
+				"texse-460360",
+				"texse-498502",
+				"texse-532940",
+				"texse-621361",
+				"texse-631398",
+				"texse-747972"
 			]
 		},
 		{
@@ -711,39 +699,6 @@
 			]
 		},
 		{
-			"message": "Option i is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 11,
-			"cases": [
-				"manual-l10057",
-				"manual-l10137",
-				"manual-l11626",
-				"manual-l3597",
-				"manual-l4010",
-				"texse-111305",
-				"texse-172145",
-				"texse-523198",
-				"texse-532940",
-				"texse-631630",
-				"texse-763276"
-			]
-		},
-		{
-			"message": "Option v is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 10,
-			"cases": [
-				"manual-l10057",
-				"manual-l10137",
-				"manual-l11539",
-				"manual-l11626",
-				"manual-l3597",
-				"manual-l3666",
-				"texse-165221",
-				"texse-365853",
-				"texse-631630",
-				"texse-707611"
-			]
-		},
-		{
 			"message": "Node option above is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port, american xnor port, npn, nmos, njfet or nigbt.",
 			"count": 9,
 			"cases": [
@@ -756,6 +711,34 @@
 				"texse-682154",
 				"texse-707611",
 				"texse-717174"
+			]
+		},
+		{
+			"message": "Label character { is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 8,
+			"cases": [
+				"manual-l3197",
+				"texse-165221",
+				"texse-296482",
+				"texse-344672",
+				"texse-458099",
+				"texse-586849",
+				"texse-707611",
+				"texse-755421"
+			]
+		},
+		{
+			"message": "Label character } is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 8,
+			"cases": [
+				"manual-l3197",
+				"texse-165221",
+				"texse-296482",
+				"texse-344672",
+				"texse-458099",
+				"texse-586849",
+				"texse-707611",
+				"texse-755421"
 			]
 		},
 		{
@@ -786,6 +769,19 @@
 			]
 		},
 		{
+			"message": "Label command \\SI is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 7,
+			"cases": [
+				"manual-l3197",
+				"texse-111305",
+				"texse-165221",
+				"texse-296482",
+				"texse-32169",
+				"texse-344672",
+				"texse-586849"
+			]
+		},
+		{
 			"message": "Node option anchor is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port, american xnor port, npn, nmos, njfet or nigbt.",
 			"count": 7,
 			"cases": [
@@ -809,30 +805,6 @@
 				"texse-529637",
 				"texse-617484",
 				"texse-739362"
-			]
-		},
-		{
-			"message": "Label character { is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 6,
-			"cases": [
-				"manual-l3197",
-				"texse-296482",
-				"texse-344672",
-				"texse-458099",
-				"texse-586849",
-				"texse-755421"
-			]
-		},
-		{
-			"message": "Label character } is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 6,
-			"cases": [
-				"manual-l3197",
-				"texse-296482",
-				"texse-344672",
-				"texse-458099",
-				"texse-586849",
-				"texse-755421"
 			]
 		},
 		{
@@ -872,6 +844,18 @@
 			]
 		},
 		{
+			"message": "Option v is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 6,
+			"cases": [
+				"manual-l10137",
+				"manual-l11539",
+				"manual-l11626",
+				"manual-l3597",
+				"manual-l3666",
+				"texse-165221"
+			]
+		},
+		{
 			"message": "\\path is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 6,
 			"cases": [
@@ -884,17 +868,6 @@
 			]
 		},
 		{
-			"message": "Label command \\SI is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 5,
-			"cases": [
-				"manual-l3197",
-				"texse-296482",
-				"texse-32169",
-				"texse-344672",
-				"texse-586849"
-			]
-		},
-		{
 			"message": "Label command \\ohm is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 5,
 			"cases": [
@@ -903,6 +876,17 @@
 				"manual-l3197",
 				"texse-296482",
 				"texse-586849"
+			]
+		},
+		{
+			"message": "Label command \\volt is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 5,
+			"cases": [
+				"manual-l10961",
+				"texse-296482",
+				"texse-523198",
+				"texse-586849",
+				"texse-707611"
 			]
 		},
 		{
@@ -961,16 +945,6 @@
 			]
 		},
 		{
-			"message": "Label command \\volt is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 4,
-			"cases": [
-				"manual-l10961",
-				"texse-296482",
-				"texse-523198",
-				"texse-586849"
-			]
-		},
-		{
 			"message": "Node option label is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port, american xnor port, npn, nmos, njfet or nigbt.",
 			"count": 4,
 			"cases": [
@@ -988,26 +962,6 @@
 				"texse-207559",
 				"texse-428794",
 				"texse-715858"
-			]
-		},
-		{
-			"message": "Option v< is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 4,
-			"cases": [
-				"manual-l10057",
-				"texse-324861",
-				"texse-365853",
-				"texse-747972"
-			]
-		},
-		{
-			"message": "Option v^ is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 4,
-			"cases": [
-				"manual-l10137",
-				"texse-172145",
-				"texse-523198",
-				"texse-747972"
 			]
 		},
 		{
@@ -1127,15 +1081,6 @@
 				"texse-172145",
 				"texse-344672",
 				"texse-755109"
-			]
-		},
-		{
-			"message": "Option american voltage source is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 3,
-			"cases": [
-				"texse-172145",
-				"texse-365853",
-				"texse-763276"
 			]
 		},
 		{
@@ -1367,11 +1312,11 @@
 			]
 		},
 		{
-			"message": "Option i>^ is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option i is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 2,
 			"cases": [
-				"texse-172145",
-				"texse-299006"
+				"manual-l11626",
+				"manual-l3597"
 			]
 		},
 		{
@@ -1412,14 +1357,6 @@
 			"cases": [
 				"manual-l3597",
 				"manual-l3770"
-			]
-		},
-		{
-			"message": "Option v^< is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 2,
-			"cases": [
-				"texse-268016",
-				"texse-763276"
 			]
 		},
 		{
@@ -1852,6 +1789,13 @@
 			]
 		},
 		{
+			"message": "Label command \\ampere is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l11626"
+			]
+		},
+		{
 			"message": "Label command \\frac is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -1870,6 +1814,13 @@
 			"count": 1,
 			"cases": [
 				"manual-l11626"
+			]
+		},
+		{
+			"message": "Label command \\qty is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"texse-707611"
 			]
 		},
 		{
@@ -2279,13 +2230,6 @@
 			]
 		},
 		{
-			"message": "Option american current source is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 1,
-			"cases": [
-				"texse-299006"
-			]
-		},
-		{
 			"message": "Option amp is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -2479,20 +2423,6 @@
 			"count": 1,
 			"cases": [
 				"manual-l7155"
-			]
-		},
-		{
-			"message": "Option i^ is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 1,
-			"cases": [
-				"manual-l10057"
-			]
-		},
-		{
-			"message": "Option i^< is not supported; use the documented CircuiTikZ subset instead.",
-			"count": 1,
-			"cases": [
-				"texse-328655"
 			]
 		},
 		{
@@ -2755,17 +2685,17 @@
 			]
 		},
 		{
-			"message": "Option v> is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option v< is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"texse-165221"
+				"texse-747972"
 			]
 		},
 		{
-			"message": "Option v^> is not supported; use the documented CircuiTikZ subset instead.",
+			"message": "Option v^ is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
-				"texse-369629"
+				"manual-l10137"
 			]
 		},
 		{
@@ -3164,7 +3094,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Option i is not supported; use the documented CircuiTikZ subset instead."
+			"message": "Node option pnp is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port, american xnor port, npn, nmos, njfet or nigbt."
 		},
 		{
 			"id": "manual-l4125",
@@ -3540,7 +3470,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Option v> is not supported; use the documented CircuiTikZ subset instead."
+			"message": "Label command \\SI is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
 			"id": "texse-172145",
@@ -3627,8 +3557,8 @@
 			"family": "source",
 			"split": "dev",
 			"status": "refused",
-			"code": "syntax",
-			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
+			"code": "unsupported",
+			"message": "Option label is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
 			"id": "texse-320240",
@@ -3650,9 +3580,8 @@
 			"id": "texse-324861",
 			"family": "source",
 			"split": "dev",
-			"status": "refused",
-			"code": "unsupported",
-			"message": "Option v< is not supported; use the documented CircuiTikZ subset instead."
+			"status": "pass",
+			"control": "caught"
 		},
 		{
 			"id": "texse-328655",
@@ -3883,8 +3812,8 @@
 			"family": "source",
 			"split": "dev",
 			"status": "refused",
-			"code": "unsupported",
-			"message": "Option i is not supported; use the documented CircuiTikZ subset instead."
+			"code": "syntax",
+			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
 		},
 		{
 			"id": "texse-544262",
@@ -4002,9 +3931,8 @@
 			"id": "texse-631630",
 			"family": "source",
 			"split": "dev",
-			"status": "refused",
-			"code": "unsupported",
-			"message": "Option v is not supported; use the documented CircuiTikZ subset instead."
+			"status": "pass",
+			"control": "caught"
 		},
 		{
 			"id": "texse-641144",
@@ -4084,7 +4012,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "Option v is not supported; use the documented CircuiTikZ subset instead."
+			"message": "Label command \\qty is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
 			"id": "texse-713973",
@@ -4155,8 +4083,8 @@
 			"family": "source",
 			"split": "dev",
 			"status": "refused",
-			"code": "syntax",
-			"message": "Expected one supported component kind in to[...]; correct the statement before converting it."
+			"code": "unsupported",
+			"message": "Option voltage/bump b is not supported; use the documented CircuiTikZ subset instead."
 		},
 		{
 			"id": "texse-764178",

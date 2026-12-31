@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "Voltage across a short is not supported; use the documented CircuiTikZ subset instead.",
+    "line": 2,
+    "column": 22,
+    "endColumn": 23,
+    "severity": "error"
+  }
+]

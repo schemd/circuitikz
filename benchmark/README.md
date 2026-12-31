@@ -61,7 +61,7 @@ denominator.
   parts.
 - **Negative controls:** every passing case with a source, a diode or a meter gets a control, made by
   turning `invert` on one of them. The candidates are each of those parts in order, and then each with its
-  value moved from the name to `l=`, because the converter refuses `invert` beside `V=` and `I=`. The
+  value moved from the name to `l=`, to test the same polarity without a reference. The
   first candidate the converter accepts is the control: its nets must differ, and a control that keeps
   the nets fails the run. If it refuses them all, the control is `refused`, which does not fail the run.
 - **The split:** the SHA-256 of the input, with line endings and trailing blanks normalised. One case
@@ -108,7 +108,7 @@ prompt, 16 `dev` circuits of the manual that the first had left out, and 100 cir
 | Family | Source | `dev` cases | `holdout` cases | Notes |
 | --- | --- | --- | --- | --- |
 | `passive` | CircuiTikZ manual, TeX.SE | 31 | 13 | 12 with nets, 32 `unmapped` |
-| `source` | CircuiTikZ manual, TeX.SE | 47 | 10 | 28 with nets, 29 `unmapped` |
+| `source` | CircuiTikZ manual, TeX.SE | 47 | 10 | 33 with nets, 24 `unmapped` |
 | `analog` | CircuiTikZ manual, TeX.SE | 37 | 11 | 2 with nets, 46 `unmapped` |
 | `digital` | CircuiTikZ manual, TeX.SE | 27 | 9 | 23 with nets, 13 `unmapped` |
 | `exe` | eXeLearning's prompt | 18 | 2 | 16 scored, 4 `excluded` |

@@ -6,9 +6,27 @@
 	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
 	"family": "source",
 	"split": "dev",
-	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
-	"connectivity": null,
-	"unmapped": [
-		"american voltage source"
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}. Nets read on the CircuiTikZ 1.8.7 render with #54 terminal order.",
+	"connectivity": [
+		[
+			"V1.positive",
+			"L1.out",
+			"C1.in",
+			"R3.out"
+		],
+		[
+			"V1.negative",
+			"R1.in"
+		],
+		[
+			"R1.out",
+			"R2.in",
+			"C1.out",
+			"R3.in"
+		],
+		[
+			"R2.out",
+			"L1.in"
+		]
 	]
 }

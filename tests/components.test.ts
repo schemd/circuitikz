@@ -28,8 +28,8 @@ const unsupported = (what: string) => `${what} is not supported; use the documen
 const expected = (what: string) => `Expected ${what}; correct the statement before converting it.`;
 const presentation = (key: string) => `Presentation option ${key} was ignored; schemd draws its own style.`;
 
-const VOLTAGES = ['V', 'vsource', 'voltage source', 'european voltage source', 'sV', 'vsourcesin', 'sinusoidal voltage source'];
-const CURRENTS = ['I', 'isource', 'current source', 'european current source', 'sI', 'isourcesin', 'sinusoidal current source'];
+const VOLTAGES = ['V', 'vsourceAM', 'american voltage source', 'vsource', 'voltage source', 'european voltage source', 'sV', 'vsourcesin', 'sinusoidal voltage source'];
+const CURRENTS = ['I', 'isourceAM', 'american current source', 'isource', 'current source', 'european current source', 'sI', 'isourcesin', 'sinusoidal current source'];
 const ALIASES: [string, string, string, string, string, string][] = [
 	['R', 'resistor', 'R', 'amber', 'in', 'out'], ['resistor', 'resistor', 'R', 'amber', 'in', 'out'],
 	['american resistor', 'resistor', 'R', 'amber', 'in', 'out'], ['european resistor', 'resistor', 'R', 'amber', 'in', 'out'],
@@ -85,8 +85,10 @@ describe('component kinds (R-4.4.1)', () => {
 		] });
 	});
 
-	it.each(ALIASES.map(([alias]) => alias))('takes the label of %s=text and of %s with l=text alike', (alias) => {
-		expect(specOf(`${alias}=100`).spec?.label).toBe('100');
+	it.each(ALIASES)('keeps the text of %s in its own role', (alias, kind) => {
+		const spec = specOf(`${alias}=100`).spec!;
+		if (kind === 'source') expect(spec.marks?.[0]).toMatchObject({ label: '100', current: CURRENTS.includes(alias) });
+		else expect(spec.label).toBe('100');
 		expect(specOf(`${alias},l=100`).spec?.label).toBe('100');
 		expect(specOf(`l=100,${alias}`).spec?.label).toBe('100');
 	});
@@ -119,9 +121,9 @@ describe('component kinds (R-4.4.1)', () => {
 		// opposite of what they are, so they stay out (#42); pushbutton and ncpushbutton are shapes, not keys (tectonic).
 		['NCS'], ['Push button'], ['pushbutton'], ['ncpushbutton'], ['nopbc'], ['ncpbo'], ['normally open push button closed'], ['normally closed push button open'], ['NOS'], ['Nos'], ['OSPST'], ['CSPST'], ['SPST'], ['Switch'], ['Closing switch'], ['closingswitch'], ['normal open'], ['switches'],
 		['onos'], ['cnos'], ['oncs'], ['cncs'], ['spdt'], ['toggle switch'], ['ncib'], ['noib'], ['cute open switch'], ['cosw'], ['ccsw'], ['nos*'], ['ospst-'],
-		// American, controlled, DC-only and noise sources stay out (#47); vsourceEU is not one of the names #47 settled. afuse marks one end, which core's fuse cannot;
+		// Controlled, DC-only and noise sources stay out (#47); vsourceEU is not one of the names #47 settled. afuse marks one end, which core's fuse cannot;
 		// core has no ohmmeter, oscilloscope, probe or meter with an arrow (rmeterwa); names match exactly.
-		['american voltage source'], ['american current source'], ['vsourceAM'], ['vsourceEU'], ['cV'], ['cI'], ['csV'], ['sqV'], ['dcvsource'], ['dcisource'], ['nV'], ['Voltage source'],
+		['american controlled voltage source'], ['american controlled current source'], ['isourceam'], ['vsourceEU'], ['cV'], ['cI'], ['csV'], ['sqV'], ['dcvsource'], ['dcisource'], ['nV'], ['Voltage source'],
 		['afuse'], ['asymmetric fuse'], ['ohmmeter'], ['rmeterwa'], ['oscope'], ['iloop'], ['qvprobe'],
 		// #51: a potentiometer's wiper is a third terminal, polar capacitor curves the plate cC draws straight, and core has no
 		// impedance. CircuiTikZ has no rheostat; vcapacitor and ccapacitor are shapes, not keys.
@@ -286,6 +288,8 @@ describe('voltage and current sources (#47, R-4.4.3)', () => {
 		['[voltage dir=EF,voltage dir=old]', ['V1.positive', 'I1.negative', 'B1.negative']]
 	])('under %j V, I and battery1 meet the next resistor at %j', (env, terminals) => {
 		expect(ends(env)).toEqual(terminals);
+		expect(ends(env, 'american voltage source', 'isourceAM')).toEqual(terminals);
+		expect(ends(env, 'vsourceAM', 'american current source')).toEqual(terminals);
 		expect(ends(env, 'sV', 'sI')).toEqual(terminals);
 	});
 
@@ -293,19 +297,17 @@ describe('voltage and current sources (#47, R-4.4.3)', () => {
 		const { source } = convertCircuitikz('\\begin{circuitikz}\n\\draw (0,0) to[V=$E$] (0,2) to[sI] (2,2) to[sV] (2,0) to[I, l=$J$] (0,0);\n\\end{circuitikz}');
 		expect(source!.split('\n').filter((line) => line.startsWith('source:'))).toEqual([
 			// Core draws each from negative to positive, so the orientation points back at the start of its path.
-			'source:V1 "E" at (80, 180) #blue [type=voltage-dc orientation=down]',
+			'source:V1 at (80, 180) #blue [type=voltage-dc orientation=down]',
 			'source:I1 at (180, 80) #blue [type=current-ac orientation=left]',
 			'source:V2 at (280, 180) #blue [type=voltage-ac orientation=up]',
 			'source:I2 "J" at (180, 280) #blue [type=current-dc]'
 		]);
 	});
 
-	const annotation = 'Option invert on a source with V= or I= is not supported, as CircuiTikZ keeps that arrow forward; keep the source kind and move the value to l= for a plain label.';
-	// Sirneij's renders on #47: invert leaves the V= and I= arrows pointing forward, so the label would point the wrong way.
-	it.each(['V=$E$,invert', 'invert,V=$E$', 'I=$J$,invert', 'sV=x,invert', 'sI=x,invert', 'vsource=E,invert', 'european current source=J,invert'])('refuses to[%s] at the to[...]', (keys) => {
+	it.each(['V=$E$,invert', 'invert,V=$E$', 'I=$J$,invert', 'sV=x,invert', 'sI=x,invert', 'vsource=E,invert', 'european current source=J,invert'])('keeps the reference independent in to[%s]', (keys) => {
 		const { spec, diagnostics } = specOf(keys);
-		expect(spec).toBeUndefined();
-		expect(diagnostics.map((d) => [d.code, d.message, d.column])).toEqual([['unsupported', annotation, 13]]);
+		expect(diagnostics).toEqual([]);
+		expect(spec).toMatchObject({ inverted: true, label: undefined, marks: [{ reverse: false }] });
 	});
 
 	it.each(['V,invert,l=$E$', 'I,invert,l=$J$', 'V=$E$', 'battery1=$B$,invert', 'R=x,invert'])('keeps to[%s], which has no reversed source arrow', (keys) => {
@@ -593,12 +595,12 @@ describe('other keys in to[...] (R-4.4.2, R-5.4)', () => {
 		expect(messages(`R,${key}`)).toEqual([unsupported(`Option ${key}`)]);
 	});
 
-	it.each(['v=2', 'i=1', 'nn=a', 'Name=a', '-', 'oo', 'scale=2', 'bipole nodes', 'european', 'f>'])('refuses %s', (keys) => {
+	it.each(['v>^=2', 'i>>=1', 'nn=a', 'Name=a', '-', 'oo', 'scale=2', 'bipole nodes', 'european', 'f>'])('refuses %s', (keys) => {
 		expect(messages(`R,${keys}`)).toEqual([unsupported(`Option ${keys.split('=')[0]}`)]);
 	});
 
 	it('reports every refused key, not just the first', () => {
-		expect(messages('R,v=2,thick,i=1').map((m) => m.slice(0, 20))).toEqual([unsupported('Option v'), presentation('thick'), unsupported('Option i')].map((m) => m.slice(0, 20)));
+		expect(messages('R,v>>=2,thick,i>>=1').map((m) => m.slice(0, 20))).toEqual([unsupported('Option v>>'), presentation('thick'), unsupported('Option i>>')].map((m) => m.slice(0, 20)));
 	});
 });
 
