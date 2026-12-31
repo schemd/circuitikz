@@ -1,0 +1,10 @@
+\begin{circuitikz}
+\node[xor port] (X) at (4,3) {};
+\node[and port] (N) at (4,1) {};
+\draw (X.in 1) to[short, -o] ++(-2,0);
+\draw (X.in 2) to[short, -o] ++(-2,0);
+\draw (N.in 1) -| (2,3.28) node[circ]{};
+\draw (N.in 2) -| (1.4,2.72) node[circ]{};
+\draw (X.out) to[short, -o] ++(1,0);
+\draw (N.out) to[short, -o] ++(1,0);
+\end{circuitikz}

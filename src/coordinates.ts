@@ -1,4 +1,4 @@
-import type { Coordinate, NodeElement, Point, ResolvedSegment, Span, SyntaxTree, Token } from './ast.js';
+import type { Coordinate, Lead, NodeElement, Point, ResolvedSegment, Span, SyntaxTree, Token } from './ast.js';
 import { NODES, isNameKey } from './components.js';
 import { Diagnostics, choice, cycleAfterTo, overflow, precision, reference, syntax, unsupported } from './diagnostics.js';
 import { textOf, through } from './lexer.js';
@@ -126,19 +126,26 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics, r
 			if (at !== undefined) segments.push({ fromSpan: atSpan, toSpan: atSpan, from: at, to: at, operation: 'node', keys: [], span, shape, text });
 			return;
 		}
-		const held = anchor === undefined ? { x: 0, y: 0 } : pins[anchor]!;
+		const held = anchor === undefined ? { x: 0, y: 0 } : pins[anchor]!, rows = Object.entries(pins), last = rows.at(-1)![1];
 		let centre = at;
-		const points = Object.entries(pins).map(([pin, offset]) => {
-			let x = offset.x - held.x, y = offset.y - held.y;
+		const put = (x: number, y: number): Point | undefined => {
+			x -= held.x; y -= held.y;
 			for (let turn = turns & 3; turn > 0; turn -= 1) [x, y] = [-y, x];
 			const point = centre && shift(centre, { x, y }, atSpan);
 			// One pin out of range says so for the whole node.
 			if (point === undefined) centre = undefined;
-			return [`${name?.name}.${pin}`, point] as const;
+			return point;
+		};
+		// Two names of one pin are one terminal.
+		const leads = new Map<string, Lead>();
+		const points = rows.map(([pin, { x, y, port, inner }]) => {
+			const from = put(x, y), to = put(inner, y);
+			if (from && to) leads.set(port, { port, from, to });
+			return [`${name?.name}.${pin}`, from] as const;
 		});
 		if (name !== undefined) definePart(name.name, points, name.span);
-		const from = points[0]![1], to = points.at(-1)![1];
-		if (from !== undefined && to !== undefined) segments.push({ fromSpan: span, toSpan: span, from, to, operation: 'node', keys: [], span, shape, text });
+		const from = put(rows[0]![1].x, last.y), to = put(last.x, last.y);
+		if (from && to) segments.push({ fromSpan: span, toSpan: span, from, to, operation: 'node', keys: [], span, shape, text, leads: [...leads.values()] });
 	};
 	for (const statement of tree.statements) {
 		let current: Point | undefined = { x: 0, y: 0 };

@@ -31,8 +31,8 @@ export function verify(circuit: Circuit, output: Emission, d: Diagnostics, begin
 	/** Twice where the TeX puts a thing on one axis: a part at its midpoint, a junction at its point, a ground below its point (R-5.3.2). */
 	const twice = (item: Part | Junction, axis: 'x' | 'y'): number => {
 		const origin = axis === 'x' ? circuit.bounds.minX : circuit.bounds.maxY;
-		return (circuit.vertices['vertex' in item ? item.vertex : item.from]![axis] - origin)
-			+ (circuit.vertices['vertex' in item ? item.vertex : item.to]![axis] - origin)
+		const [from, to] = 'vertex' in item ? [circuit.vertices[item.vertex]!, circuit.vertices[item.vertex]!] : [item.from, item.to];
+		return (from[axis] - origin) + (to[axis] - origin)
 			- (axis === 'y' && 'spec' in item && item.spec.kind === 'ground' ? 2 * GROUND : 0);
 	};
 	let problem: string | undefined, compiled: ReturnType<typeof compileSchematic> | undefined;
@@ -52,8 +52,8 @@ export function verify(circuit: Circuit, output: Emission, d: Diagnostics, begin
 		if (known?.[6]) return limit(d, 'sheet size', SCHEMATIC_LIMITS.maximumBound / SCALE, 'draw the circuit and its labels within that many TikZ units across and down', begin);
 		if (first && second && known![5]) return crowded(d, second.span, first.span);
 		// Two things overlap only when the TeX draws them less than half their two lengths apart (R-6.5): 0.84 units for the shortest
-		// part (R-4.4.4) and for what is smaller, and 0.96 for the gate core draws.
-		const length = (item: Part | Junction): number => 'spec' in item && item.spec.kind === 'not' ? 96 : 84;
+		// part (R-4.4.4) and for what is smaller, and 0.96 for the gates core draws.
+		const length = (item: Part | Junction): number => 'spec' in item && item.spec.prefix === 'U' ? 96 : 84;
 		if (first && second && (['x', 'y'] as const).every((axis) => Math.abs(twice(first, axis) - twice(second, axis)) < length(first) + length(second))) {
 			return overlapping(d, second.span, +known![3]!, known![4]!, first.span);
 		}

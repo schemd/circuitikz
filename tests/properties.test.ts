@@ -33,7 +33,7 @@ const sorted = (nets: readonly (readonly string[])[]): string[] => nets.map((net
 
 /** The intended nets, with each part named by its letter and where the TeX draws it, not by its number: a number is its place in the source. */
 function meaning(circuit: Circuit): string[] {
-	const at = (vertex: number) => `${circuit.vertices[vertex]!.x},${circuit.vertices[vertex]!.y}`;
+	const at = ({ x, y }: { readonly x: number; readonly y: number }) => `${x},${y}`;
 	const names = new Map(circuit.parts.map((part) => [part.id, `${part.id.replace(/\d+/, '')}(${at(part.from)} to ${at(part.to)})`]));
 	return sorted(circuit.expected.map((net) => net.map((terminal) => `${names.get(terminal.split('.')[0]!)}.${terminal.split('.')[1]}`)));
 }

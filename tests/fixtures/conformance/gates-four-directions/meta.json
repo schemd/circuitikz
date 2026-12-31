@@ -1,0 +1,59 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcirctripoles.tex, pins read with \\pgfpointanchor: in 1 at (-1.386,0.28), in 2 at (-1.386,-0.28), out at (0.154,0); schemd/circuitikz#58; REQUIREMENTS.md R-4.3.2, R-4.4.1",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "Seen from the output, in 1 is on the right and in 2 on the left, whichever way the gate is turned. The other two pins of each gate are reached by nothing: each is a net of its own, with no diagnostic.",
+  "connectivity": [
+    [
+      "R1.in",
+      "U1.in2"
+    ],
+    [
+      "R1.out"
+    ],
+    [
+      "C1.in",
+      "U2.in2"
+    ],
+    [
+      "C1.out"
+    ],
+    [
+      "L1.in",
+      "U3.in2"
+    ],
+    [
+      "L1.out"
+    ],
+    [
+      "D1.anode",
+      "U4.in2"
+    ],
+    [
+      "D1.cathode"
+    ],
+    [
+      "U1.in1"
+    ],
+    [
+      "U1.out1"
+    ],
+    [
+      "U2.in1"
+    ],
+    [
+      "U2.out1"
+    ],
+    [
+      "U3.in1"
+    ],
+    [
+      "U3.out1"
+    ],
+    [
+      "U4.in1"
+    ],
+    [
+      "U4.out1"
+    ]
+  ]
+}

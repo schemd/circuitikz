@@ -132,16 +132,26 @@ export const poleOf = (dot: boolean, key: string): PartSpec =>
  * below the point (R-5.3.2). All three hang from the same anchor (pgfcircmonopoles.tex lines 62-83). */
 const groundOf = (style: string): NodeShape => ({ part: plain(def('ground', 'G', 'slate', style, 'in', 'in', 'in')), pins: undefined });
 
-/** A shape drawn as a node: its part, and its pins by CircuiTikZ anchor, each at its offset from the centre in schemd units, y up,
- * at CircuiTikZ's default size. With no pins it is drawn at its point. Its first pin is its part's first terminal and its last pin
- * the last. The next gates, transistors and op-amps are rows here, with their fixtures, and no grammar (#56, #58).
- * ponytail: a part of two pins is a segment between them; one of three needs its other terminals in graph.ts. */
-export interface NodeShape { readonly part: PartSpec; readonly pins: Readonly<Record<string, Point>> | undefined }
+/** A pin, at its offset from the node's point in schemd units, y up, at CircuiTikZ's default size. The line drawn from it goes
+ * across to `inner`, where the body or another pin's line has it. */
+export interface Pin extends Point { readonly port: string; readonly inner: number }
+/** A shape drawn as a node: its part, and its pins by CircuiTikZ anchor. With no pins it is drawn at its point. Its last pin is its
+ * part's last terminal, and its length goes from the first one's side to there. The next gates, transistors and op-amps are rows
+ * here, with their fixtures, and no grammar (#56, #58). */
+export interface NodeShape { readonly part: PartSpec; readonly pins: Readonly<Record<string, Pin>> | undefined }
+const pin = (x: number, y: number, port: string, inner: number): Pin => ({ x, y, port, inner });
+const gate = (kind: string, pins: NodeShape['pins']): NodeShape => ({ part: plain(def(kind, 'U', 'blue', '', 'in1', 'out1', 'in1')), pins });
+// pgfcirctripoles.tex lines 798-832: `in 1` is `in`, and the shape is as wide as a resistor's Rlen, 1.4 units.
+const INPUT = pin(-70, 0, 'in1', 70), NOT = gate('not', { in: INPUT, 'in 1': INPUT, out: pin(70, 0, 'out1', 70) });
 export const NODES: Readonly<Record<string, NodeShape>> = {
 	ground: groundOf('earth'), sground: groundOf('signal'), cground: groundOf('chassis'),
 	circ: { part: poleOf(true, 'circ'), pins: undefined }, ocirc: { part: poleOf(false, 'ocirc'), pins: undefined },
-	// pgfcirctripoles.tex lines 798-832: `in 1` is `in`, and the shape is as wide as a resistor's Rlen, 1.4 units.
-	'not port': { part: plain(def('not', 'U', 'blue', '', 'in1', 'out1', 'in1')), pins: { in: { x: -70, y: 0 }, 'in 1': { x: -70, y: 0 }, out: { x: 70, y: 0 } } }
+	'not port': NOT, 'american not port': NOT,
+	// The gates of two inputs, which the default style draws as the American one. Their point is 0.154 units before the output.
+	...Object.fromEntries(['and', 'or', 'nand', 'nor', 'xor', 'xnor'].flatMap((kind) => {
+		const row = gate(kind, { 'in 1': pin(-139, 28, 'in1', -62), 'in 2': pin(-139, -28, 'in2', -62), out: pin(15, 0, 'out1', -62) });
+		return [[`${kind} port`, row], [`american ${kind} port`, row]];
+	}))
 };
 
 /** `name=` and `n=` are one key (pgfcircpath.tex lines 24-33). */

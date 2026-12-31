@@ -26,7 +26,7 @@ export function emit(circuit: Circuit, title: string, labels: SchematicLabelMode
 		sourceMap.push({ schemdLine: lines.length, line: span.line, column: span.column, endColumn: span.endColumn });
 	};
 	for (const part of circuit.parts) {
-		const a = circuit.vertices[part.from]!, b = circuit.vertices[part.to]!;
+		const { from: a, to: b } = part;
 		// Translate each endpoint before adding. Only their local offsets fit safely in the sum.
 		const x = Math.floor(((a.x - minX) + (b.x - minX)) / 2) + MARGIN;
 		const y = Math.floor(((maxY - a.y) + (maxY - b.y)) / 2) + MARGIN;

@@ -18,7 +18,7 @@ function read(text: string) {
 	return { diagnostics: diagnostics.sorted(), tree, segments, tokens };
 }
 const span = { start: 0, end: 1, line: 1, column: 1, endColumn: 2 };
-const NODE = '\\node is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.';
+const NODE = '\\node is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port or american xnor port.';
 
 describe('span helpers', () => {
 	it('joins same-line spans and clamps multiline spans to the first token', () => {
@@ -435,7 +435,7 @@ describe('node[ground]{} at a point of a path (R-4.3.2)', () => {
 		expect(result.diagnostics, body).toEqual([]);
 		return result.segments.filter((s) => s.operation === 'node').map(({ from, to, span }) => [from, to, `${span.column}-${span.endColumn}`]);
 	};
-	const NOT = (construct: string) => `${construct} is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.`;
+	const NOT = (construct: string) => `${construct} is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port or american xnor port.`;
 
 	it('keeps the ground at the node token and leaves the current point where it was', () => {
 		const result = read(wrap('\\draw (0,0) to[R] (2,0) node[ground]{} to[C] (4,0);'));

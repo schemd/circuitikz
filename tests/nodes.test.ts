@@ -36,7 +36,7 @@ const interior = (x: number, y: number) =>
 	`geometry Endpoint (${x},${y}) lies inside another segment (hundredths of a TikZ unit), which makes no connection; split that segment at the point or move the endpoint.`;
 const OVERLAP = 'geometry Segments overlap along their length; separate them or join them at explicit endpoints.';
 const instead = (written: string, points: string) => `unsupported (${written}) is not supported; use ${points} instead.`;
-const node = (construct: string) => `unsupported ${construct} is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.`;
+const node = (construct: string) => `unsupported ${construct} is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port or american xnor port.`;
 
 describe('name= and n= on a to[...] (R-4.3.3, R-4.4.2)', () => {
 	it.each(['name', 'n'])('%s= names the part and changes nothing it draws', (key) => {
@@ -500,8 +500,8 @@ describe('node[not port] is a part with pins (R-4.3.1, R-4.3.2, R-4.4.1)', () =>
 	const nets = (body: string) => accepted(body).expected;
 	/** The gate's line, and its two pins in TikZ units, read from the graph. */
 	const gate = (body: string) => {
-		const { parts, vertices } = accepted(body), part = parts.find((p) => p.id === 'U1')!;
-		const pin = (at: number) => [vertices[at]!.x / 100, vertices[at]!.y / 100];
+		const { parts } = accepted(body), part = parts.find((p) => p.id === 'U1')!;
+		const pin = ({ x, y }: { readonly x: number; readonly y: number }) => [x / 100, y / 100];
 		return { line: converted(body).split('\n')[0], [part.first]: pin(part.from), [part.last]: pin(part.to) };
 	};
 
@@ -629,7 +629,7 @@ describe('node[not port] is a part with pins (R-4.3.1, R-4.3.2, R-4.4.1)', () =>
 		['the other mirror', 'not port, yscale=-1', 'yscale', node('Node option yscale')],
 		['a size', 'scale=.5, not port', 'scale', node('Node option scale')],
 		['a number of inputs', 'not port, number inputs=2', 'number inputs', node('Node option number inputs')],
-		['another gate', 'and port', 'and port', node('Node option and port')],
+		['a gate of another standard', 'european and port', 'european and port', node('Node option european and port')],
 		['the shape with a value', 'not port=A', 'not port', node('Node option not port')],
 		['the shape twice', 'not port, not port', 'port, ^not port', node('Node option not port')]
 	])('refuses %s', (_, options, text, message) => {

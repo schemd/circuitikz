@@ -64,16 +64,21 @@ export interface Point {
 	readonly y: number;
 }
 
+/** What a node draws from one of its pins, at `from`, across to its body. */
+export interface Lead { readonly port: string; readonly from: Point; readonly to: Point }
+
 export interface ResolvedSegment {
 	readonly fromSpan: Span;
 	readonly toSpan: Span;
 	readonly from: Point;
 	readonly to: Point;
-	/** A node with pins goes from its first to its last, and any other starts and ends at its point. */
+	/** A node with pins goes from the side of its inputs to its output, and any other starts and ends at its point. */
 	readonly operation: '--' | '|-' | '-|' | 'to' | 'node';
 	readonly keys: readonly Key[];
 	readonly span: Span;
 	/** The node's shape and text, on a node. */
 	readonly shape?: string;
 	readonly text?: readonly Token[];
+	/** One for each terminal, on a node with pins. */
+	readonly leads?: readonly Lead[];
 }

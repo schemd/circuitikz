@@ -1,0 +1,10 @@
+\begin{circuitikz}
+\node[or port] (A) at (0,0) {$U_1$};
+\node[nor port, rotate=90] (B) at (4,0) {};
+\node[xnor port, rotate=180] (C) at (8,0) {};
+\node[and port, rotate=270, anchor=in 1] (D) at (12,0) {};
+\draw (A.in 2) to[R=$R_1$] ++(-2,0);
+\draw (B.in 2) to[C=$C_1$] ++(0,-2);
+\draw (C.in 2) to[L=$L_1$] ++(2,0);
+\draw (D.in 2) to[D=$D_1$] ++(0,2);
+\end{circuitikz}

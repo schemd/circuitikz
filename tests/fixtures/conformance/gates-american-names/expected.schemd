@@ -1,0 +1,16 @@
+and:U1 at (157, 108) #blue
+or:U2 at (361, 136) #blue
+nand:U3 at (565, 108) #blue
+nor:U4 at (769, 136) #blue
+xor:U5 at (973, 108) #blue
+xnor:U6 at (1177, 136) #blue
+not:U7 at (1374, 136) #blue
+resistor:R1 at (1544, 136) #amber
+
+U1.out1 -> U2.in1 #blue [ortho]
+U2.out1 -> U3.in2 #blue [ortho]
+U3.out1 -> U4.in1 #blue [ortho]
+U4.out1 -> U5.in2 #blue [ortho]
+U5.out1 -> U6.in1 #blue [ortho]
+U6.out1 -> U7.in1 #blue [ortho]
+U7.out1 -> R1.in #blue [ortho]

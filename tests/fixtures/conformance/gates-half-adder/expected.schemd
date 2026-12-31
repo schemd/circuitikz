@@ -1,0 +1,17 @@
+xor:U1 at (357, 108) #blue
+and:U2 at (357, 308) #blue
+testpoint:X1 at (80, 80) #slate
+testpoint:X2 at (80, 136) #slate
+testpoint:X3 at (534, 108) #slate
+testpoint:X4 at (534, 308) #slate
+junction:J1 at (219, 80) #slate
+junction:J2 at (159, 136) #slate
+
+U1.in1 -> J1.node #blue [ortho]
+J1.node -> X1.node #slate [ortho]
+U1.in2 -> J2.node #blue [ortho]
+J2.node -> X2.node #slate [ortho]
+U2.in1 -> J1.node #blue [ortho]
+U2.in2 -> J2.node #blue [ortho]
+U1.out1 -> X3.node #blue [ortho]
+U2.out1 -> X4.node #blue [ortho]

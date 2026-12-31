@@ -524,11 +524,11 @@ describe('connections (R-5.2)', () => {
 
 describe('grounds (R-4.3.2, R-5.1.4, R-5.2.2)', () => {
 	const nets = (circuit: Circuit) => circuit.expected.map((net) => net.join(' '));
-	const ports = (circuit: Circuit) => circuit.parts.map(({ id, spec, from, to, first, last }) => `${id} ${spec.kind} ${from}-${to} ${first}/${last}`);
+	const ports = (circuit: Circuit) => circuit.parts.map(({ id, spec, from, to, first, last }) => `${id} ${spec.kind} ${from.x}-${to.x} ${first}/${last}`);
 
 	it('is a part with one terminal, in, on the net of its point', () => {
 		const c = accepted('\\draw (0,0) to[R] (2,0) node[ground]{};');
-		expect(ports(c)).toEqual(['R1 resistor 0-1 in/out', 'G1 ground 1-1 in/in']);
+		expect(ports(c)).toEqual(['R1 resistor 0-200 in/out', 'G1 ground 200-200 in/in']);
 		expect(c.parts[1]!.span).toMatchObject({ line: 2, column: 25, endColumn: 29 });
 		expect(nets(c)).toEqual(['G1.in R1.out', 'R1.in']);
 		expect(c.junctions).toEqual([]);

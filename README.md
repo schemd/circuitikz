@@ -201,10 +201,10 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 
 | Status | `to[...]` names | `node[...]` names |
 | --- | --- | --- |
-| exact | 35 | 4 |
+| exact | 35 | 17 |
 | presentation | 33 | 2 |
 | rejected | 47 | 5 |
-| unassessed | 465 | 430 |
+| unassessed | 465 | 417 |
 
 | You write | Status | What the converter does |
 | --- | --- | --- |
@@ -256,10 +256,16 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[variable european resistor]` | exact | `resistor [type=variable standard=iec]` | `in` → `out` |  | kept |  |
 | `to[voltmeter]` | presentation | `meter [type=voltmeter]` | `in` → `out` |  | kept | CircuiTikZ draws a diagonal arrow through the meter; core draws none. |
 | `to[zD]` | exact | `diode [type=zener]` | `anode` → `cathode` |  | kept |  |
+| `node[american and port]`, `node[and port]` | exact | `and` | `in 1`: `in1`; `in 2`: `in2`; `out`: `out1` |  | — |  |
+| `node[american nand port]`, `node[nand port]` | exact | `nand` | `in 1`: `in1`; `in 2`: `in2`; `out`: `out1` |  | — |  |
+| `node[american nor port]`, `node[nor port]` | exact | `nor` | `in 1`: `in1`; `in 2`: `in2`; `out`: `out1` |  | — |  |
+| `node[american not port]`, `node[not port]` | exact | `not` | `in`, `in 1`: `in1`; `out`: `out1` |  | — |  |
+| `node[american or port]`, `node[or port]` | exact | `or` | `in 1`: `in1`; `in 2`: `in2`; `out`: `out1` |  | — |  |
+| `node[american xnor port]`, `node[xnor port]` | exact | `xnor` | `in 1`: `in1`; `in 2`: `in2`; `out`: `out1` |  | — |  |
+| `node[american xor port]`, `node[xor port]` | exact | `xor` | `in 1`: `in1`; `in 2`: `in2`; `out`: `out1` |  | — |  |
 | `node[cground]` | exact | `ground [style=chassis label-pos=right]` | `in` |  | — |  |
 | `node[circ]` | presentation | `junction` | `node` |  | — | A dot joins every wire through its point; where fewer than three ends meet it joins nothing, and is ignored with a warning. |
 | `node[ground]` | exact | `ground [style=earth label-pos=right]` | `in` |  | — |  |
-| `node[not port]` | exact | `not` | `in`, `in 1`: `in1`; `out`: `out1` |  | — |  |
 | `node[ocirc]` | presentation | `testpoint` | `node` |  | — | CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
 | `node[sground]` | exact | `ground [style=signal label-pos=right]` | `in` |  | — |  |
 
@@ -317,6 +323,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `node[not port, anchor=in]` | exact | The pin that goes at the node's point; without it, the centre does (R-4.3.2). |
 | `node[not port, rotate=90]` | exact | Turns the node counter-clockwise by quarters of a turn (R-4.3.2). |
 | `node[not port, xscale=-1]` | rejected | #56 |
+| `node[and port, number inputs=3]` | rejected | #58 |
 | `node[not port, scale=2]` | rejected | R-4.3.2 |
 | `\draw[thick]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |
 | `\draw[thin]` | presentation | Ignored with a warning: schemd draws its own style (R-5.4). |

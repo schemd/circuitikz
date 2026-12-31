@@ -1,0 +1,6 @@
+\begin{circuitikz}
+\draw (0,0) node[american and port] (A) {} (A.out) -- ++(0.5,0) node[american or port, anchor=in 1] (B) {}
+  (B.out) -- ++(0.5,0) node[american nand port, anchor=in 2] (C) {} (C.out) -- ++(0.5,0) node[american nor port, anchor=in 1] (D) {}
+  (D.out) -- ++(0.5,0) node[american xor port, anchor=in 2] (E) {} (E.out) -- ++(0.5,0) node[american xnor port, anchor=in 1] (F) {}
+  (F.out) -- ++(0.5,0) node[american not port, anchor=in] (G) {} (G.out) to[R] ++(2,0);
+\end{circuitikz}

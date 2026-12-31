@@ -1,0 +1,13 @@
+or:U1 "U_1" at (357, 280) #blue
+nor:U2 at (819, 342) #blue [orientation=up]
+xnor:U3 at (1281, 280) #blue [orientation=left]
+and:U4 at (1591, 357) #blue [orientation=down]
+resistor:R1 "R_1" at (180, 308) #amber [orientation=left]
+capacitor:C1 "C_1" at (847, 519) #cyan [orientation=down]
+inductor:L1 "L_1" at (1458, 252) #purple
+diode:D1 "D_1" at (1563, 180) #rose [orientation=up]
+
+U1.in2 -> R1.in #blue [ortho]
+U2.in2 -> C1.in #blue [ortho]
+U3.in2 -> L1.in #blue [ortho]
+U4.in2 -> D1.anode #blue [ortho]

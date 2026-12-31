@@ -1,0 +1,25 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcirctripoles.tex, pins read with \\pgfpointanchor: in 1 at (-1.386,0.28), in 2 at (-1.386,-0.28), out at (0.154,0); schemd/circuitikz#58; REQUIREMENTS.md R-4.3.2, R-4.4.1",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "Each output goes back to one input of the other gate, and the two wires cross without a dot. A swapped in1 and in2, or an output taken for the other, changes these nets.",
+  "connectivity": [
+    [
+      "U1.out1",
+      "U2.in1",
+      "X1.node"
+    ],
+    [
+      "U1.in2",
+      "U2.out1",
+      "X2.node"
+    ],
+    [
+      "U1.in1",
+      "X3.node"
+    ],
+    [
+      "U2.in2",
+      "X4.node"
+    ]
+  ]
+}
