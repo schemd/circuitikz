@@ -794,9 +794,12 @@ second timeout counts as killed and is reported as one. A test that sets no limi
 run's, and a hook two ninths. A run in which a file fails to load, a hook of a whole file fails, no test
 runs, vitest writes no report, or vitest fails while every test passes proves nothing and stops the
 gate, and a run with no report says how vitest ended: its exit code, why it could not start, or a
-signal. A test that is skipped or still to write has not run.
+signal. A test that is skipped or still to write has not run. With `--shard=PART/PARTS` the script tries
+one part of the list and still checks the whole of it, and CI runs the parts in jobs of their own, which
+`Verify` requires. The parts take turns through the list, and any other argument is refused.
 *`tests/mutation-run.test.mjs`, `tests/mutation-inconclusive.test.mjs` and `tests/mutation-limits.test.mjs`
-check these rules, and `tests/mutation-parallel.test.mjs` how the mutants are shared out.*
+check these rules, `tests/mutation-parallel.test.mjs` how the mutants are shared out, and
+`tests/mutation-shard.test.mjs` that the parts, and the jobs of CI, leave none out.*
 
 **R-8.2.2** Every module in `src` has at least one mutant, except logic-free modules listed in
 `EXEMPT`. *Enforced by the script.*

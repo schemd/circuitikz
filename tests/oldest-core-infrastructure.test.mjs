@@ -200,17 +200,17 @@ describe('the run of the gates on the oldest core, in CI', () => {
 
 	it('is waited for by Verify, which fails when it did not pass', async () => {
 		const verify = (await jobs()).verify;
-		expect(verify).toContain('needs: [consumer, oldest-core]');
+		expect(verify).toContain('needs: [consumer, oldest-core, mutants]');
 		// Verify still runs when a job it needs failed, so that it is the required check that reports it.
 		expect(verify).toContain('if: ${{ always() }}');
-		const fail = verify.indexOf("if: needs.consumer.result != 'success' || needs.oldest-core.result != 'success'");
+		const fail = verify.indexOf("if: needs.consumer.result != 'success' || needs.oldest-core.result != 'success' || needs.mutants.result != 'success'");
 		expect(fail).toBeGreaterThan(-1);
 		expect(verify[fail + 1]).toBe('run: exit 1');
 	});
 
 	it('leaves the other jobs on the core of the lock', async () => {
 		const { 'oldest-core': oldest, ...others } = await jobs();
-		expect(Object.keys(others)).toEqual(['consumer', 'verify', 'publish']);
+		expect(Object.keys(others)).toEqual(['consumer', 'mutants', 'verify', 'publish']);
 		for (const steps of Object.values(others)) expect(steps.join('\n')).not.toContain('oldest-core.mjs');
 	});
 });
