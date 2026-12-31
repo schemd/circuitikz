@@ -1,0 +1,10 @@
+[
+  {
+    "code": "limit",
+    "message": "The reference label length limit is 256; shorten the label.",
+    "line": 2,
+    "column": 16,
+    "endColumn": 17,
+    "severity": "error"
+  }
+]

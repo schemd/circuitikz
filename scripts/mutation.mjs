@@ -37,6 +37,118 @@ const EXEMPT = new Set(['src/ast.ts', 'src/circuit.ts', 'src/index.ts', 'src/typ
 
 const mutants = [
 	{
+		name: "a current on a short uses the routed side",
+		file: 'src/emitter.ts',
+		from: "wire ? 'auto'",
+		to: "false ? 'auto'",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "the longer terminal axis determines the side",
+		file: 'src/emitter.ts',
+		from: "Math.abs(dx) >= Math.abs(dy)",
+		to: "dy === 0",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "open voltage measures actual port offsets",
+		file: 'src/graph.ts',
+		from: "[start, from] = terminal(from);",
+		to: "[start] = terminal(from);",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "a ground port lies below its path endpoint",
+		file: 'src/graph.ts',
+		from: "p.y - GROUND + 42",
+		to: "p.y",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "gate terminals use the gate half length",
+		file: 'src/graph.ts',
+		from: "part.spec.kind === 'not' ? 48 : 42",
+		to: "42",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "a discarded wire makes the retained branch ambiguous",
+		file: 'src/graph.ts',
+		from: "else if (measureWire) (chords",
+		to: "else if (false) (chords",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "a measured bridge beside a cycle is valid",
+		file: 'src/graph.ts',
+		from: "if (chords) {",
+		to: "if (chords) { for (const wire of targets!.keys()) targets!.set(wire, undefined);",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "the battery reference follows its plate setting",
+		file: 'src/components.ts',
+		from: "part.variant === 'battery' ? styles.fixBatteries : old",
+		to: "old",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "a current reads the preceding arrow before battery sign conversion",
+		file: 'src/components.ts',
+		from: "!prior?.backward",
+		to: "!prior?.reverse",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "source shorthand respects hidden values",
+		file: 'src/emitter.ts',
+		from: "labels === 'none' || labels === 'id'",
+		to: "labels === 'none'",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "explicit measurements retain their text",
+		file: 'src/emitter.ts',
+		from: "mark.shorthand && (labels",
+		to: "(labels",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "a reference can use all 256 units",
+		file: 'src/components.ts',
+		from: "text.length > 256",
+		to: "text.length >= 256",
+		tests: ['tests/measurements.test.ts']
+	},
+	{
+		name: "a reference label is bounded before core sees it",
+		file: 'src/components.ts',
+		from: "text.length > 256",
+		to: "false",
+		tests: ['tests/rejections.test.ts']
+	},
+	{
+		name: "overlap is diagnosed at the offending reference",
+		file: 'src/verify.ts',
+		from: "Annotation overlaps line \\d+|",
+		to: "",
+		tests: ['tests/rejections.test.ts']
+	},
+	{
+		name: 'American voltage alias keeps its voltage poles',
+		file: 'src/components.ts',
+		from: "'vsourceAM', 'american voltage source',",
+		to: "'american voltage source',",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: 'American current alias keeps its internal arrow',
+		file: 'src/components.ts',
+		from: "'isourceAM', 'american current source',",
+		to: "'american current source',",
+		tests: ['tests/components.test.ts']
+	},
+	{
 		name: 'a blank line is a paragraph break',
 		file: 'src/lexer.ts',
 		from: "if (lineStart) tokens.push(",
@@ -837,8 +949,8 @@ const mutants = [
 	{
 		name: 'an open leaves no segment',
 		file: 'src/convert.ts',
-		from: "else if (spec?.kind !== 'open') segments.push",
-		to: 'else segments.push',
+		from: "else if (spec?.kind !== 'open' || spec.marks) segments.push",
+		to: "else segments.push",
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -865,15 +977,15 @@ const mutants = [
 	{
 		name: `the last voltage dir wins`,
 		file: 'src/convert.ts',
-		from: `.filter((choice) => choice >= 0).at(-1)`,
-		to: `.filter((choice) => choice >= 0).at(0)`,
+		from: "let i = keys.length - 1; i >= 0; i--",
+		to: "let i = 0; i < keys.length; i++",
 		tests: ['tests/components.test.ts']
 	},
 	{
 		name: `a key that is not a voltage dir does not count as one`,
 		file: 'src/convert.ts',
-		from: `.filter((choice) => choice >= 0).at(-1)`,
-		to: `.at(-1)`,
+		from: "if (choice >= 0) return choice;",
+		to: "return choice;",
 		tests: ['tests/components.test.ts']
 	},
 	{
@@ -1804,7 +1916,7 @@ const mutants = [
 		name: "a wire that closes a cycle adds no link",
 		file: "src/graph.ts",
 		from: "if (join(from, to)) links.push(",
-		to: "join(from, to); links.push(",
+		to: "if (join(from, to) || true) links.push(",
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -1936,8 +2048,8 @@ const mutants = [
 	{
 		name: `|- turns at the vertical first`,
 		file: 'src/convert.ts',
-		from: `segment.operation === '|-' ? { x: segment.from.x, y: segment.to.y }`,
-		to: `segment.operation === '-|' ? { x: segment.from.x, y: segment.to.y }`,
+		from: `segment.operation === '|-' ? { x: from.x, y: to.y }`,
+		to: `segment.operation === '-|' ? { x: from.x, y: to.y }`,
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -1999,22 +2111,22 @@ const mutants = [
 	{
 		name: `a refused second kind is not also a second label`,
 		file: 'src/components.ts',
-		from: `else { definition = found; annotated = labelKey = key.value !== undefined; }`,
-		to: `else definition = found; annotated = labelKey = key.value !== undefined;`,
+		from: "else {\n\t\t\t\tdefinition = found;",
+		to: "{\n\t\t\t\tdefinition = found;",
 		tests: ['tests/components.test.ts']
 	},
 	{
 		name: 'a zero-length wire is no branch and no vertex',
 		file: 'src/graph.ts',
-		from: ' && !(isWire(segment) && segment.from.x === segment.to.x && segment.from.y === segment.to.y));',
-		to: ');',
+		from: " && !(isWire(segment) && segment.from.x === segment.to.x && segment.from.y === segment.to.y);",
+		to: ";",
 		tests: ['tests/graph.test.ts']
 	},
 	{
 		name: 'a zero-length wire is only one with equal ends',
 		file: 'src/graph.ts',
-		from: 'segment.from.x === segment.to.x && segment.from.y === segment.to.y));',
-		to: 'segment.from.x === segment.to.x));',
+		from: "segment.from.x === segment.to.x && segment.from.y === segment.to.y);",
+		to: "segment.from.x === segment.to.x);",
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -2224,8 +2336,8 @@ const mutants = [
 	{
 		name: 'a part drawn leftward points left',
 		file: 'src/emitter.ts',
-		from: 'const dir = dx < 0 ? 2 :',
-		to: 'const dir = dx < 0 ? 0 :',
+		from: "=> dx < 0 ? 2 :",
+		to: "=> dx < 0 ? 0 :",
 		tests: ['tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -2497,22 +2609,22 @@ const mutants = [
 	{
 		name: 'a refusal comes behind the line of the document',
 		file: 'src/verify.ts',
-		from: 'error.line === undefined ? 0 : `Line ${error.line}: `.length',
+		from: 'refusal.line === undefined ? 0 : `Line ${refusal.line}: `.length',
 		to: '0',
 		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: 'a refusal may come with no line',
 		file: 'src/verify.ts',
-		from: 'error.line === undefined ? 0 : `Line',
+		from: 'refusal.line === undefined ? 0 : `Line',
 		to: '`Line',
 		tests: ['tests/oracle.test.ts', 'tests/rejections.test.ts']
 	},
 	{
 		name: 'a line written in the words of an error is not the line it has',
 		file: 'src/verify.ts',
-		from: 'error.message.slice(error.line === undefined ? 0 : `Line ${error.line}: `.length)',
-		to: 'error.message.replace(/^Line \\d+: /, \'\')',
+		from: 'refusal?.message.slice(refusal.line === undefined ? 0 : `Line ${refusal.line}: `.length)',
+		to: 'refusal?.message.replace(/^Line \\d+: /, \'\')',
 		tests: ['tests/oracle-internal.test.ts']
 	},
 	{
@@ -2833,8 +2945,8 @@ const mutants = [
 	{
 		name: "a ground has one terminal",
 		file: "src/graph.ts",
-		from: "if (!ground) addTerminal(part, index, part.to, part.last, false, false);",
-		to: "addTerminal(part, index, part.to, part.last, false, false);",
+		from: "if (!ground) {",
+		to: "{",
 		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -3104,46 +3216,137 @@ const mutants = [
 		tests: ['tests/components.test.ts']
 	},
 	{
-		name: "V= marks a source as annotated",
+		name: "source shorthand has its own quantity",
 		file: 'src/components.ts',
-		from: "else { definition = found; annotated = labelKey = key.value !== undefined; }",
-		to: "else { definition = found; labelKey = key.value !== undefined; }",
-		tests: ['tests/components.test.ts']
+		from: "found.prefix === 'I' ? 'i' : 'v'",
+		to: "'v'",
+		tests: ['tests/references.test.ts']
 	},
 	{
-		name: "only an inverted annotated source is refused",
+		name: "only one mark of each quantity",
 		file: 'src/components.ts',
-		from: "if (invert && annotated && kind === 'source' && variant !== 'battery') {",
-		to: "if (annotated && kind === 'source' && variant !== 'battery') {",
-		tests: ['tests/components.test.ts']
+		from: "prior.current === current || marks!.length === 2",
+		to: "prior.current === current",
+		tests: ['tests/references.test.ts']
 	},
 	{
-		name: "an inverted source with l= is kept",
+		name: "old and RP read a voltage as a rise",
 		file: 'src/components.ts',
-		from: "if (invert && annotated && kind === 'source' && variant !== 'battery') {",
-		to: "if (invert && kind === 'source' && variant !== 'battery') {",
-		tests: ['tests/components.test.ts']
+		from: "backward !== rise",
+		to: "backward",
+		tests: ['tests/references.test.ts']
 	},
 	{
-		name: "an inverted annotated battery is kept",
+		name: "a source reads the preceding reference direction",
 		file: 'src/components.ts',
-		from: "if (invert && annotated && kind === 'source' && variant !== 'battery') {",
-		to: "if (invert && annotated && kind === 'source') {",
-		tests: ['tests/components.test.ts']
+		from: "!prior?.backward",
+		to: "true",
+		tests: ['tests/references.test.ts']
 	},
 	{
-		name: "only sources are refused for an inverted annotation",
+		name: "RP reads current source voltage forward",
 		file: 'src/components.ts',
-		from: "if (invert && annotated && kind === 'source' && variant !== 'battery') {",
-		to: "if (invert && annotated && variant !== 'battery') {",
-		tests: ['tests/components.test.ts']
+		from: "currentSource && styles.fixBatteries",
+		to: "false",
+		tests: ['tests/references.test.ts']
 	},
 	{
-		name: "an inverted annotated source gives no part",
+		name: "a side before the direction puts the arrow on the far lead",
 		file: 'src/components.ts',
-		from: "a plain label.', span);\n\t\treturn undefined;",
-		to: "a plain label.', span);",
-		tests: ['tests/components.test.ts']
+		from: "'<>'.includes(key[1]!)",
+		to: "true",
+		tests: ['tests/references.test.ts']
+	},
+	{
+		name: "a direction without a side uses the correct current lead",
+		file: 'src/components.ts',
+		from: "key === 'i<'",
+		to: "false",
+		tests: ['tests/references.test.ts']
+	},
+	{
+		name: "only currents take the direction before the side",
+		file: 'src/components.ts',
+		from: "|i[<>][_^]",
+		to: "|[vi][<>][_^]",
+		tests: ['tests/rejections.test.ts']
+	},
+	{
+		name: "a voltage cannot measure a short",
+		file: 'src/components.ts',
+		from: "current ? 'open' : 'wire'",
+		to: "'open'",
+		tests: ['tests/rejections.test.ts']
+	},
+	{
+		name: "bound references before emission",
+		file: 'src/convert.ts',
+		from: "++referenceCount > SCHEMATIC_LIMITS.maxAnnotations",
+		to: "++referenceCount >= SCHEMATIC_LIMITS.maxAnnotations",
+		tests: ['tests/references.test.ts']
+	},
+	{
+		name: "a measured open survives until terminal resolution",
+		file: 'src/convert.ts',
+		from: "spec?.kind !== 'open' || spec.marks",
+		to: "spec?.kind !== 'open'",
+		tests: ['tests/references.test.ts']
+	},
+	{
+		name: "an open between two parts has no unique terminal at a shared end",
+		file: 'src/graph.ts',
+		from: "edges.length === 1",
+		to: "edges.length >= 1",
+		tests: ['tests/rejections.test.ts']
+	},
+	{
+		name: "a short follows its original path",
+		file: 'src/graph.ts',
+		from: "targets.set(wire, earliestForward ?",
+		to: "targets.set(wire, !earliestForward ?",
+		tests: ['tests/references.test.ts']
+	},
+	{
+		name: "a chain of wires cannot name one short",
+		file: 'src/graph.ts',
+		from: "targets && earliestWire && !multiple",
+		to: "targets && earliestWire",
+		tests: ['tests/rejections.test.ts']
+	},
+	{
+		name: "a short cut at a dot has no single target",
+		file: 'src/graph.ts',
+		from: "const open = path.spec!.kind === 'open';",
+		to: "const open = path.spec!.kind === 'open'; if (!open && !target) continue;",
+		tests: ['tests/references.test.ts']
+	},
+	{
+		name: "a reference keeps the side of the raw path",
+		file: 'src/emitter.ts',
+		from: "SIDES[below ? dir ^ 2 : dir]",
+		to: "SIDES[dir]",
+		tests: ['tests/references.test.ts']
+	},
+	{
+		name: "the lead position follows the current arrow",
+		file: 'src/emitter.ts',
+		from: "before !== reverse",
+		to: "before",
+		tests: ['tests/references.test.ts']
+	},
+	{
+		name: "measurements use the actual first terminal",
+		file: 'src/graph.ts',
+		from: "[start, end]);",
+		to: "[end, start]);",
+		tests: ['tests/references.test.ts']
+	},
+	{
+		name: "competing measurements identify the second option",
+		file: 'src/verify.ts',
+		from: "circuit.measurements[index]!.mark.span",
+		to: "circuit.measurements[0]!.mark.span",
+		tests: ['tests/rejections.test.ts']
 	},
 	{
 		name: "benchmark: one case in five is held out",
@@ -4646,15 +4849,15 @@ const mutants = [
 	{
 		name: 'the last pole key wins',
 		file: 'src/convert.ts',
-		from: 'segment.keys.filter(isPole).at(-1)',
-		to: 'segment.keys.find(isPole)',
+		from: "let i = segment.keys.length - 1; i >= 0; i--",
+		to: "let i = 0; i < segment.keys.length; i++",
 		tests: ['tests/nodes.test.ts']
 	},
 	{
 		name: 'the first pole of a key is at the start of the path',
 		file: 'src/convert.ts',
-		from: 'index === 0 ? [segment.from',
-		to: 'index === 1 ? [segment.from',
+		from: 'index === 0 ? [from',
+		to: 'index === 1 ? [from',
 		tests: ['tests/nodes.test.ts']
 	},
 	{
@@ -4681,8 +4884,8 @@ const mutants = [
 	{
 		name: 'a dot is no part',
 		file: 'src/graph.ts',
-		from: "segment.spec?.kind !== 'dot' && !(isWire",
-		to: '!(isWire',
+		from: "spec?.kind !== 'dot' && spec?.kind !== 'open'",
+		to: "spec?.kind !== 'open'",
 		tests: ['tests/nodes.test.ts']
 	},
 	{

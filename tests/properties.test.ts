@@ -199,8 +199,8 @@ describe('invert (R-8.4.4)', () => {
 
 	// #47's table: the terminal at the start of the path, before invert. RP is the one mode that sets both
 	// flags, so an inverted voltage source under it is where the two rules can interfere.
-	const VOLTAGES = ['V', 'vsource', 'voltage source', 'european voltage source', 'sV', 'vsourcesin', 'sinusoidal voltage source'];
-	const CURRENTS = ['I', 'isource', 'current source', 'european current source', 'sI', 'isourcesin', 'sinusoidal current source'];
+	const VOLTAGES = ['V', 'vsourceAM', 'american voltage source', 'vsource', 'voltage source', 'european voltage source', 'sV', 'vsourcesin', 'sinusoidal voltage source'];
+	const CURRENTS = ['I', 'isourceAM', 'american current source', 'isource', 'current source', 'european current source', 'sI', 'isourcesin', 'sinusoidal current source'];
 	const MODES = [['', false], ['[voltage dir=noold]', false], ['[voltage dir=old]', true], ['[voltage dir=RP]', true], ['[voltage dir=EF]', false]] as const;
 	it.each([...VOLTAGES, ...CURRENTS].flatMap((kind) => MODES.map(([env, flips]) => [kind, env, VOLTAGES.includes(kind) && flips ? 'negative' : 'positive'] as const)))(
 		'swaps the two terminals of to[%s] under %j, from #47\'s table', (kind, env, start) => {

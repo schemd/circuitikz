@@ -8,13 +8,20 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 ### Added
 
+- Convert `american voltage source` (`vsourceAM`) and `american current source` (`isourceAM`).
+  The positive sign follows `voltage dir` as it does for `V`. The battery keeps its own plate
+  convention. See [#54](https://github.com/schemd/circuitikz/issues/54).
+- Keep `v=` and `i=` on two-terminal parts, including meters. A voltage can span an open
+  with identifiable ends and a current can follow a single short. References have their own
+  source map entries and leave the nets unchanged. See [#59](https://github.com/schemd/circuitikz/issues/59).
+
 - Convert variable resistors and capacitors and polarized capacitors. `vR` and `variable resistor` become
   `resistor [type=variable]`, with `standard=iec` under `[european resistors]`, and `variable american
   resistor` and `variable european resistor` keep their own standard. `vC` and `variable capacitor` become
   `capacitor [type=variable]`. `eC`, `ecapacitor`, `elko`, `cC` and `curved capacitor` become `capacitor
   [type=polarized]`, whose `in`, the terminal core marks with `+`, is at the start of the path, or at its
   end with `invert`. Potentiometers, the deprecated `polar capacitor` and impedances such as `generic` stay
-  refused. The peer range is unchanged. See [#51](https://github.com/schemd/circuitikz/issues/51).
+  refused. See [#51](https://github.com/schemd/circuitikz/issues/51).
 - Convert the first part with pins, `not port`, as core's `not`: `node[not port] (A) {}` after a point of a path,
   or `\node[not port] (A) at (x,y) {};`. Wires reach it by `(A.in)` and `(A.out)`; `anchor=` puts a pin at the
   point, `rotate=` turns the gate by quarters and the text in its braces is its label. `ground`, `sground`
@@ -28,6 +35,13 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   A wire that ends at one is no longer refused as a dead end ([#53](https://github.com/schemd/circuitikz/issues/53)).
 
 ### Changed
+
+- Require `@schemd/core` `^1.10.0` for references. A value on a source, including a battery,
+  now produces a voltage or current reference. Use `l=` to retain an ordinary label.
+  `to[I=J,invert]` now keeps J pointing forward while the source points backwards.
+  The `id` and `none` label modes still hide source values. Arrows and explicit `v=` and
+  `i=` labels remain visible. Reference labels can contain up to 256 UTF-16 code units
+  after transcription.
 
 - **`*-`, `-*`, `*-*`, `o-`, `-o` and `o-o` in `to[...]` are no longer ignored with a warning.** An open circle adds
   an `X1` to the document and an `X1.node` to its nets, and a dot can join two wires that converted apart. A

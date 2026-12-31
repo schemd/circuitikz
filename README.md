@@ -9,7 +9,7 @@ Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
   against the TeX's netlist before returning.
 - **No silent drops:** anything outside the documented subset is rejected with a diagnostic at its
   exact TeX line and column.
-- **Zero runtime dependencies:** peers on `@schemd/core` `^1.9.0` and runs unchanged in Node.js 24+,
+- **Zero runtime dependencies:** peers on `@schemd/core` `^1.10.0` and runs unchanged in Node.js 24+,
   browsers, and Web Workers.
 
 ## Install
@@ -18,6 +18,7 @@ Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
 npm install @schemd/circuitikz @schemd/core
 ```
 
+This branch requires `@schemd/core` 1.10.0 or later in the 1.x series for voltage and current references.
 Version 0.4.0 supports `@schemd/core` from 1.9.0 up to, but excluding, 2.0.0.
 See the [release notes](https://github.com/schemd/circuitikz/blob/main/CHANGELOG.md#040---2026-12-25)
 for European inductors, the support matrix, and the compatibility benchmark.
@@ -81,7 +82,7 @@ Invalid option keys, types, or ranges throw `TypeError`.
 | `title` | non-empty string, ≤ 120 code units | `'Converted CircuiTikZ circuit'` | Fence title |
 | `strict` | boolean | `false` | Promote presentation warnings to errors |
 | `maxSourceLength` | integer `1`…`1_000_000` | `100_000` | Maximum TeX input length (UTF-16 code units) |
-| `labels` | `'both' \| 'value' \| 'id' \| 'none'` | `'both'` | Sheet-level label visibility (`fence.labels` omitted when `'both'`) |
+| `labels` | `'both' \| 'value' \| 'id' \| 'none'` | `'both'` | `id` and `none` hide values, including source shorthand such as `V=E`. Arrows and explicit `v=` and `i=` labels remain visible. `fence.labels` is omitted for `both`. |
 
 ### Exports
 
@@ -114,9 +115,9 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
 | `L`, `inductor`, `american inductor`, `cute inductor` | `inductor` (`#purple`) | `in` → `out` |
 | `european inductor`; `L` and `inductor` under `[european inductors]` | `inductor [standard=iec]` (`#purple`) | `in` → `out` |
 | `battery`, `battery1`, `battery2` | `source [type=battery]` (`#blue`) | `positive` → `negative` (reversed by `voltage dir=RP\|EF`) |
-| `V`, `vsource`, `voltage source`, `european voltage source` | `source [type=voltage-dc]` (`#blue`) | `positive` → `negative` (reversed by `voltage dir=old\|RP`) |
+| `V`, `vsourceAM`, `american voltage source`, `vsource`, `voltage source`, `european voltage source` | `source [type=voltage-dc]` (`#blue`) | `positive` → `negative` (reversed by `voltage dir=old\|RP`) |
 | `sV`, `vsourcesin`, `sinusoidal voltage source` | `source [type=voltage-ac]` (`#blue`) | `positive` → `negative` (reversed by `voltage dir=old\|RP`) |
-| `I`, `isource`, `current source`, `european current source` | `source [type=current-dc]` (`#blue`) | `positive` → `negative` |
+| `I`, `isourceAM`, `american current source`, `isource`, `current source`, `european current source` | `source [type=current-dc]` (`#blue`) | `positive` → `negative` |
 | `sI`, `isourcesin`, `sinusoidal current source` | `source [type=current-ac]` (`#blue`) | `positive` → `negative` |
 | `D`, `diode`, `empty diode`, `full diode` | `diode` (`#rose`) | `anode` → `cathode` |
 | `zD` | `diode [type=zener]` (`#rose`) | `anode` → `cathode` |
@@ -153,9 +154,10 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
   from start to end. A polarized capacitor has its positive plate at the start. Bare `invert` inside
   `to[...]` swaps a component's two terminals. CircuiTikZ mirrors the symbol and core turns it round, so
   what is drawn on one side of the path, such as the arrow of `vR`, can point another way.
-- **Source annotations:** `V=$E$` and `I=$J$` keep their text as the label; CircuiTikZ's voltage or
-  current arrow is not drawn. Since that arrow stays forward under `invert`, `to[V=$E$, invert]` is
-  refused; write `to[V, invert, l=$E$]` for a plain label.
+- **American sources** use the explicit names or AM aliases above. The last `voltage dir`
+  selects the convention. Global `american voltages`, `american currents` and `american` also
+  affect other drawings and remain unsupported. Core chooses the sign size and the spacing
+  between the source and its [references](#voltage-and-current-references).
 - **European resistors and inductors:** `\begin{circuitikz}[european resistors]` draws `R`,
   `resistor`, `vR` and `variable resistor` as IEC rectangles and `[american resistors]` as zigzags; of
   several, the last wins, and with neither they are American. `[european inductors]` draws `L` and `inductor` as core's IEC
@@ -167,8 +169,8 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
   switch carries none and terminal connectivity is unchanged.
 - **Excluded:** potentiometers (`pR`), whose wiper core has no port for, and the `wiper` anchor of `vR`
   and `vC`, the deprecated `polar capacitor` (`pC`; write `cC` or `eC` with the positive plate at the
-  start), impedances such as `generic` and `cpe`, the pressed push buttons `nopbc` and `ncpbo`, American, controlled, DC-only and noise sources, `afuse`, meters other than `ammeter`, `voltmeter` and `rmeter` with `t=A` or `t=V`, ground shapes other than `ground`, `sground` and `cground`, transistors,
-  op-amps, gates other than `not port`, mirrored nodes, nodes that are only text, `v=`/`i=` branch annotations, `fixbatteries`, `[european]`, and
+  start), impedances such as `generic` and `cpe`, the pressed push buttons `nopbc` and `ncpbo`, controlled sources, `dcvsource`, `dcisource` and noise sources, `afuse`, meters other than `ammeter`, `voltmeter` and `rmeter` with `t=A` or `t=V`, ground shapes other than `ground`, `sground` and `cground`, transistors,
+  op-amps, gates other than `not port`, mirrored nodes, nodes that are only text, `f=` flow arrows, `fixbatteries`, `[european]`, and
   preamble options (`RPvoltages`/`EFvoltages`, `[european]`/`[american]` on the package).
 
 ### Support matrix
@@ -197,14 +199,14 @@ diff v0.4.0/support-matrix.json v0.5.0/support-matrix.json
 <!-- support-matrix:start -->
 <!-- Generated by `bun run support` from support/inventory.json and the converter; edit those, not this block. -->
 
-Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checked against @schemd/core 1.9.0. **exact** converts and draws as CircuiTikZ does. **presentation** converts with the same connections, but something visible is drawn differently or not at all. **rejected** is refused by a decision in the issue named. **unassessed** is refused because nobody has reviewed it yet. The status is the part's own drawing without `invert`, whose own row says what can look different; what happens to `NAME=text` is in its own column, so an **exact** part can still lose the arrow CircuiTikZ draws for its text, or refuse the text with `invert`. Each name's `invert`, `minCore` and `fixtures` are in support/matrix.json only.
+Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checked against @schemd/core 1.10.0, 1.11.1. **exact** converts and draws as CircuiTikZ does. **presentation** converts with the same connections, but something visible is drawn differently or not at all. **rejected** is refused by a decision in the issue named. **unassessed** is refused because nobody has reviewed it yet. The status is the part's own drawing without `invert`, whose own row says what can look different; what happens to `NAME=text` is in its own column, where **reference** means a separate voltage or current mark. Each name's `invert`, `minCore` and `fixtures` are in support/matrix.json only.
 
 | Status | `to[...]` names | `node[...]` names |
 | --- | --- | --- |
-| exact | 35 | 4 |
+| exact | 39 | 4 |
 | presentation | 33 | 2 |
-| rejected | 47 | 5 |
-| unassessed | 465 | 430 |
+| rejected | 45 | 5 |
+| unassessed | 463 | 430 |
 
 | You write | Status | What the converter does |
 | --- | --- | --- |
@@ -220,16 +222,18 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | --- | --- | --- | --- | --- | --- | --- |
 | `to[C]`, `to[capacitor]` | exact | `capacitor` | `in` → `out` |  | kept |  |
 | `to[D]`, `to[diode]`, `to[empty diode]` | exact | `diode` | `anode` → `cathode` |  | kept |  |
-| `to[I]`, `to[current source]`, `to[european current source]`, `to[isource]` | presentation | `source [type=current-dc]` | `positive` → `negative` |  | text only; refused with `invert` | CircuiTikZ's European current source is a circle crossed across the path; core draws its circle with an arrow. |
+| `to[I]`, `to[current source]`, `to[european current source]`, `to[isource]` | presentation | `source [type=current-dc]` | `positive` → `negative` |  | reference | CircuiTikZ's European current source is a circle crossed across the path; core draws its circle with an arrow. |
 | `to[L]`, `to[inductor]` | presentation | `inductor` | `in` → `out` | `european inductors`: `inductor [standard=iec]` | kept | With no inductor style or under [cute inductors], CircuiTikZ draws the cute inductor's looped coil; core draws plain arcs. |
 | `to[R]`, `to[resistor]` | exact | `resistor` | `in` → `out` | `european resistors`: `resistor [standard=iec]` | kept |  |
-| `to[V]`, `to[european voltage source]`, `to[voltage source]`, `to[vsource]` | presentation | `source [type=voltage-dc]` | `positive` → `negative` | `voltage dir=RP`: `negative` → `positive`; `voltage dir=old`: `negative` → `positive` | text only; refused with `invert` | CircuiTikZ's European voltage source is a circle crossed along the path; core draws its circle with + and −. |
+| `to[V]`, `to[european voltage source]`, `to[voltage source]`, `to[vsource]` | presentation | `source [type=voltage-dc]` | `positive` → `negative` | `voltage dir=RP`: `negative` → `positive`; `voltage dir=old`: `negative` → `positive` | reference | CircuiTikZ's European voltage source is a circle crossed along the path; core draws its circle with + and −. |
+| `to[american current source]`, `to[isourceAM]` | exact | `source [type=current-dc]` | `positive` → `negative` |  | reference |  |
 | `to[american inductor]` | exact | `inductor` | `in` → `out` |  | kept |  |
 | `to[american resistor]` | exact | `resistor` | `in` → `out` |  | kept |  |
+| `to[american voltage source]`, `to[vsourceAM]` | exact | `source [type=voltage-dc]` | `positive` → `negative` | `voltage dir=RP`: `negative` → `positive`; `voltage dir=old`: `negative` → `positive` | reference |  |
 | `to[ammeter]` | presentation | `meter [type=ammeter]` | `in` → `out` |  | kept | CircuiTikZ draws a diagonal arrow through the meter; core draws none. |
-| `to[battery]` | presentation | `source [type=battery]` | `positive` → `negative` | `voltage dir=EF`: `negative` → `positive`; `voltage dir=RP`: `negative` → `positive` | text only | CircuiTikZ draws two cells; core draws one. |
-| `to[battery1]` | exact | `source [type=battery]` | `positive` → `negative` | `voltage dir=EF`: `negative` → `positive`; `voltage dir=RP`: `negative` → `positive` | text only |  |
-| `to[battery2]` | presentation | `source [type=battery]` | `positive` → `negative` | `voltage dir=EF`: `negative` → `positive`; `voltage dir=RP`: `negative` → `positive` | text only | CircuiTikZ draws the short plate thick; core draws both plates thin. |
+| `to[battery]` | presentation | `source [type=battery]` | `positive` → `negative` | `voltage dir=EF`: `negative` → `positive`; `voltage dir=RP`: `negative` → `positive` | reference | CircuiTikZ draws two cells; core draws one. |
+| `to[battery1]` | exact | `source [type=battery]` | `positive` → `negative` | `voltage dir=EF`: `negative` → `positive`; `voltage dir=RP`: `negative` → `positive` | reference |  |
+| `to[battery2]` | presentation | `source [type=battery]` | `positive` → `negative` | `voltage dir=EF`: `negative` → `positive`; `voltage dir=RP`: `negative` → `positive` | reference | CircuiTikZ draws the short plate thick; core draws both plates thin. |
 | `to[bulb]` | presentation | `load [type=lamp]` | `in` → `out` |  | kept | CircuiTikZ draws a bulb; core draws its lamp, a crossed circle. |
 | `to[cC]`, `to[curved capacitor]` | presentation | `capacitor [type=polarized]` | `in` → `out` |  | kept | CircuiTikZ marks no plate with a sign and curves the other plate towards the straight one; core adds a + at the straight plate and curves the other away from it. |
 | `to[closing switch]`, `to[cspst]`, `to[opening switch]`, `to[ospst]`, `to[spst]`, `to[switch]` | presentation | `switch [type=spst]` | `in` → `out` |  | kept | CircuiTikZ draws an arrow showing how the switch is worked; core's spst draws none (R-4.4.1). |
@@ -239,7 +243,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[european resistor]` | exact | `resistor [standard=iec]` | `in` → `out` |  | kept |  |
 | `to[full diode]` | presentation | `diode` | `anode` → `cathode` |  | kept | CircuiTikZ fills the triangle; core draws it empty. |
 | `to[fuse]` | exact | `protection [type=fuse]` | `in` → `out` |  | kept |  |
-| `to[isourcesin]`, `to[sI]`, `to[sinusoidal current source]` | exact | `source [type=current-ac]` | `positive` → `negative` |  | text only; refused with `invert` |  |
+| `to[isourcesin]`, `to[sI]`, `to[sinusoidal current source]` | exact | `source [type=current-ac]` | `positive` → `negative` |  | reference |  |
 | `to[lamp]` | exact | `load [type=lamp]` | `in` → `out` |  | kept |  |
 | `to[leD]` | exact | `diode [type=led]` | `anode` → `cathode` |  | kept |  |
 | `to[ncpb]`, `to[normally closed push button]` | presentation | `switch [type=pushbutton-nc]` | `in` → `out` |  | kept | CircuiTikZ draws the button's two round contacts; core draws none. |
@@ -248,7 +252,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[normal open switch]`, `to[nos]` | exact | `switch [type=spst]` | `in` → `out` |  | kept |  |
 | `to[open]` | exact | `nothing` | — |  | refused |  |
 | `to[rmeter]` | exact | `meter [type=ammeter]` with `t=A`; `meter [type=voltmeter]` with `t=V` | `in` → `out` |  | kept |  |
-| `to[sV]`, `to[sinusoidal voltage source]`, `to[vsourcesin]` | exact | `source [type=voltage-ac]` | `positive` → `negative` | `voltage dir=RP`: `negative` → `positive`; `voltage dir=old`: `negative` → `positive` | text only; refused with `invert` |  |
+| `to[sV]`, `to[sinusoidal voltage source]`, `to[vsourcesin]` | exact | `source [type=voltage-ac]` | `positive` → `negative` | `voltage dir=RP`: `negative` → `positive`; `voltage dir=old`: `negative` → `positive` | reference |  |
 | `to[short]` | exact | `wire` | — |  | refused |  |
 | `to[vC]`, `to[variable capacitor]` | exact | `capacitor [type=variable]` | `in` → `out` |  | kept |  |
 | `to[vR]`, `to[variable resistor]` | exact | `resistor [type=variable]` | `in` → `out` | `european resistors`: `resistor [type=variable standard=iec]` | kept |  |
@@ -267,7 +271,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | --- | --- |
 | `to[afuse]`, `to[asymmetric fuse]`, `to[ohmmeter]`, `to[rmeterwa]`, `node[eground]`, `node[nground]`, `node[pground]`, `node[rground]`, `node[tground]` | #64 |
 | `to[ageneric]`, `to[american potentiometer]`, `to[cpe]`, `to[european potentiometer]`, `to[fullgeneric]`, `to[generic]`, `to[pC]`, `to[pR]`, `to[polar capacitor]`, `to[potentiometer]`, `to[sgeneric]`, `to[singeneric]`, `to[tfullgeneric]`, `to[tgeneric]`, `to[xgeneric]` | #51 |
-| `to[american controlled current source]`, `to[american controlled voltage source]`, `to[american current source]`, `to[american voltage source]`, `to[cI]`, `to[cV]`, `to[cisource]`, `to[controlled current source]`, `to[controlled voltage source]`, `to[cvsource]`, `to[dcisource]`, `to[dcvsource]`, `to[european controlled current source]`, `to[european controlled voltage source]`, `to[isourceEU]`, `to[isourceN]`, `to[nI]`, `to[nV]`, `to[noise current source]`, `to[noise voltage source]`, `to[vsourceEU]`, `to[vsourceN]` | #47 |
+| `to[american controlled current source]`, `to[american controlled voltage source]`, `to[cI]`, `to[cV]`, `to[cisource]`, `to[controlled current source]`, `to[controlled voltage source]`, `to[cvsource]`, `to[dcisource]`, `to[dcvsource]`, `to[european controlled current source]`, `to[european controlled voltage source]`, `to[isourceEU]`, `to[isourceN]`, `to[nI]`, `to[nV]`, `to[noise current source]`, `to[noise voltage source]`, `to[vsourceEU]`, `to[vsourceN]` | #47 |
 | `to[cncs]`, `to[cnos]`, `to[ncpbo]`, `to[nopbc]`, `to[oncs]`, `to[onos]` | #42 |
 
 | Option | Status | Treatment or decision |
@@ -297,16 +301,24 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[R, o-o]` | presentation | An open circle at each end of the path is an external terminal, core's test point (R-4.4.1). CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
 | `to[R, *-o]` | presentation | A dot at the start of the path, as *- draws, and an external terminal at the end, as -o draws. CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
 | `to[R, o-*]` | presentation | An external terminal at the start of the path, as o- draws, and a dot at the end, as -* draws. CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
-| `to[R, v=x]` | rejected | #59 |
-| `to[R, v_=x]` | rejected | #59 |
-| `to[R, v^=x]` | rejected | #59 |
-| `to[R, v<=x]` | rejected | #59 |
-| `to[R, v>=x]` | rejected | #59 |
-| `to[R, i=x]` | rejected | #59 |
-| `to[R, i_=x]` | rejected | #59 |
-| `to[R, i^=x]` | rejected | #59 |
-| `to[R, i<=x]` | rejected | #59 |
-| `to[R, i>=x]` | rejected | #59 |
+| `to[R, v=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, v_=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, v^=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, v<=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, v>=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, v^<=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, v_>=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, i=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, i_=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, i^=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, i<=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, i>=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, i_>=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, i>^=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[open, v=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[short, i=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[ammeter, i=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[voltmeter, v=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
 | `to[R, f=x]` | rejected | #59 |
 | `to[R, name=x]` | exact | Names the part, whose path starts at (xstart) and ends at (xend) (R-4.3.1). |
 | `to[R, n=x]` | exact | The same key as name (R-4.3.1). |
@@ -370,13 +382,53 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
   `\angle`, `\circ`, `\degree`, `\leftarrow`, `\leftrightarrow`, `\Rightarrow`), `\surd` (rewritten
   to `\sqrt`), `\mathrm` (unwrapped since schemd draws upright text), and math spaces `\,`, `\;`,
   `\:`, `\ `.
-- **Label keys and placement (`label-pos`):** `NAME=text` and `l=text` use core's default label
+- **Label keys and placement (`label-pos`):** `NAME=text` (except on sources) and `l=text` use core's default label
   placement. Standard CircuiTikZ side-positioning keys map from the `\draw` segment's travel
   direction to schemd's `label-pos` option with no warning: `l^=` and `a^=` place the label on the
   counter-clockwise side (`top`/`right`/`bottom`/`left` for segments drawn right/down/left/up), and
   `l_=`, `a=`, `a_=` place it on the clockwise side (`bottom`/`left`/`top`/`right`), independent of
   `invert` or `voltage dir`. Use `options.labels` (`'both' | 'value' | 'id' | 'none'`) to control
   sheet-level designator/value visibility via `fence.labels`.
+
+### Voltage and current references
+
+```tex
+\begin{circuitikz}
+\draw (0,0) to[isourceAM=$J$,invert,l=S] (2,0) to[R=10,v^<=$U$,i_=$I$] (4,0);
+\end{circuitikz}
+```
+
+The internal arrow of S points left. J points right, from `I1.negative` to `I1.positive`.
+The resistor retains its value 10. Its voltage U has positive at `R1.out`, and its current I
+runs from `R1.in` to `R1.out`. Each reference has a separate line and a source map entry.
+
+| Input | Meaning |
+| --- | --- |
+| `V=E`, `sV=E`, `battery1=E` and aliases | A voltage reference. Use `V,l=E` for an ordinary label. |
+| `I=J`, `sI=J` and aliases | A current reference. `invert` reverses the component alone. |
+| `voltmeter,v=U` or `ammeter,i=J` | A measured quantity through the meter's two terminals. |
+| `open,v=U,o-o` | Measure between the two test points. Without circles each end must already identify one terminal or junction. |
+| `short,i=J` | Measure along one direct connection. The wire must have no alternative wire path between its ends and must survive as one connection. |
+
+Write the kind first, then at most one `v` and one `i`, counting source shorthand.
+Each takes the same non-empty text or maths as a label. Use `^` for the counter-clockwise
+side or `_` for the clockwise side, then `>` for forward or `<` for backward. For currents
+`i>^` puts the arrow before the part and `i^>` after it. Both point forward. The same
+order applies to `<`. For an open, the longer axis between the actual terminals determines
+the side, with a horizontal tie-break. For a short, core chooses the side and position
+on the routed wire because the arrow can fall beyond a corner.
+
+Core draws a voltage arrow towards the positive terminal. A forward CircuiTikZ voltage
+arrow denotes a drop by default and under `noold` or `EF`, and a rise under `old` or
+`RP`. Batteries follow the long plate in all five modes. For `battery1=E`, the positive
+end is at the start of the path except under `RP` and `EF`. Adding `invert` moves the
+plate alone. Use `battery1,v<=E` to reverse the reference.
+The [render input](tests/renders/references.tex)
+and [direction rules](REQUIREMENTS.md#45-labels-and-references) cover all five modes.
+
+`to[V=E,v=U]` supplies two voltage references and fails at `v`. `to[R,v>^=U]` has the
+modifiers in the wrong order. Use `to[R,v^>=U]` instead. `to[open,i=J]` has no conductive
+path. A reference never creates a connection.
 
 ### Presentation-only keys (warnings)
 
@@ -392,6 +444,8 @@ Ignored with a `warning` (or `error` under `strict: true`): `mirror`, `thick`, `
 | Path elements per statement | `4,096` |
 | Components (including grounds, gates and external terminals) | `512` |
 | Junctions | `512` |
+| Voltage and current references combined | `512` |
+| Reference label after transcription | `256` UTF-16 code units |
 | Distinct segment directions | `64` |
 | Brace nesting depth | `32` |
 

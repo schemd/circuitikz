@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "Current without one unambiguous wire is not supported; use the documented CircuiTikZ subset instead.",
+    "line": 2,
+    "column": 34,
+    "endColumn": 35,
+    "severity": "error"
+  }
+]

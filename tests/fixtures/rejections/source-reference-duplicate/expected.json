@@ -1,0 +1,10 @@
+[
+  {
+    "code": "syntax",
+    "message": "Expected one reference per quantity; correct the statement before converting it.",
+    "line": 2,
+    "column": 30,
+    "endColumn": 32,
+    "severity": "error"
+  }
+]

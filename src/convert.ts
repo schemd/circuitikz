@@ -1,3 +1,4 @@
+import { SCHEMATIC_LIMITS } from '@schemd/core';
 import { resolveCoordinates } from './coordinates.js';
 import { Diagnostics, limit, unsupported } from './diagnostics.js';
 import { emit } from './emitter.js';
@@ -29,7 +30,13 @@ const inductors = (key: Key): number => key.value === undefined ? INDUCTORS.inde
  * everything is drawn as after noold (R-4.4.3): RP and EF turn batteries round, old and RP turn V and sV round (#47).
  * With no resistor style, R is American; with no inductor style, L is cute, circuitikz.sty line 360 (R-4.4.1). */
 export function stylesOf(keys: readonly Key[]): Styles {
-	const last = (choose: (key: Key) => number, otherwise: number): number => keys.map(choose).filter((choice) => choice >= 0).at(-1) ?? otherwise;
+	const last = (choose: (key: Key) => number, otherwise: number): number => {
+		for (let i = keys.length - 1; i >= 0; i--) {
+			const choice = choose(keys[i]!);
+			if (choice >= 0) return choice;
+		}
+		return otherwise;
+	};
 	const voltage = last(direction, 3);
 	return { fixBatteries: voltage < 2, flipVoltages: voltage % 2 === 0, european: last(resistors, 0) === 1, europeanInductors: last(inductors, 1) === 2 };
 }
@@ -46,20 +53,25 @@ function keysOf(keys: readonly Key[], diagnostics: Diagnostics, environment: boo
 
 /** Give each to[...] its part and its poles, and each node its part, and split |- and -| at their corner, which is a vertex of the graph (R-4.3.2). */
 export function segmentsOf(resolved: readonly ResolvedSegment[], source: string, styles: Styles, diagnostics: Diagnostics): Segment[] {
+	let referenceCount = 0;
 	const segments: Segment[] = [];
 	for (const segment of resolved) {
-		const { text, shape } = segment, part = shape === undefined ? undefined : NODES[shape]!.part;
-		const spec = segment.operation === 'to' ? partOf(segment.keys, source, styles, segment.span, diagnostics)
+		const { text, shape, from, to, fromSpan, toSpan, span } = segment, part = shape === undefined ? undefined : NODES[shape]!.part;
+		const spec = segment.operation === 'to' ? partOf(segment.keys, source, styles, span, diagnostics)
 			: part && text!.length > 0 ? { ...part, label: labelOf(text!, source, diagnostics) } : part;
+		if (spec?.marks) for (const mark of spec.marks) {
+			if (++referenceCount > SCHEMATIC_LIMITS.maxAnnotations) { limit(diagnostics, 'reference', SCHEMATIC_LIMITS.maxAnnotations, 'split the drawing', mark.span); return []; }
+		}
 		if (segment.operation === '|-' || segment.operation === '-|') {
-			const corner = segment.operation === '|-' ? { x: segment.from.x, y: segment.to.y } : { x: segment.to.x, y: segment.from.y };
-			segments.push({ ...segment, to: corner, toSpan: segment.span, spec });
-			segments.push({ ...segment, from: corner, fromSpan: segment.span, spec });
-		} else if (spec?.kind !== 'open') segments.push({ ...segment, spec });
+			const corner = segment.operation === '|-' ? { x: from.x, y: to.y } : { x: to.x, y: from.y };
+			segments.push({ from, to: corner, fromSpan, toSpan: span, span, spec });
+			segments.push({ from: corner, to, fromSpan: span, toSpan, span, spec });
+		} else if (spec?.kind !== 'open' || spec.marks) segments.push({ from, to, fromSpan, toSpan, span, spec });
 		// Each pole key sets both ends, so the last one wins; an invert turns the part and not its poles.
-		const pole = segment.keys.filter(isPole).at(-1);
+		let pole: Key | undefined;
+		for (let i = segment.keys.length - 1; i >= 0; i--) if (isPole(segment.keys[i]!)) { pole = segment.keys[i]; break; }
 		pole?.name.split('-').forEach((end, index) => {
-			const [at, atSpan] = index === 0 ? [segment.from, segment.fromSpan] : [segment.to, segment.toSpan];
+			const [at, atSpan] = index === 0 ? [from, fromSpan] : [to, toSpan];
 			if (end !== '') segments.push({ from: at, to: at, fromSpan: atSpan, toSpan: atSpan, span: pole.span, spec: poleOf(end === '*', pole.name) });
 		});
 	}

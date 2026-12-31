@@ -56,7 +56,7 @@ export interface ConvertCircuitikzOptions {
 	readonly strict?: boolean;
 	/** Longest TeX input accepted, in UTF-16 code units. */
 	readonly maxSourceLength?: number;
-	/** Label visibility written to the emitted fence (`'both'`, `'value'`, `'id'`, or `'none'`). */
+	/** `'id'` and `'none'` also hide source values. Arrows and explicit `v` and `i` labels remain visible. */
 	readonly labels?: SchematicLabelMode;
 }
 

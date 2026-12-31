@@ -1,0 +1,35 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircbipoles.tex vsourceAM (2369–2388) and isourceAM (3457–3483), #54, R-4.4.3",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "Under old the positive pole of V1 meets the long plate. On the return path both American symbols are inverted. Four terminals are isolated.",
+  "connectivity": [
+    [
+      "V1.negative"
+    ],
+    [
+      "V1.positive",
+      "B1.positive"
+    ],
+    [
+      "B1.negative",
+      "I1.positive"
+    ],
+    [
+      "I1.negative"
+    ],
+    [
+      "I2.negative"
+    ],
+    [
+      "I2.positive",
+      "V2.negative"
+    ],
+    [
+      "V2.positive",
+      "V3.positive"
+    ],
+    [
+      "V3.negative"
+    ]
+  ]
+}

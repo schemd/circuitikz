@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "Current through an open is not supported; use the documented CircuiTikZ subset instead.",
+    "line": 2,
+    "column": 21,
+    "endColumn": 22,
+    "severity": "error"
+  }
+]
