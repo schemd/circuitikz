@@ -1,0 +1,10 @@
+\begin{circuitikz}
+\node[npn] (A) at (0,0) {};
+\node[nmos, rotate=90] (B) at (4,0) {};
+\node[njfet, rotate=180] (C) at (8,0) {};
+\node[nigbt, rotate=270, anchor=G] (D) at (12,0) {};
+\draw (A.C) to[R=$R_1$] ++(0,2);
+\draw (B.D) to[C=$C_1$] ++(-2,0);
+\draw (C.G) to[L=$L_1$] ++(2,0);
+\draw (D.E) to[D=$D_1$] ++(-2,0);
+\end{circuitikz}

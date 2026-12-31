@@ -120,13 +120,13 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics, r
 	};
 	/** Put a node at a point: its centre there, or the pin its anchor names, about which TikZ turns it. */
 	const place = ({ shape, name, anchor, turns, text, span }: NodeElement, at: Point | undefined, atSpan: Span): void => {
-		const pins = NODES[shape]!.pins;
+		const { pins, axis } = NODES[shape]!;
 		if (pins === undefined) {
 			if (name !== undefined) define(name.name, at, name.span);
 			if (at !== undefined) segments.push({ fromSpan: atSpan, toSpan: atSpan, from: at, to: at, operation: 'node', keys: [], span, shape, text });
 			return;
 		}
-		const held = anchor === undefined ? { x: 0, y: 0 } : pins[anchor]!, rows = Object.entries(pins), last = rows.at(-1)![1];
+		const held = anchor === undefined ? { x: 0, y: 0 } : pins[anchor]!;
 		let centre = at;
 		const put = (x: number, y: number): Point | undefined => {
 			x -= held.x; y -= held.y;
@@ -138,13 +138,13 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics, r
 		};
 		// Two names of one pin are one terminal.
 		const leads = new Map<string, Lead>();
-		const points = rows.map(([pin, { x, y, port, inner }]) => {
-			const from = put(x, y), to = put(inner, y);
+		const points = Object.entries(pins).map(([pin, { x, y, port, inner }]) => {
+			const from = put(x, y), to = put(inner.x, inner.y);
 			if (from && to) leads.set(port, { port, from, to });
 			return [`${name?.name}.${pin}`, from] as const;
 		});
 		if (name !== undefined) definePart(name.name, points, name.span);
-		const from = put(rows[0]![1].x, last.y), to = put(last.x, last.y);
+		const from = put(axis![0], 0), to = put(axis![1], 0);
 		if (from && to) segments.push({ fromSpan: atSpan, toSpan: atSpan, from, to, operation: 'node', keys: [], span, shape, text, leads: [...leads.values()] });
 	};
 	for (const statement of tree.statements) {

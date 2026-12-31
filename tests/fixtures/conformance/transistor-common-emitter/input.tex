@@ -1,0 +1,9 @@
+\begin{circuitikz}
+\node[npn] (Q) at (4,2) {$Q_1$};
+\draw (Q.C) to[R, l_=$R_C$] (4,5) -- (1,5) coordinate (V);
+\draw (V) to[R=$R_1$] (1,2) node[circ]{} -- (Q.B);
+\draw (1,2) to[R=$R_2$] (1,-1) node[ground]{};
+\draw (Q.E) to[R=$R_E$] (4,-1) node[ground]{};
+\draw (V) node[circ]{} -- (-2,5) to[battery1=$V_{CC}$] (-2,-1) node[ground]{};
+\draw (1,2) to[C=$C_1$, -o] (-1,2);
+\end{circuitikz}

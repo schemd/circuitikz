@@ -1,0 +1,13 @@
+transistor:Q1 at (122, 357) #rose [type=npn]
+transistor:Q2 at (564, 399) #rose [type=nmos orientation=up]
+transistor:Q3 at (1006, 357) #rose [type=njfet orientation=left]
+transistor:Q4 at (1364, 399) #rose [type=nigbt orientation=down]
+resistor:R1 "R_1" at (164, 180) #amber [orientation=up]
+capacitor:C1 "C_1" at (387, 357) #cyan [orientation=left]
+inductor:L1 "L_1" at (1162, 330) #purple
+diode:D1 "D_1" at (1187, 441) #rose [orientation=left]
+
+Q1.collector -> R1.in #rose [ortho]
+Q2.drain -> C1.in #rose [ortho]
+Q3.gate -> L1.in #rose [ortho]
+Q4.source -> D1.anode #rose [ortho]
