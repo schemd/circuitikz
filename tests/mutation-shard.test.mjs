@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -45,37 +45,63 @@ describe('a part of the mutants', () => {
 });
 
 describe('the mutants in CI', () => {
-	/** Each job of the workflow, by its id, as the lines of its block. */
-	const jobs = async () => {
-		const text = await readFile(join(repository, '.github/workflows/ci.yml'), 'utf8');
-		return Object.fromEntries(text.slice(text.indexOf('\njobs:\n') + 7).split(/\n(?=  [\w-]+:\n)/)
-			.map((block) => [block.slice(2, block.indexOf(':')), block.split('\n').map((line) => line.trim())]));
-	};
+	/** The jobs of a workflow as GitHub reads them: by key, so that no quotes hide one and no line of a script passes for one. */
+	const jobsOf = (text) => JSON.parse(execFileSync('bun', ['-e', 'console.log(JSON.stringify(Bun.YAML.parse(await Bun.stdin.text()).jobs))'], { input: text, encoding: 'utf8', timeout: 30_000 }));
+	const workflow = () => readFile(join(repository, '.github/workflows/ci.yml'), 'utf8');
+	/** Where a failure would go on unseen: `continue-on-error` on Verify, on a job it waits for, or on a step of either. */
+	const unseen = (jobs) => ['verify', ...jobs.verify.needs].flatMap((name) => [[name, jobs[name]], ...jobs[name].steps.map((step) => [`${name}: ${step.name}`, step])])
+		.filter(([, block]) => 'continue-on-error' in block).map(([place]) => place);
 
 	it('run in one job for each part, from the first to the last, and every one runs though another fails', async () => {
-		const { mutants } = await jobs(), parts = mutants.map((line) => /^shard: \[(.*)\]$/.exec(line)?.[1]).find((found) => found !== undefined).split(', ').map(Number);
-		expect(parts).toEqual(parts.map((_, i) => i + 1));
+		const { mutants } = jobsOf(await workflow()), { matrix } = mutants.strategy;
+		expect(matrix.shard).toEqual(matrix.shard.map((_, i) => i + 1));
 		// GitHub counts the jobs, so a part that is added or removed changes the total of them all.
-		expect(mutants).toContain('run: node scripts/mutation.mjs --shard=${{ matrix.shard }}/${{ strategy.job-total }}');
-		expect(mutants).toContain('fail-fast: false');
-		// Nothing may multiply or thin out the jobs, or let one fail unseen.
-		expect(mutants.slice(mutants.indexOf('matrix:') + 1, mutants.indexOf('steps:'))).toEqual([`shard: [${parts.join(', ')}]`]);
-		expect(mutants.join('\n')).not.toMatch(/^(?:- )?(?:if|continue-on-error):/m);
+		expect(mutants.steps.map(({ run }) => run)).toContain('node scripts/mutation.mjs --shard=${{ matrix.shard }}/${{ strategy.job-total }}');
+		expect(mutants.strategy['fail-fast']).toBe(false);
+		// Nothing may multiply or thin out the jobs.
+		expect(Object.keys(matrix)).toEqual(['shard']);
+		expect([mutants, ...mutants.steps].filter((block) => 'if' in block)).toEqual([]);
 	});
 
-	it('are waited for by Verify, which fails when a part did not pass', async () => {
-		const all = await jobs(), { verify } = all, needs = verify.find((line) => line.startsWith('needs: ['));
-		expect(needs.slice(8, -1).split(', ')).toContain('mutants');
-		const fail = verify.findIndex((line) => line.startsWith('if: needs.') && line.split(' || ').some((one) => one.replace(/^if: /, '') === "needs.mutants.result != 'success'"));
-		expect(fail).toBeGreaterThan(-1);
-		expect(verify[fail + 1]).toBe('run: exit 1');
-		// continue-on-error lets a failure through, so neither Verify nor a job it waits for has it, on a step or on the job.
-		for (const name of ['verify', ...needs.slice(8, -1).split(', ')]) expect(all[name].join('\n'), name).not.toMatch(/^(?:- )?continue-on-error:/m);
+	it('are waited for by Verify, which fails when a part did not pass, and no failure on the way goes unseen', async () => {
+		const jobs = jobsOf(await workflow()), { verify } = jobs;
+		expect(verify.needs).toContain('mutants');
+		expect(verify.steps.find((step) => step.if?.split(' || ').includes("needs.mutants.result != 'success'"))?.run).toBe('exit 1');
+		expect(unseen(jobs)).toEqual([]);
 	});
+
+	const STEP = '        run: exit 1\n', NAME = '      - name: Require every package consumer, the oldest core and every mutant to pass\n', LINE = 'continue-on-error: true\n';
+	const GUARD = 'verify: Require every package consumer, the oldest core and every mutant to pass';
+	/** The places in the workflow with one text of it changed, which is there once. */
+	const changed = async (from, to) => {
+		const text = await workflow();
+		expect(text.split(from)).toHaveLength(2);
+		return unseen(jobsOf(text.replace(from, () => to)));
+	};
+	it.each([
+		['after the command of a step', STEP, `${STEP}        ${LINE}`, [GUARD]],
+		['in double quotes', STEP, `${STEP}        "continue-on-error": true\n`, [GUARD]],
+		['in single quotes', STEP, `${STEP}        'continue-on-error': true\n`, [GUARD]],
+		['with an expression', STEP, `${STEP}        continue-on-error: \${{ always() }}\n`, [GUARD]],
+		['before the condition of a step', NAME, `${NAME}        ${LINE}`, [GUARD]],
+		['as the first key of a step', NAME, NAME.replace('- ', `- ${LINE}        `), [GUARD]],
+		['on another step of Verify', '      - name: Run tests with coverage\n', `      - name: Run tests with coverage\n        ${LINE}`, ['verify: Run tests with coverage']],
+		['on Verify', '    name: Verify\n', `    name: Verify\n    ${LINE}`, ['verify']],
+		['on the consumers', '  consumer:\n', `  consumer:\n    ${LINE}`, ['consumer']],
+		['on the oldest core', '  oldest-core:\n', `  oldest-core:\n    ${LINE}`, ['oldest-core']],
+		['on the mutants', '  mutants:\n', `  mutants:\n    ${LINE}`, ['mutants']],
+		['on a step of the mutants', '      - name: Kill every mutant of this part\n', `      - name: Kill every mutant of this part\n        ${LINE}`, ['mutants: Kill every mutant of this part']]
+	])('would show continue-on-error %s', async (_, from, to, places) => expect(await changed(from, to)).toEqual(places));
+
+	it.each([
+		['in a script, which is text', STEP, `        run: |\n          cat <<EOF\n          ${LINE}          EOF\n          exit 1\n`],
+		['in a comment', STEP, `${STEP}        # ${LINE}`],
+		['on a job that Verify does not wait for', '  publish:\n', `  publish:\n    ${LINE}`]
+	])('would not take for one a continue-on-error %s', async (_, from, to) => expect(await changed(from, to)).toEqual([]));
 
 	it('run nowhere else', async () => {
-		const { mutants, ...others } = await jobs();
+		const { mutants, ...others } = jobsOf(await workflow());
 		expect(mutants).toBeDefined();
-		for (const [name, lines] of Object.entries(others)) expect(lines.join('\n'), name).not.toMatch(/mutation\.mjs|test:mutation/);
+		for (const [name, { steps }] of Object.entries(others)) for (const { run = '' } of steps) expect(run, name).not.toMatch(/mutation\.mjs|test:mutation/);
 	});
 });
