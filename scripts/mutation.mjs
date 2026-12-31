@@ -2147,8 +2147,8 @@ const mutants = [
 	{
 		name: `the directions ceiling is not ambiguous geometry`,
 		file: 'src/graph.ts',
-		from: `'draw the wires horizontally or vertically', segment.span); return undefined; }`,
-		to: `'draw the wires horizontally or vertically', segment.span); return true; }`,
+		from: `'draw the wires horizontally or vertically', span); return undefined; }`,
+		to: `'draw the wires horizontally or vertically', span); return true; }`,
 		tests: ['tests/graph.test.ts']
 	},
 	{
@@ -2637,15 +2637,15 @@ const mutants = [
 	{
 		name: 'only a gate is longer than 0.84 units',
 		file: 'src/verify.ts',
-		from: "=== 'not' ? 96 : 84;",
-		to: "=== 'not' ? 96 : 85;",
+		from: "=== 'U' ? 96 : 84;",
+		to: "=== 'U' ? 96 : 85;",
 		tests: ['tests/oracle.test.ts', 'tests/oracle-internal.test.ts']
 	},
 	{
 		name: 'a part is where its midpoint is, not where it starts',
 		file: 'src/verify.ts',
-		from: 'circuit.vertices[\'vertex\' in item ? item.vertex : item.to]![axis]',
-		to: 'circuit.vertices[\'vertex\' in item ? item.vertex : item.from]![axis]',
+		from: '+ (to[axis] - origin)',
+		to: '+ (from[axis] - origin)',
 		tests: ['tests/oracle.test.ts']
 	},
 	{
@@ -2812,15 +2812,15 @@ const mutants = [
 	{
 		name: "a ground is one edge end at its point",
 		file: 'src/graph.ts',
-		from: "if (spec?.kind !== 'ground' && spec?.kind !== 'testpoint') vertices[to]!.degree += 1;",
-		to: "if (spec?.kind !== 'testpoint') vertices[to]!.degree += 1;",
+		from: "if (spec?.kind === 'ground' || spec?.kind === 'testpoint') ends.pop();",
+		to: "if (spec?.kind === 'testpoint') ends.pop();",
 		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
 	},
 	{
 		name: "an open circle is one edge end at its point",
 		file: 'src/graph.ts',
-		from: "if (spec?.kind !== 'ground' && spec?.kind !== 'testpoint') vertices[to]!.degree += 1;",
-		to: "if (spec?.kind !== 'ground') vertices[to]!.degree += 1;",
+		from: "if (spec?.kind === 'ground' || spec?.kind === 'testpoint') ends.pop();",
+		to: "if (spec?.kind === 'ground') ends.pop();",
 		tests: ['tests/nodes.test.ts']
 	},
 	{
@@ -2831,10 +2831,10 @@ const mutants = [
 		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: "a ground has one terminal",
+		name: "a ground's one terminal is its start",
 		file: "src/graph.ts",
-		from: "if (!ground) addTerminal(part, index, part.to, part.last, false, false);",
-		to: "addTerminal(part, index, part.to, part.last, false, false);",
+		from: 'i === 0 || i < ends.length - 1',
+		to: 'i < ends.length - 1',
 		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -4870,8 +4870,8 @@ const mutants = [
 	{
 		name: 'anchor= puts its pin at the point',
 		file: 'src/coordinates.ts',
-		from: 'offset.x - held.x',
-		to: 'offset.x',
+		from: 'x -= held.x;',
+		to: '',
 		tests: ['tests/nodes.test.ts']
 	},
 	{
@@ -4905,9 +4905,9 @@ const mutants = [
 	{
 		name: 'a gate ends at its last pin',
 		file: 'src/coordinates.ts',
-		from: 'points.at(-1)![1]',
-		to: 'points[1]![1]',
-		tests: ['tests/nodes.test.ts']
+		from: 'last = rows.at(-1)![1]',
+		to: 'last = rows[1]![1]',
+		tests: ['tests/nodes.test.ts', 'tests/gates.test.ts']
 	},
 	{
 		name: "a \\node out of range is reported at its point",
@@ -4919,23 +4919,163 @@ const mutants = [
 	{
 		name: "not port's input is 0.7 units from its centre",
 		file: 'src/components.ts',
-		from: "in: { x: -70, y: 0 }, 'in 1'",
-		to: "in: { x: -48, y: 0 }, 'in 1'",
+		from: "INPUT = pin(-70,",
+		to: "INPUT = pin(-48,",
 		tests: ['tests/nodes.test.ts']
 	},
 	{
 		name: 'in 1 is in',
 		file: 'src/components.ts',
-		from: "'in 1': { x: -70",
-		to: "'in 1': { x: -48",
+		from: "'in 1': INPUT, ",
+		to: "",
 		tests: ['tests/nodes.test.ts']
 	},
 	{
 		name: "not port's output is 0.7 units from its centre",
 		file: 'src/components.ts',
-		from: 'out: { x: 70',
-		to: 'out: { x: 48',
+		from: 'out: pin(70,',
+		to: 'out: pin(48,',
 		tests: ['tests/nodes.test.ts']
+	},
+	{
+		name: 'the first input of a gate is above the second',
+		file: 'src/components.ts',
+		from: "'in 1': pin(-139, 28,",
+		to: "'in 1': pin(-139, 27,",
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the second input of a gate is below the first',
+		file: 'src/components.ts',
+		from: 'pin(-139, -28,',
+		to: 'pin(-139, -27,',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the output of a gate is 0.154 units after its point',
+		file: 'src/components.ts',
+		from: 'out: pin(15,',
+		to: 'out: pin(14,',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "in 1 is core's in1",
+		file: 'src/components.ts',
+		from: "28, 'in1', -62",
+		to: "28, 'in2', -62",
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "in 2 is core's in2",
+		file: 'src/components.ts',
+		from: "-28, 'in2', -62",
+		to: "-28, 'in1', -62",
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the line of an input is in the way',
+		file: 'src/components.ts',
+		from: "28, 'in1', -62",
+		to: "28, 'in1', -139",
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the line of the second input is in the way',
+		file: 'src/components.ts',
+		from: "-28, 'in2', -62",
+		to: "-28, 'in2', -139",
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the line of the output is in the way',
+		file: 'src/components.ts',
+		from: "'out1', -62",
+		to: "'out1', 15",
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the whole length of not port is in the way',
+		file: 'src/components.ts',
+		from: "0, 'in1', 70",
+		to: "0, 'in1', -70",
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'american NAME port is NAME port',
+		file: 'src/components.ts',
+		from: ', [`american ${kind} port`, row]',
+		to: '',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'american not port is not port',
+		file: 'src/components.ts',
+		from: ", 'american not port': NOT",
+		to: '',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'each kind of gate is its own',
+		file: 'src/components.ts',
+		from: 'const row = gate(kind, {',
+		to: "const row = gate('and', {",
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'two names of one pin are one terminal',
+		file: 'src/coordinates.ts',
+		from: 'leads.set(port,',
+		to: 'leads.set(pin,',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'a line that starts at a pin ends across from it',
+		file: 'src/coordinates.ts',
+		from: 'to = put(inner, y);',
+		to: 'to = put(inner, 0);',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'a gate lies along its output',
+		file: 'src/coordinates.ts',
+		from: 'put(rows[0]![1].x, last.y)',
+		to: 'put(rows[0]![1].x, rows[0]![1].y)',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the sheet reaches every pin',
+		file: 'src/graph.ts',
+		from: 'leads?.map((lead) => lead.from) ?? [from, to]',
+		to: '[from, to]',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'what a gate draws is found by its lines',
+		file: 'src/graph.ts',
+		from: 'of leads ?? [whole])',
+		to: 'of [whole])',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'each pin of a gate is its own terminal',
+		file: 'src/graph.ts',
+		from: 'leads?.[i]!.port ?? ',
+		to: '',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "a gate's inputs all start it",
+		file: 'src/graph.ts',
+		from: 'i === 0 || i < ends.length - 1',
+		to: 'i === 0',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'a pin nobody refers to is at its node',
+		file: 'src/graph.ts',
+		from: 'vertex(lead.from, segment.span, true)',
+		to: 'vertex(lead.from, segment.span, false)',
+		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'circ is a dot',
@@ -4954,8 +5094,8 @@ const mutants = [
 	{
 		name: "a gate's prefix is U",
 		file: 'src/components.ts',
-		from: "def('not', 'U'",
-		to: "def('not', 'G'",
+		from: "def(kind, 'U'",
+		to: "def(kind, 'G'",
 		tests: ['tests/nodes.test.ts']
 	},
 	{
@@ -5045,8 +5185,8 @@ const mutants = [
 	{
 		name: 'an overlap of a gate reaches further than one of two parts',
 		file: 'src/verify.ts',
-		from: "=== 'not' ? 96 :",
-		to: "=== 'not' ? 84 :",
+		from: "=== 'U' ? 96 :",
+		to: "=== 'U' ? 84 :",
 		tests: ['tests/nodes.test.ts']
 	},
 	{

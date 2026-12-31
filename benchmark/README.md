@@ -110,7 +110,7 @@ prompt, 16 `dev` circuits of the manual that the first had left out, and 100 cir
 | `passive` | CircuiTikZ manual, TeX.SE | 31 | 13 | 12 with nets, 32 `unmapped` |
 | `source` | CircuiTikZ manual, TeX.SE | 47 | 10 | 28 with nets, 29 `unmapped` |
 | `analog` | CircuiTikZ manual, TeX.SE | 37 | 11 | 48 `unmapped` |
-| `digital` | CircuiTikZ manual, TeX.SE | 27 | 9 | 2 with nets, 34 `unmapped` |
+| `digital` | CircuiTikZ manual, TeX.SE | 27 | 9 | 23 with nets, 13 `unmapped` |
 | `exe` | eXeLearning's prompt | 18 | 2 | 16 scored, 4 `excluded` |
 
 ### The CircuiTikZ manual

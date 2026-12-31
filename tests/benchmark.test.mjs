@@ -453,8 +453,8 @@ describe('the benchmark', () => {
 				expect(problemsOf([gate])).toEqual(['gate draws node[flipflop JK], which the converter does not map, so list it in unmapped.']);
 				const short = benchCase('short', wrap('\\draw (0,0) to[thR] (2,0) node[npn]{};'), { connectivity: null, unmapped: ['thR'] });
 				expect(problemsOf([short])).toEqual(['short draws node[npn], which the converter does not map, so list it in unmapped.']);
-				const shaped = benchCase('shaped', wrap('\\draw (0,0) node[shape={or  port}](A){} to[thR] (2,0);'), { connectivity: null, unmapped: ['thR'] });
-				expect(problemsOf([shaped])).toEqual(['shaped draws node[or port], which the converter does not map, so list it in unmapped.']);
+				const shaped = benchCase('shaped', wrap('\\draw (0,0) node[shape={european or  port}](A){} to[thR] (2,0);'), { connectivity: null, unmapped: ['thR'] });
+				expect(problemsOf([shaped])).toEqual(['shaped draws node[european or port], which the converter does not map, so list it in unmapped.']);
 			});
 
 			it('but not on a mark without terminals in a case that has its nets, which only the coverage counts', () => {

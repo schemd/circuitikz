@@ -19,6 +19,11 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   or `\node[not port] (A) at (x,y) {};`. Wires reach it by `(A.in)` and `(A.out)`; `anchor=` puts a pin at the
   point, `rotate=` turns the gate by quarters and the text in its braces is its label. `ground`, `sground`
   and `cground` can be `\node` statements too. See [#53](https://github.com/schemd/circuitikz/issues/53).
+- Convert the gates of two inputs, `and port`, `or port`, `nand port`, `nor port`, `xor port` and `xnor port`, as
+  core's gate of that name. Their pins are `(A.in 1)`, `(A.in 2)` and `(A.out)`. `american and port` and the other
+  `american` names, `american not port` included, are the same gates. A part that ends on the line of a pin, which
+  looks connected in the TeX, is a `geometry` error. `number inputs=` and the other standards stay refused. See
+  [#58](https://github.com/schemd/circuitikz/issues/58).
 - Name the ends of a part: `to[R, name=A]` or `to[R, n=A]` defines `(Astart)` and `(Aend)`
   ([#53](https://github.com/schemd/circuitikz/issues/53)).
 - Join the wires that cross or end at a dot, `node[circ]{}` or the `*` of `*-`, `-*` and `*-*`. A wire that ended
