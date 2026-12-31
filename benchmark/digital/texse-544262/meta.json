@@ -9,8 +9,6 @@
 	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
 	"connectivity": null,
 	"unmapped": [
-		"and port",
-		"american not port",
 		"dipchip"
 	]
 }

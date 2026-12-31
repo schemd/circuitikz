@@ -6,10 +6,38 @@
 	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
 	"family": "digital",
 	"split": "holdout",
-	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
-	"connectivity": null,
-	"unmapped": [
-		"and port",
-		"or port"
+	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}. Nets read on the CircuiTikZ 1.8.7 render, with the pins of #58.",
+	"connectivity": [
+		[
+			"U1.in2",
+			"U2.in1",
+			"U3.in2"
+		],
+		[
+			"U2.in2",
+			"U3.in1"
+		],
+		[
+			"U1.out1",
+			"U5.in1"
+		],
+		[
+			"U2.out1",
+			"U4.in1"
+		],
+		[
+			"U3.out1",
+			"U4.in2"
+		],
+		[
+			"U4.out1",
+			"U5.in2"
+		],
+		[
+			"U1.in1"
+		],
+		[
+			"U5.out1"
+		]
 	]
 }
