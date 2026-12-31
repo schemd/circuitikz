@@ -2831,13 +2831,6 @@ const mutants = [
 		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
 	},
 	{
-		name: "a ground's one terminal is its start",
-		file: "src/graph.ts",
-		from: 'i === 0 || i < ends.length - 1',
-		to: 'i < ends.length - 1',
-		tests: ['tests/graph.test.ts', 'tests/conformance.test.ts']
-	},
-	{
 		name: "a connection to a ground ends at it",
 		file: 'src/graph.ts',
 		from: "if (anchor.ground !== other.ground) forward = other.ground;",
@@ -4897,9 +4890,9 @@ const mutants = [
 	},
 	{
 		name: 'a gate that nothing refers to is addressed at its node',
-		file: 'src/coordinates.ts',
-		from: '{ fromSpan: span, toSpan: span, from, to',
-		to: '{ fromSpan: atSpan, toSpan: atSpan, from, to',
+		file: 'src/graph.ts',
+		from: 'vertex(lead.from, segment.span, true)',
+		to: 'vertex(lead.from, segment.fromSpan, true)',
 		tests: ['tests/nodes.test.ts']
 	},
 	{
@@ -5066,7 +5059,7 @@ const mutants = [
 	{
 		name: "a gate's inputs all start it",
 		file: 'src/graph.ts',
-		from: 'i === 0 || i < ends.length - 1',
+		from: 'i < ends.length - 1',
 		to: 'i === 0',
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
 	},

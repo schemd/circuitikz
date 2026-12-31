@@ -145,7 +145,7 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics, r
 		});
 		if (name !== undefined) definePart(name.name, points, name.span);
 		const from = put(rows[0]![1].x, last.y), to = put(last.x, last.y);
-		if (from && to) segments.push({ fromSpan: span, toSpan: span, from, to, operation: 'node', keys: [], span, shape, text, leads: [...leads.values()] });
+		if (from && to) segments.push({ fromSpan: atSpan, toSpan: atSpan, from, to, operation: 'node', keys: [], span, shape, text, leads: [...leads.values()] });
 	};
 	for (const statement of tree.statements) {
 		let current: Point | undefined = { x: 0, y: 0 };

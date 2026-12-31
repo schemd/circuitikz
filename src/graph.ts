@@ -212,8 +212,8 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 		links.push({ from: start ? at : id, to: start ? id : at, wire: false, order, span: part.span });
 	};
 	for (const [index, ends] of partAt) for (const [i, [part, port, end]] of ends.entries()) {
-		// The last terminal of a part is its end, and a ground's only one is its start.
-		addTerminal(part, index, end, port, i === 0 || i < ends.length - 1, part.spec.kind === 'ground');
+		// The last terminal of a part is its end.
+		addTerminal(part, index, end, port, i < ends.length - 1, part.spec.kind === 'ground');
 	}
 	const adjacency: number[][] = Array.from({ length: extra }, () => []);
 	for (let i = 0; i < links.length; i += 1) { const e = links[i]!; adjacency[e.from]!.push(i); adjacency[e.to]!.push(i); }

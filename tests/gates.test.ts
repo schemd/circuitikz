@@ -87,6 +87,13 @@ describe('the connections of a gate (R-5.1, R-5.2)', () => {
 		expect(converted(body.replace('\\draw (C.out) -- ++(1,0);\n', '')).split('\n').slice(5)).toEqual(['U1.out1 -> U2.in1 #blue [ortho]', 'U2.out1 -> R1.in #blue [ortho]', 'U2.in2 -> U3.in1 #blue [ortho]', '']);
 	});
 
+	it('go from a junction on a pin into an input, and from the output to one', () => {
+		const joined = (pin: string, away: number) => converted(`${AND}\\draw (A.${pin}) to[R] ++(${away},0);\n\\draw (A.${pin}) -- ++(0,${pin === 'in 2' ? -2 : 2}) to[C] ++(${away},0);`).split('\n').find((line) => line.includes('U1.') && line.includes('->'));
+		expect(joined('in 1', -2)).toBe('J1.node -> U1.in1 #slate [ortho]');
+		expect(joined('in 2', -2)).toBe('J1.node -> U1.in2 #slate [ortho]');
+		expect(joined('out', 2)).toBe('U1.out1 -> J1.node #blue [ortho]');
+	});
+
 	it('join both inputs when they are tied together', () => {
 		expect(nets(`${AND}\\draw (A.in 1) -- (A.in 2);`)).toEqual([['U1.in1', 'U1.in2'], ['U1.out1']]);
 		expect(converted(`${AND}\\draw (A.in 1) -- (A.in 2);`)).toContain('U1.in1 -> U1.in2 #blue [ortho]');
