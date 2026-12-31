@@ -322,12 +322,12 @@ export function buildCircuit(drawn: readonly Segment[], span: Span, diagnostics:
 			const pin = anchors.get(link.from === id ? link.to : link.from)!;
 			if (pin.ground) return [pin.terminal, { x: p.x, y: p.y - GROUND + 42 }];
 			// R-5.3.2 puts the part at the midpoint rounded down after
-			// the y flip. Its terminal is inset from the end of the part it is nearer to.
-			const { from, to, spec } = partAt.get(link.order >> 1)![0]![0], away = ({ x, y }: Point): number => Math.abs(p.x - x) + Math.abs(p.y - y);
-			const [near, far] = away(from) < away(to) ? [from, to] : [to, from];
-			const dx = far.x - near.x, dy = far.y - near.y, half = spec.prefix === 'U' ? 48 : 42;
-			return [pin.terminal, { x: near.x + Math.floor(dx / 2) - Math.sign(dx) * half,
-				y: near.y + Math.ceil(dy / 2) - Math.sign(dy) * half }];
+			// the y flip. Its terminal is inset from the path endpoint. A node's pins say where core draws them.
+			const { from, to, leads } = segments[link.order >> 1]!, lead = leads?.find(({ from }) => from.x === p.x && from.y === p.y);
+			if (lead) return [pin.terminal, lead.drawn];
+			const dx = from.x - p.x + (to.x - p.x), dy = from.y - p.y + (to.y - p.y);
+			return [pin.terminal, { x: p.x + Math.floor(dx / 2) - Math.sign(dx) * 42,
+				y: p.y + Math.ceil(dy / 2) - Math.sign(dy) * 42 }];
 		};
 		measurements = [];
 		for (const [path, target] of targets) {

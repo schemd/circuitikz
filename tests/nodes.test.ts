@@ -500,9 +500,9 @@ describe('node[not port] is a part with pins (R-4.3.1, R-4.3.2, R-4.4.1)', () =>
 	const nets = (body: string) => accepted(body).expected;
 	/** The gate's line, and its two pins in TikZ units, read from the graph. */
 	const gate = (body: string) => {
-		const { parts } = accepted(body), part = parts.find((p) => p.id === 'U1')!;
+		const { parts, vertices } = accepted(body), part = parts.find((p) => p.id === 'U1')!;
 		const pin = ({ x, y }: { readonly x: number; readonly y: number }) => [x / 100, y / 100];
-		return { line: converted(body).split('\n')[0], [part.first]: pin(part.from), [part.last]: pin(part.to) };
+		return { line: converted(body).split('\n')[0], [part.first]: pin(vertices[0]!), [part.last]: pin(vertices[1]!) };
 	};
 
 	it('puts its centre at the point, and its pins 0.7 units to each side', () => {

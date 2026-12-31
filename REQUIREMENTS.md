@@ -635,7 +635,8 @@ for `right`, `down`, `left`, `up` respectively); when labelled with `l_=`, `a=`,
 `label-pos` on the clockwise side (`bottom`, `left`, `top`, `right`), independent of `invert` or
 `voltage dir`. A node with pins is placed the same way between the side of its inputs and its output, so a turn is an
 `orientation`: none for `rotate=0`, `up` for `90`, `left` for `180` and `down` for `270`. Core draws every gate 96 units
-long, and CircuiTikZ draws `not port` 140 and the others 154, so their wires are longer by the difference. A junction and an external terminal sit at
+long, and CircuiTikZ draws `not port` 140 and the others 154, so their wires are longer by the difference. Its two inputs are
+8 units from its axis, and CircuiTikZ's 28, which decides the side of a voltage measured from one (R-5.3.7). A junction and an external terminal sit at
 their vertex. A ground hangs below its
 point, as CircuiTikZ draws it. Its offsets are fixed: its `in` is 84 schemd units (0.84 TikZ units)
 straight below the point and its centre 126 below (#34). Its `in` is joined to the point's net by an

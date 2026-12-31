@@ -126,7 +126,7 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics, r
 			if (at !== undefined) segments.push({ fromSpan: atSpan, toSpan: atSpan, from: at, to: at, operation: 'node', keys: [], span, shape, text });
 			return;
 		}
-		const held = anchor === undefined ? { x: 0, y: 0 } : pins[anchor]!, rows = Object.entries(pins), last = rows.at(-1)![1];
+		const held = anchor === undefined ? { x: 0, y: 0 } : pins[anchor]!, rows = Object.entries(pins);
 		let centre = at;
 		const put = (x: number, y: number): Point | undefined => {
 			x -= held.x; y -= held.y;
@@ -138,13 +138,13 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics, r
 		};
 		// Two names of one pin are one terminal.
 		const leads = new Map<string, Lead>();
-		const points = rows.map(([pin, { x, y, port, inner }]) => {
-			const from = put(x, y), to = put(inner, y);
-			if (from && to) leads.set(port, { port, from, to });
+		const points = rows.map(([pin, { x, y, port, inner, drawn: core }]) => {
+			const from = put(x, y), to = put(inner, y), drawn = put(core.x, core.y);
+			if (from && to && drawn) leads.set(port, { port, from, to, drawn });
 			return [`${name?.name}.${pin}`, from] as const;
 		});
 		if (name !== undefined) definePart(name.name, points, name.span);
-		const from = put(rows[0]![1].x, last.y), to = put(last.x, last.y);
+		const from = put(rows[0]![1].drawn.x, 0), to = put(rows.at(-1)![1].drawn.x, 0);
 		if (from && to) segments.push({ fromSpan: atSpan, toSpan: atSpan, from, to, operation: 'node', keys: [], span, shape, text, leads: [...leads.values()] });
 	};
 	for (const statement of tree.statements) {

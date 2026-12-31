@@ -64,8 +64,8 @@ export interface Point {
 	readonly y: number;
 }
 
-/** What a node draws from one of its pins, at `from`, across to its body. */
-export interface Lead { readonly port: string; readonly from: Point; readonly to: Point }
+/** What a node draws from one of its pins, at `from`, across to its body, and where core draws that pin. */
+export interface Lead { readonly port: string; readonly from: Point; readonly to: Point; readonly drawn: Point }
 
 export interface ResolvedSegment {
 	readonly fromSpan: Span;

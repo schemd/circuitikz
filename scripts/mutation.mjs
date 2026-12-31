@@ -65,11 +65,11 @@ const mutants = [
 		tests: ['tests/measurements.test.ts']
 	},
 	{
-		name: "gate terminals use the gate half length",
+		name: "a voltage from a gate starts where core draws its pin",
 		file: 'src/graph.ts',
-		from: "spec.prefix === 'U' ? 48 : 42",
-		to: "42",
-		tests: ['tests/measurements.test.ts']
+		from: "if (lead) return [pin.terminal, lead.drawn];",
+		to: "",
+		tests: ['tests/measurements.test.ts', 'tests/gates.test.ts']
 	},
 	{
 		name: "a discarded wire makes the retained branch ambiguous",
@@ -5101,8 +5101,8 @@ const mutants = [
 	{
 		name: 'a gate ends at its last pin',
 		file: 'src/coordinates.ts',
-		from: 'last = rows.at(-1)![1]',
-		to: 'last = rows[1]![1]',
+		from: 'rows.at(-1)![1]',
+		to: 'rows[1]![1]',
 		tests: ['tests/nodes.test.ts', 'tests/gates.test.ts']
 	},
 	{
@@ -5227,16 +5227,51 @@ const mutants = [
 	{
 		name: 'a line that starts at a pin ends across from it',
 		file: 'src/coordinates.ts',
-		from: 'to = put(inner, y);',
-		to: 'to = put(inner, 0);',
+		from: 'to = put(inner, y),',
+		to: 'to = put(inner, 0),',
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
-		name: 'a gate lies along its output',
+		name: 'a gate lies level with its point',
 		file: 'src/coordinates.ts',
-		from: 'put(rows[0]![1].x, last.y)',
-		to: 'put(rows[0]![1].x, rows[0]![1].y)',
+		from: 'put(rows[0]![1].drawn.x, 0)',
+		to: 'put(rows[0]![1].drawn.x, rows[0]![1].drawn.y)',
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the inputs of a gate are off its axis in core too',
+		file: 'src/coordinates.ts',
+		from: 'put(core.x, core.y)',
+		to: 'put(core.x, 0)',
+		tests: ['tests/gates.test.ts']
+	},
+	{
+		name: 'a pin is found among the ones of its node by its place',
+		file: 'src/graph.ts',
+		from: 'from.x === p.x && from.y === p.y',
+		to: 'from.x === p.x',
+		tests: ['tests/gates.test.ts']
+	},
+	{
+		name: "core's first input is eight units above the axis",
+		file: 'src/components.ts',
+		from: "'in1', -25, -110, 8)",
+		to: "'in1', -25, -110, 28)",
+		tests: ['tests/gates.test.ts']
+	},
+	{
+		name: "core's second input is eight units below the axis",
+		file: 'src/components.ts',
+		from: "'in2', -25, -110, -8)",
+		to: "'in2', -25, -110, 8)",
+		tests: ['tests/gates.test.ts']
+	},
+	{
+		name: "core's inverter is 96 units long",
+		file: 'src/components.ts',
+		from: "'in1', 70, -48), NOT",
+		to: "'in1', 70, -42), NOT",
+		tests: ['tests/measurements.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'the sheet reaches every pin',
