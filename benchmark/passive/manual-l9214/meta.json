@@ -17,28 +17,36 @@
 			"R8.in"
 		],
 		[
-			"R1.out"
+			"R1.out",
+			"X1.node"
 		],
 		[
-			"R2.out"
+			"R2.out",
+			"X2.node"
 		],
 		[
-			"R3.out"
+			"R3.out",
+			"X3.node"
 		],
 		[
-			"R4.out"
+			"R4.out",
+			"X4.node"
 		],
 		[
-			"R5.out"
+			"R5.out",
+			"X5.node"
 		],
 		[
-			"R6.out"
+			"R6.out",
+			"X6.node"
 		],
 		[
-			"R7.out"
+			"R7.out",
+			"X7.node"
 		],
 		[
-			"R8.out"
+			"R8.out",
+			"X8.node"
 		]
 	]
 }

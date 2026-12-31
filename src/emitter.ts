@@ -35,7 +35,7 @@ export function emit(circuit: Circuit, title: string, labels: SchematicLabelMode
 		// TikZ's y grows upward and schemd's downward: a part drawn toward smaller y points down the page.
 		// Core draws a part from its canonical port to its other one, so a part that starts at the other is turned round.
 		const dx = b.x - a.x, dy = b.y - a.y;
-		const dir = dx > 0 ? 0 : dx < 0 ? 2 : dy < 0 ? 1 : 3;
+		const dir = dx < 0 ? 2 : dy < 0 ? 1 : dy > 0 ? 3 : 0;
 		const orientation = DIRS[part.first === canonical ? dir : dir ^ 2]!;
 		// A part with no label is declared with none, so core draws only its designator (R-4.5.4).
 		const opts: string[] = [];

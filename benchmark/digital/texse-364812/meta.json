@@ -7,8 +7,36 @@
 	"family": "digital",
 	"split": "dev",
 	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
-	"connectivity": null,
-	"unmapped": [
-		"not port"
+	"connectivity": [
+		[
+			"U1.in1"
+		],
+		[
+			"U1.out1",
+			"U2.in1",
+			"U3.in1"
+		],
+		[
+			"U2.out1",
+			"U4.in1",
+			"U5.in1"
+		],
+		[
+			"U3.out1",
+			"U6.in1",
+			"U7.in1"
+		],
+		[
+			"U4.out1"
+		],
+		[
+			"U5.out1"
+		],
+		[
+			"U6.out1"
+		],
+		[
+			"U7.out1"
+		]
 	]
 }

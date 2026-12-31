@@ -12,7 +12,7 @@ const cases = [...inputs.keys()].sort();
 
 describe('rejection corpus', () => {
 	it('requires input and complete diagnostics for every case', () => {
-		expect(cases).toHaveLength(97);
+		expect(cases).toHaveLength(113);
 		expect([...expected.keys()].sort()).toEqual(cases);
 		expect([...options.keys()].every((key) => inputs.has(key))).toBe(true);
 	});
@@ -23,5 +23,16 @@ describe('rejection corpus', () => {
 		expect(convertCircuitikz(inputs.get(name) as string, options.get(name) as ConvertCircuitikzOptions | undefined)).toEqual({
 			ok: false, source: undefined, fence: undefined, sourceMap: [], diagnostics
 		});
+	});
+
+	it.each(cases)('%s has the same diagnostics with strict, all of them errors (R-5.4.2)', (name) => {
+		const given = options.get(name) as ConvertCircuitikzOptions | undefined, input = inputs.get(name) as string;
+		const listed = (strict: boolean) => convertCircuitikz(input, { ...given, strict });
+		// The document again with an option that is ignored on each \draw, so that every refusal comes beside a warning.
+		const thick = input.replaceAll('\\draw', '\\draw[thick]'), beside = (strict: boolean) => convertCircuitikz(thick, { ...given, strict });
+		for (const [plain, errors] of [[listed(false), listed(true)], [beside(false), beside(true)]] as const) {
+			expect(errors.diagnostics).toEqual(plain.diagnostics.map((d) => ({ ...d, severity: 'error' })));
+			expect(errors.ok).toBe(false);
+		}
 	});
 });

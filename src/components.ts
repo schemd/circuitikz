@@ -1,4 +1,4 @@
-import type { Key, Span } from './ast.js';
+import type { Key, Point, Span } from './ast.js';
 import { Diagnostics, presentation, syntax, unsupported } from './diagnostics.js';
 import { labelOf } from './labels.js';
 import { textOf } from './lexer.js';
@@ -36,7 +36,7 @@ const RESISTOR = def('resistor', 'R', 'amber');
 const IEC: Definition = { ...RESISTOR, standard: 'iec' };
 
 /** `variable resistor` and `vR` follow the same resistor style: the zigzag with an arrow, or the rectangle with one
- * (pgfcircbipoles.tex lines 885-889). The arrow's wiper anchor needs `name=`, which the subset refuses (#51). */
+ * (pgfcircbipoles.tex lines 885-889). The arrow's wiper anchor is refused, as core has no port for it (R-4.4.1). */
 const VARIABLE = def('resistor', 'R', 'amber', 'variable');
 const IEC_VARIABLE: Definition = { ...VARIABLE, standard: 'iec' };
 
@@ -115,13 +115,37 @@ export const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] 
 const BY_NAME = new Map<string, Definition>();
 for (const [names, definition] of DEFINITIONS) for (const name of names) BY_NAME.set(name, definition);
 
-const BARE_PRESENTATION = new Set('mirror thick thin dashed -* *- *-* -o o- o-o'.split(' '));
+const BARE_PRESENTATION = new Set('mirror thick thin dashed'.split(' '));
 const LABEL_SIDES: Readonly<Record<string, LabelSide | null>> = { l: null, 'l^': 'ccw', l_: 'cw', a: 'cw', 'a^': 'ccw', a_: 'cw' };
+
+const plain = (definition: Definition, label?: string): PartSpec => ({ ...definition, label, labelSide: undefined, inverted: false });
+
+/** The pole keys of a to[...] that draw dots and open circles (pgfcircpath.tex lines 351-363). The other poles are refused. */
+export const isPole = (key: Key): boolean => key.value === undefined && /^(?:[*o]-[*o]?|-[*o])$/.test(key.name);
+
+/** What `*` and `o` draw at a point (#53). A dot is no part: it joins the wires through its point (R-5.1.4), and its label is
+ * the key that drew it, for its warning. An open circle is a terminal, core's test point (R-5.1.1). */
+export const poleOf = (dot: boolean, key: string): PartSpec =>
+	plain(dot ? def('dot', '', '') : def('testpoint', 'X', 'slate', '', 'node', 'node', 'node'), dot ? key : undefined);
 
 /** `node[ground]{}`, `node[sground]{}` and `node[cground]{}` (R-4.4.1), drawn as core's ground styles: its one port, in, hangs
  * below the point (R-5.3.2). All three hang from the same anchor (pgfcircmonopoles.tex lines 62-83). */
-const groundOf = (style: string): PartSpec => ({ ...def('ground', 'G', 'slate', style, 'in', 'in', 'in'), label: undefined, labelSide: undefined, inverted: false });
-export const GROUNDS: Readonly<Record<string, PartSpec>> = { ground: groundOf('earth'), sground: groundOf('signal'), cground: groundOf('chassis') };
+const groundOf = (style: string): NodeShape => ({ part: plain(def('ground', 'G', 'slate', style, 'in', 'in', 'in')), pins: undefined });
+
+/** A shape drawn as a node: its part, and its pins by CircuiTikZ anchor, each at its offset from the centre in schemd units, y up,
+ * at CircuiTikZ's default size. With no pins it is drawn at its point. Its first pin is its part's first terminal and its last pin
+ * the last. The next gates, transistors and op-amps are rows here, with their fixtures, and no grammar (#56, #58).
+ * ponytail: a part of two pins is a segment between them; one of three needs its other terminals in graph.ts. */
+export interface NodeShape { readonly part: PartSpec; readonly pins: Readonly<Record<string, Point>> | undefined }
+export const NODES: Readonly<Record<string, NodeShape>> = {
+	ground: groundOf('earth'), sground: groundOf('signal'), cground: groundOf('chassis'),
+	circ: { part: poleOf(true, 'circ'), pins: undefined }, ocirc: { part: poleOf(false, 'ocirc'), pins: undefined },
+	// pgfcirctripoles.tex lines 798-832: `in 1` is `in`, and the shape is as wide as a resistor's Rlen, 1.4 units.
+	'not port': { part: plain(def('not', 'U', 'blue', '', 'in1', 'out1', 'in1')), pins: { in: { x: -70, y: 0 }, 'in 1': { x: -70, y: 0 }, out: { x: 70, y: 0 } } }
+};
+
+/** `name=` and `n=` are one key (pgfcircpath.tex lines 24-33). */
+export const isNameKey = (key: Key): boolean => (key.name === 'name' || key.name === 'n') && key.value !== undefined;
 
 /** Only explicitly enumerated presentation keys are ignored. */
 export function presentationKey(key: Key, diagnostics: Diagnostics): boolean {
@@ -134,7 +158,7 @@ export function presentationKey(key: Key, diagnostics: Diagnostics): boolean {
 /** Resolve one explicit kind and one label; conflicts are errors, never precedence guesses. */
 export function partOf(keys: readonly Key[], source: string, styles: Styles, span: Span, diagnostics: Diagnostics): PartSpec | undefined {
 	let definition: Definition | undefined, label: string | undefined, labelSide: LabelSide | undefined;
-	let labelled = false, invert = false, annotated = false, t: Key | undefined;
+	let labelled = false, invert = false, annotated = false, named = false, t: Key | undefined;
 	for (const key of keys) {
 		const found = BY_NAME.get(key.name);
 		let labelKey = false, side: LabelSide | undefined;
@@ -146,6 +170,8 @@ export function partOf(keys: readonly Key[], source: string, styles: Styles, spa
 			labelKey = true;
 			side = LABEL_SIDES[key.name] ?? undefined;
 		} else if (key.name === 'invert' && key.value === undefined) invert = true;
+		else if (isNameKey(key) && !named) named = true;
+		else if (isPole(key)) continue;
 		else if (key.name === 't' && key.value !== undefined && t === undefined) t = key;
 		else if (!presentationKey(key, diagnostics)) unsupported(diagnostics, `Option ${key.name}`, key.span);
 		if (labelKey) {

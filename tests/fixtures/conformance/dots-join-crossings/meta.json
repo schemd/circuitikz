@@ -1,0 +1,29 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcircpath.tex: the pole keys *-, -*, o- and -o draw circ or ocirc at an end of a to[...]; schemd/circuitikz#53; REQUIREMENTS.md R-4.3.2, R-5.1.4, R-5.1.8",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "A dot joins every wire through its point: the node joins two wires that cross at (4,0), and the pole key joins a wire that ends on another at (3,0). Neither point is an endpoint of the wire of the first path.",
+  "connectivity": [
+    [
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "R2.in",
+      "C1.out",
+      "C2.in",
+      "L1.out"
+    ],
+    [
+      "R2.out"
+    ],
+    [
+      "C1.in"
+    ],
+    [
+      "C2.out"
+    ],
+    [
+      "L1.in"
+    ]
+  ]
+}

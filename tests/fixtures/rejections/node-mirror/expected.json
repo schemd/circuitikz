@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "Node option xscale is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+    "line": 2,
+    "column": 17,
+    "endColumn": 23,
+    "severity": "error"
+  }
+]

@@ -243,8 +243,10 @@ describe('a circuit core has no room for (R-6.5)', () => {
 		] });
 	});
 
-	it('is not asked when strict has already made a warning an error', () => {
-		expect(convertCircuitikz(wrap('\\draw[thick] (0,0) to[R] (1,0) to[C] (1,1);'), { strict: true }).diagnostics.map((d) => [d.code, d.severity])).toEqual([['unsupported', 'error']]);
+	it('keeps the refusal beside a warning that strict makes an error (R-3.4, R-5.4.2)', () => {
+		const input = wrap('\\draw[thick] (0,0) to[R] (1,0) to[C] (1,1);');
+		expect(convertCircuitikz(input, { strict: true })).toEqual({ ...refused, diagnostics: convertCircuitikz(input).diagnostics.map((d) => ({ ...d, severity: 'error' })) });
+		expect(convertCircuitikz(input, { strict: true }).diagnostics.map((d) => d.code)).toEqual(['unsupported', 'geometry']);
 	});
 
 	// A label is drawn at any length, but one long enough lies across the way of a wire: core's "No orthogonal route".

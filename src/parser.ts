@@ -1,9 +1,12 @@
-import type { Coordinate, Key, PathElement, Span, Statement, SyntaxTree, Token } from './ast.js';
-import { coordinate, isName } from './coordinates.js';
-import { Diagnostics, environment, limit, node as refuseNode, syntax, unsupported } from './diagnostics.js';
+import type { Coordinate, Key, NodeElement, PathElement, Span, Statement, SyntaxTree, Token } from './ast.js';
+import { coordinate, nameOf } from './coordinates.js';
+import { Diagnostics, choice, environment, limit, node as refuseNode, syntax, unsupported } from './diagnostics.js';
 import { textOf, through } from './lexer.js';
 import { LIMITS } from './limits.js';
-import { GROUNDS } from './components.js';
+import { NODES } from './components.js';
+
+/** The turns a node can have, which are the ones core draws. TikZ turns counter-clockwise. */
+const TURNS = ['0', '90', '180', '270', '-90', '-180', '-270'];
 
 /** Receives each environment or draw option list as soon as it is read, so a statement or document
  * that fails later still has its options checked (R-3.4). */
@@ -23,7 +26,7 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 		tokens[index]!.value === command && tokens[index + 1]?.value === '{'
 		&& tokens[index + 2]?.value === 'circuitikz' && tokens[index + 3]?.value === '}';
 	const boundary = (index = cursor): boolean => tokens[index]!.kind === 'eof' || delimiter('\\end', index);
-	const statementStart = (): boolean => at('\\draw') || at('\\coordinate');
+	const statementStart = (): boolean => at('\\draw') || at('\\coordinate') || at('\\node');
 	const paragraphs = (): void => { while (accept('\\par')); };
 
 	/** Whether a } before the environment end closes the brace that leaves `depth` braces open at a
@@ -106,11 +109,8 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 	const coordName = (): { readonly name: string; readonly span: Span } | undefined => {
 		if (!expect('(')) return undefined;
 		const parts = readParen();
-		if (parts.length === 0) { syntax(diagnostics, 'a literal coordinate name', tok()); return undefined; }
-		const span = through(parts[0]!, parts[parts.length - 1]!), label = textOf(parts);
-		if (!isName(label)) { unsupported(diagnostics, `Coordinate name ${label}`, span); return undefined; }
-		if (!expect(')')) return undefined;
-		return { name: label, span };
+		const span = parts.length === 0 ? tok() : through(parts[0]!, parts[parts.length - 1]!), name = nameOf(parts, span, diagnostics);
+		return name === undefined || !expect(')') ? undefined : { name, span };
 	};
 
 	const countComponent = (span: Span): boolean => {
@@ -118,22 +118,48 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 		components += 1; return true;
 	};
 
-	/** `node[ground]{}` and the other shapes in GROUNDS, a ground at the current point (R-4.3.2). */
-	const ground = (): PathElement | undefined => {
-		const node = take();
-		const named = (): boolean => at('(') ? (refuseNode(diagnostics, 'Node name', tok()), true) : false;
-		if (named()) return undefined;
-		const keys = at('[') ? options() : [];
+	/** `node[SHAPE] (name) {text}` after a point of a path, or `\node[SHAPE] (name) at (x,y) {text}`, with its point: a row of NODES,
+	 * whose anchor, turn, name and text are read here and placed with the coordinates (R-4.3.2). */
+	const node = (): { readonly node: NodeElement; readonly at: Coordinate | undefined } | undefined => {
+		const start = take(), statement = start.value !== 'node';
+		const refuse = (construct: string, span: Span): undefined => refuseNode(diagnostics, construct, Object.keys(NODES), span);
+		if (at('(')) return refuse('Node name', tok());
+		if (at('\\par')) { expect('['); return undefined; }
+		const keys = options();
 		if (keys === undefined) return undefined;
-		if (keys.length === 0 || at('at')) { refuseNode(diagnostics, 'node', node); return undefined; }
-		const extra = keys.find((key, index) => index > 0 || !Object.hasOwn(GROUNDS, key.name) || key.value !== undefined);
-		if (extra !== undefined) { refuseNode(diagnostics, `Node option ${extra.name}`, extra.span); return undefined; }
-		if (named() || !expect('{')) return undefined;
-		if (!at('}') && !at('\\par') && !boundary() && !(statementStart() && !closes(cursor))) {
-			refuseNode(diagnostics, 'Node text', tok()); cursor -= 1; return undefined;
+		if (keys.length === 0 || !statement && at('at')) return refuse(start.value, start);
+		const shape = keys.find((key) => key.value === undefined && Object.hasOwn(NODES, key.name)), row = shape && NODES[shape.name], pins = row?.pins;
+		let anchor: string | undefined, turns = 0;
+		for (const key of keys) {
+			if (key === shape) continue;
+			const values = pins === undefined ? undefined : key.name === 'anchor' ? Object.keys(pins) : key.name === 'rotate' ? TURNS : undefined;
+			if (values === undefined || key.value === undefined) return refuse(`Node option ${key.name}`, key.span);
+			const value = textOf(key.value);
+			if (!values.includes(value)) {
+				choice(diagnostics, `${key.name}=${value}`, values.map((one) => `${key.name}=${one}`),
+					key.value.length === 0 ? key.span : through(key.value[0]!, key.value.at(-1)!));
+				return undefined;
+			}
+			// TikZ adds its turns up, and keeps the last anchor.
+			if (values === TURNS) turns += Number(value) / 90; else anchor = value;
+		}
+		if (at('(') && row!.part.kind === 'ground') return refuse('Node name', tok());
+		const name = at('(') ? coordName() : null;
+		if (name === undefined || statement && !expect('at')) return undefined;
+		const where = statement ? point() : undefined, text: Token[] = [];
+		if (statement && where === undefined || !expect('{')) return undefined;
+		if (pins !== undefined && closes(cursor)) {
+			for (let depth = 0; depth > 0 || !at('}'); text.push(take())) depth += Number(at('{')) - Number(at('}'));
+			// A label is one line (R-4.1.3). Its closing brace is known, so the node keeps its name and what follows is still read.
+			const blank = text.find((token) => token.value === '\\par');
+			if (blank !== undefined) { syntax(diagnostics, '}', blank); text.length = 0; }
+		} else if (pins === undefined && !at('}') && !at('\\par') && !boundary() && !(statementStart() && !closes(cursor))) {
+			refuse('Node text', tok()); cursor -= 1; return undefined;
 		}
 		if (!expect('}')) { cursor -= 1; return undefined; }
-		return countComponent(node) ? { kind: 'ground', shape: keys[0]!.name, span: node } : undefined;
+		// A dot is no part, and a pole at a point that has one is the same terminal, so the graph counts those (R-2.5.3).
+		if (!['dot', 'testpoint'].includes(row!.part.kind) && !countComponent(start)) return undefined;
+		return { node: { kind: 'node', shape: shape!.name, name: name ?? undefined, anchor, turns, text, span: start }, at: where };
 	};
 
 	const finish = (): boolean => {
@@ -144,6 +170,10 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 	};
 
 	const statement = (): Statement | undefined => {
+		if (at('\\node')) {
+			const item = node();
+			return item === undefined || !finish() ? undefined : { kind: 'node', node: item.node, at: item.at!, span: item.node.span };
+		}
 		const start = take();
 		if (start.value === '\\coordinate') {
 			const target = coordName();
@@ -152,7 +182,7 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 			if (pos === undefined || !finish()) return undefined;
 			return { kind: 'coordinate', name: target.name, at: pos, span: target.span };
 		}
-		if (start.value !== '\\draw') { (start.value === '\\node' ? refuseNode : unsupported)(diagnostics, start.value, start); return undefined; }
+		if (start.value !== '\\draw') { unsupported(diagnostics, start.value, start); return undefined; }
 		paragraphs();
 		const keys = options();
 		if (keys === undefined) return undefined;
@@ -171,9 +201,9 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 				elements.push({ kind: 'name', ...target }); continue;
 			}
 			if (at('node')) {
-				const item = ground();
+				const item = node();
 				if (item === undefined) return undefined;
-				elements.push(item); continue;
+				elements.push(item.node); continue;
 			}
 			const op = operation.value;
 			if (op === '(' || op === '+' || op === '++') {
@@ -188,6 +218,7 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 			take();
 			let componentKeys: readonly Key[] = [];
 			if (op === 'to') {
+				if (at('\\par')) { expect('['); return undefined; }
 				if (!at('[')) { unsupported(diagnostics, 'to without [...]', operation); return undefined; }
 				const parsed = options();
 				if (parsed === undefined) return undefined;

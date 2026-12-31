@@ -571,13 +571,17 @@ describe('open (R-4.4.1)', () => {
 });
 
 describe('other keys in to[...] (R-4.4.2, R-5.4)', () => {
-	const PRESENTATION = ['mirror', 'thick', 'thin', 'dashed', '-*', '*-', '*-*', '-o', 'o-', 'o-o'];
+	const PRESENTATION = ['mirror', 'thick', 'thin', 'dashed'], POLES = ['-*', '*-', '*-*', '-o', 'o-', 'o-o', '*-o', 'o-*'];
 	it.each(PRESENTATION)('ignores the bare %s with a warning', (key) => {
 		expect(specOf(`R,${key}`)).toEqual({ spec: expect.objectContaining({ kind: 'resistor' }), diagnostics: [expect.objectContaining({ severity: 'warning', message: presentation(key) })] });
 		expect(specOf(`R,${key}`, '', true).diagnostics.map((d) => d.severity)).toEqual(['error']);
 	});
 
-	it.each(PRESENTATION)('refuses %s=value, which is not the presentation key', (key) => {
+	it.each(POLES)('leaves the pole key %s to the graph, which knows what is at its point (#53)', (key) => {
+		expect(specOf(`R,${key}`, '', true)).toEqual({ spec: expect.objectContaining({ kind: 'resistor' }), diagnostics: [] });
+	});
+
+	it.each([...PRESENTATION, ...POLES])('refuses %s=value, which is not the bare key', (key) => {
 		expect(messages(`R,${key}=1`)).toEqual([unsupported(`Option ${key}`)]);
 	});
 
@@ -589,7 +593,7 @@ describe('other keys in to[...] (R-4.4.2, R-5.4)', () => {
 		expect(messages(`R,${key}`)).toEqual([unsupported(`Option ${key}`)]);
 	});
 
-	it.each(['v=2', 'i=1', 'n=a', 'name=a', 'scale=2', 'bipole nodes', 'european', 'f>'])('refuses %s', (keys) => {
+	it.each(['v=2', 'i=1', 'nn=a', 'Name=a', '-', 'oo', 'scale=2', 'bipole nodes', 'european', 'f>'])('refuses %s', (keys) => {
 		expect(messages(`R,${keys}`)).toEqual([unsupported(`Option ${keys.split('=')[0]}`)]);
 	});
 

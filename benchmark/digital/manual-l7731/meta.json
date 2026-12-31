@@ -5,8 +5,19 @@
 	"family": "digital",
 	"split": "dev",
 	"reviewed": "Rendered with \\usepackage[siunitx]{circuitikz}, the manual's package options without RPvoltages, which the environment cannot carry.",
-	"connectivity": null,
-	"unmapped": [
-		"not port"
+	"connectivity": [
+		[
+			"U1.in1",
+			"U2.out1"
+		],
+		[
+			"U1.out1",
+			"U2.in1",
+			"C1.out"
+		],
+		[
+			"G1.in",
+			"C1.in"
+		]
 	]
 }

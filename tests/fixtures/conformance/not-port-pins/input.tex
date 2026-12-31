@@ -1,0 +1,7 @@
+\begin{circuitikz}
+\draw (0,0) to[R=$R_1$] (2,0) node[not port, anchor=in] (A) {$U_1$};
+\draw (A.out) -- ++(1,0) node[not port, anchor=in 1] (B) {};
+\draw (A.out) -- ++(0,-2) to[C=$C_1$] ++(2,0);
+\node[not port] (D) at (3,3) {};
+\draw (D.in 1) to[L=$L_1$] (0,3);
+\end{circuitikz}

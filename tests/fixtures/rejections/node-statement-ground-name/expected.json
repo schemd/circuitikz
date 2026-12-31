@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "Node name is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc or not port.",
+    "line": 3,
+    "column": 15,
+    "endColumn": 16,
+    "severity": "error"
+  }
+]

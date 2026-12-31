@@ -36,7 +36,8 @@ that fails one of these checks is not scored, and counts in no figure.
 
 The nets name parts by R-5.3.3's rule, the kind prefix and the order of first appearance in the TeX.
 They name terminals by R-4.4.1's table, so they are written from the TeX and its render alone, never
-from converter output. An isolated terminal is a net of its own.
+from converter output. An isolated terminal is a net of its own. An open circle, `ocirc` or the `o` of a pole
+key, is a terminal too, `X1.node`, one for each point.
 
 A part can be unmapped in `@schemd/circuitikz`: it has no agreed R-4.4.1 mapping and R-5.3.3 terminal
 rule yet, even when `@schemd/core` draws something like it (core 1.9.0 has transistors, ports,
@@ -69,7 +70,7 @@ denominator.
   - It is the first key `support/inventory.json` or the case's `unmapped` has, so `to[color=red, vR]` is
     a `vR`, and `node[left]` is no part.
   - `short` and `open` are no parts: one is the wire `--` draws, and the other draws nothing. Nor are the
-    poles, `circ`, `ocirc` and the like, which `*-*` also draws.
+    poles, `circ`, `ocirc` and the like, which `*-*` also draws, though an open one is a terminal in the nets.
   - The names are CircuiTikZ's own, never folded by the converter's table, so `battery2` is not
     `battery1`, and `sground` is not `ground`.
 - **Near copies:** two cases with the same multiset of parts and the same nets count as one; the earlier
@@ -109,7 +110,7 @@ prompt, 16 `dev` circuits of the manual that the first had left out, and 100 cir
 | `passive` | CircuiTikZ manual, TeX.SE | 31 | 13 | 12 with nets, 32 `unmapped` |
 | `source` | CircuiTikZ manual, TeX.SE | 47 | 10 | 28 with nets, 29 `unmapped` |
 | `analog` | CircuiTikZ manual, TeX.SE | 37 | 11 | 48 `unmapped` |
-| `digital` | CircuiTikZ manual, TeX.SE | 27 | 9 | 36 `unmapped` |
+| `digital` | CircuiTikZ manual, TeX.SE | 27 | 9 | 2 with nets, 34 `unmapped` |
 | `exe` | eXeLearning's prompt | 18 | 2 | 16 scored, 4 `excluded` |
 
 ### The CircuiTikZ manual

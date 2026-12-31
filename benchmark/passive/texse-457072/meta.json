@@ -9,14 +9,16 @@
 	"reviewed": "Rendered alone with \\usepackage[siunitx]{circuitikz}.",
 	"connectivity": [
 		[
-			"R1.in"
+			"R1.in",
+			"X1.node"
 		],
 		[
 			"R1.out",
 			"L1.in"
 		],
 		[
-			"L1.out"
+			"L1.out",
+			"X2.node"
 		]
 	]
 }

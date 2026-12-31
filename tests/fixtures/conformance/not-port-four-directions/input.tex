@@ -1,0 +1,9 @@
+\begin{circuitikz}
+\node[not port, rotate=90] (A) at (0,0) {};
+\draw (A.out) -- (0,3) to[R] (3,3) -- (3,2) node[not port, rotate=-90, anchor=in] (B) {};
+\node[rotate=180, not port] (C) at (6,0) {};
+\draw (B.out) |- (3,-2) -| (8,0) -- (C.in);
+\draw (C.out) to[C] ++(-1,0);
+\node[not port, rotate=90, rotate=-90] (D) at (6,3) {};
+\draw (D.out) to[L] ++(2,0);
+\end{circuitikz}

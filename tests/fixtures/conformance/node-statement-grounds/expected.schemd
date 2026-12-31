@@ -1,0 +1,16 @@
+resistor:R1 at (180, 80) #amber
+capacitor:C1 at (380, 80) #cyan
+inductor:L1 at (580, 80) #purple
+ground:G1 at (280, 206) #slate [style=earth label-pos=right]
+ground:G2 at (480, 206) #slate [style=signal label-pos=right]
+ground:G3 at (680, 206) #slate [style=chassis label-pos=right]
+junction:J1 at (280, 80) #slate
+junction:J2 at (480, 80) #slate
+
+R1.out -> J1.node #amber [ortho]
+J1.node -> C1.in #slate [ortho]
+C1.out -> J2.node #cyan [ortho]
+J2.node -> L1.in #slate [ortho]
+L1.out -> G3.in #purple [ortho]
+J1.node -> G1.in #slate [ortho]
+J2.node -> G2.in #slate [ortho]

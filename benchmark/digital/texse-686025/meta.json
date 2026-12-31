@@ -11,7 +11,6 @@
 	"unmapped": [
 		"xnor port",
 		"and port",
-		"not port",
 		"or port"
 	]
 }

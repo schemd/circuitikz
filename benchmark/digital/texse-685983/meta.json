@@ -10,7 +10,6 @@
 	"connectivity": null,
 	"unmapped": [
 		"xnor port",
-		"not port",
 		"and port",
 		"or port"
 	]

@@ -1,0 +1,7 @@
+resistor:R1 at (180, 380) #amber
+resistor:R2 at (780, 380) #amber
+capacitor:C1 at (480, 180) #cyan [orientation=down]
+capacitor:C2 at (480, 580) #cyan [orientation=down]
+
+R1.out -> R2.in #amber [ortho]
+C1.out -> C2.in #cyan [ortho]

@@ -1,15 +1,16 @@
 import { resolveCoordinates } from './coordinates.js';
 import { Diagnostics, limit, unsupported } from './diagnostics.js';
 import { emit } from './emitter.js';
-import { GROUNDS, partOf, presentationKey, type Styles } from './components.js';
+import { NODES, isPole, partOf, poleOf, presentationKey, type Styles } from './components.js';
+import { labelOf } from './labels.js';
 import { buildCircuit } from './graph.js';
 import { scan, textOf } from './lexer.js';
 import { optionsOf } from './options.js';
 import { parse } from './parser.js';
 import { verify } from './verify.js';
-import type { Key, ResolvedSegment } from './ast.js';
+import type { Key, ResolvedSegment, Span } from './ast.js';
 import type { Segment } from './circuit.js';
-import type { CircuitikzConversion, ConvertCircuitikzOptions } from './types.js';
+import type { CircuitikzConversion, CircuitikzDiagnostic, ConvertCircuitikzOptions } from './types.js';
 
 /** CircuiTikZ's choices for voltage dir, pgfcirc.defines.tex: the first two set \ifpgf@circ@fixbatteries, the others clear it.
  * The value is read as TeX reads it, so a comment inside it joins its two halves; the subset takes it as one bare word. */
@@ -43,17 +44,24 @@ function keysOf(keys: readonly Key[], diagnostics: Diagnostics, environment: boo
 	}
 }
 
-/** Give each to[...] its part, and split |- and -| at their corner, which is a vertex of the graph (R-4.3.2). */
+/** Give each to[...] its part and its poles, and each node its part, and split |- and -| at their corner, which is a vertex of the graph (R-4.3.2). */
 export function segmentsOf(resolved: readonly ResolvedSegment[], source: string, styles: Styles, diagnostics: Diagnostics): Segment[] {
 	const segments: Segment[] = [];
 	for (const segment of resolved) {
-		const spec = segment.operation === 'to' ? partOf(segment.keys, source, styles, segment.span, diagnostics) : segment.operation === 'ground' ? GROUNDS[segment.shape!] : undefined;
-		if (spec?.kind === 'open') continue;
+		const { text, shape } = segment, part = shape === undefined ? undefined : NODES[shape]!.part;
+		const spec = segment.operation === 'to' ? partOf(segment.keys, source, styles, segment.span, diagnostics)
+			: part && text!.length > 0 ? { ...part, label: labelOf(text!, source, diagnostics) } : part;
 		if (segment.operation === '|-' || segment.operation === '-|') {
 			const corner = segment.operation === '|-' ? { x: segment.from.x, y: segment.to.y } : { x: segment.to.x, y: segment.from.y };
 			segments.push({ ...segment, to: corner, toSpan: segment.span, spec });
 			segments.push({ ...segment, from: corner, fromSpan: segment.span, spec });
-		} else segments.push({ ...segment, spec });
+		} else if (spec?.kind !== 'open') segments.push({ ...segment, spec });
+		// Each pole key sets both ends, so the last one wins; an invert turns the part and not its poles.
+		const pole = segment.keys.filter(isPole).at(-1);
+		pole?.name.split('-').forEach((end, index) => {
+			const [at, atSpan] = index === 0 ? [segment.from, segment.fromSpan] : [segment.to, segment.toSpan];
+			if (end !== '') segments.push({ from: at, to: at, fromSpan: atSpan, toSpan: atSpan, span: pole.span, spec: poleOf(end === '*', pole.name) });
+		});
 	}
 	return segments;
 }
@@ -74,14 +82,16 @@ export function convertCircuitikz(source: string, options?: ConvertCircuitikzOpt
 		if (diagnostics.items.length === 0) {
 			const tree = parse(tokens, diagnostics, (keys, environment) => keysOf(keys, diagnostics, environment));
 			if (tree !== undefined) {
-				const segments = segmentsOf(resolveCoordinates(tree, diagnostics), source, stylesOf(tree.keys), diagnostics);
-				const failed = (): boolean => diagnostics.items.some((item) => item.severity === 'error');
+				const references = new Map<string, Span>();
+				const segments = segmentsOf(resolveCoordinates(tree, diagnostics, references), source, stylesOf(tree.keys), diagnostics);
+				const failed = (items: readonly CircuitikzDiagnostic[] = diagnostics.items): boolean => items.some((item) => item.severity === 'error');
 				// The graph is built only from a path that resolved and parsed cleanly, so its findings are never cascades.
-				const circuit = failed() ? undefined : buildCircuit(segments, tree.span, diagnostics);
+				const circuit = failed() ? undefined : buildCircuit(segments, tree.span, diagnostics, references);
 				if (circuit !== undefined && !failed()) {
 					const output = emit(circuit, settings.title, settings.labels);
 					verify(circuit, output, diagnostics, tree.span);
-					if (!failed()) return { ok: true, ...output, diagnostics: diagnostics.sorted() };
+					const found = diagnostics.sorted();
+					if (!failed(found)) return { ok: true, ...output, diagnostics: found };
 				}
 			}
 		}

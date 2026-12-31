@@ -187,12 +187,16 @@ is the name of CircuiTikZ's internal flag, and CircuiTikZ stops on it as a key (
 So is `european`, whose message points to `[european resistors, european inductors]`: it also sets
 logic ports and surge arresters, and a broad style waits until every family it sets has a mapping
 ([#43](https://github.com/schemd/circuitikz/issues/43), [#52](https://github.com/schemd/circuitikz/issues/52)).
+The pole keys of `to[...]` (R-4.4.2) are `unsupported` here and in the options of `\draw`, where TikZ reads
+`*-` as an arrow tip and stops.
 
 **R-4.1.3** `%` starts a comment to the end of the line, except when it is escaped as `\%`. Comments
 never reach the output. A line that is empty or holds only blanks is a paragraph break, `\par`, as in
 TeX, even after a comment. It is allowed where TikZ skips it: between statements and between the
 parts of a path. Inside an option list, a coordinate or a name, CircuiTikZ stops with “Paragraph ended
-before … was complete”, so the converter reports a `syntax` error at the blank line.
+before … was complete”, and TikZ stops at one between `to`, `node` or `\node` and what follows it, so the
+converter reports a `syntax` error at the blank line. It does the same in the text of a node, where
+CircuiTikZ reads on, because a label is one line.
 
 **R-4.1.4** Lines end at `\n`, `\r\n` or `\r`. Columns count UTF-16 code units, one-based, as
 `@schemd/core` counts. A tab is one column.
@@ -202,18 +206,19 @@ before … was complete”, so the converter reports a `syntax` error at the bla
 **R-4.2.1** Supported statements:
 - `\draw[options] path ;`
 - `\coordinate (name) at (x,y);`
+- `\node[SHAPE] (name) at (x,y) {text};`, the node of R-4.3.2 at a point of its own
 
 A statement ends at its `;`. A missing `;` is a `syntax` error at the end of the statement's last
 token.
 
 **R-4.2.2** Every other control sequence at statement level is `unsupported`, and the diagnostic
-names it. That includes `\node`, `\path`, `\fill`, `\filldraw`, `\foreach`, `\def`, `\newcommand`,
-`\tikzset`, `\ctikzset`, `\begin{scope}` and `\pgf…`. The message for `\node` says how to write a
-ground instead (R-4.3.2).
+names it. That includes `\path`, `\fill`, `\filldraw`, `\foreach`, `\def`, `\newcommand`,
+`\tikzset`, `\ctikzset`, `\begin{scope}` and `\pgf…`. A `\node` that is not one of R-4.3.2's says which
+are.
 
 **R-4.2.3** **Error recovery**: after an error inside a statement, the parser skips to the next `;`
 at brace depth 0, or to `\end{circuitikz}`, and continues. One malformed statement never hides a
-problem in another. A `\draw` or `\coordinate` met while skipping also ends the skip, so a missing
+problem in another. A `\draw`, `\coordinate` or `\node` met while skipping also ends the skip, so a missing
 `;` does not swallow the statement after it ([#2](https://github.com/schemd/circuitikz/issues/2) §8).
 
 ### 4.3 Paths
@@ -226,11 +231,13 @@ problem in another. A `\draw` or `\coordinate` met while skipping also ends the 
 | `(xcm,ycm)` | The same, with an explicit `cm` | M2 |
 | `++(dx,dy)` | Relative to the current point, and moves it | M2 |
 | `+(dx,dy)` | Relative to the current point, and leaves it where it was | M2 |
-| `(name)` | A named coordinate defined earlier | M2 |
+| `(name)` | A named coordinate defined earlier, or the point of a named `node[circ]` or `node[ocirc]` | M2; nodes 0.5.0 (#53) |
+| `(namestart)`, `(nameend)` | The start and end of the path of `to[…, name=name]`, whatever `invert` says | 0.5.0 (#53) |
+| `(name.anchor)` | A pin of a named node, by its CircuiTikZ anchor (R-4.4.1) | 0.5.0 (#53) |
 | `coordinate (name)` inside a path | Names the current point | M2 |
 | `cycle` after wires only | The start of the current subpath: the last move-to (#2 §7) | M2 |
 | `cycle` after a `to[...]` in the same subpath, `to[short]` included | — | `unsupported`; the message asks for an explicit end coordinate (#2 §7) |
-| `(a,b)` with units other than none or `cm`, polar `(30:2)`, `(A.north)`, `(A \|- B)`, `($…$)` | — | `unsupported` |
+| `(a,b)` with units other than none or `cm`, polar `(30:2)`, `(A \|- B)`, `($…$)` | — | `unsupported` |
 
 Numbers are decimal: optional sign, digits, optional fraction, no exponent. They are parsed
 **exactly**, digit by digit, into integers of 1/100 TikZ unit, which is one schemd unit (R-5.3.1).
@@ -239,27 +246,55 @@ rounded.
 
 **R-4.3.2** Operations: `--`, `|-`, `-|` and `to[...]`. `|-` and `-|` go through their corner
 point, and the corner is a point of the path graph (R-5.1). Every other operation (`..`, `rectangle`,
-`circle`, `arc`, `grid`, `node`, `pic`, `edge`, `to` without `[...]`) is `unsupported`, with one
-exception, below.
+`circle`, `arc`, `grid`, `pic`, `edge`, `to` without `[...]`) is `unsupported`. A `node` is drawn at a point,
+and its shapes are the ones below.
 
-`node[ground]{}`, `node[sground]{}` or `node[cground]{}` right after a point of a `\draw` path puts a
-ground of that shape at that point (R-4.4.1). It
-leaves the current point where it was, so the path goes on: `to[R] (2,0) node[ground]{} to[C] (4,0)`.
-Any point will do, `cycle`, a named coordinate and `coordinate (name)` included, and so will another
-ground. A ground counts against the components ceiling (R-2.5.3). Every other node is refused at the
-token that makes it one, with a message that shows the form above (#34):
-- a node with no options, or placed with `at`: `unsupported`, at `node`;
-- a node name, before or after the options: `unsupported`, at its `(`;
-- any option but one bare `ground`, `sground` or `cground`: another ground shape, `ground=…`, a second
-  shape, any other key. `unsupported`, at that option;
-- text between the braces: `unsupported`, at its first token;
+`node[SHAPE] (name) {text}` right after a point of a `\draw` path puts a node there, and leaves the current
+point where it was, so the path goes on: `to[R] (2,0) node[ground]{} to[C] (4,0)`. Any point will do, `cycle`,
+a named coordinate and `coordinate (name)` included, and so will another node. `\node[SHAPE] (name) at (x,y)
+{text};` puts the same node at that point ([#53](https://github.com/schemd/circuitikz/issues/53)). `SHAPE` is
+one of:
+
+| Shape | `(name)` | `{text}` | Options | What it is |
+| --- | --- | --- | --- | --- |
+| `ground`, `sground`, `cground` | `unsupported` | `unsupported` | none | A ground at the point (R-4.4.1) |
+| `circ` | the point | `unsupported` | none | A dot, which joins every wire through the point (R-5.1.4) |
+| `ocirc` | the point | `unsupported` | none | An external terminal at the point (R-5.1.1) |
+| `not port` | the part, reached by its pins | its label (R-4.5) | `anchor=`, `rotate=` | A part with pins (R-4.4.1) |
+
+A part with pins has its centre at the point. `anchor=` puts one of its pins there instead, and of several the
+last one wins. `rotate=` turns the node counter-clockwise about the point; it takes `0`, `90`, `180`, `270` and
+the negatives of the last three, and of several, their sum. A mirror (`xscale=-1`, `yscale=-1`) is
+`unsupported`, since core's `orientation` cannot draw one (#56). A pin sits where CircuiTikZ puts its anchor at
+its default size, so a wire drawn to `(name.anchor)` ends where the TeX draws it. The wires R-5.2 emits end at
+core's own pins.
+
+Grounds and parts with pins count against the components ceiling (R-2.5.3), and so does each terminal the graph
+emits. Everything else is refused at the token that makes it so, with a message that lists the shapes, or the
+values the option takes (#34):
+- a node with no options, or one in a path placed with `at`: `unsupported`, at `node` or `\node`;
+- a node name before the options, or on a ground: `unsupported`, at its `(`;
+- any other option: another shape, a shape with a value or written twice, any other key. `unsupported`, at that
+  option;
+- an `anchor=` that is no pin, or a `rotate=` that is no such turn: `unsupported`, at its value;
+- text in a node that takes none: `unsupported`, at its first token;
 - no braces: a `syntax` error where `{` was expected.
 
 A node between an operation and its point (`-- node[ground]{} (1,0)`) is the `syntax` error it was,
-where the point was expected, and the `\node` statement stays `unsupported` (R-4.2.2).
+where the point was expected.
 
 **R-4.3.3** A named coordinate used before its definition, or never defined, is a `reference` error.
-A name defined twice is a `reference` error at the second definition.
+A name defined twice is a `reference` error at the second definition. Coordinates, nodes and parts share one
+set of names, and `name=x` also defines `xstart` and `xend`, so `\coordinate (xend)` after it is a second
+definition. `name=` and `n=` are one key, and a name is made only of what a coordinate name may hold: CircuiTikZ
+reads a dot in one as the start of an anchor. A name is a handle for the TeX that follows it. It is never an ID
+(R-5.3.3), nor a label.
+
+An anchor that is no pin is `unsupported`, at the anchor, with a message that lists the points there are. That
+covers the sides and corners of a node (`(A.north)`), its centre, its angles (`(A.30)`), the ends of its body
+(`(A.left)`, `(A.bin)`), any anchor of a coordinate or of a `to[...]`, and a bare `(name)` of a part, which TikZ
+cuts at the part's border. None of them is a terminal, so a wire there would connect to nothing. A name refused
+or undefined where it is defined gives its own error alone, and a point it could not give adds none.
 
 **R-4.3.4** `+(…)` and `++(…)` follow TikZ: both are relative to the last point that set the
 reference, and the path goes to both. `++` moves the reference to the new point and `+` leaves it
@@ -302,8 +337,10 @@ fixture pins it.
 | `rmeter` with `t=A` or `t=V` | `meter [type=ammeter]` or `meter [type=voltmeter]` | `in` → `out` | 0.3.0 |
 | `short` | a wire | — | M2 |
 | `open` | nothing | — | 0.3.0 |
-| `node[ground]{}` right after a point (R-4.3.2) | `ground [style=earth label-pos=right]` | `in`, 0.84 units below the point (R-5.3.2) | M3 |
-| `node[sground]{}`, `node[cground]{}` right after a point (R-4.3.2) | `ground [style=signal label-pos=right]`, `ground [style=chassis label-pos=right]` | as `node[ground]{}` | 0.3.0 |
+| `o` in a pole key (R-4.4.2), `node[ocirc]{}` at a point (R-4.3.2) | `testpoint` | `node`, at the point | 0.5.0 (#53) |
+| `node[ground]{}` at a point (R-4.3.2) | `ground [style=earth label-pos=right]` | `in`, 0.84 units below the point (R-5.3.2) | M3 |
+| `node[sground]{}`, `node[cground]{}` at a point (R-4.3.2) | `ground [style=signal label-pos=right]`, `ground [style=chassis label-pos=right]` | as `node[ground]{}` | 0.3.0 |
+| `node[not port]{}` at a point (R-4.3.2) | `not` | `in` and `in 1` are `in1`, `out` is `out1`, 0.7 units left and right of the centre | 0.5.0 (#53) |
 
 A row maps a CircuiTikZ shape to the schemd part with the same terminals, not to its exact glyph.
 The European resistor and the European inductor are the exceptions, because core draws their glyphs: CircuiTikZ draws
@@ -336,9 +373,8 @@ CircuiTikZ's manual deprecates them for it. So are `pR` and the other potentiome
 terminal core's `potentiometer` has no port for, and the impedance forms `generic`, `ageneric`, `tgeneric`,
 `xgeneric`, `sgeneric`, `singeneric`, `fullgeneric`, `tfullgeneric` and `cpe`, as core has no impedance:
 `generic` draws the European resistor's rectangle, but nothing says it is a resistor. CircuiTikZ has no
-`rheostat`, so nothing maps to core's. `vR` and `vC` have a `wiper` anchor too, at the tail of their arrow. It
-takes `name=` and a coordinate such as `(P.wiper)`, both `unsupported`, and MUST stay refused once other
-anchors are read (#53), until core has a port for it.
+`rheostat`, so nothing maps to core's. `vR` and `vC` have a `wiper` anchor too, at the tail of their arrow.
+`(P.wiper)` is `unsupported` (R-4.3.3), and MUST stay refused until core has a port for it.
 
 CircuiTikZ anchors `ground` at the top of its stem, `north` at the origin, and draws the stem and
 three bars below the point (`tex/pgfcircmonopoles.tex`, shape ground). Core's `earth` style draws the
@@ -351,8 +387,16 @@ symbols core has none of, and are `unsupported` (R-4.3.2).
 and no wire, and the parts on either side stay apart; eXeLearning's AI prompt lists it. A label or
 `invert` on it is `unsupported`, as on `short`, since nothing would show it; its usual `v=` waits for
 annotations (#59). Like `short`, it does not count against the components ceiling (R-2.5.3). A wire
-that leads only to an `open` ends unconnected and is refused (R-5.1.6) until external terminals are
-settled (#53).
+that leads only to an `open` ends unconnected and is refused (R-5.1.6), unless an open circle there makes it
+a terminal, as in `to[open, o-o]`.
+
+An open circle marks where a circuit is connected from outside, and core's `testpoint` is its one-terminal part,
+a circle with a dot in it (`tex/pgfcircpath.tex`, lines 351-363; shape ocirc). There is one for each point, however
+many poles and nodes draw a circle there. The other poles, `d` and the squares, are `unsupported`.
+
+`not port` is a triangle with a circle at its output (`tex/pgfcirctripoles.tex`, lines 798-832), as core draws
+`not`. `in 1` is another name of its anchor `in`. The parts with pins that follow, gates (#58), transistors and
+op-amps (#56), are rows of the same table with their fixtures, never grammar.
 
 `lamp`, `bulb`, `fuse`, `ammeter` and `voltmeter` draw symmetric shapes (`tex/pgfcircbipoles.tex`, shapes
 ammeter, voltmeter, fuse, lamp and bulb), so their terminals follow the path like a resistor's. Core draws
@@ -376,7 +420,7 @@ The American sources (`american voltage source`, `american current source`, and 
 control ports a `to[...]` cannot give, `dcvsource`, `dcisource`, the noise and other shaped sources, and
 `vsourceEU`/`isourceEU` stay `unsupported`.
 
-Every other name, including transistors and op-amps, is `unsupported`.
+Every other name, including transistors, op-amps and the other gates, is `unsupported`.
 
 **R-4.4.2** Keys inside `to[...]`:
 
@@ -387,9 +431,10 @@ Every other name, including transistors and op-amps, is `unsupported`.
 | `l_=text`, `a=text`, `a_=text` | The label, placed on the clockwise side of the `\draw` segment via `label-pos` (R-5.3.2) |
 | `invert` | Swaps the terminals; pinned by a fixture for every name of every polar kind. CircuiTikZ mirrors the symbol (`tex/pgfcircpath.tex`, lines 214-216) and core turns it round, so what is drawn on one side of the path, such as the arrow of `vR` and `vC`, can change side. The connections are the same |
 | `t=A`, `t=V` | On `rmeter` only: the meter type (R-4.4.1); `unsupported` anywhere else, or a second time |
-| `-*`, `*-`, `*-*`, `-o`, `o-`, `o-o` and the other pole shapes | Presentation: a warning |
+| `name=text`, `n=text` | Names the part and the two points of its path (R-4.3.1), once |
+| `-*`, `*-`, `*-*`, `-o`, `o-`, `o-o`, `*-o`, `o-*` | At each end, `*` is the dot of `node[circ]{}` and `o` the terminal of `node[ocirc]{}` (R-4.3.2). Each key sets both ends, so the last one wins, and `invert` leaves them where they are |
 | `mirror`, `color=`, `line width=`, `thick`, `thin`, `dashed` | Presentation: a warning |
-| `v`, `v_`, `v^`, `v<`, `v>`, `i`, `i_`, `i^`, `i<`, `i>`, `f`, `name`, `n` and any other key | `unsupported` |
+| `v`, `v_`, `v^`, `v<`, `v>`, `i`, `i_`, `i^`, `i<`, `i>`, `f` and any other key | `unsupported` |
 
 **R-4.4.3** `battery1` draws its long, positive plate at the **start** of its segment unless
 CircuiTikZ's `fixbatteries` flag is set, which moves it to the end (circuitikz `tex/pgfcircbipoles.tex`,
@@ -476,10 +521,11 @@ is also emitted without a label.
 **R-5.1.1** The converter builds a graph:
 - **vertices** are the distinct points of all paths, after coordinates are resolved exactly;
 - **edges** are path segments, each either a **wire** (`--`, `|-`/`-|` legs, `to[short]`) or a
-  **component** (`to[NAME]`).
+  **component** (`to[NAME]`, or a node with pins).
 
-A component's two terminals are its two endpoints. A ground (R-4.3.2) is a component with one
-terminal, `in`, at its point, and no edge of its own.
+A component's two terminals are its two endpoints, and those of a node with pins are its pins. A ground (R-4.3.2)
+is a component with one terminal, `in`, at its point, and no edge of its own. So is an external terminal, whose
+`node` is its point. A dot is none: it is a mark on its point.
 
 **R-5.1.2** Two points are the same vertex exactly when their resolved integer coordinates are
 equal. There is no tolerance.
@@ -492,7 +538,14 @@ of the oracle (R-6.2), so an open terminal is compared and never dropped (#2 §1
 with two edge ends is a corner, or two components meeting directly, and emits nothing. schemd's
 router draws its bends. A ground counts as one edge end at its point: where two components meet, a
 ground makes a junction, and at the end of a wire it is what the wire reaches. Grounds on different
-nets stay on different nets; nothing joins two grounds but the path between them.
+nets stay on different nets; nothing joins two grounds but the path between them. At a point with an external
+terminal no junction is emitted: what would meet at the junction meets at its `node`. The terminal counts as one
+edge end there, as a ground does.
+
+A **dot** (`node[circ]{}`, or `*` in a pole key) says that the wires through its point meet there. So a dot is an
+endpoint of every wire it lies on: the two halves join, and with whatever else ends there they make the junction.
+A dot that lies on no other end, or where fewer than three ends meet, joins nothing. schemd draws no junction
+there, and the dot is a presentation warning (R-5.4.1).
 
 **R-5.1.5** Wire edges that form a cycle add no connectivity. A spanning forest is kept, and the
 edge declared last on each cycle is dropped. Connectivity is unchanged, so this gives no diagnostic,
@@ -514,7 +567,11 @@ ambiguous.
 `geometry` error. CircuiTikZ draws a T there, but R-5.1.2 joins only equal points, so the converter
 would otherwise leave the part unconnected. The message tells the author to split the segment at that
 point, which makes a real vertex and, by R-5.1.4, a junction. The converter never splits it itself,
-because that would create a connection from geometry (#2 §5).
+because that would create a connection from geometry (#2 §5). A dot at the point is the author's own word that
+the wires join, so with one there is no error, and two wires that cross at a dot join too (R-5.1.4). A dot
+splits no component: a point inside one is an error with or without it. A pin counts as an endpoint, and the
+error is at the first reference to its point, be it in a path, in a `\coordinate` or where a `\node` is put, or at
+its node when there is none.
 
 ### 5.2 Connections
 
@@ -541,7 +598,10 @@ from its start terminal to its end terminal. When labelled with `l^=` or `a^=`, 
 on the counter-clockwise side of the raw `\draw` travel direction (`top`, `right`, `bottom`, `left`
 for `right`, `down`, `left`, `up` respectively); when labelled with `l_=`, `a=`, or `a_=`, it emits
 `label-pos` on the clockwise side (`bottom`, `left`, `top`, `right`), independent of `invert` or
-`voltage dir`. A junction sits at its vertex. A ground hangs below its
+`voltage dir`. A node with pins is placed the same way between its first pin and its last, so a turn is an
+`orientation`: none for `rotate=0`, `up` for `90`, `left` for `180` and `down` for `270`. Core draws `not` 96 units
+long and CircuiTikZ 140, so its wires are longer by the difference. A junction and an external terminal sit at
+their vertex. A ground hangs below its
 point, as CircuiTikZ draws it. Its offsets are fixed: its `in` is 84 schemd units (0.84 TikZ units)
 straight below the point and its centre 126 below (#34). Its `in` is joined to the point's net by an
 orthogonal connection (R-5.2.3), which core routes. From an unobstructed junction that is a straight
@@ -555,8 +615,8 @@ moves a ground: one that lands on another part is core's refusal, a `geometry` e
 
 **R-5.3.3** **IDs.** These are assigned in order of first appearance in the TeX. The prefix is per
 kind: `R`, `C`, `L`, `B` (battery), `D`, `S` (switch), `E` (lamp), `F` (fuse), `P` (meter), `G`
-(ground) and `J` (junction); `E`, `F` and `P` follow IEC 81346-2. Each prefix
-counts from 1. An ID never depends on anything later in the file.
+(ground), `U` (gate), `X` (external terminal) and `J` (junction); `E`, `F`, `P` and `X` follow IEC 81346-2.
+Each prefix counts from 1. A name in the TeX is never an ID (R-4.3.3). An ID never depends on anything later in the file.
 
 **R-5.3.4** **Numbers.** Every emitted coordinate is an integer. Positions are exact, because
 R-4.3.1 parses to schemd units. A component's midpoint is `Math.floor((a + b) / 2)` of its two
@@ -565,7 +625,7 @@ test pins the direction it goes.
 
 **R-5.3.5** **Colours.** These are fixed per kind: resistor `#amber`, capacitor `#cyan`, inductor
 `#purple`, battery `#blue`, diode `#rose`, switch `#emerald`, lamp (`load`) `#amber`, fuse
-(`protection`) `#rose`, meter `#slate`, ground and junction `#slate`. A
+(`protection`) `#rose`, meter `#slate`, gate `#blue`, ground, external terminal and junction `#slate`. A
 connection takes the colour of the part it starts from.
 
 **R-5.3.6** **Layout of the document.** Components appear in order of first appearance, then
@@ -576,10 +636,11 @@ exactly one `\n`, and there is no trailing whitespace on any line.
 
 **R-5.4.1** The keys listed as presentation in R-4.1.2 and R-4.4.2 change only how CircuiTikZ
 draws, never what connects to what. The converter ignores them and emits a `warning` for each one,
-saying it was ignored and that schemd draws its own style. No other construct can produce a
-warning.
+saying it was ignored and that schemd draws its own style. So does a dot that joins nothing (R-5.1.4), once for
+each key or node that draws one. No other construct can produce a warning.
 
-**R-5.4.2** With `strict: true`, every such warning is an `error` instead.
+**R-5.4.2** With `strict: true`, every such warning is an `error` instead, and the list is otherwise the same: the
+graph is built and core is asked as without it, so a warning hides no other problem (R-3.4).
 
 **R-5.4.3** The list grows only by a pull request to this file, and each addition says why the key
 cannot change topology.
@@ -627,8 +688,8 @@ wordings of core's are translated:
 
 The first five are `geometry` errors at the first thing core names, except that a ground comes first
 whenever core names one beside something else: a ground is never moved, so the error is at it (#34).
-A part is addressed at its `to[...]`, a ground at its `node` and a junction at its coordinate, and
-the other one is named by its line and column, never by its schemd ID (R-7.1.2). Presentation warnings stay beside the error (R-3.4). Core throws the
+A part is addressed at its `to[...]`, a node at its `node` or `\node`, a terminal at the key or node that
+draws it and a junction at its coordinate, and the other one is named by its line and column, never by its schemd ID (R-7.1.2). Presentation warnings stay beside the error (R-3.4). Core throws the
 first refusal it finds, so the converter reports one.
 
 Core throws a refusal as a `SchematicSyntaxError`, whose message is the sentence, behind `Line N: `
@@ -647,7 +708,8 @@ is translated only when:
 - every part or junction it names is one the circuit declares;
 - for an overlap, the TeX draws the two less than 0.84 units apart on both axes, measured between
   the midpoint of a part and the point of a junction. Two things further apart than the shortest
-  part is long (R-4.4.4) do not overlap unless one was emitted in the wrong place.
+  part is long (R-4.4.4) do not overlap unless one was emitted in the wrong place. Core draws a gate 0.96
+  units long, so with one gate the distance is 0.90, and with two it is 0.96.
 
 The sixth wording names no part, so it has neither condition.
 
@@ -801,6 +863,7 @@ in `scripts/check-bundle-size.mjs` saying what was added and how many bytes it m
 | M4 (0.1.0) | 10.5 KiB | 9.5 KiB |
 | 0.3.0 (#43) | 11 KiB | 10 KiB |
 | 0.3.0 (#47) | 11.5 KiB | 10.5 KiB |
+| 0.5.0 (#53) | 13.5 KiB | 12 KiB |
 
 ### 8.6 Packaging and runtime
 
@@ -823,7 +886,7 @@ than the peer floor, its `minCore`. It also lists the option keys, each with an 
 accepted one the part it `emits`, run on the part named in `on` (a resistor if none). `bun run support` derives `support/matrix.json` and the README block from it and from the
 converter: each supported name's part, its terminals at the start and end of the path, what each
 environment option changes, `invert` and its label come from converting it, never from a copy of the
-converter's table (#49). A path component whose text goes inside its symbol, as in `to[inline not=x]`,
+converter's table (#49). A node with pins gives the terminal that each of its anchors reaches. A path component whose text goes inside its symbol, as in `to[inline not=x]`,
 has no label key in the inventory and no label in the matrix.
 
 **R-8.7.2** `tests/support-matrix.test.mjs` fails when either output is stale, when the converter
@@ -859,7 +922,8 @@ mismatches and `unmapped` cases stay in the denominator. It reports the rate of 
 `analog` and `digital` families with a Wilson 95% interval, each family's rate (`exe` apart), construct
 coverage, mismatches, negative controls and blockers. Coverage is the share of the parts drawn, by
 `to[...]` and by `node[...]`, that the converter maps, with `exe` apart; two cases with the same parts and
-the same nets are near copies. A wire, an `open` and a pole are no parts. The holdout is counted, never
+the same nets are near copies. A wire, an `open` and a pole are no parts, though an open pole's terminal is in the
+nets. The holdout is counted, never
 named. The split is the SHA-256 of the normalised input, one case in five held out.
 `tests/benchmark.test.mjs` fails when the baseline is stale, when a split is not the hash's, on a near
 copy, on a negative control that keeps the reviewed nets, and on a case that converts without nets.
@@ -944,8 +1008,8 @@ Each one is settled in an issue before the milestone that needs it.
 
 1. ~~**Unlabelled parts.**~~ Settled in #2 §2: `@schemd/core` 1.2.0 accepts an unlabelled
    declaration (R-4.5.4).
-2. **`name=`/`n=` as IDs.** CircuiTikZ lets an author name a component. Using that name as the schemd
-   ID would be friendlier, but it creates collisions with R-5.3.3. Rejected until settled.
+2. ~~**`name=`/`n=` as IDs.**~~ Settled in #53: a name is a handle for the TeX that follows it, and never the
+   schemd ID, which would collide with R-5.3.3's.
 3. **Document extraction.** Educational material is usually whole `.tex` files. A separate
    `extractCircuitikz(document)` returning each environment's span MAY come after 0.1.0. It is not
    part of `convertCircuitikz`.

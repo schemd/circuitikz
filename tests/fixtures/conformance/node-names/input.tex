@@ -1,0 +1,6 @@
+\begin{circuitikz}
+\coordinate (A) at (0,0);
+\draw (A) to[battery1=$V_1$, invert, name=bat] (0,3) to[R=$R_1$, n=R1] (4,3) to[C=$C_1$] (4,0) -- (A);
+\draw (R1end) -- ++(3,0) to[L=$L_1$] ++(0,-3) -- (4,0);
+\draw (batstart) node[ground]{};
+\end{circuitikz}

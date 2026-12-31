@@ -6,6 +6,7 @@ import { Diagnostics } from '../src/diagnostics.js';
 import { buildCircuit } from '../src/graph.js';
 import { scan } from '../src/lexer.js';
 import { parse } from '../src/parser.js';
+import type { Span } from '../src/ast.js';
 import type { Circuit } from '../src/circuit.js';
 import type { CircuitikzDiagnostic } from '../src/types.js';
 
@@ -16,9 +17,9 @@ export function graphOf(source: string): { circuit: Circuit | undefined; diagnos
 	const d = new Diagnostics(false);
 	const tree = parse(scan(source, d), d);
 	expect(tree, source).toBeDefined();
-	const segments = segmentsOf(resolveCoordinates(tree!, d), source, stylesOf(tree!.keys), d);
+	const references = new Map<string, Span>(), segments = segmentsOf(resolveCoordinates(tree!, d, references), source, stylesOf(tree!.keys), d);
 	expect(d.sorted(), source).toEqual([]);
-	return { circuit: buildCircuit(segments, tree!.span, d), diagnostics: d.sorted() };
+	return { circuit: buildCircuit(segments, tree!.span, d, references), diagnostics: d.sorted() };
 }
 
 /** The graph of a circuit the graph accepts. */
@@ -29,7 +30,7 @@ export function accepted(body: string, env = ''): Circuit {
 }
 
 /** mulberry32: a small seeded generator, so a failure names its case. */
-const random = (seed: number) => () => {
+export const random = (seed: number) => () => {
 	seed = seed + 0x6d2b79f5 | 0;
 	let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
 	t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;

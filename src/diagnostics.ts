@@ -2,7 +2,8 @@ import type { Span } from './ast.js';
 import { SCALE } from './limits.js';
 import type { CircuitikzDiagnostic, CircuitikzDiagnosticCode } from './types.js';
 
-/** Central diagnostic sink; stable sorting preserves phase order at ties. */
+/** Central diagnostic sink; stable sorting preserves phase order at ties. `strict` makes a warning an error only in the
+ * sorted list, so that it hides nothing a later phase finds (R-3.4, R-5.4.2). */
 export class Diagnostics {
 	readonly items: CircuitikzDiagnostic[] = [];
 
@@ -10,11 +11,11 @@ export class Diagnostics {
 
 	add(code: CircuitikzDiagnosticCode, message: string, span: Span, warning = false): void {
 		this.items.push({ code, message, line: span.line, column: span.column, endColumn: span.endColumn,
-			severity: warning && !this.strict ? 'warning' : 'error' });
+			severity: warning ? 'warning' : 'error' });
 	}
 
 	sorted(): CircuitikzDiagnostic[] {
-		return [...this.items].sort((a, b) => a.line - b.line || a.column - b.column);
+		return this.items.map((item) => this.strict ? { ...item, severity: 'error' as const } : item).sort((a, b) => a.line - b.line || a.column - b.column);
 	}
 }
 
@@ -31,9 +32,12 @@ export function unsupported(d: Diagnostics, construct: string, span: Span): void
 	d.add('unsupported', `${construct} is not supported; use the documented CircuiTikZ subset instead.`, span);
 }
 
-/** A node other than node[ground]{} right after a point, which is the only node in the subset (R-4.3.2). */
-export function node(d: Diagnostics, construct: string, span: Span): void {
-	d.add('unsupported', `${construct} is not supported; write a ground as node[ground]{} right after a point of a \\draw path.`, span);
+/** `a, b or c`. */
+const oneOf = (items: readonly string[]): string => `${items.slice(0, -1).join(', ')} or ${items.at(-1)}`;
+
+/** A node, or something in one, that is not in the subset (R-4.3.2), whose `shapes` are the ones there are. */
+export function node(d: Diagnostics, construct: string, shapes: readonly string[], span: Span): undefined {
+	d.add('unsupported', `${construct} is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ${oneOf(shapes)}.`, span);
 }
 
 export function environment(d: Diagnostics, span: Span): void {
@@ -56,6 +60,11 @@ export function reference(d: Diagnostics, name: string, duplicate: boolean, span
 	d.add('reference', duplicate
 		? `Coordinate ${name} is already defined; give the second definition a different name.`
 		: `Coordinate ${name} is not defined; define it before using it.`, span);
+}
+
+/** A name, an anchor or a turn outside a list short enough to give, each as the author would write it. */
+export function choice(d: Diagnostics, written: string, choices: readonly string[], span: Span): void {
+	d.add('unsupported', `${written} is not supported; use ${choices.length === 1 ? choices[0] : oneOf(choices)} instead.`, span);
 }
 
 export function presentation(d: Diagnostics, key: string, span: Span): void {

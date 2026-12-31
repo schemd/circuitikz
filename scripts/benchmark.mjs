@@ -25,7 +25,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFINITIONS, GROUNDS } from '../src/components.ts';
+import { DEFINITIONS, NODES } from '../src/components.ts';
 import { canonical, connectivityDifference, connectivityOf, convertCircuitikz } from '../src/index.ts';
 import inventory from '../support/inventory.json' with { type: 'json' };
 import { blankComments, optionLists } from './support.mjs';
@@ -34,7 +34,7 @@ const HEADLINE = ['passive', 'source', 'analog', 'digital'];
 const FAMILIES = [...HEADLINE, 'exe'];
 const FIELDS = ['source', 'licence', 'upstream', 'family', 'split', 'reviewed'];
 /** The parts the converter maps, written as `partsOf` writes them. */
-const KNOWN = new Set([...DEFINITIONS.flatMap(([names]) => names.map((name) => `to[${name}]`)), ...Object.keys(GROUNDS).map((name) => `node[${name}]`)]);
+const KNOWN = new Set([...DEFINITIONS.flatMap(([names]) => names.map((name) => `to[${name}]`)), ...Object.keys(NODES).map((name) => `node[${name}]`)]);
 /** What draws no part: a wire, nothing at all (R-4.4.1), and the poles that `*-*`, `-o` and the like put at a point
  * (pgfcircpath.tex lines 351-375). */
 const NO_PART = new Set(['to[short]', 'to[open]', ...['circ', 'ocirc', 'diamondpole', 'odiamondpole', 'squarepole', 'osquarepole', 'rectjoinfill'].map((name) => `node[${name}]`)]);
@@ -179,8 +179,9 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 		if (own.length > 0) continue;
 		const { row, errors } = evaluate(benchCase, deps);
 		rows.push(row);
+		const stale = staleOf(benchCase);
 		if (row.status === 'unreviewed') problems.push(`${row.id} converts, so write the connectivity read on its render in place of unmapped.`);
-		else if (staleOf(benchCase) !== undefined) problems.push(`${row.id} lists ${staleOf(benchCase)} in unmapped, but the converter maps it; take it out, and write the nets when no other is left.`);
+		else if (stale !== undefined) problems.push(`${row.id} lists ${stale} in unmapped, but the converter maps it; take it out, and write the nets when no other is left.`);
 		if (row.status === 'refused' && errors.length === 0) problems.push(`${row.id} is refused, but no diagnostic is an error.`);
 		if (row.control === 'passed') problems.push(`${row.id}: its negative control, with invert turned on one polar part, still has the reviewed nets.`);
 		if (row.split === 'dev') for (const message of new Set(errors.map((error) => error.message))) blockers.set(message, [...(blockers.get(message) ?? []), row.id]);

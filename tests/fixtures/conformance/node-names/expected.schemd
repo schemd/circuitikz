@@ -1,0 +1,18 @@
+source:B1 "V_1" at (80, 230) #blue [type=battery orientation=up]
+resistor:R1 "R_1" at (280, 80) #amber
+capacitor:C1 "C_1" at (480, 230) #cyan [orientation=down]
+inductor:L1 "L_1" at (780, 230) #purple [orientation=down]
+ground:G1 at (80, 506) #slate [style=earth label-pos=right]
+junction:J1 at (80, 380) #slate
+junction:J2 at (480, 80) #slate
+junction:J3 at (480, 380) #slate
+
+J1.node -> B1.negative #slate [ortho]
+B1.positive -> R1.in #blue [ortho]
+R1.out -> J2.node #amber [ortho]
+J2.node -> C1.in #slate [ortho]
+C1.out -> J3.node #cyan [ortho]
+J3.node -> J1.node #slate [ortho]
+J2.node -> L1.in #slate [ortho]
+L1.out -> J3.node #purple [ortho]
+J1.node -> G1.in #slate [ortho]

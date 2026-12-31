@@ -1,0 +1,23 @@
+testpoint:X1 at (80, 180) #slate
+resistor:R1 "R_1" at (230, 180) #amber
+capacitor:C1 "C_1" at (380, 330) #cyan [orientation=down]
+testpoint:X2 at (80, 480) #slate
+inductor:L1 "L_1" at (530, 180) #purple
+testpoint:X3 at (680, 180) #slate
+testpoint:X4 at (680, 480) #slate
+resistor:R2 "R_2" at (230, 80) #amber
+testpoint:X5 at (80, 80) #slate
+junction:J1 at (380, 180) #slate
+junction:J2 at (380, 480) #slate
+
+X1.node -> R1.in #slate [ortho]
+R1.out -> J1.node #amber [ortho]
+J1.node -> C1.in #slate [ortho]
+C1.out -> J2.node #cyan [ortho]
+J2.node -> X2.node #slate [ortho]
+J1.node -> L1.in #slate [ortho]
+L1.out -> X3.node #purple [ortho]
+J2.node -> X4.node #slate [ortho]
+X1.node -> X5.node #slate [ortho]
+X5.node -> R2.in #slate [ortho]
+R2.out -> J1.node #amber [ortho]

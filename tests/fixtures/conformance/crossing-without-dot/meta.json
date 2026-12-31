@@ -1,0 +1,27 @@
+{
+  "origin": "schemd/circuitikz#53; REQUIREMENTS.md R-5.1.2, R-5.1.4",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "The same two wires as in dots-join-crossings, with no dot where they cross: they stay two nets.",
+  "connectivity": [
+    [
+      "R1.in"
+    ],
+    [
+      "R1.out",
+      "R2.in"
+    ],
+    [
+      "R2.out"
+    ],
+    [
+      "C1.in"
+    ],
+    [
+      "C1.out",
+      "C2.in"
+    ],
+    [
+      "C2.out"
+    ]
+  ]
+}
