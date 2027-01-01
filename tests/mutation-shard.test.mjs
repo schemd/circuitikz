@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import manifest from '../package.json' with { type: 'json' };
 import { shardOf } from '../scripts/mutation-run.mjs';
 
 /*
@@ -45,15 +46,21 @@ describe('a part of the mutants', () => {
 });
 
 describe('the mutants in CI', () => {
-	/** The jobs of a workflow as GitHub reads them: by key, so that no quotes hide one and no line of a script passes for one. */
-	const jobsOf = (text) => JSON.parse(execFileSync('bun', ['-e', 'console.log(JSON.stringify(Bun.YAML.parse(await Bun.stdin.text()).jobs))'], { input: text, encoding: 'utf8', timeout: 30_000 }));
+	/** A workflow as GitHub reads it: by key, so that no quotes hide one and no line of a script passes for one. */
+	const read = (text) => JSON.parse(execFileSync('bun', ['-e', 'console.log(JSON.stringify(Bun.YAML.parse(await Bun.stdin.text())))'], { input: text, encoding: 'utf8', timeout: 30_000 }));
 	const workflow = () => readFile(join(repository, '.github/workflows/ci.yml'), 'utf8');
 	/** Where a failure would go on unseen: `continue-on-error` on Verify, on a job it waits for, or on a step of either. */
 	const unseen = (jobs) => ['verify', ...jobs.verify.needs].flatMap((name) => [[name, jobs[name]], ...jobs[name].steps.map((step) => [`${name}: ${step.name}`, step])])
 		.filter(([, block]) => 'continue-on-error' in block).map(([place]) => place);
+	/** What runs the suite: its script, and the package scripts that reach it. */
+	const suite = ['mutation.mjs', ...Object.entries(manifest.scripts).filter(([, command]) => /mutation\.mjs|test:mutation/.test(command)).map(([name]) => name)];
+	/** Where the suite would run a second time: each job but the mutants', or the rest of the workflow, that names it, be it in a
+	 * command, in `env` or in an input of an action. */
+	const again = ({ jobs: { mutants, ...others }, ...workflow }) => Object.entries({ ...others, workflow })
+		.filter(([, block]) => suite.some((name) => JSON.stringify(block).includes(name))).map(([place]) => place);
 
 	it('run in one job for each part, from the first to the last, and every one runs though another fails', async () => {
-		const { mutants } = jobsOf(await workflow()), { matrix } = mutants.strategy;
+		const { mutants } = read(await workflow()).jobs, { matrix } = mutants.strategy;
 		expect(matrix.shard).toEqual(matrix.shard.map((_, i) => i + 1));
 		// GitHub counts the jobs, so a part that is added or removed changes the total of them all.
 		expect(mutants.steps.map(({ run }) => run)).toContain('node scripts/mutation.mjs --shard=${{ matrix.shard }}/${{ strategy.job-total }}');
@@ -64,44 +71,89 @@ describe('the mutants in CI', () => {
 	});
 
 	it('are waited for by Verify, which fails when a part did not pass, and no failure on the way goes unseen', async () => {
-		const jobs = jobsOf(await workflow()), { verify } = jobs;
+		const { jobs } = read(await workflow()), { verify } = jobs;
 		expect(verify.needs).toContain('mutants');
 		expect(verify.steps.find((step) => step.if?.split(' || ').includes("needs.mutants.result != 'success'"))?.run).toBe('exit 1');
 		expect(unseen(jobs)).toEqual([]);
 	});
 
-	const STEP = '        run: exit 1\n', NAME = '      - name: Require every package consumer, the oldest core and every mutant to pass\n', LINE = 'continue-on-error: true\n';
-	const GUARD = 'verify: Require every package consumer, the oldest core and every mutant to pass';
-	/** The places in the workflow with one text of it changed, which is there once. */
-	const changed = async (from, to) => {
-		const text = await workflow();
-		expect(text.split(from)).toHaveLength(2);
-		return unseen(jobsOf(text.replace(from, () => to)));
-	};
-	it.each([
-		['after the command of a step', STEP, `${STEP}        ${LINE}`, [GUARD]],
-		['in double quotes', STEP, `${STEP}        "continue-on-error": true\n`, [GUARD]],
-		['in single quotes', STEP, `${STEP}        'continue-on-error': true\n`, [GUARD]],
-		['with an expression', STEP, `${STEP}        continue-on-error: \${{ always() }}\n`, [GUARD]],
-		['before the condition of a step', NAME, `${NAME}        ${LINE}`, [GUARD]],
-		['as the first key of a step', NAME, NAME.replace('- ', `- ${LINE}        `), [GUARD]],
-		['on another step of Verify', '      - name: Run tests with coverage\n', `      - name: Run tests with coverage\n        ${LINE}`, ['verify: Run tests with coverage']],
-		['on Verify', '    name: Verify\n', `    name: Verify\n    ${LINE}`, ['verify']],
-		['on the consumers', '  consumer:\n', `  consumer:\n    ${LINE}`, ['consumer']],
-		['on the oldest core', '  oldest-core:\n', `  oldest-core:\n    ${LINE}`, ['oldest-core']],
-		['on the mutants', '  mutants:\n', `  mutants:\n    ${LINE}`, ['mutants']],
-		['on a step of the mutants', '      - name: Kill every mutant of this part\n', `      - name: Kill every mutant of this part\n        ${LINE}`, ['mutants: Kill every mutant of this part']]
-	])('would show continue-on-error %s', async (_, from, to, places) => expect(await changed(from, to)).toEqual(places));
-
-	it.each([
-		['in a script, which is text', STEP, `        run: |\n          cat <<EOF\n          ${LINE}          EOF\n          exit 1\n`],
-		['in a comment', STEP, `${STEP}        # ${LINE}`],
-		['on a job that Verify does not wait for', '  publish:\n', `  publish:\n    ${LINE}`]
-	])('would not take for one a continue-on-error %s', async (_, from, to) => expect(await changed(from, to)).toEqual([]));
-
 	it('run nowhere else', async () => {
-		const { mutants, ...others } = jobsOf(await workflow());
-		expect(mutants).toBeDefined();
-		for (const [name, { steps }] of Object.entries(others)) for (const { run = '' } of steps) expect(run, name).not.toMatch(/mutation\.mjs|test:mutation/);
+		const found = read(await workflow());
+		expect(found.jobs.mutants).toBeDefined();
+		expect(again(found)).toEqual([]);
 	});
+
+	/** A workflow with the shape of ours, so that a step of ours can be renamed without touching the cases below. */
+	const SMALL = `on: push
+jobs:
+  consumer:
+    steps:
+      - name: Smoke
+        run: node scripts/smoke.mjs
+  mutants:
+    steps:
+      - name: Kill
+        run: node scripts/mutation.mjs --shard=1/1
+  verify:
+    needs: [consumer, mutants]
+    steps:
+      - name: Guard
+        if: needs.mutants.result != 'success'
+        run: exit 1
+      - name: Test
+        run: bun run test
+  publish:
+    needs: verify
+    steps:
+      - name: Publish
+        run: npm publish
+`;
+	/** The small workflow with one text of it, which is there once, and more after it. */
+	const withMore = (text, more) => {
+		expect(SMALL.split(text)).toHaveLength(2);
+		return read(SMALL.replace(text, () => text + more));
+	};
+	const LINE = 'continue-on-error: true\n', GUARD = '      - name: Guard\n', EXIT = '        run: exit 1\n';
+
+	it('would run unseen nowhere in the small workflow, and nowhere twice', () => {
+		expect(unseen(read(SMALL).jobs)).toEqual([]);
+		expect(again(read(SMALL))).toEqual([]);
+	});
+
+	it.each([
+		['after the command of a step', EXIT, `        ${LINE}`, 'verify: Guard'],
+		['in double quotes', EXIT, '        "continue-on-error": true\n', 'verify: Guard'],
+		['in single quotes', EXIT, "        'continue-on-error': true\n", 'verify: Guard'],
+		['with an expression', EXIT, '        continue-on-error: ${{ always() }}\n', 'verify: Guard'],
+		['before the condition of a step', GUARD, `        ${LINE}`, 'verify: Guard'],
+		['as the first key of a step', EXIT, `      - ${LINE}        name: Next\n        run: exit 1\n`, 'verify: Next'],
+		['on another step of Verify', '      - name: Test\n', `        ${LINE}`, 'verify: Test'],
+		['on Verify', '  verify:\n', `    ${LINE}`, 'verify'],
+		['on a job that Verify waits for', '  consumer:\n', `    ${LINE}`, 'consumer'],
+		['on the mutants', '  mutants:\n', `    ${LINE}`, 'mutants'],
+		['on a step of the mutants', '      - name: Kill\n', `        ${LINE}`, 'mutants: Kill']
+	])('would show continue-on-error %s', (_, text, more, place) => expect(unseen(withMore(text, more).jobs)).toEqual([place]));
+
+	it.each([
+		['in a script, which is text', EXIT, `      - name: Next\n        run: |\n          cat <<EOF\n          ${LINE}          EOF\n          exit 1\n`],
+		['in a comment', EXIT, `        # ${LINE}`],
+		['on a job that Verify does not wait for', '  publish:\n', `    ${LINE}`]
+	])('would not take for one a continue-on-error %s', (_, text, more) => expect(unseen(withMore(text, more).jobs)).toEqual([]));
+
+	const SUITE = 'SUITE: test:mutation\n', CHECK = (run) => `      - name: Check the package\n        run: ${run}\n`;
+	it.each([
+		['the script in a command', EXIT, CHECK('node scripts/mutation.mjs'), 'verify'],
+		['its package script in a command', EXIT, CHECK('bun run test:mutation'), 'verify'],
+		['a package script that runs it among others', EXIT, CHECK('bun run release:check'), 'verify'],
+		['it in the env of a step', EXIT, `${CHECK('bun run "$SUITE"')}        env:\n          ${SUITE}`, 'verify'],
+		['it in the env of a job', '  verify:\n', `    env:\n      ${SUITE}`, 'verify'],
+		['it in the env of the workflow', 'on: push\n', `env:\n  ${SUITE}`, 'workflow'],
+		['it in an input of an action', EXIT, `      - uses: actions/run\n        with:\n          ${SUITE}`, 'verify'],
+		['it on a job that Verify does not wait for', '  publish:\n', `    env:\n      ${SUITE}`, 'publish']
+	])('would show %s as a second run', (_, text, more, place) => expect(again(withMore(text, more))).toEqual([place]));
+
+	it.each([
+		['a comment', EXIT, `        # ${SUITE}`],
+		['the env of the mutants themselves', '  mutants:\n', `    env:\n      ${SUITE}`]
+	])('would take for none %s', (_, text, more) => expect(again(withMore(text, more))).toEqual([]));
 });
