@@ -4023,8 +4023,8 @@ const mutants = [
 	{
 		name: "benchmark: invert shows only on a part with a side",
 		file: 'scripts/benchmark.mjs',
-		from: 'key === \'invert\' && !ONE_SIDED.has(name) ? [] : OPTION',
-		to: 'OPTION',
+		from: 'invert: !ONE_SIDED.has(name)',
+		to: 'invert: false',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -4072,15 +4072,15 @@ const mutants = [
 	{
 		name: "benchmark: the last inductor style of the environment wins",
 		file: 'scripts/benchmark.mjs',
-		from: 'inductors/g)].at(-1)',
-		to: 'inductors/g)].at(0)',
+		from: '.matchAll(style)].at(-1)',
+		to: '.matchAll(style)].at(0)',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
 		name: "benchmark: an inductor is cute with no style",
 		file: 'scripts/benchmark.mjs',
-		from: '?.[1] ?? \'cute\';',
-		to: '?.[1] ?? \'american\';',
+		from: 'inductors/g) ?? \'cute\',',
+		to: 'inductors/g) ?? \'american\',',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -4130,6 +4130,27 @@ const mutants = [
 		file: 'scripts/benchmark.mjs',
 		from: 'visual: { headline: visual(HEADLINE)',
 		to: 'visual: { headline: visual(FAMILIES)',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: every spelling of a reference is the reference",
+		file: 'scripts/benchmark.mjs',
+		from: '.replace(/^([vi])[_^<>]+$/, \'$1\')',
+		to: '',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a voltage can point the same way in both programs",
+		file: 'scripts/benchmark.mjs',
+		from: '[\'RP\', \'old\']).includes(dir)',
+		to: '[]).includes(dir)',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a battery turns its plates, not its arrow",
+		file: 'scripts/benchmark.mjs',
+		from: 'name?.startsWith(\'battery\') ? [\'RP\', \'EF\'] : ',
+		to: '',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{

@@ -273,10 +273,22 @@ describe('the benchmark', () => {
 			expect(drawn('zD')).toEqual(['CircuiTikZ bends the bar at one end, square; core bends both ends at a slant.']);
 		});
 
-		it.each(['v=x', 'v_=x', 'v^<=x', 'v>=x'])('has the arrow of a voltage reference, %s', (mark) => expect(drawn(`R, ${mark}`)).toEqual([VOLTAGE]));
-		it.each(['i=x', 'i_=x', 'i<=x', 'i>^=x'])('has the arrow of a current reference, %s, on a part or a short', (mark) => {
-			expect(drawn(`R, ${mark}`)).toEqual([CURRENT]);
-			expect(drawn(`short, ${mark}`)).toEqual([CURRENT]);
+		// Every spelling R-4.5 accepts, in both programs' order.
+		const MARKS = ['', '_', '^', '<', '>', '_<', '_>', '^<', '^>'];
+		it.each(MARKS.map((mark) => `v${mark}`))('has the arrow of a voltage reference, %s', (mark) => expect(drawn(`R, ${mark}=x`)).toEqual([VOLTAGE]));
+		it.each([...MARKS, '<_', '<^', '>_', '>^'].map((mark) => `i${mark}`))('has the arrow of a current reference, %s, on a part or a short', (mark) => {
+			expect(drawn(`R, ${mark}=x`)).toEqual([CURRENT]);
+			expect(drawn(`short, ${mark}=x`)).toEqual([CURRENT]);
+		});
+
+		it('has no arrow of a voltage where voltage dir makes CircuiTikZ point at the positive terminal too', () => {
+			// Read on the renders of CircuiTikZ 1.8.7: a battery turns its plates under RP and EF, and the rest their arrow or their sign under old and RP.
+			const differs = (list, dir) => drawn(list, `[${dir}]`).includes(VOLTAGE);
+			const styles = ['voltage dir=noold', 'voltage dir=EF', 'voltage dir=old', 'voltage  dir = RP', 'voltage dir=RP, voltage dir=noold', 'voltage dir=noold, voltage dir=RP'];
+			expect(styles.map((dir) => differs('R, v=x', dir))).toEqual([true, true, false, false, true, false]);
+			expect(styles.map((dir) => differs('V=x', dir))).toEqual([true, true, false, false, true, false]);
+			expect(styles.map((dir) => differs('battery2, v<=x', dir))).toEqual([true, false, true, false, true, false]);
+			expect(drawn('R, i=x', '[voltage dir=RP]')).toEqual([CURRENT]);
 		});
 
 		it('takes the text on the name of a source for the reference it is, and on any other part for a label', () => {

@@ -104,6 +104,8 @@ the circuit uses, and the converter's warnings, such as an ignored `thick`:
 - A name or an option with `limitations` counts once for each text, however many parts have it.
 - `V=12 V` counts as the reference it draws, like `v=`. `L` and `inductor` count by the last inductor
   style of the environment.
+- The arrow of a voltage does not count where the environment's last `voltage dir` makes CircuiTikZ point at
+  the positive terminal as core does: `RP` and `old`, or `RP` and `EF` on a battery.
 - `invert` counts only on a part with something on one side, such as a lever or an arrow.
 
 It leaves out what core does in every circuit: it writes the ID of each part, puts a dot where a wire

@@ -84,18 +84,21 @@ export function partsOf(tex, unmapped = []) {
 }
 
 /** What a converted circuit shows otherwise than CircuiTikZ does, each thing once: what support/inventory.json says of its
- * parts and options, and the converter's `warnings`. `L` and `inductor` are drawn in the environment's last inductor style.
- * A dot has a warning when it is not drawn, and `invert` shows only on a part with something on one side. */
+ * parts and options, and the converter's `warnings`. `L` and `inductor` are drawn in the environment's last inductor style,
+ * and its last `voltage dir` can make both programs point a voltage at the positive terminal. A dot has a warning when it is
+ * not drawn, and `invert` shows only on a part with something on one side. */
 export function differencesOf(tex, warnings = []) {
 	const [, environment = ''] = /\\begin\{circuitikz\}\s*\[([^\]]*)/.exec(blankComments(tex)) ?? [];
-	const coil = [...environment.matchAll(/(american|cute|european)\s+inductors/g)].at(-1)?.[1] ?? 'cute';
+	const last = (style) => [...environment.matchAll(style)].at(-1)?.[1];
+	const coil = last(/(american|cute|european)\s+inductors/g) ?? 'cute', dir = last(/voltage\s+dir\s*=\s*(\w+)/g);
 	const limitations = optionLists(tex).flatMap((list) => {
 		const given = drawnBy(list), name = ['L', 'inductor'].includes(given) ? `${coil} inductor` : given;
 		const part = name === 'circ' ? [] : inventory[list.scope][name]?.limitations ?? [];
 		if (list.scope === 'node') return part;
-		// The text on the name of a source is its reference, under the key the inventory has as its label.
-		const keys = list.items.map((item) => item.includes('=') && keyOf(item) === given ? inventory.to[given].label : keyOf(item));
-		return [...part, ...keys.flatMap((key) => key === 'invert' && !ONE_SIDED.has(name) ? [] : OPTION_LIMITATIONS.get(key) ?? [])];
+		// The text on the name of a source is its reference, under the key the inventory has as its label. `v^<` and the like are `v`.
+		const keys = list.items.map((item) => item.includes('=') && keyOf(item) === given ? inventory.to[given].label : keyOf(item).replace(/^([vi])[_^<>]+$/, '$1'));
+		const same = { invert: !ONE_SIDED.has(name), v: (name?.startsWith('battery') ? ['RP', 'EF'] : ['RP', 'old']).includes(dir) };
+		return [...part, ...keys.flatMap((key) => same[key] ? [] : OPTION_LIMITATIONS.get(key) ?? [])];
 	});
 	return [...new Set([...limitations, ...warnings])].sort(compare);
 }
