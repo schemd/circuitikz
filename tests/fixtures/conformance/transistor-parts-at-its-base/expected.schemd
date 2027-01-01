@@ -1,0 +1,24 @@
+transistor:Q1 "Q_1" at (546, 330) #rose [type=npn enclosure=none]
+resistor:R1 "R_1" at (480, 205) #amber [orientation=up]
+source:B1 at (280, 80) #blue [type=battery]
+ground:G1 at (80, 206) #slate [style=earth label-pos=right]
+resistor:R2 "R_2" at (480, 455) #amber [orientation=down]
+ground:G2 at (480, 706) #slate [style=earth label-pos=right]
+capacitor:C1 "C_1" at (380, 330) #cyan [orientation=left]
+testpoint:X1 at (280, 330) #slate
+testpoint:X2 at (564, 253) #slate
+ground:G3 at (564, 533) #slate [style=earth label-pos=right]
+junction:J1 at (480, 330) #slate
+
+J1.node -> Q1.base #slate [ortho]
+X2.node -> Q1.collector #slate [ortho]
+Q1.emitter -> G3.in #rose [ortho]
+J1.node -> R1.in #slate [ortho]
+R1.out -> B1.positive #amber [ortho]
+B1.negative -> G1.in #blue [ortho]
+J1.node -> R2.in #slate [ortho]
+R2.out -> G2.in #amber [ortho]
+J1.node -> C1.in #slate [ortho]
+C1.out -> X1.node #cyan [ortho]
+
+voltage "V" across B1.positive -> B1.negative [side=bottom]

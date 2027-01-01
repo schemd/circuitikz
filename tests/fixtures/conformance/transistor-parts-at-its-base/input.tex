@@ -1,0 +1,8 @@
+\begin{circuitikz}
+\node[npn] (Q) at (0,0) {$Q_1$};
+\draw (Q.B) to[R=$R_1$] ++(0,2.5) to[battery1=$V$] ++(-4,0) node[ground]{};
+\draw (Q.B) to[R=$R_2$] ++(0,-2.5) node[ground]{};
+\draw (Q.B) to[C=$C_1$, -o] ++(-2,0);
+\draw (Q.C) node[ocirc]{};
+\draw (Q.E) node[ground]{};
+\end{circuitikz}

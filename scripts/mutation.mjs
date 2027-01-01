@@ -5337,24 +5337,31 @@ const mutants = [
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
-		name: "a transistor's far pins are in line with core's",
+		name: 'there is room right at the base of a transistor',
 		file: 'src/components.ts',
-		from: 'ports[0]!, 0, -84)',
-		to: 'ports[0]!, 0, -98)',
+		from: 'near = x + 24',
+		to: 'near = x + 23',
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "core's transistor is 84 units long",
+		file: 'src/components.ts',
+		from: 'far = near + 84',
+		to: 'far = near + 96',
+		tests: ['tests/transistors.test.ts']
 	},
 	{
 		name: 'the collector is above the emitter',
 		file: 'src/components.ts',
-		from: 'pin(0, 77, ports[1]!, 0, 0, 22, -77), pin(0, -77, ports[2]!, 0, 0, -22)',
-		to: 'pin(0, 77, ports[2]!, 0, 0, 22, -77), pin(0, -77, ports[1]!, 0, 0, -22)',
+		from: 'pin(0, 77, ports[1]!, 0, far, 22, -77), pin(0, -77, ports[2]!, 0, far, -22)',
+		to: 'pin(0, 77, ports[2]!, 0, far, 22, -77), pin(0, -77, ports[1]!, 0, far, -22)',
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'all between the collector and the emitter is in the way',
 		file: 'src/components.ts',
-		from: '0, 0, 22, -77)',
-		to: '0, 0, 22, 10)',
+		from: '0, far, 22, -77)',
+		to: '0, far, 22, 10)',
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
@@ -5458,15 +5465,15 @@ const mutants = [
 	{
 		name: 'core draws the collector 22 units above the axis',
 		file: 'src/components.ts',
-		from: '0, 0, 22, -77)',
-		to: '0, 0, 77, -77)',
+		from: '0, far, 22, -77)',
+		to: '0, far, 77, -77)',
 		tests: ['tests/transistors.test.ts']
 	},
 	{
 		name: 'core draws the emitter 22 units below the axis',
 		file: 'src/components.ts',
-		from: 'ports[2]!, 0, 0, -22)',
-		to: 'ports[2]!, 0, 0, 22)',
+		from: 'ports[2]!, 0, far, -22)',
+		to: 'ports[2]!, 0, far, 22)',
 		tests: ['tests/transistors.test.ts']
 	},
 	{

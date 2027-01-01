@@ -158,10 +158,11 @@ const INPUT = pin(-70, 0, 'in1', 70, -48), NOT = gate('not', { in: INPUT, 'in 1'
 /** CircuiTikZ has four names for each pin of any transistor (lines 3878-3985), so the base of an npn is its `G` too. */
 const TRANSISTOR_PINS = ['B base G gate', 'C collector D drain', 'E emitter S source'];
 /** A transistor whose control pin is at (x, y), 0.77 units from its other two, one above the other. Core draws the three in the same
- * order, 84 units long, so its far pins are in line with CircuiTikZ's. The line between those two is all in the way. CircuiTikZ
- * draws a circle round it only with `tr circle`. */
+ * order, 84 units long. Its control pin goes 24 units inside CircuiTikZ's, where half an open circle and a step of core's
+ * 12-unit grid fit, so parts and circles can be right at the base. The line between the other two is all in the way. CircuiTikZ
+ * draws a circle round a transistor only with `tr circle`. */
 const transistor = (type: string, x: number, y = 0, ports = ['gate', 'drain', 'source']): NodeShape => {
-	const pins = [pin(x, y, ports[0]!, 0, -84), pin(0, 77, ports[1]!, 0, 0, 22, -77), pin(0, -77, ports[2]!, 0, 0, -22)];
+	const near = x + 24, far = near + 84, pins = [pin(x, y, ports[0]!, 0, near), pin(0, 77, ports[1]!, 0, far, 22, -77), pin(0, -77, ports[2]!, 0, far, -22)];
 	return {
 		part: plain({ ...def('transistor', 'Q', 'rose', type, ports[0], ports[2], ports[0]), enclosure: 'none' }),
 		pins: Object.fromEntries(TRANSISTOR_PINS.flatMap((names, i) => names.split(' ').map((name) => [name, pins[i]!])))

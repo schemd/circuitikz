@@ -33,9 +33,9 @@ const NPN = '\\node[npn] (Q) at (0,0) {};\n';
 describe.each(Object.entries(KINDS))('node[%s] is a part with three pins (R-4.3.2, R-4.4.1)', (kind, { ports, control }) => {
 	const pins = [control, [0, 77], [0, -77]] as const;
 
-	it('is core\'s transistor of that type with no circle, whose far pins are in line with CircuiTikZ\'s', () => {
-		// Core's transistor is 84 units long, and its collector or drain, and its emitter or source, are at its end.
-		const line = `transistor:Q1 at (${-42 - control[0] + 80}, 157) #rose [type=${kind} enclosure=none]\n`;
+	it('is core\'s transistor of that type with no circle, whose control pin is 0.24 units inside CircuiTikZ\'s', () => {
+		// Core's transistor is 84 units long, so its middle is 42 after its control pin, and the sheet starts 80 before CircuiTikZ's.
+		const line = `transistor:Q1 at (${80 + 24 + 42}, 157) #rose [type=${kind} enclosure=none]\n`;
 		expect(converted(`\\node[${kind}] at (3,1) {};`)).toBe(line);
 		expect(converted(`\\draw (3,1) node[${kind}]{};`)).toBe(line);
 		expect(nets(`\\node[${kind}] at (3,1) {};`)).toEqual(ports.map((port) => [`Q1.${port}`]).sort());
@@ -102,7 +102,27 @@ describe('the connections of a transistor (R-5.1, R-5.2)', () => {
 	});
 
 	it('takes its text as its label', () => {
-		expect(converted('\\node[npn] at (0,0) {$Q_1$};')).toBe('transistor:Q1 "Q_1" at (122, 157) #rose [type=npn enclosure=none]\n');
+		expect(converted('\\node[npn] at (0,0) {$Q_1$};')).toBe('transistor:Q1 "Q_1" at (146, 157) #rose [type=npn enclosure=none]\n');
+	});
+});
+
+describe('the room round a transistor (R-5.3.2, R-6.5)', () => {
+	const spun = (turn: number) => (x: number, y: number) => { let p: [number, number] = [x, y]; for (let i = 0; i < turn / 90; i += 1) p = [-p[1], p[0]]; return `++(${p[0]},${p[1]})`; };
+	type Draw = (pin: string, away: (x: number, y: number) => string) => string;
+	// From each pin, away from the transistor and to both of its sides.
+	const drawn: readonly (readonly [string, Draw])[] = [
+		['two parts', (pin, away) => `\\draw ${pin} to[R] ${away(2, 0)};\n\\draw ${pin} to[C] ${away(0, -2)};`],
+		['a part to each side', (pin, away) => `\\draw ${pin} to[R] ${away(0, 2)};\n\\draw ${pin} to[C] ${away(0, -2)};`],
+		['three parts', (pin, away) => `\\draw ${pin} to[R] ${away(0, 2)};\n\\draw ${pin} to[C] ${away(0, -2)};\n\\draw ${pin} to[L] ${away(2, 0)};`],
+		['an open circle', (pin) => `\\draw ${pin} node[ocirc]{};`],
+		['a part with an open circle there', (pin, away) => `\\draw ${pin} to[R, o-] ${away(2, 0)};`],
+		['the shortest part', (pin, away) => `\\draw ${pin} to[R] ${away(0.84, 0)};`]
+	];
+	it.each(drawn)('takes %s right at any of its pins, wherever the circuit falls on the 12-unit grid core routes on', (_, draw) => {
+		const short = Object.keys(KINDS).flatMap((kind) => NAMES.flatMap(([pin], i) => [0, 90, 180, 270].flatMap((turn) => Array.from({ length: 12 }, (__, n) =>
+			`\\draw (-9,9) node[ground]{};\n\\node[${kind}, rotate=${turn}] (Q) at (${n / 100},${n / 100}) {};\n${draw(`(Q.${pin})`, spun(turn + [180, 90, 270][i]!))}`))))
+			.filter((body) => !convertCircuitikz(wrap(body)).ok);
+		expect(short).toEqual([]);
 	});
 });
 
