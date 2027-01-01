@@ -23,7 +23,10 @@ describe('source and reference directions on the pinned render (#54, #59)', () =
 			const suffix = invert ? ',invert' : '';
 			it(`${mode || 'default'}, reverse=${reverse}, invert=${invert} keeps the marks independent of the DC glyphs`, () => {
 				const i = drawing(`isourceAM=J${suffix}`, env, reverse);
-				expect(i.svg).toContain('M 12 0 H -12 M -5 -6 L -12 0 -5 6');
+				// The open and filled heads both point from positive (right) to negative.
+				const glyph = /-symbol-source-current-dc">(.+?)<\/g>/.exec(i.svg)?.[1];
+				expect(glyph).toMatch(/M\s*12 0\s*H\s*-12/);
+				expect(glyph).toMatch(/M -5 -6 L -12 0 -5 6|M-12 0l10-5v10Z/);
 				expect(i.svg.includes('current-dc" transform="rotate(180)"')).toBe(reverse === invert);
 				expect(pointsRight(i.svg)).toBe(!reverse);
 				expect(i.source).toContain(invert ? 'along I1.negative -> I1.positive' : 'along I1.positive -> I1.negative');
