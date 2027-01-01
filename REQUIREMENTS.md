@@ -969,7 +969,9 @@ excluded cases with their reasons; `benchmark/README.md` gives the inclusion cri
 only when it converts and core's netlist of the result has the reviewed nets; refusals, geometry errors,
 mismatches and `unmapped` cases stay in the denominator. It reports the rate of the `passive`, `source`,
 `analog` and `digital` families with a Wilson 95% interval, each family's rate (`exe` apart), construct
-coverage, mismatches, negative controls and blockers. Coverage is the share of the parts drawn, by
+coverage, visual differences, mismatches, negative controls and blockers. A visual difference is a
+`limitation` that `support/inventory.json` gives for a part or an option of a case that passes, or a
+warning of the converter; it is counted apart and never fails a case. Coverage is the share of the parts drawn, by
 `to[...]` and by `node[...]`, that the converter maps, with `exe` apart; two cases with the same parts and
 the same nets are near copies. A wire, an `open` and a pole are no parts, though an open pole's terminal is in the
 nets. The holdout is counted, never

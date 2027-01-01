@@ -540,6 +540,123 @@
 			}
 		}
 	},
+	"visual": {
+		"headline": {
+			"dev": {
+				"alike": 1,
+				"different": 2,
+				"differences": [
+					{
+						"difference": "Core's arrow points at the positive terminal, and CircuiTikZ's can point away from it (R-5.3.7).",
+						"count": 2,
+						"cases": [
+							"texse-324861",
+							"texse-631630"
+						]
+					},
+					{
+						"difference": "CircuiTikZ draws a looped coil; core draws plain arcs.",
+						"count": 1,
+						"cases": [
+							"texse-324861"
+						]
+					},
+					{
+						"difference": "CircuiTikZ draws the arrowhead on the wire; core draws an arrow beside it.",
+						"count": 1,
+						"cases": [
+							"texse-631630"
+						]
+					},
+					{
+						"difference": "CircuiTikZ draws the short plate thick; core draws both plates thin.",
+						"count": 1,
+						"cases": [
+							"texse-631630"
+						]
+					},
+					{
+						"difference": "CircuiTikZ's European voltage source is a circle crossed along the path; core draws its circle with + and −.",
+						"count": 1,
+						"cases": [
+							"texse-324861"
+						]
+					}
+				]
+			},
+			"holdout": {
+				"alike": 0,
+				"different": 2
+			}
+		},
+		"exe": {
+			"dev": {
+				"alike": 3,
+				"different": 11,
+				"differences": [
+					{
+						"difference": "CircuiTikZ's European voltage source is a circle crossed along the path; core draws its circle with + and −.",
+						"count": 7,
+						"cases": [
+							"run1-1",
+							"run1-4",
+							"run2-4",
+							"run2-5",
+							"run3-1",
+							"run3-5",
+							"run4-5"
+						]
+					},
+					{
+						"difference": "Core's arrow points at the positive terminal, and CircuiTikZ's can point away from it (R-5.3.7).",
+						"count": 6,
+						"cases": [
+							"run2-4",
+							"run2-5",
+							"run3-1",
+							"run3-4",
+							"run3-5",
+							"run4-5"
+						]
+					},
+					{
+						"difference": "CircuiTikZ draws an arrow showing how the switch is worked; core's spst draws none (R-4.4.1).",
+						"count": 3,
+						"cases": [
+							"run2-4",
+							"run3-4",
+							"run6-5"
+						]
+					},
+					{
+						"difference": "CircuiTikZ bends the bar at one end, square; core bends both ends at a slant.",
+						"count": 1,
+						"cases": [
+							"run8-5"
+						]
+					},
+					{
+						"difference": "CircuiTikZ draws the short plate thick; core draws both plates thin.",
+						"count": 1,
+						"cases": [
+							"run6-5"
+						]
+					},
+					{
+						"difference": "CircuiTikZ draws the wire through the fuse; core draws an empty box with round corners.",
+						"count": 1,
+						"cases": [
+							"run5-3"
+						]
+					}
+				]
+			},
+			"holdout": {
+				"alike": 1,
+				"different": 1
+			}
+		}
+	},
 	"mismatches": [],
 	"controls": {
 		"dev": {

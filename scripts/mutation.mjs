@@ -3461,17 +3461,17 @@ const mutants = [
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
-		name: "benchmark: several blanks in a name are one",
-		file: 'scripts/benchmark.mjs',
-		from: "oneBlank(item.split('=')[0])",
-		to: "item.split('=')[0]",
+		name: "support: an option list is read as TeX joins it",
+		file: 'scripts/support.mjs',
+		from: 'itemsOf(textOf(scan(tex.slice(start, end).trimStart(), new Diagnostics(false))))',
+		to: 'itemsOf(text.slice(start, end))',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
-		name: "benchmark: several blanks in a shape are one",
-		file: 'scripts/benchmark.mjs',
-		from: "oneBlank(item.slice(item.indexOf('=') + 1))",
-		to: "item.slice(item.indexOf('=') + 1)",
+		name: "support: a list may start on a new line",
+		file: 'scripts/support.mjs',
+		from: 'tex.slice(start, end).trimStart()',
+		to: 'tex.slice(start, end)',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -3517,20 +3517,6 @@ const mutants = [
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
-		name: "benchmark: a control cuts a value at its =",
-		file: 'scripts/benchmark.mjs',
-		from: "`l${item.slice(item.indexOf('='))}`",
-		to: "`l${item.slice(keyOf(item).length)}`",
-		tests: ['tests/benchmark.test.mjs']
-	},
-	{
-		name: "benchmark: a name with no value has none to move",
-		file: 'scripts/benchmark.mjs',
-		from: "POLAR.has(keyOf(item)) && item.includes('=')",
-		to: "POLAR.has(keyOf(item)) && item !== keyOf(item)",
-		tests: ['tests/benchmark.test.mjs']
-	},
-	{
 		name: "benchmark: a copy without nets may differ in comments",
 		file: 'scripts/benchmark.mjs',
 		from: "blankComments(tex).replace(",
@@ -3568,8 +3554,8 @@ const mutants = [
 	{
 		name: "benchmark: blockers are sorted by count",
 		file: 'scripts/benchmark.mjs',
-		from: "b.count - a.count || compare(a.message, b.message)",
-		to: "compare(a.message, b.message)",
+		from: "b.count - a.count || compare(a[field], b[field])",
+		to: "compare(a[field], b[field])",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -3983,6 +3969,195 @@ const mutants = [
 		file: 'scripts/benchmark.mjs',
 		from: "canonical(benchCase.meta.connectivity)]",
 		to: "0]",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a part core draws otherwise is a visual difference",
+		file: 'scripts/benchmark.mjs',
+		from: '...inventory.to[name]?.limitations ?? [], ',
+		to: '',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a node core draws otherwise is a visual difference",
+		file: 'scripts/benchmark.mjs',
+		from: 'inventory.node[shape].limitations ?? []',
+		to: '[]',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a dot is no visual difference",
+		file: 'scripts/benchmark.mjs',
+		from: 'shape === \'circ\' ? [] : inventory',
+		to: 'inventory',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: an option core draws otherwise is a visual difference",
+		file: 'scripts/benchmark.mjs',
+		from: 'OPTION_LIMITATIONS.get(option) ?? [];',
+		to: '[];',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the text on a source is its reference",
+		file: 'scripts/benchmark.mjs',
+		from: 'inventory.to[given].label : key.name',
+		to: 'key.name : key.name',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: invert shows only on a part with a side",
+		file: 'scripts/benchmark.mjs',
+		from: 'invert: !ONE_SIDED.has(name)',
+		to: 'invert: false',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a switch has a side",
+		file: 'scripts/benchmark.mjs',
+		from: 'd.kind === \'switch\' || (',
+		to: '(',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a coil has a side, and the filled inductor none",
+		file: 'scripts/benchmark.mjs',
+		from: '(d.kind === \'inductor\' && d.standard !== \'iec\')',
+		to: 'd.kind === \'inductor\'',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a coil changes side with invert",
+		file: 'scripts/benchmark.mjs',
+		from: '(d.kind === \'inductor\' && d.standard !== \'iec\')',
+		to: 'false',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: an arrow and a plus sign have a side",
+		file: 'scripts/benchmark.mjs',
+		from: '[\'variable\', \'led\', \'polarized\'].includes(d.variant)',
+		to: '[\'led\', \'polarized\'].includes(d.variant)',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the arrows of a light-emitting diode have a side",
+		file: 'scripts/benchmark.mjs',
+		from: '[\'variable\', \'led\', \'polarized\']',
+		to: '[\'variable\', \'polarized\']',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a polarized capacitor has a side",
+		file: 'scripts/benchmark.mjs',
+		from: '[\'variable\', \'led\', \'polarized\']',
+		to: '[\'variable\', \'led\']',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the last inductor style of the environment wins",
+		file: 'scripts/benchmark.mjs',
+		from: 'environment.findLast(({ name }) => name.endsWith',
+		to: 'environment.find(({ name }) => name.endsWith',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: an inductor is cute with no style",
+		file: 'scripts/benchmark.mjs',
+		from: '?? \'cute inductor\'',
+		to: '?? \'american inductor\'',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a later pole replaces the earlier ones",
+		file: 'scripts/benchmark.mjs',
+		from: '!isPole(key) || key === pole',
+		to: 'true',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the last poles are the ones drawn",
+		file: 'scripts/benchmark.mjs',
+		from: 'keys.findLast(isPole)',
+		to: 'keys.find(isPole)',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a comment may split a voltage dir",
+		file: 'scripts/benchmark.mjs',
+		from: 'textOf(environment.findLast(({ name }) => name === \'voltage dir\')?.value ?? [])',
+		to: 'environment.findLast(({ name }) => name === \'voltage dir\')?.value[0].value',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: an explicit coil ignores the environment's style",
+		file: 'scripts/benchmark.mjs',
+		from: '[\'L\', \'inductor\'].includes(given) ?',
+		to: 'given?.endsWith(\'inductor\') || given === \'L\' ?',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: each visual difference is said once",
+		file: 'scripts/benchmark.mjs',
+		from: '[...new Set([...limitations, ...warnings])].sort',
+		to: '[...limitations, ...warnings].sort',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: an ignored option is a visual difference",
+		file: 'scripts/benchmark.mjs',
+		from: 'new Set([...limitations, ...warnings])',
+		to: 'new Set(limitations)',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: only a case that passes has visual differences",
+		file: 'scripts/benchmark.mjs',
+		from: 'if (row.status === \'pass\') passed.push',
+		to: 'passed.push',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: alike is a case with no visual difference",
+		file: 'scripts/benchmark.mjs',
+		from: 'differences.length === 0).length',
+		to: 'differences.length < 2).length',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the holdout's visual differences are counted, not said",
+		file: 'scripts/benchmark.mjs',
+		from: 'return { dev: of(\'dev\'), holdout: counts };\n\t};\n\tconst report',
+		to: 'return { dev: of(\'dev\'), holdout: { differences, ...counts } };\n\t};\n\tconst report',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the visual differences of eXe stay apart",
+		file: 'scripts/benchmark.mjs',
+		from: 'visual: { headline: visual(HEADLINE)',
+		to: 'visual: { headline: visual(FAMILIES)',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: every spelling of a reference is the reference",
+		file: 'scripts/benchmark.mjs',
+		from: '.replace(/^([vi])[_^<>]+$/, \'$1\')',
+		to: '',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a voltage can point the same way in both programs",
+		file: 'scripts/benchmark.mjs',
+		from: '[\'RP\', \'old\']).includes(dir)',
+		to: '[]).includes(dir)',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a battery turns its plates, not its arrow",
+		file: 'scripts/benchmark.mjs',
+		from: 'name?.startsWith(\'battery\') ? [\'RP\', \'EF\'] : ',
+		to: '',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{

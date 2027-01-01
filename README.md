@@ -205,8 +205,8 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 
 | Status | `to[...]` names | `node[...]` names |
 | --- | --- | --- |
-| exact | 39 | 17 |
-| presentation | 33 | 2 |
+| exact | 37 | 17 |
+| presentation | 35 | 2 |
 | rejected | 45 | 5 |
 | unassessed | 463 | 417 |
 
@@ -244,7 +244,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[european inductor]` | exact | `inductor [standard=iec]` | `in` → `out` |  | kept |  |
 | `to[european resistor]` | exact | `resistor [standard=iec]` | `in` → `out` |  | kept |  |
 | `to[full diode]` | presentation | `diode` | `anode` → `cathode` |  | kept | CircuiTikZ fills the triangle; core draws it empty. |
-| `to[fuse]` | exact | `protection [type=fuse]` | `in` → `out` |  | kept |  |
+| `to[fuse]` | presentation | `protection [type=fuse]` | `in` → `out` |  | kept | CircuiTikZ draws the wire through the fuse; core draws an empty box with round corners. |
 | `to[isourcesin]`, `to[sI]`, `to[sinusoidal current source]` | exact | `source [type=current-ac]` | `positive` → `negative` |  | reference |  |
 | `to[lamp]` | exact | `load [type=lamp]` | `in` → `out` |  | kept |  |
 | `to[leD]` | exact | `diode [type=led]` | `anode` → `cathode` |  | kept |  |
@@ -261,7 +261,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[variable american resistor]` | exact | `resistor [type=variable]` | `in` → `out` |  | kept |  |
 | `to[variable european resistor]` | exact | `resistor [type=variable standard=iec]` | `in` → `out` |  | kept |  |
 | `to[voltmeter]` | presentation | `meter [type=voltmeter]` | `in` → `out` |  | kept | CircuiTikZ draws a diagonal arrow through the meter; core draws none. |
-| `to[zD]` | exact | `diode [type=zener]` | `anode` → `cathode` |  | kept |  |
+| `to[zD]` | presentation | `diode [type=zener]` | `anode` → `cathode` |  | kept | CircuiTikZ bends the bar at one end, square; core bends both ends at a slant. |
 | `node[american and port]`, `node[and port]` | exact | `and` | `in 1`: `in1`; `in 2`: `in2`; `out`: `out1` |  | — |  |
 | `node[american nand port]`, `node[nand port]` | exact | `nand` | `in 1`: `in1`; `in 2`: `in2`; `out`: `out1` |  | — |  |
 | `node[american nor port]`, `node[nor port]` | exact | `nor` | `in 1`: `in1`; `in 2`: `in2`; `out`: `out1` |  | — |  |
@@ -309,24 +309,24 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[R, o-o]` | presentation | An open circle at each end of the path is an external terminal, core's test point (R-4.4.1). CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
 | `to[R, *-o]` | presentation | A dot at the start of the path, as *- draws, and an external terminal at the end, as -o draws. CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
 | `to[R, o-*]` | presentation | An external terminal at the start of the path, as o- draws, and a dot at the end, as -* draws. CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
-| `to[R, v=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, v_=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, v^=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, v<=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, v>=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, v^<=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, v_>=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, i=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, i_=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, i^=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, i<=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, i>=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, i_>=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[R, i>^=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[open, v=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[short, i=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[ammeter, i=x]` | presentation | Independent current reference (R-4.5.5). Core places the mark on its own drawing. |
-| `to[voltmeter, v=x]` | presentation | Independent voltage reference (R-4.5.5). Core places the mark on its own drawing. |
+| `to[R, v=x]` | presentation | Independent voltage reference (R-4.5.5). Core's arrow points at the positive terminal, and CircuiTikZ's can point away from it (R-5.3.7). |
+| `to[R, v_=x]` | presentation | Independent voltage reference (R-4.5.5). Core's arrow points at the positive terminal, and CircuiTikZ's can point away from it (R-5.3.7). |
+| `to[R, v^=x]` | presentation | Independent voltage reference (R-4.5.5). Core's arrow points at the positive terminal, and CircuiTikZ's can point away from it (R-5.3.7). |
+| `to[R, v<=x]` | presentation | Independent voltage reference (R-4.5.5). Core's arrow points at the positive terminal, and CircuiTikZ's can point away from it (R-5.3.7). |
+| `to[R, v>=x]` | presentation | Independent voltage reference (R-4.5.5). Core's arrow points at the positive terminal, and CircuiTikZ's can point away from it (R-5.3.7). |
+| `to[R, v^<=x]` | presentation | Independent voltage reference (R-4.5.5). Core's arrow points at the positive terminal, and CircuiTikZ's can point away from it (R-5.3.7). |
+| `to[R, v_>=x]` | presentation | Independent voltage reference (R-4.5.5). Core's arrow points at the positive terminal, and CircuiTikZ's can point away from it (R-5.3.7). |
+| `to[R, i=x]` | presentation | Independent current reference (R-4.5.5). CircuiTikZ draws the arrowhead on the wire; core draws an arrow beside it. |
+| `to[R, i_=x]` | presentation | Independent current reference (R-4.5.5). CircuiTikZ draws the arrowhead on the wire; core draws an arrow beside it. |
+| `to[R, i^=x]` | presentation | Independent current reference (R-4.5.5). CircuiTikZ draws the arrowhead on the wire; core draws an arrow beside it. |
+| `to[R, i<=x]` | presentation | Independent current reference (R-4.5.5). CircuiTikZ draws the arrowhead on the wire; core draws an arrow beside it. |
+| `to[R, i>=x]` | presentation | Independent current reference (R-4.5.5). CircuiTikZ draws the arrowhead on the wire; core draws an arrow beside it. |
+| `to[R, i_>=x]` | presentation | Independent current reference (R-4.5.5). CircuiTikZ draws the arrowhead on the wire; core draws an arrow beside it. |
+| `to[R, i>^=x]` | presentation | Independent current reference (R-4.5.5). CircuiTikZ draws the arrowhead on the wire; core draws an arrow beside it. |
+| `to[open, v=x]` | presentation | Independent voltage reference (R-4.5.5). Core's arrow points at the positive terminal, and CircuiTikZ's can point away from it (R-5.3.7). |
+| `to[short, i=x]` | presentation | Independent current reference (R-4.5.5). CircuiTikZ draws the arrowhead on the wire; core draws an arrow beside it. |
+| `to[ammeter, i=x]` | presentation | Independent current reference (R-4.5.5). CircuiTikZ draws the arrowhead on the wire; core draws an arrow beside it. |
+| `to[voltmeter, v=x]` | presentation | Independent voltage reference (R-4.5.5). Core's arrow points at the positive terminal, and CircuiTikZ's can point away from it (R-5.3.7). |
 | `to[R, f=x]` | rejected | #59 |
 | `to[R, name=x]` | exact | Names the part, whose path starts at (xstart) and ends at (xend) (R-4.3.1). |
 | `to[R, n=x]` | exact | The same key as name (R-4.3.1). |
