@@ -107,6 +107,7 @@ the circuit uses, and the converter's warnings, such as an ignored `thick`:
 - The arrow of a voltage does not count where the environment's last `voltage dir` makes CircuiTikZ point at
   the positive terminal as core does: `RP` and `old`, or `RP` and `EF` on a battery.
 - `invert` counts only on a part with something on one side, such as a lever or an arrow.
+- Only the last poles of a path count, as they replace the others: `o-,*-` is `*-`.
 
 It leaves out what core does in every circuit: it writes the ID of each part, puts a dot where a wire
 ends, and chooses sizes, line widths, spacing and where a label goes.

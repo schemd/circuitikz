@@ -25,8 +25,11 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFINITIONS, NODES } from '../src/components.ts';
+import { DEFINITIONS, NODES, isPole } from '../src/components.ts';
+import { Diagnostics } from '../src/diagnostics.ts';
 import { canonical, connectivityDifference, connectivityOf, convertCircuitikz } from '../src/index.ts';
+import { scan, textOf } from '../src/lexer.ts';
+import { parse } from '../src/parser.ts';
 import inventory from '../support/inventory.json' with { type: 'json' };
 import { blankComments, itemsOf, optionLists } from './support.mjs';
 
@@ -42,12 +45,10 @@ const NO_PART = new Set(['to[short]', 'to[open]', ...['circ', 'ocirc', 'diamondp
 const POLAR = new Set(DEFINITIONS.filter(([, d]) => ['source', 'diode', 'meter'].includes(d.kind)).flatMap(([names]) => names));
 /** The parts core draws with something on one side of the path: a lever, an arrow, the arcs of a coil or a plus sign. */
 const ONE_SIDED = new Set(DEFINITIONS.filter(([, d]) => d.kind === 'switch' || (d.kind === 'inductor' && d.standard !== 'iec') || ['variable', 'led', 'polarized'].includes(d.variant)).flatMap(([names]) => names));
-/** TeX reads several blanks as one, so `or  port` is `or port`. */
-const oneBlank = (text) => text.replace(/\s+/g, ' ');
 /** The name of a key. */
-const keyOf = (item) => oneBlank(item.split('=')[0]);
+const keyOf = (item) => item.split('=')[0];
 /** The name an item can give a part: its key, or in a node the value of `shape=`, without the braces and blanks around it. */
-const nameOf = (scope, item) => scope === 'node' && keyOf(item) === 'shape' ? oneBlank(item.slice(item.indexOf('=') + 1)).replace(/^[{ ]+|[} ]+$/g, '') : keyOf(item);
+const nameOf = (scope, item) => scope === 'node' && keyOf(item) === 'shape' ? item.slice(item.indexOf('=') + 1).replace(/^[{ ]+|[} ]+$/g, '') : keyOf(item);
 /** The name of the part an option list draws, by support/inventory.json or by the case's own `unmapped`. */
 const drawnBy = ({ scope, items }, unmapped = []) => items.map((item) => nameOf(scope, item)).find((key) => Object.hasOwn(inventory[scope], key) || unmapped.includes(key));
 /** What support/inventory.json says an option of `to[...]` draws otherwise than CircuiTikZ, by its key. */
@@ -84,22 +85,26 @@ export function partsOf(tex, unmapped = []) {
 }
 
 /** What a converted circuit shows otherwise than CircuiTikZ does, each thing once: what support/inventory.json says of its
- * parts and options, and the converter's `warnings`. `L` and `inductor` are drawn in the environment's last inductor style,
- * and its last `voltage dir` can make both programs point a voltage at the positive terminal. A dot has a warning when it is
- * not drawn, and `invert` shows only on a part with something on one side. */
+ * parts and options, and the converter's `warnings`. The converter's own parser reads the circuit, which it accepted, so no
+ * blank or comment changes the count. `L` and `inductor` are drawn in the environment's last inductor style, and its last
+ * `voltage dir` can make both programs point a voltage at the positive terminal. The last poles of a path replace the others, a
+ * dot has a warning when it is not drawn, and `invert` shows only on a part with something on one side. */
 export function differencesOf(tex, warnings = []) {
-	const [, environment = ''] = /\\begin\{circuitikz\}\s*\[([^\]]*)/.exec(blankComments(tex)) ?? [];
-	const last = (style) => [...environment.matchAll(style)].at(-1)?.[1];
-	const coil = last(/(american|cute|european)\s+inductors/g) ?? 'cute', dir = last(/voltage\s+dir\s*=\s*(\w+)/g);
-	const limitations = optionLists(tex).flatMap((list) => {
-		const given = drawnBy(list), name = ['L', 'inductor'].includes(given) ? `${coil} inductor` : given;
-		const part = name === 'circ' ? [] : inventory[list.scope][name]?.limitations ?? [];
-		if (list.scope === 'node') return part;
-		// The text on the name of a source is its reference, under the key the inventory has as its label. `v^<` and the like are `v`.
-		const keys = list.items.map((item) => item.includes('=') && keyOf(item) === given ? inventory.to[given].label : keyOf(item).replace(/^([vi])[_^<>]+$/, '$1'));
+	const diagnostics = new Diagnostics(false), { keys: environment, statements } = parse(scan(tex, diagnostics), diagnostics);
+	const coil = environment.findLast(({ name }) => name.endsWith(' inductors'))?.name.slice(0, -1) ?? 'cute inductor';
+	const dir = textOf(environment.findLast(({ name }) => name === 'voltage dir')?.value ?? []);
+	const limitationsOf = ({ kind, shape, keys = [] }) => {
+		if (kind === 'node') return shape === 'circ' ? [] : inventory.node[shape].limitations ?? [];
+		const given = keys.find(({ name }) => Object.hasOwn(inventory.to, name))?.name, name = ['L', 'inductor'].includes(given) ? coil : given;
+		const pole = keys.findLast(isPole);
 		const same = { invert: !ONE_SIDED.has(name), v: (name?.startsWith('battery') ? ['RP', 'EF'] : ['RP', 'old']).includes(dir) };
-		return [...part, ...keys.flatMap((key) => same[key] ? [] : OPTION_LIMITATIONS.get(key) ?? [])];
-	});
+		return [...inventory.to[name]?.limitations ?? [], ...keys.filter((key) => !isPole(key) || key === pole).flatMap((key) => {
+			// The text on the name of a source is its reference, under the key the inventory has as its label. `v^<` and the like are `v`.
+			const option = key.value !== undefined && key.name === given ? inventory.to[given].label : key.name.replace(/^([vi])[_^<>]+$/, '$1');
+			return same[option] ? [] : OPTION_LIMITATIONS.get(option) ?? [];
+		})];
+	};
+	const limitations = statements.flatMap((statement) => statement.kind === 'node' ? [statement.node] : statement.elements ?? []).flatMap(limitationsOf);
 	return [...new Set([...limitations, ...warnings])].sort(compare);
 }
 

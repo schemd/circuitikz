@@ -3468,17 +3468,17 @@ const mutants = [
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
-		name: "benchmark: several blanks in a name are one",
-		file: 'scripts/benchmark.mjs',
-		from: "oneBlank(item.split('=')[0])",
-		to: "item.split('=')[0]",
+		name: "support: an option list is read as TeX joins it",
+		file: 'scripts/support.mjs',
+		from: 'itemsOf(textOf(scan(tex.slice(start, end).trimStart(), new Diagnostics(false))))',
+		to: 'itemsOf(text.slice(start, end))',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
-		name: "benchmark: several blanks in a shape are one",
-		file: 'scripts/benchmark.mjs',
-		from: "oneBlank(item.slice(item.indexOf('=') + 1))",
-		to: "item.slice(item.indexOf('=') + 1)",
+		name: "support: a list may start on a new line",
+		file: 'scripts/support.mjs',
+		from: 'tex.slice(start, end).trimStart()',
+		to: 'tex.slice(start, end)',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -3521,20 +3521,6 @@ const mutants = [
 		file: 'scripts/benchmark.mjs',
 		from: "scope === 'node' && keyOf(item) === 'shape'",
 		to: "keyOf(item) === 'shape'",
-		tests: ['tests/benchmark.test.mjs']
-	},
-	{
-		name: "benchmark: a control cuts a value at its =",
-		file: 'scripts/benchmark.mjs',
-		from: "`l${item.slice(item.indexOf('='))}`",
-		to: "`l${item.slice(keyOf(item).length)}`",
-		tests: ['tests/benchmark.test.mjs']
-	},
-	{
-		name: "benchmark: a name with no value has none to move",
-		file: 'scripts/benchmark.mjs',
-		from: "POLAR.has(keyOf(item)) && item.includes('=')",
-		to: "POLAR.has(keyOf(item)) && item !== keyOf(item)",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -3995,29 +3981,36 @@ const mutants = [
 	{
 		name: "benchmark: a part core draws otherwise is a visual difference",
 		file: 'scripts/benchmark.mjs',
-		from: 'const part = name === \'circ\' ? [] : inventory[list.scope][name]?.limitations ?? [];',
-		to: 'const part = [];',
+		from: '...inventory.to[name]?.limitations ?? [], ',
+		to: '',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a node core draws otherwise is a visual difference",
+		file: 'scripts/benchmark.mjs',
+		from: 'inventory.node[shape].limitations ?? []',
+		to: '[]',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
 		name: "benchmark: a dot is no visual difference",
 		file: 'scripts/benchmark.mjs',
-		from: 'name === \'circ\' ? [] : inventory',
+		from: 'shape === \'circ\' ? [] : inventory',
 		to: 'inventory',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
 		name: "benchmark: an option core draws otherwise is a visual difference",
 		file: 'scripts/benchmark.mjs',
-		from: 'OPTION_LIMITATIONS.get(key) ?? [])];',
-		to: '[])];',
+		from: 'OPTION_LIMITATIONS.get(option) ?? [];',
+		to: '[];',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
 		name: "benchmark: the text on a source is its reference",
 		file: 'scripts/benchmark.mjs',
-		from: 'inventory.to[given].label : keyOf(item)',
-		to: 'keyOf(item) : keyOf(item)',
+		from: 'inventory.to[given].label : key.name',
+		to: 'key.name : key.name',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -4072,15 +4065,36 @@ const mutants = [
 	{
 		name: "benchmark: the last inductor style of the environment wins",
 		file: 'scripts/benchmark.mjs',
-		from: '.matchAll(style)].at(-1)',
-		to: '.matchAll(style)].at(0)',
+		from: 'environment.findLast(({ name }) => name.endsWith',
+		to: 'environment.find(({ name }) => name.endsWith',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
 		name: "benchmark: an inductor is cute with no style",
 		file: 'scripts/benchmark.mjs',
-		from: 'inductors/g) ?? \'cute\',',
-		to: 'inductors/g) ?? \'american\',',
+		from: '?? \'cute inductor\'',
+		to: '?? \'american inductor\'',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a later pole replaces the earlier ones",
+		file: 'scripts/benchmark.mjs',
+		from: '!isPole(key) || key === pole',
+		to: 'true',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the last poles are the ones drawn",
+		file: 'scripts/benchmark.mjs',
+		from: 'keys.findLast(isPole)',
+		to: 'keys.find(isPole)',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a comment may split a voltage dir",
+		file: 'scripts/benchmark.mjs',
+		from: 'textOf(environment.findLast(({ name }) => name === \'voltage dir\')?.value ?? [])',
+		to: 'environment.findLast(({ name }) => name === \'voltage dir\')?.value[0].value',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{

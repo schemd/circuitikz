@@ -4,6 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { Diagnostics } from '../src/diagnostics.ts';
+import { convertCircuitikz } from '../src/index.ts';
+import { scan } from '../src/lexer.ts';
 import { buildReport, controlsOf, differencesOf, loadBenchmark, main, normalise, partsOf, scoreCase, splitOf, wilson } from '../scripts/benchmark.mjs';
 
 /*
@@ -70,6 +73,15 @@ describe('the benchmark', () => {
 
 		it('reads several blanks inside a name as one, as TeX does', () => {
 			expect(parts('\\node[or  port] (a) {}; \\node[and\n\t port] (b) {}; \\draw (0,0) to[voltage   source = 5 V] (2,0);')).toEqual(['node[or port]', 'node[and port]', 'to[voltage source]']);
+		});
+
+		it('joins a name that a comment splits, as TeX does', () => {
+			expect(parts('\\draw (0,0) to[fu% note\n  se] (2,0) node[gro% [ , ]\nund]{};')).toEqual(['to[fuse]', 'node[ground]']);
+			expect(parts('\\node[shape=op % note\n amp] {}; \\node[and% note\n port] {};')).toEqual(['node[op amp]']);
+		});
+
+		it.each(['\n', '\n\t', '% note\n', ' % note\r\n  '])('reads the first name of a list after %j', (gap) => {
+			expect(parts(`\\draw (0,0) to[${gap}R] (2,0) node[${gap}ground${gap}]{};`)).toEqual(['to[R]', 'node[ground]']);
 		});
 
 		it('names a node[...] that gives its shape by the shape key, and no to[...]', () => {
@@ -175,10 +187,10 @@ describe('the benchmark', () => {
 				'\\draw (0,0) to[V, l=12 V, invert] (0,2) to[D] (2,2);'
 			));
 			expect(controls('\\draw (0,0) to[voltage  source=5 V] (0,2);')).toEqual(wrapped(
-				'\\draw (0,0) to[voltage  source=5 V, invert] (0,2);',
+				'\\draw (0,0) to[voltage source=5 V, invert] (0,2);',
 				'\\draw (0,0) to[voltage source, l=5 V, invert] (0,2);'
 			));
-			expect(controls('\\draw (0,0) to[voltage  source] (0,2);')).toEqual(wrapped('\\draw (0,0) to[voltage  source, invert] (0,2);'));
+			expect(controls('\\draw (0,0) to[voltage  source] (0,2);')).toEqual(wrapped('\\draw (0,0) to[voltage source, invert] (0,2);'));
 			expect(controls('\\draw (0,0) to[I=$a,b=c$, color=red] (0,2);')).toEqual(wrapped(
 				'\\draw (0,0) to[I=$a,b=c$, color=red, invert] (0,2);',
 				'\\draw (0,0) to[I, l=$a,b=c$, color=red, invert] (0,2);'
@@ -326,6 +338,52 @@ describe('the benchmark', () => {
 		});
 
 		it.each(['battery1', 'D', 'R', 'C', 'sV', 'european inductor'])('has nothing of %s with invert, which is the same on both sides', (name) => expect(drawn(`${name}, invert`)).toEqual([]));
+
+		// Each pair of #93's review: what the converter reads as one circuit is counted as one.
+		const coil = (begin) => `${begin}[european inductors]\n\\draw (0,0) to[L] (3,0);\n\\end{circuitikz}\n`;
+		const part = (list, options = '') => wrap(`\\draw (0,0) to[${list}] (3,0);`).replace('{circuitikz}', `{circuitikz}${options}`);
+		const star = (poles) => wrap(`\\draw (0,0) to[R,${poles}] (3,0)\n      (0,0) to[C] (0,3)\n      (0,0) to[R] (-3,0);`);
+		const FUSE = 'CircuiTikZ draws the wire through the fuse; core draws an empty box with round corners.';
+		it.each([
+			['a blank after \\begin', coil('\\begin{circuitikz}'), coil('\\begin {circuitikz}'), []],
+			['blanks and a comment around the name of the environment', coil('\\begin{circuitikz}'), coil('\\begin % the\n{ circuitikz } % styles\n'), []],
+			['a comment inside the name of a style', part('L', '[european inductors]'), part('L', '[euro% note\npean inductors]'), []],
+			['a comment inside the name of a part', part('fuse'), part('fu% note\nse'), [FUSE]],
+			['a comment inside the name of an option', part('R, i>=x'), part('R, i% note\n>=x'), [CURRENT]],
+			['a comment inside the value of voltage dir', part('R, v=x', '[voltage dir=RP]'), part('R, v=x', '[voltage dir=R% note\nP]'), []],
+			['a comment inside invert', part('vR, invert'), part('vR, in% note\n  vert'), [TURNED]],
+			['poles that later poles replace', star('*-'), star('o-,*-'), []],
+			['poles that later open poles replace', star('o-'), star('*-, o-'), [POLE]]
+		])('is the same with %s', (_, one, other, differences) => {
+			const [plain, written] = [one, other].map((tex) => convertCircuitikz(tex));
+			expect(plain).toMatchObject({ ok: true, diagnostics: [] });
+			expect(written).toMatchObject({ ok: true, diagnostics: [], source: plain.source });
+			expect(differencesOf(one)).toEqual(differences);
+			expect(differencesOf(other)).toEqual(differences);
+		});
+
+		it('is the same, and so are its parts, wherever a comment or a line break leaves the circuit of a case as it is', async () => {
+			let tried = 0;
+			for (const { id, input } of await loadBenchmark(repository)) {
+				const { ok, source } = convertCircuitikz(input);
+				if (!ok) continue;
+				for (const { start, end, kind } of scan(input, new Diagnostics(false))) {
+					const middle = (start + end) >> 1;
+					for (const [at, text] of [[start, '\n'], [start, '% [note], to[fuse]\n'], ...(kind === 'atom' ? [[middle, '% [note], to[fuse]\n  ']] : [])]) {
+						const written = input.slice(0, at) + text + input.slice(at);
+						if (convertCircuitikz(written).source !== source) continue;
+						tried += 1;
+						expect([differencesOf(written), partsOf(written)], `${id}: ${written}`).toEqual([differencesOf(input), partsOf(input)]);
+					}
+				}
+			}
+			expect(tried).toBeGreaterThan(3000);
+		});
+
+		it('reads no list in the text of a node or of a label, where it draws nothing', () => {
+			expect(shown('\\node[not port] at (0,0) {to[fuse] node[ocirc]};')).toEqual(shown('\\node[not port] at (0,0) {};'));
+			expect(drawn('R, l={to[fuse]}')).toEqual([]);
+		});
 
 		it('has each warning of the converter, and nothing a comment hides', () => {
 			expect(differencesOf(wrap('\\draw (0,0) to[R] (2,0); % to[V, v=x]'), ['Option thick was ignored.', 'Option thick was ignored.'])).toEqual(['Option thick was ignored.']);
