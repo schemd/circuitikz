@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { buildReport, controlsOf, loadBenchmark, main, normalise, partsOf, scoreCase, splitOf, wilson } from '../scripts/benchmark.mjs';
+import { buildReport, controlsOf, differencesOf, loadBenchmark, main, normalise, partsOf, scoreCase, splitOf, wilson } from '../scripts/benchmark.mjs';
 
 /*
  * The compatibility benchmark (#48): how often a whole circuit found outside this repository survives conversion with
@@ -253,6 +253,73 @@ describe('the benchmark', () => {
 		});
 	});
 
+	describe('what a circuit shows otherwise than CircuiTikZ does', () => {
+		const SOURCE = 'CircuiTikZ\'s European voltage source is a circle crossed along the path; core draws its circle with + and −.';
+		const VOLTAGE = 'Core\'s arrow points at the positive terminal, and CircuiTikZ\'s can point away from it (R-5.3.7).';
+		const CURRENT = 'CircuiTikZ draws the arrowhead on the wire; core draws an arrow beside it.';
+		const COIL = 'CircuiTikZ draws a looped coil; core draws plain arcs.';
+		const POLE = 'CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it.';
+		const TURNED = 'CircuiTikZ mirrors the symbol and core turns it round, so what is drawn on one side of the path, such as an arrow or a lever, changes side.';
+		const shown = (body, options = '') => differencesOf(wrap(body).replace('{circuitikz}', `{circuitikz}${options}`));
+		const drawn = (list, options) => shown(`\\draw (0,0) to[${list}] (2,0);`, options);
+
+		it('is nothing for the parts drawn as CircuiTikZ does, whatever their label', () => {
+			expect(shown('\\draw (0,0) to[battery1, l=9 V] (0,2) to[R=$R_1$] (2,2) to[C, a=x] (2,0) -- (0,0) node[ground]{};')).toEqual([]);
+		});
+
+		it('is what support/inventory.json says of each part, once for each text', () => {
+			expect(shown('\\draw (0,0) to[V] (0,2) to[vsource] (2,2) to[cute inductor] (2,0);')).toEqual([COIL, SOURCE]);
+			expect(drawn('fuse')).toEqual(['CircuiTikZ draws the wire through the fuse; core draws an empty box with round corners.']);
+			expect(drawn('zD')).toEqual(['CircuiTikZ bends the bar at one end, square; core bends both ends at a slant.']);
+		});
+
+		it.each(['v=x', 'v_=x', 'v^<=x', 'v>=x'])('has the arrow of a voltage reference, %s', (mark) => expect(drawn(`R, ${mark}`)).toEqual([VOLTAGE]));
+		it.each(['i=x', 'i_=x', 'i<=x', 'i>^=x'])('has the arrow of a current reference, %s, on a part or a short', (mark) => {
+			expect(drawn(`R, ${mark}`)).toEqual([CURRENT]);
+			expect(drawn(`short, ${mark}`)).toEqual([CURRENT]);
+		});
+
+		it('takes the text on the name of a source for the reference it is, and on any other part for a label', () => {
+			expect(drawn('battery1=9 V')).toEqual([VOLTAGE]);
+			expect(drawn('isourceAM=$I$')).toEqual([CURRENT]);
+			expect(drawn('lamp=$L$')).toEqual([]);
+		});
+
+		it('has an open circle, as a node or at the end of a path, and no dot', () => {
+			expect(shown('\\draw (0,0) node[ocirc]{} to[R] (2,0);')).toEqual([POLE]);
+			expect(drawn('R, *-o')).toEqual([POLE]);
+			expect(shown('\\draw (0,0) node[circ]{} to[R, *-*] (2,0);')).toEqual([]);
+		});
+
+		it('draws L and inductor in the last inductor style of the environment, looped with none', () => {
+			for (const name of ['L', 'inductor']) {
+				expect(drawn(name)).toEqual([COIL]);
+				expect(drawn(name, '[american resistors, european inductors, cute inductors]')).toEqual([COIL]);
+				expect(drawn(name, ' [cute inductors, american  inductors]')).toEqual([]);
+				expect(drawn(name, '[european inductors]')).toEqual([]);
+				expect(drawn(`${name}, invert`, '[european inductors]')).toEqual([]);
+			}
+			expect(drawn('cute inductor', '[american inductors]')).toEqual([COIL]);
+			expect(drawn('L', '[thick] % [american inductors]')).toEqual([COIL]);
+		});
+
+		it.each(['vR', 'vC', 'leD', 'ncs', 'normal open switch', 'american inductor'])('has the side of %s with invert', (name) => {
+			expect(drawn(name)).toEqual([]);
+			expect(drawn(`${name}, invert`)).toEqual([TURNED]);
+		});
+
+		it('has the side of the plus sign of a polarized capacitor with invert', () => {
+			expect(drawn('eC, invert')).toEqual([...drawn('eC'), TURNED].sort());
+			expect(drawn('eC')).toHaveLength(1);
+		});
+
+		it.each(['battery1', 'D', 'R', 'C', 'sV', 'european inductor'])('has nothing of %s with invert, which is the same on both sides', (name) => expect(drawn(`${name}, invert`)).toEqual([]));
+
+		it('has each warning of the converter, and nothing a comment hides', () => {
+			expect(differencesOf(wrap('\\draw (0,0) to[R] (2,0); % to[V, v=x]'), ['Option thick was ignored.', 'Option thick was ignored.'])).toEqual(['Option thick was ignored.']);
+		});
+	});
+
 	describe('the report', () => {
 		const exe = benchCase('exe-lamp', wrap('\\draw (0,0) to[battery1, l=9 V] (0,2) to[lamp] (2,2) -- (2,0) -- (0,0);'), { family: 'exe', connectivity: [['B1.negative', 'E1.in'], ['E1.out', 'B1.positive']] });
 		const refused = benchCase('refused', wrap('\\draw (0,0) to[R, f=$v$] (2,0);'), { connectivity: [['R1.in'], ['R1.out']] });
@@ -320,6 +387,40 @@ describe('the benchmark', () => {
 				expect(problems).toHaveLength(1);
 				expect(report.coverage.headline.dev).toEqual({ recognised: 2, total: 2, rate: 1, unrecognised: [] });
 				expect(report.headline.dev.total).toBe(1);
+			});
+		});
+
+		describe('the visual differences', () => {
+			const POLES = [['B1.negative', 'R1.in'], ['R1.out', 'B1.positive']];
+			const thick = benchCase('thick', wrap('\\draw[thick] (0,0) to[battery2] (0,2) to[R] (2,2) -- (2,0) -- (0,0);'), { connectivity: POLES });
+			const plates = benchCase('plates', wrap('\\draw (0,0) to[battery2] (0,2) to[R, l=2] (2,2) -- (2,0) -- (0,0);'), { family: 'exe', connectivity: POLES });
+			const none = { alike: 0, different: 0 };
+			const PLATE = 'CircuiTikZ draws the short plate thick; core draws both plates thin.';
+
+			it('count the cases that pass with and without one, apart from the rate, and list each by the cases it is in', () => {
+				const two = benchCase('two', wrap('\\draw (0,0) to[battery2] (0,2) to[C] (2,2) -- (2,0) -- (0,0);'), { connectivity: [['B1.negative', 'C1.in'], ['C1.out', 'B1.positive']] });
+				const { report, problems } = buildReport([two, benchCase('loop', LOOP), thick]);
+				expect(problems).toEqual([]);
+				expect(report.headline.dev.passed).toBe(3);
+				expect(report.visual).toEqual({
+					headline: { dev: { alike: 1, different: 2, differences: [
+						{ difference: PLATE, count: 2, cases: ['thick', 'two'] },
+						{ difference: 'Presentation option thick was ignored; schemd draws its own style.', count: 1, cases: ['thick'] }
+					] }, holdout: none },
+					exe: { dev: { ...none, differences: [] }, holdout: none }
+				});
+			});
+
+			it('keep the eXe family apart, and leave out what does not pass', () => {
+				const wrong = benchCase('wrong', wrap('\\draw (0,0) to[battery2] (0,2) to[lamp] (2,2) -- (2,0) -- (0,0);'), { connectivity: [['B1.positive', 'E1.in'], ['E1.out', 'B1.negative']] });
+				const { visual } = buildReport([plates, refused, unmapped, excluded, wrong]).report;
+				expect(visual.headline).toEqual({ dev: { ...none, differences: [] }, holdout: none });
+				expect(visual.exe).toEqual({ dev: { alike: 0, different: 1, differences: [{ difference: PLATE, count: 1, cases: ['plates'] }] }, holdout: none });
+			});
+
+			it('only count the holdout, and never say what differs in it', () => {
+				const held = Array.from({ length: 50 }, (_, k) => wrap(`\\draw (0,0) to[battery2] (0,2) to[R=${k}] (2,2) -- (2,0) -- (0,0);`)).find((tex) => splitOf(tex) === 'holdout');
+				expect(buildReport([benchCase('held', held)]).report.visual.headline).toEqual({ dev: { ...none, differences: [] }, holdout: { alike: 0, different: 1 } });
 			});
 		});
 

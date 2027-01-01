@@ -85,6 +85,9 @@ denominator.
 - **`families`:** each family's rate, `exe` included. The `exe` family is kept out of the headline.
 - **`coverage`:** the share of the parts drawn that the converter maps, and the ones it does not, for the
   headline families and for `exe` apart. Excluded cases are left out. The names are listed for `dev` alone.
+- **`visual`:** of the cases that pass, how many are drawn as CircuiTikZ draws them (`alike`) and how many
+  are not (`different`), for the headline families and for `exe` apart. A difference never makes a case
+  fail. Each one is listed for `dev` alone, with the cases it is in. See below.
 - **`mismatches`:** cases that convert with other nets. They are never counted as a pass.
 - **`controls`:** how many were caught, and which were refused or passed. Those are listed for `dev`
   alone; `holdout` has the three counts.
@@ -93,7 +96,21 @@ denominator.
 - **`cases`:** each `dev` case's result. Holdout cases are counted, never listed, and their failures
   are not copied into fixtures.
 
-Visual differences are not measured yet.
+### Visual differences
+
+No picture is compared. `visual` takes what `support/inventory.json` says of each part and option that
+the circuit uses, and the converter's warnings, such as an ignored `thick`:
+
+- A name or an option with `limitations` counts once for each text, however many parts have it.
+- `V=12 V` counts as the reference it draws, like `v=`. `L` and `inductor` count by the last inductor
+  style of the environment.
+- `invert` counts only on a part with something on one side, such as a lever or an arrow.
+
+It leaves out what core does in every circuit: it writes the ID of each part, puts a dot where a wire
+ends, and chooses sizes, line widths, spacing and where a label goes.
+
+The `dev` and `holdout` cases that passed when this was added, 20 in all, were also drawn with both
+programs and read side by side. The list agrees with what was read in each of them.
 
 ## This set
 

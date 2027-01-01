@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { DEFINITIONS, NODES } from '../src/components.ts';
 import { canonical, connectivityDifference, connectivityOf, convertCircuitikz } from '../src/index.ts';
 import inventory from '../support/inventory.json' with { type: 'json' };
-import { blankComments, optionLists } from './support.mjs';
+import { blankComments, itemsOf, optionLists } from './support.mjs';
 
 const HEADLINE = ['passive', 'source', 'analog', 'digital'];
 const FAMILIES = [...HEADLINE, 'exe'];
@@ -40,12 +40,18 @@ const KNOWN = new Set([...DEFINITIONS.flatMap(([names]) => names.map((name) => `
 const NO_PART = new Set(['to[short]', 'to[open]', ...['circ', 'ocirc', 'diamondpole', 'odiamondpole', 'squarepole', 'osquarepole', 'rectjoinfill'].map((name) => `node[${name}]`)]);
 /** The parts whose two ends differ in kind, not only in name: turning one round is a different circuit. */
 const POLAR = new Set(DEFINITIONS.filter(([, d]) => ['source', 'diode', 'meter'].includes(d.kind)).flatMap(([names]) => names));
+/** The parts core draws with something on one side of the path: a lever, an arrow, the arcs of a coil or a plus sign. */
+const ONE_SIDED = new Set(DEFINITIONS.filter(([, d]) => d.kind === 'switch' || (d.kind === 'inductor' && d.standard !== 'iec') || ['variable', 'led', 'polarized'].includes(d.variant)).flatMap(([names]) => names));
 /** TeX reads several blanks as one, so `or  port` is `or port`. */
 const oneBlank = (text) => text.replace(/\s+/g, ' ');
 /** The name of a key. */
 const keyOf = (item) => oneBlank(item.split('=')[0]);
 /** The name an item can give a part: its key, or in a node the value of `shape=`, without the braces and blanks around it. */
 const nameOf = (scope, item) => scope === 'node' && keyOf(item) === 'shape' ? oneBlank(item.slice(item.indexOf('=') + 1)).replace(/^[{ ]+|[} ]+$/g, '') : keyOf(item);
+/** The name of the part an option list draws, by support/inventory.json or by the case's own `unmapped`. */
+const drawnBy = ({ scope, items }, unmapped = []) => items.map((item) => nameOf(scope, item)).find((key) => Object.hasOwn(inventory[scope], key) || unmapped.includes(key));
+/** What support/inventory.json says an option of `to[...]` draws otherwise than CircuiTikZ, by its key. */
+const OPTION_LIMITATIONS = new Map(inventory.options.filter(({ scope, limitations }) => scope === 'to' && limitations !== undefined).map(({ example, limitations }) => [keyOf(itemsOf(example)[1]), limitations]));
 /** The text without its comments and blanks, to find two copies of one input. */
 const bare = (tex) => blankComments(tex).replace(/\s+/g, '');
 const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
@@ -71,10 +77,27 @@ export function wilson(passed, total) {
  * support/inventory.json or by the case's own `unmapped`, for a style the circuit defines itself. They stay CircuiTikZ's names: folding them by the converter's table would let the
  * converter decide what the benchmark counts. */
 export function partsOf(tex, unmapped = []) {
-	return optionLists(tex).flatMap(({ scope, items }) => {
-		const name = items.map((item) => nameOf(scope, item)).find((key) => Object.hasOwn(inventory[scope], key) || unmapped.includes(key));
-		return name === undefined || NO_PART.has(`${scope}[${name}]`) ? [] : [`${scope}[${name}]`];
+	return optionLists(tex).flatMap((list) => {
+		const name = drawnBy(list, unmapped);
+		return name === undefined || NO_PART.has(`${list.scope}[${name}]`) ? [] : [`${list.scope}[${name}]`];
 	});
+}
+
+/** What a converted circuit shows otherwise than CircuiTikZ does, each thing once: what support/inventory.json says of its
+ * parts and options, and the converter's `warnings`. `L` and `inductor` are drawn in the environment's last inductor style.
+ * A dot has a warning when it is not drawn, and `invert` shows only on a part with something on one side. */
+export function differencesOf(tex, warnings = []) {
+	const [, environment = ''] = /\\begin\{circuitikz\}\s*\[([^\]]*)/.exec(blankComments(tex)) ?? [];
+	const coil = [...environment.matchAll(/(american|cute|european)\s+inductors/g)].at(-1)?.[1] ?? 'cute';
+	const limitations = optionLists(tex).flatMap((list) => {
+		const given = drawnBy(list), name = ['L', 'inductor'].includes(given) ? `${coil} inductor` : given;
+		const part = name === 'circ' ? [] : inventory[list.scope][name]?.limitations ?? [];
+		if (list.scope === 'node') return part;
+		// The text on the name of a source is its reference, under the key the inventory has as its label.
+		const keys = list.items.map((item) => item.includes('=') && keyOf(item) === given ? inventory.to[given].label : keyOf(item));
+		return [...part, ...keys.flatMap((key) => key === 'invert' && !ONE_SIDED.has(name) ? [] : OPTION_LIMITATIONS.get(key) ?? [])];
+	});
+	return [...new Set([...limitations, ...warnings])].sort(compare);
 }
 
 /** The candidates for a negative control: the input with `invert` turned on each polar part in order, as it is written,
@@ -94,7 +117,7 @@ const DEPENDENCIES = {
 };
 const errorsOf = (result) => result.diagnostics.filter((d) => d.severity === 'error');
 
-/** A case's row, with the error messages that stopped it. */
+/** A case's row, with the error messages that stopped it, and what it shows otherwise when it passes. */
 function evaluate(benchCase, deps) {
 	const { id, family, input, meta } = benchCase;
 	const row = { id, family, split: meta.split };
@@ -112,7 +135,7 @@ function evaluate(benchCase, deps) {
 		pass.control = !turned.ok ? 'refused' : connectivityDifference(meta.connectivity, deps.connectivity(turned)) === undefined ? 'passed' : 'caught';
 		if (turned.ok) break;
 	}
-	return { row: pass, errors };
+	return { row: pass, errors, differences: differencesOf(input, result.diagnostics.map((d) => d.message)) };
 }
 
 /** How one case scores: `pass` (with its control `caught`, `refused` or `passed`), `mismatch`, `refused`, `unreviewed`
@@ -170,15 +193,27 @@ function coverageOf(cases) {
 	};
 }
 
+/** Each text with the cases it is in, most of them first. */
+const ranked = (found, field) => [...found].map(([text, ids]) => ({ [field]: text, count: ids.length, cases: ids.sort(compare) })).sort((a, b) => b.count - a.count || compare(a[field], b[field]));
+
+/** How many of the cases that pass show nothing otherwise than CircuiTikZ, and what the others do. */
+function visualOf(passed) {
+	const found = new Map();
+	for (const { id, differences } of passed) for (const text of differences) found.set(text, [...(found.get(text) ?? []), id]);
+	const alike = passed.filter(({ differences }) => differences.length === 0).length;
+	return { alike, different: passed.length - alike, differences: ranked(found, 'difference') };
+}
+
 /** The report of every case, and the problems that fail the run. */
 export function buildReport(cases, deps = DEPENDENCIES) {
-	const problems = [], rows = [], scored = [], blockers = new Map(), seen = new Map();
+	const problems = [], rows = [], scored = [], passed = [], blockers = new Map(), seen = new Map();
 	for (const benchCase of cases) {
 		const own = caseProblems(benchCase);
 		problems.push(...own);
 		if (own.length > 0) continue;
-		const { row, errors } = evaluate(benchCase, deps);
+		const { row, errors, differences } = evaluate(benchCase, deps);
 		rows.push(row);
+		if (row.status === 'pass') passed.push({ ...row, differences });
 		const stale = staleOf(benchCase);
 		if (row.status === 'unreviewed') problems.push(`${row.id} converts, so write the connectivity read on its render in place of unmapped.`);
 		else if (stale !== undefined) problems.push(`${row.id} lists ${stale} in unmapped, but the converter maps it; take it out, and write the nets when no other is left.`);
@@ -202,16 +237,22 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 		const { unrecognised, ...counts } = of('holdout');
 		return { dev: of('dev'), holdout: counts };
 	};
+	const visual = (families) => {
+		const of = (split) => visualOf(passed.filter((row) => row.split === split && families.includes(row.family)));
+		const { differences, ...counts } = of('holdout');
+		return { dev: of('dev'), holdout: counts };
+	};
 	const report = {
 		headline: { families: HEADLINE, dev: bySplit('dev', HEADLINE), holdout: bySplit('holdout', HEADLINE) },
 		families: Object.fromEntries(FAMILIES.map((family) => [family, { dev: bySplit('dev', [family]), holdout: bySplit('holdout', [family]) }])),
 		coverage: { headline: coverage(HEADLINE), exe: coverage(['exe']) },
+		visual: { headline: visual(HEADLINE), exe: visual(['exe']) },
 		mismatches: dev.filter((row) => row.status === 'mismatch').map(({ id, difference }) => ({ id, difference })).sort((a, b) => compare(a.id, b.id)),
 		controls: {
 			dev: { caught: controlled(dev, 'caught').length, refused: controlled(dev, 'refused'), passed: controlled(dev, 'passed') },
 			holdout: { caught: controlled(holdout, 'caught').length, refused: controlled(holdout, 'refused').length, passed: controlled(holdout, 'passed').length }
 		},
-		blockers: [...blockers].map(([message, ids]) => ({ message, count: ids.length, cases: ids.sort(compare) })).sort((a, b) => b.count - a.count || compare(a.message, b.message)),
+		blockers: ranked(blockers, 'message'),
 		excluded: dev.filter((row) => row.status === 'excluded').map(({ id, reason }) => ({ id, reason })).sort((a, b) => compare(a.id, b.id)),
 		cases: dev.filter((row) => row.status !== 'excluded').map(({ reason, ...row }) => row).sort((a, b) => compare(a.id, b.id))
 	};

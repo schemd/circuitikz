@@ -3575,8 +3575,8 @@ const mutants = [
 	{
 		name: "benchmark: blockers are sorted by count",
 		file: 'scripts/benchmark.mjs',
-		from: "b.count - a.count || compare(a.message, b.message)",
-		to: "compare(a.message, b.message)",
+		from: "b.count - a.count || compare(a[field], b[field])",
+		to: "compare(a[field], b[field])",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -3990,6 +3990,146 @@ const mutants = [
 		file: 'scripts/benchmark.mjs',
 		from: "canonical(benchCase.meta.connectivity)]",
 		to: "0]",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a part core draws otherwise is a visual difference",
+		file: 'scripts/benchmark.mjs',
+		from: 'const part = name === \'circ\' ? [] : inventory[list.scope][name]?.limitations ?? [];',
+		to: 'const part = [];',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a dot is no visual difference",
+		file: 'scripts/benchmark.mjs',
+		from: 'name === \'circ\' ? [] : inventory',
+		to: 'inventory',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: an option core draws otherwise is a visual difference",
+		file: 'scripts/benchmark.mjs',
+		from: 'OPTION_LIMITATIONS.get(key) ?? [])];',
+		to: '[])];',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the text on a source is its reference",
+		file: 'scripts/benchmark.mjs',
+		from: 'inventory.to[given].label : keyOf(item)',
+		to: 'keyOf(item) : keyOf(item)',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: invert shows only on a part with a side",
+		file: 'scripts/benchmark.mjs',
+		from: 'key === \'invert\' && !ONE_SIDED.has(name) ? [] : OPTION',
+		to: 'OPTION',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a switch has a side",
+		file: 'scripts/benchmark.mjs',
+		from: 'd.kind === \'switch\' || (',
+		to: '(',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a coil has a side, and the filled inductor none",
+		file: 'scripts/benchmark.mjs',
+		from: '(d.kind === \'inductor\' && d.standard !== \'iec\')',
+		to: 'd.kind === \'inductor\'',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a coil changes side with invert",
+		file: 'scripts/benchmark.mjs',
+		from: '(d.kind === \'inductor\' && d.standard !== \'iec\')',
+		to: 'false',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: an arrow and a plus sign have a side",
+		file: 'scripts/benchmark.mjs',
+		from: '[\'variable\', \'led\', \'polarized\'].includes(d.variant)',
+		to: '[\'led\', \'polarized\'].includes(d.variant)',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the arrows of a light-emitting diode have a side",
+		file: 'scripts/benchmark.mjs',
+		from: '[\'variable\', \'led\', \'polarized\']',
+		to: '[\'variable\', \'polarized\']',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a polarized capacitor has a side",
+		file: 'scripts/benchmark.mjs',
+		from: '[\'variable\', \'led\', \'polarized\']',
+		to: '[\'variable\', \'led\']',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the last inductor style of the environment wins",
+		file: 'scripts/benchmark.mjs',
+		from: 'inductors/g)].at(-1)',
+		to: 'inductors/g)].at(0)',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: an inductor is cute with no style",
+		file: 'scripts/benchmark.mjs',
+		from: '?.[1] ?? \'cute\';',
+		to: '?.[1] ?? \'american\';',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: an explicit coil ignores the environment's style",
+		file: 'scripts/benchmark.mjs',
+		from: '[\'L\', \'inductor\'].includes(given) ?',
+		to: 'given?.endsWith(\'inductor\') || given === \'L\' ?',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: each visual difference is said once",
+		file: 'scripts/benchmark.mjs',
+		from: '[...new Set([...limitations, ...warnings])].sort',
+		to: '[...limitations, ...warnings].sort',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: an ignored option is a visual difference",
+		file: 'scripts/benchmark.mjs',
+		from: 'new Set([...limitations, ...warnings])',
+		to: 'new Set(limitations)',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: only a case that passes has visual differences",
+		file: 'scripts/benchmark.mjs',
+		from: 'if (row.status === \'pass\') passed.push',
+		to: 'passed.push',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: alike is a case with no visual difference",
+		file: 'scripts/benchmark.mjs',
+		from: 'differences.length === 0).length',
+		to: 'differences.length < 2).length',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the holdout's visual differences are counted, not said",
+		file: 'scripts/benchmark.mjs',
+		from: 'return { dev: of(\'dev\'), holdout: counts };\n\t};\n\tconst report',
+		to: 'return { dev: of(\'dev\'), holdout: { differences, ...counts } };\n\t};\n\tconst report',
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the visual differences of eXe stay apart",
+		file: 'scripts/benchmark.mjs',
+		from: 'visual: { headline: visual(HEADLINE)',
+		to: 'visual: { headline: visual(FAMILIES)',
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
