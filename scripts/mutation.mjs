@@ -1194,8 +1194,15 @@ const mutants = [
 	{
 		name: `a definition's standard is its own, never the host's Object.prototype's`,
 		file: 'src/components.ts',
-		from: `canonical, variant, standard: undefined })`,
-		to: `canonical, variant })`,
+		from: `variant, standard: undefined, enclosure`,
+		to: `variant, enclosure`,
+		tests: ['tests/host.test.ts']
+	},
+	{
+		name: 'a definition\'s enclosure is its own, never the host\'s Object.prototype\'s',
+		file: 'src/components.ts',
+		from: ', standard: undefined, enclosure: undefined })',
+		to: ', standard: undefined })',
 		tests: ['tests/host.test.ts']
 	},
 	{
@@ -2917,8 +2924,8 @@ const mutants = [
 	{
 		name: 'a node is the part of its row',
 		file: 'src/convert.ts',
-		from: 'part = shape === undefined ? undefined',
-		to: 'part = shape === undefined || true ? undefined',
+		from: 'row = shape === undefined ? undefined',
+		to: 'row = shape === undefined || true ? undefined',
 		tests: ['tests/graph.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -5358,24 +5365,17 @@ const mutants = [
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
-		name: 'a pin has a long name too',
-		file: 'src/components.ts',
-		from: ', [name, pins[i]!]',
-		to: '',
-		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
-	},
-	{
 		name: 'the gate of a njfet is level with its source side',
 		file: 'src/components.ts',
-		from: "'njfet', -98, -27,",
-		to: "'njfet', -98, 0,",
+		from: "'njfet', -98, -27)",
+		to: "'njfet', -98)",
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'the gate of an nmos is 0.98 units away',
 		file: 'src/components.ts',
-		from: "'nmos', -98, 0,",
-		to: "'nmos', -84, 0,",
+		from: "'nmos', -98)",
+		to: "'nmos', -84)",
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
@@ -5386,18 +5386,74 @@ const mutants = [
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
-		name: 'an IGBT has a collector and an emitter that core calls drain and source',
+		name: 'the control pin has the name of every kind',
 		file: 'src/components.ts',
-		from: "'emitter'], FET)",
-		to: "'emitter'])",
-		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+		from: 'B base G gate',
+		to: 'B base',
+		tests: ['tests/transistors.test.ts']
 	},
 	{
-		name: 'a pin has its capital as a name',
+		name: 'the upper pin has the name of every kind',
 		file: 'src/components.ts',
-		from: 'name[0]!.toUpperCase()',
-		to: 'name[0]!',
+		from: 'C collector D drain',
+		to: 'D drain',
 		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'the lower pin has the name of every kind',
+		file: 'src/components.ts',
+		from: 'E emitter S source',
+		to: 'E emitter',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'the upper names are not the lower ones',
+		file: 'src/components.ts',
+		from: '\'C collector D drain\', \'E emitter S source\'',
+		to: '\'C collector S source\', \'E emitter D drain\'',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'a transistor has no circle',
+		file: 'src/components.ts',
+		from: 'enclosure: \'none\' })',
+		to: 'enclosure: undefined })',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'a transistor keeps its circle with tr circle',
+		file: 'src/convert.ts',
+		from: 'row?.enclosure && circled ?',
+		to: 'false ?',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'a transistor loses its circle without tr circle',
+		file: 'src/convert.ts',
+		from: 'row?.enclosure && circled ?',
+		to: 'row?.enclosure ?',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'only a transistor has a circle',
+		file: 'src/parser.ts',
+		from: ' && row?.part.enclosure)',
+		to: ')',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'tr circle takes no value',
+		file: 'src/parser.ts',
+		from: 'key.name === \'tr circle\' && key.value === undefined',
+		to: 'key.name === \'tr circle\'',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'an IGBT has a collector and an emitter that core calls drain and source',
+		file: 'src/components.ts',
+		from: "transistor('nigbt', -84)",
+		to: "transistor('nigbt', -84, 0, ['gate', 'collector', 'emitter'])",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'core draws the collector 22 units above the axis',

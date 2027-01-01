@@ -1,7 +1,7 @@
 {
   "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcirctripoles.tex, shapes npn, nmos, njfet and nigbt, pins read with \\pgfpointanchor; schemd/circuitikz#56; REQUIREMENTS.md R-4.3.2, R-4.4.1",
   "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
-  "note": "One pin of each type that core draws with its pins on the side CircuiTikZ does, at the four turns. The other two pins of each are reached by nothing, and each is a net of its own with no diagnostic. The emitter of an IGBT is the terminal core calls source.",
+  "note": "One pin of each type that core draws with its pins on the side CircuiTikZ does, at the four turns. The other two pins of each are reached by nothing, and each is a net of its own with no diagnostic. The emitter of an IGBT is the terminal core calls source, and `S` is another name for it, as `B` is for its gate. The coil goes to the point of the njfet's gate, which is off its axis, and not to its name. The nmos has its circle, by `tr circle`.",
   "connectivity": [
     [
       "Q1.collector",

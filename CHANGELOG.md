@@ -32,7 +32,8 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   looks connected in the TeX, is a `geometry` error. `number inputs=` and the other standards stay refused. See
   [#58](https://github.com/schemd/circuitikz/issues/58).
 - Convert the transistors `npn`, `nmos`, `njfet` and `nigbt`, as nodes, to core's `transistor` of that type. Wires reach them
-  by `(Q.B)`, `(Q.C)` and `(Q.E)`, by `(Q.G)`, `(Q.D)` and `(Q.S)`, or by the whole names. `pnp`, `pmos`, `pjfet`, `pigbt` and
+  by `(Q.B)`, `(Q.C)` and `(Q.E)`, by `(Q.G)`, `(Q.D)` and `(Q.S)`, or by the whole names, and any of them takes all twelve. They
+  are drawn with `enclosure=none`, as CircuiTikZ draws no circle, and `tr circle` on the node keeps core's. `pnp`, `pmos`, `pjfet`, `pigbt` and
   op-amps stay refused, because core draws their pins the other way up
   ([schemd/core#55](https://github.com/schemd/core/issues/55)). See [#56](https://github.com/schemd/circuitikz/issues/56).
 - Name the ends of a part: `to[R, name=A]` or `to[R, n=A]` defines `(Astart)` and `(Aend)`
@@ -45,7 +46,10 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 ### Changed
 
-- Require `@schemd/core` `^1.10.0` for references. A value on a source, including a battery,
+- **Require `@schemd/core` `^1.12.0`**, up from `^1.9.0` in 0.4.0. It is the first with `enclosure=none` for a transistor, and
+  the first that draws the arrows of `nmos` and `njfet` as n-channel ones
+  ([#56](https://github.com/schemd/circuitikz/issues/56)).
+- A value on a source, including a battery,
   now produces a voltage or current reference. Use `l=` to retain an ordinary label.
   `to[I=J,invert]` now keeps J pointing forward while the source points backwards.
   The `id` and `none` label modes still hide source values. Arrows and explicit `v=` and

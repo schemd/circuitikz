@@ -32,7 +32,7 @@ export function emit(circuit: Circuit, title: string, labels: SchematicLabelMode
 		// Translate each endpoint before adding. Only their local offsets fit safely in the sum.
 		const x = Math.floor(((a.x - minX) + (b.x - minX)) / 2) + MARGIN;
 		const y = Math.floor(((maxY - a.y) + (maxY - b.y)) / 2) + MARGIN;
-		const { kind, label, labelSide, color, variant, standard, canonical } = part.spec;
+		const { kind, label, labelSide, color, variant, standard, enclosure, canonical } = part.spec;
 		if (kind === 'ground') { add(`ground:${part.id} at (${x}, ${y + GROUND}) #${color} [style=${variant} label-pos=right]`, part.span); continue; }
 		// TikZ's y grows upward and schemd's downward: a part drawn toward smaller y points down the page.
 		// Core draws a part from its canonical port to its other one, so a part that starts at the other is turned round.
@@ -43,6 +43,7 @@ export function emit(circuit: Circuit, title: string, labels: SchematicLabelMode
 		const opts: string[] = [];
 		if (variant !== '') opts.push(`type=${variant}`);
 		if (standard !== undefined) opts.push(`standard=${standard}`);
+		if (enclosure !== undefined) opts.push(`enclosure=${enclosure}`);
 		if (orientation !== 'right') opts.push(`orientation=${orientation}`);
 		if (labelSide !== undefined) opts.push(`label-pos=${SIDES[labelSide === 'ccw' ? dir : dir ^ 2]!}`);
 		add(`${kind}:${part.id}${label === undefined ? '' : ` "${label}"`} at (${x}, ${y}) #${color}${opts.length === 0 ? '' : ` [${opts.join(' ')}]`}`, part.span);

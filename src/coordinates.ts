@@ -119,7 +119,7 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics, r
 		return base && shift(base, at, at.span);
 	};
 	/** Put a node at a point: its centre there, or the pin its anchor names, about which TikZ turns it. */
-	const place = ({ shape, name, anchor, turns, text, span }: NodeElement, at: Point | undefined, atSpan: Span): void => {
+	const place = ({ shape, name, anchor, turns, circled, text, span }: NodeElement, at: Point | undefined, atSpan: Span): void => {
 		const pins = NODES[shape]!.pins;
 		if (pins === undefined) {
 			if (name !== undefined) define(name.name, at, name.span);
@@ -145,7 +145,7 @@ export function resolveCoordinates(tree: SyntaxTree, diagnostics: Diagnostics, r
 		});
 		if (name !== undefined) definePart(name.name, points, name.span);
 		const from = put(rows[0]![1].drawn.x, 0), to = put(rows.at(-1)![1].drawn.x, 0);
-		if (from && to) segments.push({ fromSpan: atSpan, toSpan: atSpan, from, to, operation: 'node', keys: [], span, shape, text, leads: [...leads.values()] });
+		if (from && to) segments.push({ fromSpan: atSpan, toSpan: atSpan, from, to, operation: 'node', keys: [], span, shape, text, circled, leads: [...leads.values()] });
 	};
 	for (const statement of tree.statements) {
 		let current: Point | undefined = { x: 0, y: 0 };

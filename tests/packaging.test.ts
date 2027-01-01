@@ -97,7 +97,7 @@ describe('dependency contract', () => {
 		expect(manifest.peerDependencies).toEqual({ '@schemd/core': manifest.devDependencies['@schemd/core'] });
 		expect(manifest.peerDependencies['@schemd/core']).toMatch(/^\^1\.\d+\.\d+$/);
 		// Core 1.10 introduces voltage and current references (#59).
-		expect(manifest.peerDependencies['@schemd/core']).toBe('^1.10.0');
+		expect(manifest.peerDependencies['@schemd/core']).toBe('^1.12.0');
 	});
 
 	it('supports the Node.js line @schemd/core supports', () => {

@@ -43,8 +43,9 @@ These hold for every commit on `main`.
 ### 2.1 Dependencies
 
 **R-2.1.1** `package.json` has no `dependencies`, `optionalDependencies` or `bundleDependencies`.
-`@schemd/core` is the single `peerDependency`, with the same range as its `devDependency`: `^1.10.0`,
-the first release with voltage and current references (#59). 1.9.0 was the first to accept `standard=iec` on a fixed `inductor`, which the European inductor needs
+`@schemd/core` is the single `peerDependency`, with the same range as its `devDependency`: `^1.12.0`,
+the first release that draws a transistor without its circle, and the n-channel ones with the arrow of an n-channel one (#56).
+1.10.0 was the first with voltage and current references (#59). 1.9.0 was the first to accept `standard=iec` on a fixed `inductor`, which the European inductor needs
 (R-4.4.1, #52). 1.7.0 was the first with the switch types `spst-closed` and `pushbutton-nc`, and a `pushbutton` drawn as
 one rather than as `spst` (R-4.4.1, #42). 1.5.0 was the first to accept `label-pos`, which a ground is
 emitted with (R-5.3.2), and 1.4.0 the first to measure the sheet from the drawing (R-5.3.1).
@@ -262,12 +263,13 @@ one of:
 | `circ` | the point | `unsupported` | none | A dot, which joins every wire through the point (R-5.1.4) |
 | `ocirc` | the point | `unsupported` | none | An external terminal at the point (R-5.1.1) |
 | `not port`, and `and port`, `or port`, `nand port`, `nor port`, `xor port` and `xnor port`, each with `american` before it or not | the part, reached by its pins | its label (R-4.5) | `anchor=`, `rotate=` | A part with pins (R-4.4.1) |
-| `npn`, `nmos`, `njfet`, `nigbt` | the part, reached by its pins | its label (R-4.5) | `anchor=`, `rotate=` | A part with pins (R-4.4.1) |
+| `npn`, `nmos`, `njfet`, `nigbt` | the part, reached by its pins | its label (R-4.5) | `anchor=`, `rotate=`, `tr circle` | A part with pins (R-4.4.1) |
 
 A part with pins has its pins where R-4.4.1 says, from the point. `anchor=` puts one of them there instead, and of several the
 last one wins. `rotate=` turns the node counter-clockwise about the point; it takes `0`, `90`, `180`, `270` and
 the negatives of the last three, and of several, their sum. A mirror (`xscale=-1`, `yscale=-1`) is
-`unsupported`, since core's `orientation` cannot draw one (#56). A pin sits where CircuiTikZ puts its anchor at
+`unsupported`, since core's `orientation` cannot draw one (#56). `tr circle`, with no value, draws the circle round a transistor; for the
+whole picture or a path it is `unsupported`. A pin sits where CircuiTikZ puts its anchor at
 its default size, so a wire drawn to `(name.anchor)` ends where the TeX draws it. The wires R-5.2 emits end at
 core's own pins.
 
@@ -347,9 +349,9 @@ fixture pins it.
 | `node[not port]{}` at a point (R-4.3.2) | `not` | `in` and `in 1` are `in1`, `out` is `out1`, 0.7 units left and right of the point | 0.5.0 (#53) |
 | `node[and port]{}`, and the same with `or`, `nand`, `nor`, `xor` and `xnor`, at a point (R-4.3.2) | `and`, `or`, `nand`, `nor`, `xor`, `xnor` | `in 1` is `in1` and `in 2` is `in2`, 1.39 units left of the point and 0.28 above and below it; `out` is `out1`, 0.15 units right of it | 0.5.0 (#58) |
 | `node[american NAME port]{}` for the seven above | as `node[NAME port]{}` | the same | 0.5.0 (#58) |
-| `node[npn]{}` at a point (R-4.3.2) | `transistor [type=npn]` | `B` or `base` is `base`, 0.84 units left of the point; `C` or `collector` is `collector` and `E` or `emitter` is `emitter`, 0.77 above and below it | 0.5.0 (#56) |
-| `node[nmos]{}`, `node[njfet]{}` | `transistor [type=nmos]`, `[type=njfet]` | `G` or `gate` is `gate`, 0.98 units left, and 0.27 below too on an njfet; `D` or `drain` and `S` or `source` as above | 0.5.0 (#56) |
-| `node[nigbt]{}` | `transistor [type=nigbt]` | `G` or `gate` is `gate`, 0.84 units left; `C` or `collector` is `drain` and `E` or `emitter` is `source`, core's names for them | 0.5.0 (#56) |
+| `node[npn]{}` at a point (R-4.3.2) | `transistor [type=npn enclosure=none]` | `B` is `base`, 0.84 units left of the point; `C` is `collector` and `E` is `emitter`, 0.77 above and below it | 0.5.0 (#56) |
+| `node[nmos]{}`, `node[njfet]{}` | `transistor [type=nmos enclosure=none]`, `[type=njfet enclosure=none]` | `G` is `gate`, 0.98 units left, and 0.27 below too on an njfet; `D` is `drain` and `S` is `source`, as above | 0.5.0 (#56) |
+| `node[nigbt]{}` | `transistor [type=nigbt enclosure=none]` | `G` is `gate`, 0.84 units left; `C` is `drain` and `E` is `source`, core's names for them | 0.5.0 (#56) |
 
 A row maps a CircuiTikZ shape to the schemd part with the same terminals, not to its exact glyph.
 The European resistor and the European inductor are the exceptions, because core draws their glyphs: CircuiTikZ draws
@@ -414,8 +416,14 @@ style of the environment is `unsupported`, so the two are one row. Other shapes 
 
 The transistors (`tex/pgfcirctripoles.tex`, shapes npn, nmos, njfet and nigbt) are those whose upper pin is the upper
 one in core too. `pnp`, `pmos`, `pjfet`, `pigbt` and `op amp` are the other way up, and a turn cannot change that, so they
-are `unsupported` until core can mirror a part (schemd/core#55). CircuiTikZ takes any of the twelve pin names on any
-transistor. The converter takes the ones of its own kind, so `(Q.G)` on an `npn` is an error and not its base.
+are `unsupported` until core can mirror a part (schemd/core#55).
+
+Every transistor has the same twelve names for its pins, as in CircuiTikZ (lines 3878-3985): `B`, `base`, `G` and `gate` are
+one, `C`, `collector`, `D` and `drain` another, and `E`, `emitter`, `S` and `source` the third. So `(Q.G)` on an `npn` is its
+base, and the document has core's name for the pin. The other anchors, such as `bulk` and `nobase`, are `unsupported`.
+
+CircuiTikZ draws a circle round a transistor only with `tr circle` (line 3444), and core always does unless it has
+`enclosure=none`. The document has that option on every transistor without `tr circle`.
 
 `lamp`, `bulb`, `fuse`, `ammeter` and `voltmeter` draw symmetric shapes (`tex/pgfcircbipoles.tex`, shapes
 ammeter, voltmeter, fuse, lamp and bulb), so their terminals follow the path like a resistor's. Core draws
@@ -527,7 +535,7 @@ character, `{`/`}` grouping included, is an `unsupported` error naming the chara
 
 **R-4.5.4** A part with no label is emitted with no label, so only its designator is drawn (#2 §2).
 `@schemd/core` has accepted such a declaration since 1.2.0
-([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.10.0`. A junction
+([schemd/core#9](https://github.com/schemd/core/pull/9)), and the peer range is `^1.12.0`. A junction
 is also emitted without a label.
 
 **R-4.5.5** (#59) On a two-terminal part, allow one ordinary label and one non-empty

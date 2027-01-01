@@ -1360,14 +1360,6 @@
 			]
 		},
 		{
-			"message": "anchor=B is not supported; use anchor=G, anchor=gate, anchor=C, anchor=collector, anchor=E or anchor=emitter instead.",
-			"count": 2,
-			"cases": [
-				"manual-l4010",
-				"manual-l5240"
-			]
-		},
-		{
 			"message": "grid is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 2,
 			"cases": [
@@ -2034,6 +2026,13 @@
 			]
 		},
 		{
+			"message": "Node option pigbt is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port, american xnor port, npn, nmos, njfet or nigbt.",
+			"count": 1,
+			"cases": [
+				"manual-l5240"
+			]
+		},
+		{
 			"message": "Node option pin is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port, american xnor port, npn, nmos, njfet or nigbt.",
 			"count": 1,
 			"cases": [
@@ -2091,13 +2090,6 @@
 		},
 		{
 			"message": "Node option tlground is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port, american xnor port, npn, nmos, njfet or nigbt.",
-			"count": 1,
-			"cases": [
-				"texse-715858"
-			]
-		},
-		{
-			"message": "Node option tr circle is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port, american xnor port, npn, nmos, njfet or nigbt.",
 			"count": 1,
 			"cases": [
 				"texse-715858"
@@ -2349,6 +2341,13 @@
 			]
 		},
 		{
+			"message": "Option current arrow scale is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l4010"
+			]
+		},
+		{
 			"message": "Option current/distance is not supported; use the documented CircuiTikZ subset instead.",
 			"count": 1,
 			"cases": [
@@ -2409,6 +2408,13 @@
 			"count": 1,
 			"cases": [
 				"texse-379915"
+			]
+		},
+		{
+			"message": "Option f is not supported; use the documented CircuiTikZ subset instead.",
+			"count": 1,
+			"cases": [
+				"manual-l4010"
 			]
 		},
 		{
@@ -3118,7 +3124,7 @@
 			"split": "dev",
 			"status": "refused",
 			"code": "unsupported",
-			"message": "anchor=B is not supported; use anchor=G, anchor=gate, anchor=C, anchor=collector, anchor=E or anchor=emitter instead."
+			"message": "Node option pigbt is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port, american xnor port, npn, nmos, njfet or nigbt."
 		},
 		{
 			"id": "manual-l5261",

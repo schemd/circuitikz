@@ -8,15 +8,16 @@ import { accepted, wrap } from './support.js';
  * pins are was measured in CircuiTikZ 1.8.7 with \pgfpointanchor, in hundredths of a unit. The others need a mirror (schemd/core#55).
  */
 
-type Row = { readonly names: Readonly<Record<string, readonly string[]>>; readonly pins: Readonly<Record<string, readonly [number, number]>> };
-const BIPOLAR = { base: ['B', 'base'], collector: ['C', 'collector'], emitter: ['E', 'emitter'] }, FET = { gate: ['G', 'gate'], drain: ['D', 'drain'], source: ['S', 'source'] };
+type Row = { readonly ports: readonly string[]; readonly control: readonly [number, number] };
 const KINDS: Readonly<Record<string, Row>> = {
-	npn: { names: BIPOLAR, pins: { base: [-84, 0], collector: [0, 77], emitter: [0, -77] } },
-	nmos: { names: FET, pins: { gate: [-98, 0], drain: [0, 77], source: [0, -77] } },
-	njfet: { names: FET, pins: { gate: [-98, -27], drain: [0, 77], source: [0, -77] } },
-	// An IGBT has a gate, a collector and an emitter, and core calls the last two drain and source.
-	nigbt: { names: { gate: ['G', 'gate'], drain: ['C', 'collector'], source: ['E', 'emitter'] }, pins: { gate: [-84, 0], drain: [0, 77], source: [0, -77] } }
+	npn: { ports: ['base', 'collector', 'emitter'], control: [-84, 0] },
+	nmos: { ports: ['gate', 'drain', 'source'], control: [-98, 0] },
+	njfet: { ports: ['gate', 'drain', 'source'], control: [-98, -27] },
+	// An IGBT has a collector and an emitter, and core calls them drain and source.
+	nigbt: { ports: ['gate', 'drain', 'source'], control: [-84, 0] }
 };
+/** CircuiTikZ has these four names for each pin of any transistor (pgfcirctripoles.tex lines 3878-3985). */
+const NAMES = [['B', 'base', 'G', 'gate'], ['C', 'collector', 'D', 'drain'], ['E', 'emitter', 'S', 'source']] as const;
 const found = (body: string) => convertCircuitikz(wrap(body)).diagnostics.map((d) => `${d.line}:${d.column}-${d.endColumn} ${d.code} ${d.message}`);
 const converted = (body: string): string => {
 	const result = convertCircuitikz(wrap(body));
@@ -29,34 +30,43 @@ const interior = (x: number, y: number) =>
 	`geometry Endpoint (${x},${y}) lies inside another segment (hundredths of a TikZ unit), which makes no connection; split that segment at the point or move the endpoint.`;
 const NPN = '\\node[npn] (Q) at (0,0) {};\n';
 
-describe.each(Object.entries(KINDS))('node[%s] is a part with three pins (R-4.3.2, R-4.4.1)', (kind, { names, pins }) => {
-	const left = Math.min(...Object.values(pins).map(([x]) => x)), ports = Object.keys(pins);
+describe.each(Object.entries(KINDS))('node[%s] is a part with three pins (R-4.3.2, R-4.4.1)', (kind, { ports, control }) => {
+	const pins = [control, [0, 77], [0, -77]] as const;
 
-	it('is core\'s transistor of that type, whose far pins are in line with CircuiTikZ\'s', () => {
+	it('is core\'s transistor of that type with no circle, whose far pins are in line with CircuiTikZ\'s', () => {
 		// Core's transistor is 84 units long, and its collector or drain, and its emitter or source, are at its end.
-		const line = `transistor:Q1 at (${-42 - left + 80}, 157) #rose [type=${kind}]\n`;
+		const line = `transistor:Q1 at (${-42 - control[0] + 80}, 157) #rose [type=${kind} enclosure=none]\n`;
 		expect(converted(`\\node[${kind}] at (3,1) {};`)).toBe(line);
 		expect(converted(`\\draw (3,1) node[${kind}]{};`)).toBe(line);
 		expect(nets(`\\node[${kind}] at (3,1) {};`)).toEqual(ports.map((port) => [`Q1.${port}`]).sort());
 	});
 
-	it.each([0, 90, 180, 270])('has its pins where CircuiTikZ puts them, turned by %i degrees', (turn) => {
-		const spin = (x: number, y: number): [number, number] => { let p: [number, number] = [x, y]; for (let i = 0; i < turn / 90; i += 1) p = [-p[1], p[0]]; return p; };
-		for (const held of [undefined, ...ports]) {
-			const node = `\\node[${kind}, rotate=${turn}${held === undefined ? '' : `, anchor=${names[held]![0]}`}] (Q) at (3,1) {};\n`, base = held === undefined ? [0, 0] : pins[held]!;
-			for (const [port, [px, py]] of Object.entries(pins)) {
-				const [x, y] = spin(px - base[0]!, py - base[1]!), [ax, ay] = port === ports[0] ? spin(-200, 0) : spin(200, 0);
-				const wire = (from: string) => `${node}\\draw ${from} to[R] ++${at(ax, ay)};`;
-				for (const name of names[port]!) expect(converted(wire(`(Q.${name})`)), `${held} ${name}`).toBe(converted(wire(at(300 + x, 100 + y))));
-				expect(nets(wire(`(Q.${names[port]![0]})`))).toContainEqual([`Q1.${port}`, 'R1.in']);
-			}
+	it('has core\'s circle with tr circle, wherever it stands among the options', () => {
+		for (const list of [`${kind}, tr circle`, `tr circle, ${kind}`, `${kind}, tr % note\n circle, tr circle`]) {
+			expect(converted(`\\node[${list}] at (3,1) {};`)).toBe(converted(`\\node[${kind}] at (3,1) {};`).replace(' enclosure=none', ''));
+			expect(converted(`\\draw (3,1) node[${list}, rotate=90]{};`)).toContain(` #rose [type=${kind} orientation=up]\n`);
 		}
-		expect(converted(`\\node[${kind}, rotate=${turn}] at (0,0) {};`)).toContain(`[type=${kind}${['', ' orientation=up', ' orientation=left', ' orientation=down'][turn / 90]}]`);
+		expect(converted(`\\node[${kind}, tr circle] at (0,0) {};\n\\node[${kind}] at (4,0) {};`).match(/\[.*\]/g)).toEqual([`[type=${kind}]`, `[type=${kind} enclosure=none]`]);
 	});
 
-	it('names its own pins when it refuses another', () => {
-		const list = Object.values(names).flat().map((name) => `(Q.${name})`), written = `${list.slice(0, -1).join(', ')} or ${list.at(-1)}`;
-		for (const other of ['bulk', 'center', 'body C', 'nobase']) expect(found(`\\node[${kind}] (Q) at (0,0) {};\n\\draw (Q.${other}) to[R] ++(2,0);`))
+	it.each([0, 90, 180, 270])('has its pins where CircuiTikZ puts them, by each of their four names, turned by %i degrees', (turn) => {
+		const spin = (x: number, y: number): [number, number] => { let p: [number, number] = [x, y]; for (let i = 0; i < turn / 90; i += 1) p = [-p[1], p[0]]; return p; };
+		for (const held of [undefined, ...NAMES.flat()]) {
+			const node = `\\node[${kind}, rotate=${turn}${held === undefined ? '' : `, anchor=${held}`}] (Q) at (3,1) {};\n`;
+			const base = pins[NAMES.findIndex((names) => (names as readonly (string | undefined)[]).includes(held))] ?? [0, 0];
+			for (const [i, [px, py]] of pins.entries()) {
+				const [x, y] = spin(px - base[0], py - base[1]), [ax, ay] = i === 0 ? spin(-200, 0) : spin(200, 0);
+				const wire = (from: string) => `${node}\\draw ${from} to[R] ++${at(ax, ay)};`;
+				for (const name of NAMES[i]!) expect(converted(wire(`(Q.${name})`)), `${held} ${name}`).toBe(converted(wire(at(300 + x, 100 + y))));
+				expect(nets(wire(`(Q.${NAMES[i]![0]})`))).toContainEqual([`Q1.${ports[i]}`, 'R1.in']);
+			}
+		}
+		expect(converted(`\\node[${kind}, rotate=${turn}] at (0,0) {};`)).toContain(`[type=${kind} enclosure=none${['', ' orientation=up', ' orientation=left', ' orientation=down'][turn / 90]}]`);
+	});
+
+	it('names its pins when it refuses another', () => {
+		const list = NAMES.flat().map((name) => `(Q.${name})`), written = `${list.slice(0, -1).join(', ')} or ${list.at(-1)}`;
+		for (const other of ['bulk', 'center', 'body C', 'nobase', 'b', 'G1']) expect(found(`\\node[${kind}] (Q) at (0,0) {};\n\\draw (Q.${other}) to[R] ++(2,0);`))
 			.toEqual([`3:10-${10 + other.length} unsupported (Q.${other}) is not supported; use ${written} instead.`]);
 	});
 });
@@ -78,15 +88,28 @@ describe('the connections of a transistor (R-5.1, R-5.2)', () => {
 		expect(nets(`${NPN}\\draw (Q.B) |- (Q.C);`)).toEqual([['Q1.base', 'Q1.collector'], ['Q1.emitter']]);
 	});
 
+	it.each([
+		[0, '(3.98,2.04)', '++(-2,0)', '++(2,0)'], [90, '(1.96,1.98)', '++(0,-2)', '++(0,2)'], [180, '(2.02,-0.04)', '++(2,0)', '++(-2,0)'], [270, '(4.04,0.02)', '++(0,2)', '++(0,-2)']
+	])('reach a njfet held by its gate, which is off its axis, by name or by point, turned by %i degrees', (turn, drain, out, along) => {
+		const wired = (gate: string, high: string) => nets(`\\node[njfet, anchor=G, rotate=${turn}] (Q) at (3,1) {};\n\\draw ${gate} to[R] ${out};\n\\draw ${high} to[C] ${along};`);
+		expect(wired('(Q.G)', '(Q.D)')).toEqual([['C1.in', 'Q1.drain'], ['C1.out'], ['Q1.gate', 'R1.in'], ['Q1.source'], ['R1.out']]);
+		expect(wired('(3,1)', drain)).toEqual(wired('(Q.G)', '(Q.D)'));
+	});
+
+	it('number the four types together, in the order of the source, and the names of the author stay his', () => {
+		const source = converted(Object.keys(KINDS).map((kind, i) => `\\node[${kind}] (Q${4 - i}) at (${4 * i},0) {};`).join('\n'));
+		expect([...source.matchAll(/transistor:(Q\d) .*type=(\w+)/g)].map(([, id, type]) => [id, type])).toEqual([['Q1', 'npn'], ['Q2', 'nmos'], ['Q3', 'njfet'], ['Q4', 'nigbt']]);
+	});
+
 	it('takes its text as its label', () => {
-		expect(converted('\\node[npn] at (0,0) {$Q_1$};')).toBe('transistor:Q1 "Q_1" at (122, 157) #rose [type=npn]\n');
+		expect(converted('\\node[npn] at (0,0) {$Q_1$};')).toBe('transistor:Q1 "Q_1" at (122, 157) #rose [type=npn enclosure=none]\n');
 	});
 });
 
 describe('a voltage from a pin of a transistor (R-4.5.5, R-5.3.7)', () => {
 	it.each([[0, 'left', 'right'], [90, 'bottom', 'top'], [180, 'right', 'left'], [270, 'top', 'bottom']])('goes between its two far pins, turned by %i degrees', (turn, down, up) => {
-		for (const [kind, { names }] of Object.entries(KINDS)) {
-			const [, high, low] = Object.keys(names) as [string, string, string], node = `\\node[${kind}, rotate=${turn}] (Q) at (0,0) {};\n`, at = (port: string) => `(Q.${names[port]![0]})`;
+		for (const [kind, { ports }] of Object.entries(KINDS)) {
+			const [, high, low] = ports as [string, string, string], node = `\\node[${kind}, rotate=${turn}] (Q) at (0,0) {};\n`, at = (port: string) => `(Q.${port})`;
 			expect(converted(`${node}\\draw ${at(high)} to[open, v=$V$] ${at(low)};`), kind).toContain(`\nvoltage "V" across Q1.${high} -> Q1.${low} [side=${down}]\n`);
 			expect(converted(`${node}\\draw ${at(low)} to[open, v=$V$] ${at(high)};`), kind).toContain(`\nvoltage "V" across Q1.${low} -> Q1.${high} [side=${up}]\n`);
 		}
@@ -99,8 +122,8 @@ describe('a voltage from a pin of a transistor (R-4.5.5, R-5.3.7)', () => {
 	it('is on the side of the longer axis between its ends where core draws them, and not where CircuiTikZ does', () => {
 		// From the middle of core's transistor, y down. Its far pins are 22 units from its axis, and CircuiTikZ's 77.
 		const drawn = [[-42, 0], [42, -22], [42, 22]] as const;
-		for (const [kind, { names }] of Object.entries(KINDS)) for (const [i, port] of Object.keys(names).entries()) for (const turn of [0, 90, 180, 270]) for (const x of [-3, 3]) for (const y of [-3, 3]) for (let by = -80; by <= 80; by += 8) {
-			const to = `(${x},${(y * 100 + by) / 100})`, source = converted(`\\node[${kind}, rotate=${turn}] (Q) at (0,0) {};\n\\draw (Q.${names[port]![0]}) to[open, v=E, -o] ++${to};`);
+		for (const [kind, { ports }] of Object.entries(KINDS)) for (const [i, port] of ports.entries()) for (const turn of [0, 90, 180, 270]) for (const x of [-3, 3]) for (const y of [-3, 3]) for (let by = -80; by <= 80; by += 8) {
+			const to = `(${x},${(y * 100 + by) / 100})`, source = converted(`\\node[${kind}, rotate=${turn}] (Q) at (0,0) {};\n\\draw (Q.${port}) to[open, v=E, -o] ++${to};`);
 			const place = (id: string) => new RegExp(`${id} at \\((\\d+), (\\d+)\\)`).exec(source)!.slice(1).map(Number), body = place('transistor:Q1'), circle = place('testpoint:X1');
 			let [px, py]: readonly number[] = drawn[i]!;
 			for (let k = 0; k < turn / 90; k += 1) [px, py] = [py!, -px!];
@@ -128,12 +151,21 @@ describe('what is refused (R-4.3.2)', () => {
 		expect(found(`\\node[${shape}] at (0,0) {};`)).toEqual([expect.stringMatching(new RegExp(`^2:7-${7 + shape.length} unsupported Node option ${shape} is not supported; write node\\[SHAPE\\]`))]);
 	});
 
-	it.each(['xscale=-1', 'yscale=-1', 'tr circle', 'bulk', 'bodydiode', 'nobase', 'scale=2'])('the option %s, at its key', (option) => {
+	it.each(['xscale=-1', 'yscale=-1', 'tr circle=false', 'bulk', 'bodydiode', 'nobase', 'scale=2'])('the option %s, at its key', (option) => {
 		const key = option.split('=')[0]!;
 		expect(found(`\\node[npn, ${option}] at (0,0) {};`)).toEqual([expect.stringMatching(new RegExp(`^2:12-${12 + key.length} unsupported Node option ${key} is not supported; `))]);
 	});
 
-	it('the anchor of another kind of transistor', () => {
-		expect(found('\\node[npn, anchor=G] at (0,0) {};')).toEqual(['2:19-20 unsupported anchor=G is not supported; use anchor=B, anchor=base, anchor=C, anchor=collector, anchor=E or anchor=emitter instead.']);
+	it.each(['bulk', 'nobase', 'G1', 'center'])('the anchor %s, at its value', (anchor) => {
+		expect(found(`\\node[npn, anchor=${anchor}] at (0,0) {};`)).toEqual([`2:19-${19 + anchor.length} unsupported anchor=${anchor} is not supported; use ${NAMES.flat().slice(0, -1).map((name) => `anchor=${name}`).join(', ')} or anchor=source instead.`]);
+	});
+
+	it.each(['ground', 'circ', 'not port', 'and port'])('tr circle on node[%s], which has none', (shape) => {
+		expect(found(`\\draw (0,0) node[${shape}, tr circle]{};`)).toEqual([expect.stringMatching(/^2:\d+-\d+ unsupported Node option tr circle is not supported; /)]);
+	});
+
+	it('tr circle for the whole picture or a path', () => {
+		expect(convertCircuitikz('\\begin{circuitikz}[tr circle]\n\\node[npn] at (0,0) {};\n\\end{circuitikz}').diagnostics.map(({ message }) => message)).toEqual([expect.stringContaining('Option tr circle is not supported')]);
+		expect(found('\\draw[tr circle] (0,0) node[npn]{};')).toEqual([expect.stringContaining('Option tr circle is not supported')]);
 	});
 });

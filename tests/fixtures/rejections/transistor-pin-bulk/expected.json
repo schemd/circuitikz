@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "(M.bulk) is not supported; use (M.B), (M.base), (M.G), (M.gate), (M.C), (M.collector), (M.D), (M.drain), (M.E), (M.emitter), (M.S) or (M.source) instead.",
+    "line": 3,
+    "column": 10,
+    "endColumn": 14,
+    "severity": "error"
+  }
+]

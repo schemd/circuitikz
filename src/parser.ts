@@ -129,9 +129,10 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 		if (keys === undefined) return undefined;
 		if (keys.length === 0 || !statement && at('at')) return refuse(start.value, start);
 		const shape = keys.find((key) => key.value === undefined && Object.hasOwn(NODES, key.name)), row = shape && NODES[shape.name], pins = row?.pins;
-		let anchor: string | undefined, turns = 0;
+		let anchor: string | undefined, turns = 0, circled = false;
 		for (const key of keys) {
 			if (key === shape) continue;
+			if (key.name === 'tr circle' && key.value === undefined && row?.part.enclosure) { circled = true; continue; }
 			const values = pins === undefined ? undefined : key.name === 'anchor' ? Object.keys(pins) : key.name === 'rotate' ? TURNS : undefined;
 			if (values === undefined || key.value === undefined) return refuse(`Node option ${key.name}`, key.span);
 			const value = textOf(key.value);
@@ -159,7 +160,7 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 		if (!expect('}')) { cursor -= 1; return undefined; }
 		// A dot is no part, and a pole at a point that has one is the same terminal, so the graph counts those (R-2.5.3).
 		if (!['dot', 'testpoint'].includes(row!.part.kind) && !countComponent(start)) return undefined;
-		return { node: { kind: 'node', shape: shape!.name, name: name ?? undefined, anchor, turns, text, span: start }, at: where };
+		return { node: { kind: 'node', shape: shape!.name, name: name ?? undefined, anchor, turns, circled, text, span: start }, at: where };
 	};
 
 	const finish = (): boolean => {

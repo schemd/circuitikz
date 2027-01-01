@@ -1,0 +1,10 @@
+[
+  {
+    "code": "unsupported",
+    "message": "anchor=bulk is not supported; use anchor=B, anchor=base, anchor=G, anchor=gate, anchor=C, anchor=collector, anchor=D, anchor=drain, anchor=E, anchor=emitter, anchor=S or anchor=source instead.",
+    "line": 2,
+    "column": 20,
+    "endColumn": 24,
+    "severity": "error"
+  }
+]
