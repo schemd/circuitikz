@@ -20,7 +20,9 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFINITIONS, NODES } from '../src/components.ts';
+import { Diagnostics } from '../src/diagnostics.ts';
 import { convertCircuitikz } from '../src/index.ts';
+import { scan, textOf } from '../src/lexer.ts';
 
 const STATUSES = ['exact', 'presentation', 'rejected', 'unassessed'];
 const SUPPORTED = new Set(['exact', 'presentation']);
@@ -62,8 +64,9 @@ export function itemsOf(list) {
 export const blankComments = (tex) => tex.replace(/(^|[^\\])((?:\\\\)*)(%.*)$/gm, (_, before, slashes, comment) => before + slashes + ' '.repeat(comment.length));
 
 /** Each `to[...]` and `node[...]` option list of a TeX source, as `{ scope, start, end, items }`, where `start` and `end`
- * bound the list inside its brackets, in `tex` itself. A node's lists may follow its name and its `at (...)`, and `\to` is
- * an arrow. */
+ * bound the list inside its brackets, in `tex` itself, and the items are written as the converter's lexer reads them: with a
+ * name that a comment splits joined, and several blanks as one. A node's lists may follow its name and its `at (...)`, and
+ * `\to` is an arrow. */
 export function optionLists(tex) {
 	const text = blankComments(tex);
 	const lists = [], word = /(?<!\\)\bto(?=\s*\[)|\bnode\b/g;
@@ -72,7 +75,7 @@ export function optionLists(tex) {
 		open.lastIndex = word.lastIndex;
 		for (let next; (next = open.exec(text)) !== null;) {
 			const start = open.lastIndex, end = topLevel(text, start, next[1] === '[' ? ']' : ')');
-			if (next[1] === '[') lists.push({ scope: match[0], start, end, items: itemsOf(text.slice(start, end)) });
+			if (next[1] === '[') lists.push({ scope: match[0], start, end, items: itemsOf(textOf(scan(tex.slice(start, end).trimStart(), new Diagnostics(false)))) });
 			open.lastIndex = word.lastIndex = end + 1;
 			if (match[0] === 'to') break;
 		}
