@@ -96,7 +96,7 @@ describe('dependency contract', () => {
 	it('peers on @schemd/core alone, and tests against the same range', () => {
 		expect(manifest.peerDependencies).toEqual({ '@schemd/core': manifest.devDependencies['@schemd/core'] });
 		expect(manifest.peerDependencies['@schemd/core']).toMatch(/^\^1\.\d+\.\d+$/);
-		// Core 1.10 introduces voltage and current references (#59).
+		// Core 1.12 is the first that can leave out the circle of a transistor and has the arrows of the n-channel ones right (#56).
 		expect(manifest.peerDependencies['@schemd/core']).toBe('^1.12.0');
 	});
 

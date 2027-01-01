@@ -322,11 +322,10 @@ describe('an internal diagnostic (R-6.3, R-6.4)', () => {
 		['a part declared twice', ISSUE, text((s) => s.replace('resistor:R2', 'resistor:R1')), /R1/],
 		['a line that is not schemd', ISSUE, text((s) => `${s}nonsense\n`), /./],
 		['an empty document', ISSUE, text(() => ''), /./],
-		// Core 1.11 rounds these two label extents one unit wider than 1.10. The full diagnostic must match the installed core.
 		// A fence that states a size, which the emitter does not write. Core's words for a label that reaches past it are
 		// no refusal the converter knows: with the sheet left for core to measure, only a converter bug can bring them.
-		['a fence that states the size of the drawing, and a long label', `\\draw (0,0) to[R=${A40}] (0,2);`, sized(160, 360), /^R1 geometry exceeds the declared 160x360 bounds: extends 5[89] left of x=0/],
-		['a fence that states the size of the drawing, and a label one letter too long', `\\draw (0,0) to[R=${'a'.repeat(23)}] (0,2);`, sized(160, 360), /^R1 geometry exceeds the declared 160x360 bounds: extends [12] left of x=0/],
+		['a fence that states the size of the drawing, and a long label', `\\draw (0,0) to[R=${A40}] (0,2);`, sized(160, 360), /^R1 geometry exceeds the declared 160x360 bounds: extends 59 left of x=0/],
+		['a fence that states the size of the drawing, and a label one letter too long', `\\draw (0,0) to[R=${'a'.repeat(23)}] (0,2);`, sized(160, 360), /^R1 geometry exceeds the declared 160x360 bounds: extends 2 left of x=0/],
 		['a fence that states a size smaller than the drawing', ISSUE, sized(400, 200), /^B1 geometry exceeds the declared 400x200/],
 		['a fence that states a size, and a coordinate above it', ISSUE, (output: Emission) => sized(560, 360)(text((s) => s.replace('at (180, 80)', 'at (180, -80)'))(output)), /^R1 is outside the declared/],
 		['a fence that states a size, and a part in its top margin', ISSUE, (output: Emission) => sized(560, 360)(text((s) => s.replace('at (180, 80)', 'at (180, 10)'))(output)), /^R1 geometry exceeds the declared .* above y=0/],

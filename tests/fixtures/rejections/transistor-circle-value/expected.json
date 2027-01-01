@@ -1,7 +1,7 @@
 [
   {
     "code": "unsupported",
-    "message": "Node option tr circle is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port, american xnor port, npn, nmos, njfet or nigbt.",
+    "message": "tr circle=false is not supported; use tr circle or no tr circle instead.",
     "line": 2,
     "column": 12,
     "endColumn": 21,

@@ -210,8 +210,8 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | --- | --- | --- |
 | exact | 36 | 17 |
 | presentation | 36 | 6 |
-| rejected | 45 | 5 |
-| unassessed | 463 | 413 |
+| rejected | 45 | 10 |
+| unassessed | 463 | 408 |
 
 | You write | Status | What the converter does |
 | --- | --- | --- |
@@ -288,6 +288,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[ageneric]`, `to[american potentiometer]`, `to[cpe]`, `to[european potentiometer]`, `to[fullgeneric]`, `to[generic]`, `to[pC]`, `to[pR]`, `to[polar capacitor]`, `to[potentiometer]`, `to[sgeneric]`, `to[singeneric]`, `to[tfullgeneric]`, `to[tgeneric]`, `to[xgeneric]` | #51 |
 | `to[american controlled current source]`, `to[american controlled voltage source]`, `to[cI]`, `to[cV]`, `to[cisource]`, `to[controlled current source]`, `to[controlled voltage source]`, `to[cvsource]`, `to[dcisource]`, `to[dcvsource]`, `to[european controlled current source]`, `to[european controlled voltage source]`, `to[isourceEU]`, `to[isourceN]`, `to[nI]`, `to[nV]`, `to[noise current source]`, `to[noise voltage source]`, `to[vsourceEU]`, `to[vsourceN]` | #47 |
 | `to[cncs]`, `to[cnos]`, `to[ncpbo]`, `to[nopbc]`, `to[oncs]`, `to[onos]` | #42 |
+| `node[op amp]`, `node[pigbt]`, `node[pjfet]`, `node[pmos]`, `node[pnp]` | #56 |
 
 | Option | Status | Treatment or decision |
 | --- | --- | --- |
@@ -459,7 +460,7 @@ Ignored with a `warning` (or `error` under `strict: true`): `mirror`, `thick`, `
 | Source length | `100,000` UTF-16 code units (configurable up to `1,000,000`) |
 | Statements | `1,024` |
 | Path elements per statement | `4,096` |
-| Components (including grounds, gates and external terminals) | `512` |
+| Components (including grounds, gates, transistors and external terminals) | `512` |
 | Junctions | `512` |
 | Voltage and current references combined | `512` |
 | Reference label after transcription | `256` UTF-16 code units |

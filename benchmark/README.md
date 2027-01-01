@@ -40,8 +40,8 @@ from converter output. An isolated terminal is a net of its own. An open circle,
 key, is a terminal too, `X1.node`, one for each point.
 
 A part can be unmapped in `@schemd/circuitikz`: it has no agreed R-4.4.1 mapping and R-5.3.3 terminal
-rule yet, even when `@schemd/core` draws something like it (core 1.9.0 has transistors, ports,
-transformers and variable resistors). `ammeter`, `voltmeter` and `rmeter` with `t=A` or `t=V` are
+rule yet, even when `@schemd/core` draws something like it, such as a transformer, a port or a p-channel
+transistor. `ammeter`, `voltmeter` and `rmeter` with `t=A` or `t=V` are
 mapped; other meters, such as `rmeterwa` and `oscope`, are not. A case with an unmapped part cannot name
 its terminals. It has `connectivity: null` and lists those parts in `unmapped`, and it counts as a failure
 in the denominator. The run fails if the list names a part the circuit does not draw or one the converter

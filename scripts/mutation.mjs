@@ -5451,8 +5451,8 @@ const mutants = [
 	{
 		name: 'tr circle takes no value',
 		file: 'src/parser.ts',
-		from: 'key.name === \'tr circle\' && key.value === undefined',
-		to: 'key.name === \'tr circle\'',
+		from: 'if (key.value === undefined) { circled = true; continue; }',
+		to: '{ circled = true; continue; }',
 		tests: ['tests/transistors.test.ts']
 	},
 	{

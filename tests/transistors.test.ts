@@ -171,13 +171,17 @@ describe('what is refused (R-4.3.2)', () => {
 		expect(found(`\\node[${shape}] at (0,0) {};`)).toEqual([expect.stringMatching(new RegExp(`^2:7-${7 + shape.length} unsupported Node option ${shape} is not supported; write node\\[SHAPE\\]`))]);
 	});
 
-	it.each(['xscale=-1', 'yscale=-1', 'tr circle=false', 'bulk', 'bodydiode', 'nobase', 'scale=2'])('the option %s, at its key', (option) => {
+	it.each(['xscale=-1', 'yscale=-1', 'bulk', 'bodydiode', 'nobase', 'scale=2'])('the option %s, at its key', (option) => {
 		const key = option.split('=')[0]!;
 		expect(found(`\\node[npn, ${option}] at (0,0) {};`)).toEqual([expect.stringMatching(new RegExp(`^2:12-${12 + key.length} unsupported Node option ${key} is not supported; `))]);
 	});
 
 	it.each(['bulk', 'nobase', 'G1', 'center'])('the anchor %s, at its value', (anchor) => {
 		expect(found(`\\node[npn, anchor=${anchor}] at (0,0) {};`)).toEqual([`2:19-${19 + anchor.length} unsupported anchor=${anchor} is not supported; use ${NAMES.flat().slice(0, -1).map((name) => `anchor=${name}`).join(', ')} or anchor=source instead.`]);
+	});
+
+	it.each(['true', 'false', ''])('tr circle=%s, with what to write instead', (value) => {
+		expect(found(`\\node[npn, tr circle=${value}] at (0,0) {};`)).toEqual([`2:12-21 unsupported tr circle=${value} is not supported; use tr circle or no tr circle instead.`]);
 	});
 
 	it.each(['ground', 'circ', 'not port', 'and port'])('tr circle on node[%s], which has none', (shape) => {

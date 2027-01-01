@@ -59,7 +59,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 - **`*-`, `-*`, `*-*`, `o-`, `-o` and `o-o` in `to[...]` are no longer ignored with a warning.** An open circle adds
   an `X1` to the document and an `X1.node` to its nets, and a dot can join two wires that converted apart. A
   dot that joins nothing still gives the warning. A circuit with no room for the wires of an open circle, such
-  as `to[R, -o] (2,0) to[R] (4,0)`, converted before and is now a `geometry` error; the README says how much
+  as `to[R, -o] (1,0)`, converted before and is now a `geometry` error; the README says how much
   room it needs. As options of `\draw` or of the environment, where CircuiTikZ stops with an error, these keys
   are now `unsupported`. See [#53](https://github.com/schemd/circuitikz/issues/53).
 
