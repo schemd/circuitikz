@@ -74,9 +74,9 @@ const BUDGETS = [
 		   checks. The bundle now measures 14788 B / 13341 B (+456 B / +407 B).
 		   Raised for 0.5.0 by transistors (#56): their four rows, with the twelve
 		   names of their pins, tr circle and a pin that draws across to its
-		   neighbour, measure 15479 B gzip / 13977 B brotli, +326 B / +301 B on the
-		   15153 B / 13676 B with the gates of #58. That is 119 B over 15 KiB gzip
-		   and 153 B over 13.5 KiB brotli. */
+		   neighbour, measure 15507 B gzip / 14007 B brotli, +354 B / +331 B on the
+		   15153 B / 13676 B with the gates of #58. That is 147 B over 15 KiB gzip
+		   and 183 B over 13.5 KiB brotli. */
 		maxGzipBytes: 15.5 * 1024,
 		maxBrotliBytes: 14 * 1024
 	}
