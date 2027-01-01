@@ -59,6 +59,11 @@ describe('the mutants in CI', () => {
 	const again = ({ jobs: { mutants, ...others }, ...workflow }) => Object.entries({ ...others, workflow })
 		.filter(([, block]) => suite.some((name) => JSON.stringify(block).includes(name))).map(([place]) => place);
 
+	it('run on every pull request, also on one stacked on the branch of another (R-8)', async () => {
+		// Any key under the trigger is a filter, and a filter on main leaves a stacked pull request with no gate at all.
+		expect(read(await workflow()).on).toHaveProperty('pull_request', null);
+	});
+
 	it('run in one job for each part, from the first to the last, and every one runs though another fails', async () => {
 		const { mutants } = read(await workflow()).jobs, { matrix } = mutants.strategy;
 		expect(matrix.shard).toEqual(matrix.shard.map((_, i) => i + 1));
