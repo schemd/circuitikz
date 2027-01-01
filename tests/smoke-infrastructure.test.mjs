@@ -152,6 +152,12 @@ describe('smoke infrastructure', () => {
 		expect(workflow).toContain('run: bun run test:smoke');
 	});
 
+	it('runs on every pull request, also on one stacked on the branch of another (R-8)', async () => {
+		const workflow = await readFile(join(repository, '.github/workflows/ci.yml'), 'utf8');
+		// Any key under it is a filter, and a filter on main leaves a stacked pull request with no gate at all.
+		expect(workflow.slice(0, workflow.indexOf('\njobs:'))).toMatch(/^ {2}pull_request:\r?\n(?! {3})/m);
+	});
+
 	it('runs the smoke cases on all four consumer platforms under both Node versions', async () => {
 		// The import check compares paths, and only Windows spells them with backslashes: review on #18.
 		const workflow = await readFile(join(repository, '.github/workflows/ci.yml'), 'utf8');
