@@ -44,6 +44,8 @@ export interface NodeElement {
 	readonly anchor: string | undefined;
 	/** Quarter turns, counter-clockwise. */
 	readonly turns: number;
+	/** Whether a transistor has `tr circle`. */
+	readonly circled: boolean;
 	readonly text: readonly Token[];
 	readonly span: Span;
 }
@@ -79,6 +81,7 @@ export interface ResolvedSegment {
 	/** The node's shape and text, on a node. */
 	readonly shape?: string;
 	readonly text?: readonly Token[];
+	readonly circled?: boolean;
 	/** One for each terminal, on a node with pins. */
 	readonly leads?: readonly Lead[];
 }

@@ -36,7 +36,7 @@ const interior = (x: number, y: number) =>
 	`geometry Endpoint (${x},${y}) lies inside another segment (hundredths of a TikZ unit), which makes no connection; split that segment at the point or move the endpoint.`;
 const OVERLAP = 'geometry Segments overlap along their length; separate them or join them at explicit endpoints.';
 const instead = (written: string, points: string) => `unsupported (${written}) is not supported; use ${points} instead.`;
-const node = (construct: string) => `unsupported ${construct} is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port or american xnor port.`;
+const node = (construct: string) => `unsupported ${construct} is not supported; write node[SHAPE]{} right after a point of a \\draw path, or \\node[SHAPE] at (x,y) {}, where SHAPE is ground, sground, cground, circ, ocirc, not port, american not port, and port, american and port, or port, american or port, nand port, american nand port, nor port, american nor port, xor port, american xor port, xnor port, american xnor port, npn, nmos, njfet or nigbt.`;
 
 describe('name= and n= on a to[...] (R-4.3.3, R-4.4.2)', () => {
 	it.each(['name', 'n'])('%s= names the part and changes nothing it draws', (key) => {

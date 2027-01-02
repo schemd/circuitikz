@@ -9,7 +9,7 @@ Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
   against the TeX's netlist before returning.
 - **No silent drops:** anything outside the documented subset is rejected with a diagnostic at its
   exact TeX line and column.
-- **Zero runtime dependencies:** peers on `@schemd/core` `^1.10.0` and runs unchanged in Node.js 24+,
+- **Zero runtime dependencies:** peers on `@schemd/core` `^1.12.0` and runs unchanged in Node.js 24+,
   browsers, and Web Workers.
 
 ## Install
@@ -18,7 +18,7 @@ Convert a strict subset of [CircuiTikZ](https://ctan.org/pkg/circuitikz) into
 npm install @schemd/circuitikz @schemd/core
 ```
 
-This branch requires `@schemd/core` 1.10.0 or later in the 1.x series for voltage and current references.
+This branch requires `@schemd/core` 1.12.0 or later in the 1.x series, the first that draws a transistor without its circle.
 Version 0.4.0 supports `@schemd/core` from 1.9.0 up to, but excluding, 2.0.0.
 See the [release notes](https://github.com/schemd/circuitikz/blob/main/CHANGELOG.md#040---2026-12-25)
 for European inductors, the support matrix, and the compatibility benchmark.
@@ -137,18 +137,26 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
 | `node[sground]{}`, `node[cground]{}` | `ground [style=signal …]`, `ground [style=chassis …]` (`#slate`) | as `node[ground]{}` |
 | `node[not port]{}` | `not` (`#blue`) | `in1` → `out1` (anchors `in` or `in 1`, and `out`) |
 | `node[and port]{}`, `node[or port]{}`, `node[nand port]{}`, `node[nor port]{}`, `node[xor port]{}`, `node[xnor port]{}` | `and`, `or`, `nand`, `nor`, `xor`, `xnor` (`#blue`) | `in1`, `in2` → `out1` (anchors `in 1`, `in 2` and `out`) |
+| `node[npn]{}` | `transistor [type=npn enclosure=none]` (`#rose`) | `base`, `collector`, `emitter` (anchors `B`, `C`, `E`) |
+| `node[nmos]{}`, `node[njfet]{}` | `transistor [type=nmos enclosure=none]`, `[type=njfet enclosure=none]` (`#rose`) | `gate`, `drain`, `source` (anchors `G`, `D`, `S`) |
+| `node[nigbt]{}` | `transistor [type=nigbt enclosure=none]` (`#rose`) | `gate`, `drain`, `source` (anchors `G`, `C`, `E`) |
 | `node[ocirc]{}`, and the `o` of `o-`, `-o`, `o-o`, `o-*` and `*-o` | `testpoint` (`#slate`), one for each point | `node`, at the point |
 | `node[circ]{}`, and the `*` of `*-`, `-*`, `*-*`, `*-o` and `o-*` | a junction of every wire through its point | — |
 
 - **Nodes:** `node[SHAPE] (name) {}` goes right after a point of a `\draw` path, and `\node[SHAPE] (name) at (x,y) {};`
-  anywhere a statement can. A gate has its pins where CircuiTikZ draws them, or the pin that `anchor=` names at the
+  anywhere a statement can. A gate or a transistor has its pins where CircuiTikZ draws them, or the pin that `anchor=` names at the
   point, and `rotate=` turns it by quarters. The text of its braces is its label. `american and port` and the other
-  `american` names are the same gates. Grounds take no name.
+  `american` names are the same gates. Grounds take no name. Any transistor takes the names of every kind, so `(Q.G)` is the
+  base of an `npn`, and `tr circle` draws the circle round it.
 - **Dots and open circles:** a dot joins the wires that cross or end at its point. Without one, wires that cross
   stay apart, and a wire that ends inside another is an error. An open circle is an external terminal. It needs
-  more room than the other marks, because core 1.9.0 starts the wires of its test point from the left of the circle:
-  up to 1.55 units for a part with one at an end, 2.13 for each of two parts with one between them, and
-  0.47 of wire between one and a pin of a gate. With less, the circuit is a `geometry` error.
+  more room than the other marks: up to 1.32 units for a part with one at an end, 1.32 for each of two parts with
+  one between them, and 0.12 of wire between one and a pin of a gate. With less, the circuit is a `geometry` error.
+- **Room at a transistor:** a part fits straight out from any pin at the usual 0.84 units. To one side of the base or the gate it
+  can need up to 1.10, and a source, a battery or an LED 1.60. From the gate of an `njfet` towards its drain, they can need 1.64 and 2.14.
+  With a resistor to each side, each can need 1.28, or 1.38 on an `njfet`. A label can add to these. A part from the collector to the
+  emitter fits 0.70 units from the line between them on `npn` and `nigbt`, and 0.56 on `nmos` and `njfet`. With less, the circuit can be a
+  `geometry` error.
 - **Polarity:** batteries place their positive plate at the start of the segment by default (or at
   the end under `\begin{circuitikz}[voltage dir=RP]` / `[voltage dir=EF]`; `old`/`noold` clear the
   flag; last option wins). Voltage sources (`V`, `sV`) are positive at the start too, except under
@@ -171,7 +179,7 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
   switch carries none and terminal connectivity is unchanged.
 - **Excluded:** potentiometers (`pR`), whose wiper core has no port for, and the `wiper` anchor of `vR`
   and `vC`, the deprecated `polar capacitor` (`pC`; write `cC` or `eC` with the positive plate at the
-  start), impedances such as `generic` and `cpe`, the pressed push buttons `nopbc` and `ncpbo`, controlled sources, `dcvsource`, `dcisource` and noise sources, `afuse`, meters other than `ammeter`, `voltmeter` and `rmeter` with `t=A` or `t=V`, ground shapes other than `ground`, `sground` and `cground`, transistors,
+  start), impedances such as `generic` and `cpe`, the pressed push buttons `nopbc` and `ncpbo`, controlled sources, `dcvsource`, `dcisource` and noise sources, `afuse`, meters other than `ammeter`, `voltmeter` and `rmeter` with `t=A` or `t=V`, ground shapes other than `ground`, `sground` and `cground`, transistors other than `npn`, `nmos`, `njfet` and `nigbt`,
   op-amps, gates with more than two inputs (`number inputs=`) or of another standard (`european and port`, `ieeestd and port`), flip-flops, mirrored nodes, nodes that are only text, `f=` flow arrows, `fixbatteries`, `[european]`, and
   preamble options (`RPvoltages`/`EFvoltages`, `[european]`/`[american]` on the package).
 
@@ -201,14 +209,14 @@ diff v0.4.0/support-matrix.json v0.5.0/support-matrix.json
 <!-- support-matrix:start -->
 <!-- Generated by `bun run support` from support/inventory.json and the converter; edit those, not this block. -->
 
-Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checked against @schemd/core 1.10.0, 1.11.1. **exact** converts and draws as CircuiTikZ does. **presentation** converts with the same connections, but something visible is drawn differently or not at all. **rejected** is refused by a decision in the issue named. **unassessed** is refused because nobody has reviewed it yet. The status is the part's own drawing without `invert`, whose own row says what can look different; what happens to `NAME=text` is in its own column, where **reference** means a separate voltage or current mark. Each name's `invert`, `minCore` and `fixtures` are in support/matrix.json only.
+Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checked against @schemd/core 1.12.0. **exact** converts and draws as CircuiTikZ does. **presentation** converts with the same connections, but something visible is drawn differently or not at all. **rejected** is refused by a decision in the issue named. **unassessed** is refused because nobody has reviewed it yet. The status is the part's own drawing without `invert`, whose own row says what can look different; what happens to `NAME=text` is in its own column, where **reference** means a separate voltage or current mark. Each name's `invert`, `minCore` and `fixtures` are in support/matrix.json only.
 
 | Status | `to[...]` names | `node[...]` names |
 | --- | --- | --- |
-| exact | 37 | 17 |
-| presentation | 35 | 2 |
-| rejected | 45 | 5 |
-| unassessed | 463 | 417 |
+| exact | 34 | 17 |
+| presentation | 38 | 6 |
+| rejected | 45 | 10 |
+| unassessed | 463 | 408 |
 
 | You write | Status | What the converter does |
 | --- | --- | --- |
@@ -237,7 +245,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[battery1]` | exact | `source [type=battery]` | `positive` → `negative` | `voltage dir=EF`: `negative` → `positive`; `voltage dir=RP`: `negative` → `positive` | reference |  |
 | `to[battery2]` | presentation | `source [type=battery]` | `positive` → `negative` | `voltage dir=EF`: `negative` → `positive`; `voltage dir=RP`: `negative` → `positive` | reference | CircuiTikZ draws the short plate thick; core draws both plates thin. |
 | `to[bulb]` | presentation | `load [type=lamp]` | `in` → `out` |  | kept | CircuiTikZ draws a bulb; core draws its lamp, a crossed circle. |
-| `to[cC]`, `to[curved capacitor]` | presentation | `capacitor [type=polarized]` | `in` → `out` |  | kept | CircuiTikZ marks no plate with a sign and curves the other plate towards the straight one; core adds a + at the straight plate and curves the other away from it. |
+| `to[cC]`, `to[curved capacitor]` | presentation | `capacitor [type=polarized]` | `in` → `out` |  | kept | CircuiTikZ marks no plate with a sign; core adds a + at the straight plate. |
 | `to[closing switch]`, `to[cspst]`, `to[opening switch]`, `to[ospst]`, `to[spst]`, `to[switch]` | presentation | `switch [type=spst]` | `in` → `out` |  | kept | CircuiTikZ draws an arrow showing how the switch is worked; core's spst draws none (R-4.4.1). |
 | `to[cute inductor]` | presentation | `inductor` | `in` → `out` |  | kept | CircuiTikZ draws a looped coil; core draws plain arcs. |
 | `to[eC]`, `to[ecapacitor]`, `to[elko]` | presentation | `capacitor [type=polarized]` | `in` → `out` |  | kept | CircuiTikZ draws two boxes, the negative one filled; core draws a straight and a curved plate. |
@@ -245,7 +253,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[european resistor]` | exact | `resistor [standard=iec]` | `in` → `out` |  | kept |  |
 | `to[full diode]` | presentation | `diode` | `anode` → `cathode` |  | kept | CircuiTikZ fills the triangle; core draws it empty. |
 | `to[fuse]` | presentation | `protection [type=fuse]` | `in` → `out` |  | kept | CircuiTikZ draws the wire through the fuse; core draws an empty box with round corners. |
-| `to[isourcesin]`, `to[sI]`, `to[sinusoidal current source]` | exact | `source [type=current-ac]` | `positive` → `negative` |  | reference |  |
+| `to[isourcesin]`, `to[sI]`, `to[sinusoidal current source]` | presentation | `source [type=current-ac]` | `positive` → `negative` |  | reference | CircuiTikZ draws only the wave; core adds a current arrow alongside it. |
 | `to[lamp]` | exact | `load [type=lamp]` | `in` → `out` |  | kept |  |
 | `to[leD]` | exact | `diode [type=led]` | `anode` → `cathode` |  | kept |  |
 | `to[ncpb]`, `to[normally closed push button]` | presentation | `switch [type=pushbutton-nc]` | `in` → `out` |  | kept | CircuiTikZ draws the button's two round contacts; core draws none. |
@@ -272,6 +280,10 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `node[cground]` | exact | `ground [style=chassis label-pos=right]` | `in` |  | — |  |
 | `node[circ]` | presentation | `junction` | `node` |  | — | A dot joins every wire through its point; where fewer than three ends meet it joins nothing, and is ignored with a warning. |
 | `node[ground]` | exact | `ground [style=earth label-pos=right]` | `in` |  | — |  |
+| `node[nigbt]` | presentation | `transistor [type=nigbt enclosure=none]` | `B`, `base`, `G`, `gate`: `gate`; `C`, `collector`, `D`, `drain`: `drain`; `E`, `emitter`, `S`, `source`: `source` |  | — | CircuiTikZ's collector and emitter leave up and down; core's leave away from the gate. |
+| `node[njfet]` | presentation | `transistor [type=njfet enclosure=none]` | `B`, `base`, `G`, `gate`: `gate`; `C`, `collector`, `D`, `drain`: `drain`; `E`, `emitter`, `S`, `source`: `source` |  | — | CircuiTikZ draws the gate level with the source; core draws it in the middle. CircuiTikZ's drain and source leave up and down; core's leave away from the gate. |
+| `node[nmos]` | presentation | `transistor [type=nmos enclosure=none]` | `B`, `base`, `G`, `gate`: `gate`; `C`, `collector`, `D`, `drain`: `drain`; `E`, `emitter`, `S`, `source`: `source` |  | — | CircuiTikZ draws an unbroken channel with no arrow; core breaks it and puts the arrow of the body in it. CircuiTikZ's drain and source leave up and down; core's leave away from the gate. |
+| `node[npn]` | presentation | `transistor [type=npn enclosure=none]` | `B`, `base`, `G`, `gate`: `base`; `C`, `collector`, `D`, `drain`: `collector`; `E`, `emitter`, `S`, `source`: `emitter` |  | — | CircuiTikZ's collector and emitter leave up and down; core's leave away from the base. |
 | `node[ocirc]` | presentation | `testpoint` | `node` |  | — | CircuiTikZ draws a small open circle; core draws its test point, a larger circle with a dot in it. |
 | `node[sground]` | exact | `ground [style=signal label-pos=right]` | `in` |  | — |  |
 
@@ -281,6 +293,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[ageneric]`, `to[american potentiometer]`, `to[cpe]`, `to[european potentiometer]`, `to[fullgeneric]`, `to[generic]`, `to[pC]`, `to[pR]`, `to[polar capacitor]`, `to[potentiometer]`, `to[sgeneric]`, `to[singeneric]`, `to[tfullgeneric]`, `to[tgeneric]`, `to[xgeneric]` | #51 |
 | `to[american controlled current source]`, `to[american controlled voltage source]`, `to[cI]`, `to[cV]`, `to[cisource]`, `to[controlled current source]`, `to[controlled voltage source]`, `to[cvsource]`, `to[dcisource]`, `to[dcvsource]`, `to[european controlled current source]`, `to[european controlled voltage source]`, `to[isourceEU]`, `to[isourceN]`, `to[nI]`, `to[nV]`, `to[noise current source]`, `to[noise voltage source]`, `to[vsourceEU]`, `to[vsourceN]` | #47 |
 | `to[cncs]`, `to[cnos]`, `to[ncpbo]`, `to[nopbc]`, `to[oncs]`, `to[onos]` | #42 |
+| `node[op amp]`, `node[pigbt]`, `node[pjfet]`, `node[pmos]`, `node[pnp]` | #56 |
 
 | Option | Status | Treatment or decision |
 | --- | --- | --- |
@@ -336,6 +349,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `node[ground, color=red]` | rejected | R-4.3.2 |
 | `node[not port, anchor=in]` | exact | The pin that goes at the node's point; without it, the centre does (R-4.3.2). |
 | `node[not port, rotate=90]` | exact | Turns the node counter-clockwise by quarters of a turn (R-4.3.2). |
+| `node[npn, tr circle]` | exact | Draws the circle round a transistor, which has none without it (R-4.3.2). |
 | `node[not port, xscale=-1]` | rejected | #56 |
 | `node[and port, number inputs=3]` | rejected | #58 |
 | `node[not port, scale=2]` | rejected | R-4.3.2 |
@@ -374,7 +388,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
   `coordinate (name)`, and `cycle` (after wire operations only). Numbers accept at most two decimal
   places (parsed as exact integers).
 - **Named parts:** `to[R, name=A]` (or `n=A`) names the two ends of its path `(Astart)` and `(Aend)`, and
-  `node[not port] (A) {}` its pins `(A.in)` and `(A.out)`, and any other gate `(A.in 1)`, `(A.in 2)` and `(A.out)`. Other anchors, such as `(A.north)`, are not terminals
+  `node[not port] (A) {}` its pins `(A.in)` and `(A.out)`, any other gate `(A.in 1)`, `(A.in 2)` and `(A.out)`, and a transistor `(A.B)`, `(A.C)` and `(A.E)`, or `(A.G)`, `(A.D)` and `(A.S)`. Other anchors, such as `(A.north)`, are not terminals
   and are refused. A name is defined once, before it is used, and never becomes a schemd ID.
 - **Path operations:** `--`, `|-`, `-|`, `to[...]`, and `node[SHAPE]{}` immediately after a point.
 - **Component geometry:** components must be horizontal or vertical and at least `0.84` TikZ units
@@ -451,7 +465,7 @@ Ignored with a `warning` (or `error` under `strict: true`): `mirror`, `thick`, `
 | Source length | `100,000` UTF-16 code units (configurable up to `1,000,000`) |
 | Statements | `1,024` |
 | Path elements per statement | `4,096` |
-| Components (including grounds, gates and external terminals) | `512` |
+| Components (including grounds, gates, transistors and external terminals) | `512` |
 | Junctions | `512` |
 | Voltage and current references combined | `512` |
 | Reference label after transcription | `256` UTF-16 code units |

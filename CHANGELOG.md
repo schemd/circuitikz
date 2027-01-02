@@ -31,6 +31,11 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
   `american` names, `american not port` included, are the same gates. A part that ends on the line of a pin, which
   looks connected in the TeX, is a `geometry` error. `number inputs=` and the other standards stay refused. See
   [#58](https://github.com/schemd/circuitikz/issues/58).
+- Convert the transistors `npn`, `nmos`, `njfet` and `nigbt`, as nodes, to core's `transistor` of that type. Wires reach them
+  by `(Q.B)`, `(Q.C)` and `(Q.E)`, by `(Q.G)`, `(Q.D)` and `(Q.S)`, or by the whole names, and any of them takes all twelve. They
+  are drawn with `enclosure=none`, as CircuiTikZ draws no circle, and `tr circle` on the node keeps core's. `pnp`, `pmos`, `pjfet`, `pigbt` and
+  op-amps stay refused, because core draws their pins the other way up
+  ([schemd/core#55](https://github.com/schemd/core/issues/55)). See [#56](https://github.com/schemd/circuitikz/issues/56).
 - Name the ends of a part: `to[R, name=A]` or `to[R, n=A]` defines `(Astart)` and `(Aend)`
   ([#53](https://github.com/schemd/circuitikz/issues/53)).
 - Join the wires that cross or end at a dot, `node[circ]{}` or the `*` of `*-`, `-*` and `*-*`. A wire that ended
@@ -41,7 +46,10 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 
 ### Changed
 
-- Require `@schemd/core` `^1.10.0` for references. A value on a source, including a battery,
+- **Require `@schemd/core` `^1.12.0`**, up from `^1.9.0` in 0.4.0. It is the first with `enclosure=none` for a transistor, and
+  the first that draws the arrows of `nmos` and `njfet` as n-channel ones
+  ([#56](https://github.com/schemd/circuitikz/issues/56)).
+- A value on a source, including a battery,
   now produces a voltage or current reference. Use `l=` to retain an ordinary label.
   `to[I=J,invert]` now keeps J pointing forward while the source points backwards.
   The `id` and `none` label modes still hide source values. Arrows and explicit `v=` and
@@ -51,7 +59,7 @@ Written for someone deciding whether to upgrade. Sections: `Fixed`, `Added`, `Re
 - **`*-`, `-*`, `*-*`, `o-`, `-o` and `o-o` in `to[...]` are no longer ignored with a warning.** An open circle adds
   an `X1` to the document and an `X1.node` to its nets, and a dot can join two wires that converted apart. A
   dot that joins nothing still gives the warning. A circuit with no room for the wires of an open circle, such
-  as `to[R, -o] (2,0) to[R] (4,0)`, converted before and is now a `geometry` error; the README says how much
+  as `to[R, -o] (1,0)`, converted before and is now a `geometry` error; the README says how much
   room it needs. As options of `\draw` or of the environment, where CircuiTikZ stops with an error, these keys
   are now `unsupported`. See [#53](https://github.com/schemd/circuitikz/issues/53).
 

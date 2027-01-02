@@ -4,9 +4,44 @@
 	"upstream": "CircuiTikZ 1.8.7 (be9cedb)",
 	"family": "analog",
 	"split": "dev",
-	"reviewed": "Rendered with \\usepackage[siunitx]{circuitikz}, the manual's package options without RPvoltages, which the environment cannot carry.",
-	"connectivity": null,
-	"unmapped": [
-		"npn"
+	"reviewed": "Rendered with \\usepackage[siunitx]{circuitikz}, the manual's package options without RPvoltages, which the environment cannot carry. Nets read on the CircuiTikZ 1.8.7 render, with the pins of #56. The transistors are closer than they are high, so an emitter touches the collector below it. The option shorten leaves a gap between the third resistor and its base.",
+	"connectivity": [
+		[
+			"Q1.base",
+			"R1.out"
+		],
+		[
+			"Q2.base",
+			"R2.out"
+		],
+		[
+			"Q1.emitter",
+			"Q2.collector"
+		],
+		[
+			"Q2.emitter",
+			"Q3.collector"
+		],
+		[
+			"R1.in"
+		],
+		[
+			"R2.in"
+		],
+		[
+			"R3.in"
+		],
+		[
+			"R3.out"
+		],
+		[
+			"Q1.collector"
+		],
+		[
+			"Q3.base"
+		],
+		[
+			"Q3.emitter"
+		]
 	]
 }

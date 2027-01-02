@@ -97,7 +97,7 @@ async function* generated(seed, cases) {
 	const next = random(seed);
 	const corpus = await fixtures();
 	const chars = [...'\\{}[]()%,;=+-|$^0123456789abcXYZ \r\n\t', '😀', 'α', '\u0000'];
-	const tokens = ['\\begin{circuitikz}', '\\end{circuitikz}', '\\draw', '\\coordinate', '\\node', 'node', '[circ]', '[ocirc]', '[not port, rotate=90, anchor=in]', '[and port]', '(A.in 2)', '*-o', 'name=A', '(A.out)', '(', ')', '[', ']', '{', '}', ';', ',', 'to', '++', '+', '--', '|-', '-|', 'cycle', 'R', '0', '1.00', '(A)', '%comment\r\n'];
+	const tokens = ['\\begin{circuitikz}', '\\end{circuitikz}', '\\draw', '\\coordinate', '\\node', 'node', '[circ]', '[ocirc]', '[not port, rotate=90, anchor=in]', '[and port]', '(A.in 2)', '[npn]', '(A.C)', '*-o', 'name=A', '(A.out)', '(', ')', '[', ']', '{', '}', ';', ',', 'to', '++', '+', '--', '|-', '-|', 'cycle', 'R', '0', '1.00', '(A)', '%comment\r\n'];
 	const wrap = (text) => `\\begin{circuitikz}\n${text}\n\\end{circuitikz}`;
 	const boundaries = [
 		...[-1, 0, 1].map((delta) => ({ input: '%'.repeat(LIMITS.sourceLength + delta) })),

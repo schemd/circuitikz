@@ -1,0 +1,29 @@
+transistor:Q1 "Q_1" at (662, 380) #rose [type=npn enclosure=none]
+resistor:R1 "R_C" at (680, 191) #amber [orientation=up label-pos=right]
+resistor:R2 "R_1" at (380, 230) #amber [orientation=down]
+resistor:R3 "R_2" at (380, 530) #amber [orientation=down]
+ground:G1 at (380, 806) #slate [style=earth label-pos=right]
+resistor:R4 "R_E" at (680, 568) #amber [orientation=down]
+ground:G2 at (680, 806) #slate [style=earth label-pos=right]
+source:B1 at (80, 380) #blue [type=battery orientation=up]
+ground:G3 at (80, 806) #slate [style=earth label-pos=right]
+capacitor:C1 "C_1" at (280, 380) #cyan [orientation=left]
+testpoint:X1 at (180, 380) #slate
+junction:J1 at (380, 80) #slate
+junction:J2 at (380, 380) #slate
+
+Q1.collector -> R1.in #rose [ortho]
+Q1.emitter -> R4.in #rose [ortho]
+R1.out -> J1.node #amber [ortho]
+J1.node -> R2.in #slate [ortho]
+R2.out -> J2.node #amber [ortho]
+J2.node -> Q1.base #slate [ortho]
+J2.node -> R3.in #slate [ortho]
+R3.out -> G1.in #amber [ortho]
+R4.out -> G2.in #amber [ortho]
+J1.node -> B1.positive #slate [ortho]
+B1.negative -> G3.in #blue [ortho]
+J2.node -> C1.in #slate [ortho]
+C1.out -> X1.node #cyan [ortho]
+
+voltage "V_{CC}" across B1.positive -> B1.negative [side=right]

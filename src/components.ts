@@ -19,6 +19,8 @@ export interface Definition {
 	/** Core's drawing standard, `iec` for CircuiTikZ's European resistor and inductor (R-4.4.1). Always an own property,
 	 * so a `standard` on the host's Object.prototype is never read in its place (R-2.2.1). */
 	readonly standard: 'iec' | undefined;
+	/** `none` for a transistor with no circle round it, an own property for the same reason. */
+	readonly enclosure: 'none' | undefined;
 }
 export interface Mark {
 	readonly current: boolean;
@@ -38,7 +40,7 @@ export interface PartSpec extends Definition {
 }
 
 const def = (kind: string, prefix: string, color: string, variant = '', first = 'in', last = 'out', canonical = 'in'): Definition =>
-	({ kind, prefix, color, first, last, canonical, variant, standard: undefined });
+	({ kind, prefix, color, first, last, canonical, variant, standard: undefined, enclosure: undefined });
 
 /** CircuiTikZ draws `R` and `resistor` American unless the environment's last resistor style is
  * `european resistors`; `american resistor` and `european resistor` always draw their own shape
@@ -145,15 +147,27 @@ const groundOf = (style: string): NodeShape => ({ part: plain(def('ground', 'G',
 
 /** A pin, at its offset from the node's point in schemd units, y up, at CircuiTikZ's default size. What is drawn on its
  * line goes across to `inner`, the far side of the body there. Core draws the pin at `drawn`. */
-export interface Pin extends Point { readonly port: string; readonly inner: number; readonly drawn: Point }
+export interface Pin extends Point { readonly port: string; readonly inner: Point; readonly drawn: Point }
 /** A shape drawn as a node: its part, and its pins by CircuiTikZ anchor. With no pins it is drawn at its point. Core's drawing goes
- * from its first pin to its last, level with the point. The next gates, transistors and op-amps are rows here, with their fixtures,
- * and no grammar (#56, #58). */
+ * from its first pin to its last, level with the point. Each one is a row here, with its fixtures, and no grammar (#56, #58). */
 export interface NodeShape { readonly part: PartSpec; readonly pins: Readonly<Record<string, Pin>> | undefined }
-const pin = (x: number, y: number, port: string, inner: number, along: number, across = 0): Pin => ({ x, y, port, inner, drawn: { x: along, y: across } });
+const pin = (x: number, y: number, port: string, to: number, along: number, across = 0, toY = y): Pin => ({ x, y, port, inner: { x: to, y: toY }, drawn: { x: along, y: across } });
 const gate = (kind: string, pins: NodeShape['pins']): NodeShape => ({ part: plain(def(kind, 'U', 'blue', '', 'in1', 'out1', 'in1')), pins });
 // pgfcirctripoles.tex lines 798-832: `in 1` is `in`, and the shape is as wide as a resistor's Rlen, 1.4 units.
 const INPUT = pin(-70, 0, 'in1', 70, -48), NOT = gate('not', { in: INPUT, 'in 1': INPUT, out: pin(70, 0, 'out1', 70, 48) });
+/** CircuiTikZ has four names for each pin of any transistor (lines 3878-3985), so the base of an npn is its `G` too. */
+const TRANSISTOR_PINS = ['B base G gate', 'C collector D drain', 'E emitter S source'];
+/** A transistor whose control pin is at (x, y), 0.77 units from its other two, one above the other. Core draws the three in the same
+ * order, 84 units long. Its control pin goes 24 units inside CircuiTikZ's, where half an open circle and a step of core's
+ * 12-unit grid fit, so parts and circles can be right at the base. The line between the other two is all in the way. CircuiTikZ
+ * draws a circle round a transistor only with `tr circle`. */
+const transistor = (type: string, x: number, y = 0, ports = ['gate', 'drain', 'source']): NodeShape => {
+	const near = x + 24, far = near + 84, pins = [pin(x, y, ports[0]!, 0, near), pin(0, 77, ports[1]!, 0, far, 22, -77), pin(0, -77, ports[2]!, 0, far, -22)];
+	return {
+		part: plain({ ...def('transistor', 'Q', 'rose', type, ports[0], ports[2], ports[0]), enclosure: 'none' }),
+		pins: Object.fromEntries(TRANSISTOR_PINS.flatMap((names, i) => names.split(' ').map((name) => [name, pins[i]!])))
+	};
+};
 export const NODES: Readonly<Record<string, NodeShape>> = {
 	ground: groundOf('earth'), sground: groundOf('signal'), cground: groundOf('chassis'),
 	circ: { part: poleOf(true, 'circ'), pins: undefined }, ocirc: { part: poleOf(false, 'ocirc'), pins: undefined },
@@ -164,7 +178,11 @@ export const NODES: Readonly<Record<string, NodeShape>> = {
 	...Object.fromEntries(['and', 'or', 'nand', 'nor', 'xor', 'xnor'].flatMap((kind) => {
 		const row = gate(kind, { 'in 1': pin(-139, 28, 'in1', -25, -110, 8), 'in 2': pin(-139, -28, 'in2', -25, -110, -8), out: pin(15, 0, 'out1', -116, -14) });
 		return [[`${kind} port`, row], [`american ${kind} port`, row]];
-	}))
+	})),
+	// pgfcirctripoles.tex, shapes npn, nmos, njfet and nigbt. The p ones have the emitter or the source above, which core cannot draw
+	// yet (schemd/core#55). An IGBT has a collector and an emitter, and core calls them drain and source.
+	npn: transistor('npn', -84, 0, ['base', 'collector', 'emitter']),
+	nmos: transistor('nmos', -98), njfet: transistor('njfet', -98, -27), nigbt: transistor('nigbt', -84)
 };
 
 /** `name=` and `n=` are one key (pgfcircpath.tex lines 24-33). */

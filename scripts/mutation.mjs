@@ -1194,8 +1194,15 @@ const mutants = [
 	{
 		name: `a definition's standard is its own, never the host's Object.prototype's`,
 		file: 'src/components.ts',
-		from: `canonical, variant, standard: undefined })`,
-		to: `canonical, variant })`,
+		from: `variant, standard: undefined, enclosure`,
+		to: `variant, enclosure`,
+		tests: ['tests/host.test.ts']
+	},
+	{
+		name: 'a definition\'s enclosure is its own, never the host\'s Object.prototype\'s',
+		file: 'src/components.ts',
+		from: ', standard: undefined, enclosure: undefined })',
+		to: ', standard: undefined })',
 		tests: ['tests/host.test.ts']
 	},
 	{
@@ -2917,8 +2924,8 @@ const mutants = [
 	{
 		name: 'a node is the part of its row',
 		file: 'src/convert.ts',
-		from: 'part = shape === undefined ? undefined',
-		to: 'part = shape === undefined || true ? undefined',
+		from: 'row = shape === undefined ? undefined',
+		to: 'row = shape === undefined || true ? undefined',
 		tests: ['tests/graph.test.ts', 'tests/emitter.test.ts', 'tests/conformance.test.ts']
 	},
 	{
@@ -5400,13 +5407,6 @@ const mutants = [
 		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
-		name: 'a line that starts at a pin ends across from it',
-		file: 'src/coordinates.ts',
-		from: 'to = put(inner, y),',
-		to: 'to = put(inner, 0),',
-		tests: ['tests/gates.test.ts', 'tests/nodes.test.ts']
-	},
-	{
 		name: 'a gate lies level with its point',
 		file: 'src/coordinates.ts',
 		from: 'put(rows[0]![1].drawn.x, 0)',
@@ -5503,6 +5503,195 @@ const mutants = [
 		from: "'out1', -116",
 		to: "'out1', -62",
 		tests: ['tests/gates.test.ts']
+	},
+	{
+		name: 'the line of a pin goes to its own end',
+		file: 'src/coordinates.ts',
+		from: 'put(inner.x, inner.y)',
+		to: 'put(inner.x, 0)',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'there is room right at the base of a transistor',
+		file: 'src/components.ts',
+		from: 'near = x + 24',
+		to: 'near = x + 23',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "core's transistor is 84 units long",
+		file: 'src/components.ts',
+		from: 'far = near + 84',
+		to: 'far = near + 96',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'the collector is above the emitter',
+		file: 'src/components.ts',
+		from: 'pin(0, 77, ports[1]!, 0, far, 22, -77), pin(0, -77, ports[2]!, 0, far, -22)',
+		to: 'pin(0, 77, ports[2]!, 0, far, 22, -77), pin(0, -77, ports[1]!, 0, far, -22)',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'all between the collector and the emitter is in the way',
+		file: 'src/components.ts',
+		from: '0, far, 22, -77)',
+		to: '0, far, 22, 10)',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "the line of a transistor's base is in the way",
+		file: 'src/components.ts',
+		from: 'pin(x, y, ports[0]!, 0,',
+		to: 'pin(x, y, ports[0]!, x,',
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the gate of a njfet is level with its source side',
+		file: 'src/components.ts',
+		from: "'njfet', -98, -27)",
+		to: "'njfet', -98)",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the gate of an nmos is 0.98 units away',
+		file: 'src/components.ts',
+		from: "'nmos', -98)",
+		to: "'nmos', -84)",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'the base of an npn is 0.84 units away',
+		file: 'src/components.ts',
+		from: "'npn', -84, 0,",
+		to: "'npn', -98, 0,",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "the gate of a njfet is 0.98 units away",
+		file: 'src/components.ts',
+		from: "'njfet', -98, -27)",
+		to: "'njfet', -84, -27)",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "the gate of an IGBT is 0.84 units away",
+		file: 'src/components.ts',
+		from: "'nigbt', -84)",
+		to: "'nigbt', -98)",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "a transistor is rose",
+		file: 'src/components.ts',
+		from: "def('transistor', 'Q', 'rose'",
+		to: "def('transistor', 'Q', 'slate'",
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'the control pin has the name of every kind',
+		file: 'src/components.ts',
+		from: 'B base G gate',
+		to: 'B base',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'the upper pin has the name of every kind',
+		file: 'src/components.ts',
+		from: 'C collector D drain',
+		to: 'D drain',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'the lower pin has the name of every kind',
+		file: 'src/components.ts',
+		from: 'E emitter S source',
+		to: 'E emitter',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'the upper names are not the lower ones',
+		file: 'src/components.ts',
+		from: '\'C collector D drain\', \'E emitter S source\'',
+		to: '\'C collector S source\', \'E emitter D drain\'',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'a transistor has no circle',
+		file: 'src/components.ts',
+		from: 'enclosure: \'none\' })',
+		to: 'enclosure: undefined })',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'a transistor keeps its circle with tr circle',
+		file: 'src/convert.ts',
+		from: "row?.kind === 'transistor' && circled ?",
+		to: 'false ?',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'a transistor loses its circle without tr circle',
+		file: 'src/convert.ts',
+		from: "row?.kind === 'transistor' && circled ?",
+		to: "row?.kind === 'transistor' ?",
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'only a transistor has a circle',
+		file: 'src/parser.ts',
+		from: " && row?.part.kind === 'transistor')",
+		to: ')',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'tr circle takes no value',
+		file: 'src/parser.ts',
+		from: 'if (key.value === undefined) { circled = true; continue; }',
+		to: '{ circled = true; continue; }',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: "tr circle with a value is refused at its value too",
+		file: 'src/parser.ts',
+		from: "through(key.span, key.value.at(-1) ?? key.span)",
+		to: "key.span",
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: "tr circle with a value says what to write",
+		file: 'src/diagnostics.ts',
+		from: "write tr circle for the circle, or omit it for none.",
+		to: "use tr circle or no tr circle instead.",
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'an IGBT has a collector and an emitter that core calls drain and source',
+		file: 'src/components.ts',
+		from: "transistor('nigbt', -84)",
+		to: "transistor('nigbt', -84, 0, ['gate', 'collector', 'emitter'])",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: 'core draws the collector 22 units above the axis',
+		file: 'src/components.ts',
+		from: '0, far, 22, -77)',
+		to: '0, far, 77, -77)',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: 'core draws the emitter 22 units below the axis',
+		file: 'src/components.ts',
+		from: 'ports[2]!, 0, far, -22)',
+		to: 'ports[2]!, 0, far, 22)',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: "a transistor's letter is Q",
+		file: 'src/components.ts',
+		from: "def('transistor', 'Q'",
+		to: "def('transistor', 'V'",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
 		name: 'circ is a dot',

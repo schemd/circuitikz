@@ -7,8 +7,6 @@
 	"reviewed": "Rendered with \\usepackage[siunitx]{circuitikz}, the manual's package options without RPvoltages, which the environment cannot carry.",
 	"connectivity": null,
 	"unmapped": [
-		"npn",
-		"pnp",
-		"nigbt"
+		"pnp"
 	]
 }

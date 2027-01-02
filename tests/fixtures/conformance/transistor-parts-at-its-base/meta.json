@@ -1,0 +1,37 @@
+{
+  "origin": "CircuiTikZ 1.8.7 (be9cedb) tex/pgfcirctripoles.tex, shape npn; schemd/circuitikz#56; REQUIREMENTS.md R-4.3.2, R-4.4.1, R-5.3.2",
+  "fence": "schemd bounds=\"auto\" title=\"Converted CircuiTikZ circuit\"",
+  "note": "Three parts meet right at the base, with no wire between, and an open circle and a ground are right at the other two pins. Core's transistor starts 0.24 units after CircuiTikZ's base, so the junction there fits.",
+  "connectivity": [
+    [
+      "Q1.base",
+      "R1.in",
+      "R2.in",
+      "C1.in"
+    ],
+    [
+      "R1.out",
+      "B1.positive"
+    ],
+    [
+      "B1.negative",
+      "G1.in"
+    ],
+    [
+      "R2.out",
+      "G2.in"
+    ],
+    [
+      "C1.out",
+      "X1.node"
+    ],
+    [
+      "Q1.collector",
+      "X2.node"
+    ],
+    [
+      "Q1.emitter",
+      "G3.in"
+    ]
+  ]
+}

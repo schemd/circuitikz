@@ -67,6 +67,11 @@ export function choice(d: Diagnostics, written: string, choices: readonly string
 	d.add('unsupported', `${written} is not supported; use ${choices.length === 1 ? choices[0] : oneOf(choices)} instead.`, span);
 }
 
+/** `written` is the `tr circle` of a transistor with a value, which it does not take. */
+export function circle(d: Diagnostics, written: string, span: Span): void {
+	d.add('unsupported', `${written} is not supported; write tr circle for the circle, or omit it for none.`, span);
+}
+
 export function presentation(d: Diagnostics, key: string, span: Span): void {
 	d.add('unsupported', `Presentation option ${key} was ignored; schemd draws its own style.`, span, true);
 }
