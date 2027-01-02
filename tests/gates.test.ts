@@ -238,7 +238,11 @@ describe('networks of gates (R-6.1)', () => {
 			const count = 2 + Math.floor(next() * 4), lines: string[] = [], expected = new Map<number, string[]>();
 			const turns = Array.from({ length: count }, () => pick([0, 180])), pins = turns.flatMap((_, i) => ['in 1', 'in 2', 'out'].map((pin) => ({ i, pin })));
 			for (const [i, turn] of turns.entries()) lines.push(`\\node[${pick(KINDS)} port, rotate=${turn}] (G${i}) at (${5 * i},0) {};`);
-			pins.sort(() => next() - 0.5);
+			// Fisher–Yates, as how often a sort calls its comparator depends on the engine, and with it the circuit of a seed.
+			for (let i = pins.length - 1; i > 0; i -= 1) {
+				const j = Math.floor(next() * (i + 1));
+				[pins[i], pins[j]] = [pins[j]!, pins[i]!];
+			}
 			for (const [level, { i, pin }] of pins.entries()) {
 				const net = Math.floor(next() * pins.length), y = 2 + 0.1 * level, out = (pin === 'out') === (turns[i] === 0) ? 1 : -1;
 				// Out of the pin, up to its level, and left to the bus, where a dot joins it.
