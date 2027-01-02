@@ -281,6 +281,7 @@ values the option takes (#34):
 - any other option: another shape, a shape with a value or written twice, any other key. `unsupported`, at that
   option;
 - an `anchor=` that is no pin, or a `rotate=` that is no such turn: `unsupported`, at its value;
+- a `tr circle` with a value: `unsupported`, at the key and its value, as writing it alone or not at all changes both;
 - text in a node that takes none: `unsupported`, at its first token;
 - no braces: a `syntax` error where `{` was expected.
 
@@ -622,8 +623,12 @@ its node when there is none.
 A node with pins is a segment along the line of each pin, from the pin to the far side of its body. CircuiTikZ
 draws a T where something ends on one, and a third input drawn by hand ends at the body between the other two, so
 without this a part that ends there would be left unconnected with no message. The gates share the largest of their
-bodies, that of `and port`. On a transistor everything between its collector and its emitter, or its drain and its
-source, is in the way. Before the body, between the lines of its inputs, there is nothing to end on.
+bodies, that of `and port`. Before the body, between the lines of its inputs, there is nothing to end on.
+
+On a transistor two lines are in the way, and nothing else: that of its control pin, as far as the line of the other two, and all
+of the line between its collector and its emitter, or its drain and its source. Its bar or its channel, and the arms from there to
+the second line, are not. A part that ends on one of those, off the two lines, is joined to nothing, as in the TeX, and there is no
+message. On an `njfet` the first line is level with its source, so that is so of the middle of its channel too.
 
 ### 5.2 Connections
 
@@ -654,8 +659,8 @@ for `right`, `down`, `left`, `up` respectively); when labelled with `l_=`, `a=`,
 `orientation`: none for `rotate=0`, `up` for `90`, `left` for `180` and `down` for `270`. Core draws every gate 96 units
 long, and CircuiTikZ draws `not port` 140 and the others 154, so their wires are longer by the difference. Its two inputs are
 8 units from its axis, and CircuiTikZ's 28, which decides the side of a voltage measured from one (R-5.3.7). A transistor
-is 84 units long in core. Its control pin is 24 units inside CircuiTikZ's, which leaves room for parts, a junction or an external
-terminal right at the base, and its last two pins are 22 from its axis where CircuiTikZ has 77. A junction and an external terminal sit at
+is 84 units long in core. Its control pin is 24 units inside CircuiTikZ's, which leaves room for a part straight out from the base, a
+junction or an external terminal right there, and its last two pins are 22 from its axis where CircuiTikZ has 77. A junction and an external terminal sit at
 their vertex. A ground hangs below its
 point, as CircuiTikZ draws it. Its offsets are fixed: its `in` is 84 schemd units (0.84 TikZ units)
 straight below the point and its centre 126 below (#34). Its `in` is joined to the point's net by an
@@ -667,6 +672,25 @@ label-pos=right]` and `[style=chassis label-pos=right]` for `sground` and `cgrou
 right of its `in`. The converter never
 moves a ground: one that lands on another part is core's refusal, a `geometry` error at its `node`
 (R-6.5).
+
+A part beside a transistor needs more room in core than in the TeX. The shortest part (R-4.4.4) fits straight out from any of its
+three pins, and to both sides of the last two. To the sides of the control pin, it is beside core's drawing, and its wire has to get
+past. These are the lengths, in TikZ units, that fit at every turn and wherever the circuit falls on core's 12-unit grid:
+
+| From the control pin | A source, a battery or an LED | Any other part |
+| --- | ---: | ---: |
+| of `npn`, `nmos` or `nigbt`, to either side | 1.60 | 1.10 |
+| of `njfet`, towards its drain | 2.14 | 1.64 |
+| of `njfet`, towards its source | 1.06 | 0.84 |
+
+An `njfet` needs the most because CircuiTikZ has its gate 27 units nearer to its source, and core in the middle. With a part to each
+side of the pin, each needs up to 1.28 where the table says less, as any two parts in line do when a third meets the point between them. So
+a divider of two equal resistors needs 1.28 each at a base, and 1.38 at the gate of an `njfet`. A label can add to any of these.
+
+Core draws the last two pins of `npn` and `nigbt` 24 units to the right of CircuiTikZ's, and those of `nmos` and `njfet` 10. So a part
+from one to the other has to be away from the line between them: 0.70 units are enough for any part on the first two, and 0.56 on the
+others. A resistor, a capacitor or an inductor needs 0.16 less, and a part that nothing joins to the transistor 0.12 less. With less room,
+any of these is the `geometry` error of R-6.5.
 
 **R-5.3.3** **IDs.** These are assigned in order of first appearance in the TeX. The prefix is per
 kind: `R`, `C`, `L`, `B` (battery), `D`, `S` (switch), `E` (lamp), `F` (fuse), `P` (meter), `G`

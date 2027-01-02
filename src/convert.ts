@@ -57,7 +57,7 @@ export function segmentsOf(resolved: readonly ResolvedSegment[], source: string,
 	const segments: Segment[] = [];
 	for (const segment of resolved) {
 		const { text, shape, from, to, fromSpan, toSpan, span, leads, circled } = segment, row = shape === undefined ? undefined : NODES[shape]!.part;
-		const part = row?.enclosure && circled ? { ...row, enclosure: undefined } : row;
+		const part = row?.kind === 'transistor' && circled ? { ...row, enclosure: undefined } : row;
 		const spec = segment.operation === 'to' ? partOf(segment.keys, source, styles, span, diagnostics)
 			: part && text!.length > 0 ? { ...part, label: labelOf(text!, source, diagnostics) } : part;
 		if (spec?.marks) for (const mark of spec.marks) {

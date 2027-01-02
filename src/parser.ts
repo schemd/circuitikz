@@ -1,6 +1,6 @@
 import type { Coordinate, Key, NodeElement, PathElement, Span, Statement, SyntaxTree, Token } from './ast.js';
 import { coordinate, nameOf } from './coordinates.js';
-import { Diagnostics, choice, environment, limit, node as refuseNode, syntax, unsupported } from './diagnostics.js';
+import { Diagnostics, choice, circle, environment, limit, node as refuseNode, syntax, unsupported } from './diagnostics.js';
 import { textOf, through } from './lexer.js';
 import { LIMITS } from './limits.js';
 import { NODES } from './components.js';
@@ -132,9 +132,9 @@ export function parse(tokens: readonly Token[], diagnostics: Diagnostics, checkO
 		let anchor: string | undefined, turns = 0, circled = false;
 		for (const key of keys) {
 			if (key === shape) continue;
-			if (key.name === 'tr circle' && row?.part.enclosure) {
+			if (key.name === 'tr circle' && row?.part.kind === 'transistor') {
 				if (key.value === undefined) { circled = true; continue; }
-				choice(diagnostics, `tr circle=${textOf(key.value)}`, ['tr circle', 'no tr circle'], key.span); return undefined;
+				circle(diagnostics, `tr circle=${textOf(key.value)}`, through(key.span, key.value.at(-1) ?? key.span)); return undefined;
 			}
 			const values = pins === undefined ? undefined : key.name === 'anchor' ? Object.keys(pins) : key.name === 'rotate' ? TURNS : undefined;
 			if (values === undefined || key.value === undefined) return refuse(`Node option ${key.name}`, key.span);

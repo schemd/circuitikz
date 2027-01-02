@@ -1,10 +1,10 @@
 [
   {
     "code": "unsupported",
-    "message": "tr circle=false is not supported; use tr circle or no tr circle instead.",
+    "message": "tr circle=false is not supported; write tr circle for the circle, or omit it for none.",
     "line": 2,
     "column": 12,
-    "endColumn": 21,
+    "endColumn": 27,
     "severity": "error"
   }
 ]

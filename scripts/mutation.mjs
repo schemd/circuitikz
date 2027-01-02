@@ -5568,6 +5568,27 @@ const mutants = [
 		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
 	},
 	{
+		name: "the gate of a njfet is 0.98 units away",
+		file: 'src/components.ts',
+		from: "'njfet', -98, -27)",
+		to: "'njfet', -84, -27)",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "the gate of an IGBT is 0.84 units away",
+		file: 'src/components.ts',
+		from: "'nigbt', -84)",
+		to: "'nigbt', -98)",
+		tests: ['tests/transistors.test.ts', 'tests/gates.test.ts', 'tests/nodes.test.ts']
+	},
+	{
+		name: "a transistor is rose",
+		file: 'src/components.ts',
+		from: "def('transistor', 'Q', 'rose'",
+		to: "def('transistor', 'Q', 'slate'",
+		tests: ['tests/transistors.test.ts']
+	},
+	{
 		name: 'the control pin has the name of every kind',
 		file: 'src/components.ts',
 		from: 'B base G gate',
@@ -5605,21 +5626,21 @@ const mutants = [
 	{
 		name: 'a transistor keeps its circle with tr circle',
 		file: 'src/convert.ts',
-		from: 'row?.enclosure && circled ?',
+		from: "row?.kind === 'transistor' && circled ?",
 		to: 'false ?',
 		tests: ['tests/transistors.test.ts']
 	},
 	{
 		name: 'a transistor loses its circle without tr circle',
 		file: 'src/convert.ts',
-		from: 'row?.enclosure && circled ?',
-		to: 'row?.enclosure ?',
+		from: "row?.kind === 'transistor' && circled ?",
+		to: "row?.kind === 'transistor' ?",
 		tests: ['tests/transistors.test.ts']
 	},
 	{
 		name: 'only a transistor has a circle',
 		file: 'src/parser.ts',
-		from: ' && row?.part.enclosure)',
+		from: " && row?.part.kind === 'transistor')",
 		to: ')',
 		tests: ['tests/transistors.test.ts']
 	},
@@ -5628,6 +5649,20 @@ const mutants = [
 		file: 'src/parser.ts',
 		from: 'if (key.value === undefined) { circled = true; continue; }',
 		to: '{ circled = true; continue; }',
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: "tr circle with a value is refused at its value too",
+		file: 'src/parser.ts',
+		from: "through(key.span, key.value.at(-1) ?? key.span)",
+		to: "key.span",
+		tests: ['tests/transistors.test.ts']
+	},
+	{
+		name: "tr circle with a value says what to write",
+		file: 'src/diagnostics.ts',
+		from: "write tr circle for the circle, or omit it for none.",
+		to: "use tr circle or no tr circle instead.",
 		tests: ['tests/transistors.test.ts']
 	},
 	{

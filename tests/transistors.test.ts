@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { DEFINITIONS } from '../src/components.js';
 import { convertCircuitikz } from '../src/index.js';
 import { accepted, wrap } from './support.js';
 
@@ -46,6 +47,7 @@ describe.each(Object.entries(KINDS))('node[%s] is a part with three pins (R-4.3.
 			expect(converted(`\\node[${list}] at (3,1) {};`)).toBe(converted(`\\node[${kind}] at (3,1) {};`).replace(' enclosure=none', ''));
 			expect(converted(`\\draw (3,1) node[${list}, rotate=90]{};`)).toContain(` #rose [type=${kind} orientation=up]\n`);
 		}
+		expect(convertCircuitikz(wrap(`\\node[${kind}, tr circle] at (0,0) {};`), { strict: true })).toMatchObject({ ok: true, diagnostics: [] });
 		expect(converted(`\\node[${kind}, tr circle] at (0,0) {};\n\\node[${kind}] at (4,0) {};`).match(/\[.*\]/g)).toEqual([`[type=${kind}]`, `[type=${kind} enclosure=none]`]);
 	});
 
@@ -106,8 +108,12 @@ describe('the connections of a transistor (R-5.1, R-5.2)', () => {
 	});
 });
 
+const TURNS = [0, 90, 180, 270];
+/** A point, in hundredths of a unit, turned with the transistor. */
+const turned = (turn: number, x: number, y: number): readonly [number, number] => turn === 0 ? [x, y] : turned(turn - 90, -y, x);
+
 describe('the room round a transistor (R-5.3.2, R-6.5)', () => {
-	const spun = (turn: number) => (x: number, y: number) => { let p: [number, number] = [x, y]; for (let i = 0; i < turn / 90; i += 1) p = [-p[1], p[0]]; return `++(${p[0]},${p[1]})`; };
+	const spun = (turn: number) => (x: number, y: number) => { const [a, b] = turned(turn, x, y); return `++(${a},${b})`; };
 	type Draw = (pin: string, away: (x: number, y: number) => string) => string;
 	// From each pin, away from the transistor and to both of its sides.
 	const drawn: readonly (readonly [string, Draw])[] = [
@@ -123,6 +129,66 @@ describe('the room round a transistor (R-5.3.2, R-6.5)', () => {
 			`\\draw (-9,9) node[ground]{};\n\\node[${kind}, rotate=${turn}] (Q) at (${n / 100},${n / 100}) {};\n${draw(`(Q.${pin})`, spun(turn + [180, 90, 270][i]!))}`))))
 			.filter((body) => !convertCircuitikz(wrap(body)).ok);
 		expect(short).toEqual([]);
+	});
+
+	/** Whether what a transistor of a kind is drawn with has room, at each turn and at so many places on the grid. */
+	const room = (kind: string, places: number, draw: (turn: number, at: (x: number, y: number) => string) => string): readonly boolean[] => TURNS.flatMap((turn) => Array.from({ length: places }, (_, n) => {
+		const result = convertCircuitikz(wrap(`\\draw (-9,9) node[ground]{};\n\\node[${kind}, rotate=${turn}] (Q) at (${n / 100},${n / 100}) {};\n${draw(turn, (x, y) => { const [a, b] = turned(turn, x, y); return at(a + n, b + n); })}`));
+		// With less room than it takes, it is never anything but the error that says so.
+		if (!result.ok) expect(result.diagnostics.map(({ code }) => code)).toEqual(['geometry']);
+		return result.ok;
+	}));
+	// Every part there is, so that a new one is measured too: a name of each, how much wider than a resistor it is, and how many places on the grid to try.
+	const PARTS = DEFINITIONS.filter(([, { kind }]) => kind !== 'wire' && kind !== 'open').map(([[name], { kind, variant }]) => ({
+		part: name === 'rmeter' ? 'rmeter, t=A' : name!, places: name === 'R' || name === 'V' ? 12 : 1,
+		wider: kind === 'source' ? 16 : variant === 'led' ? 12 : ['load', 'protection', 'meter'].includes(kind) ? 6 : ['diode', 'switch'].includes(kind) || variant === 'variable' ? 2 : 0
+	}));
+
+	it.each([
+		['npn', 1, 110, 160], ['npn', -1, 109, 160], ['nmos', 1, 110, 160], ['nmos', -1, 109, 160], ['nigbt', 1, 110, 160], ['nigbt', -1, 109, 160],
+		// Its gate is level with its source, and core draws it in the middle, nearer to what goes towards the drain.
+		['njfet', 1, 164, 214], ['njfet', -1, 84, 106]
+	])('a part to one side of the control pin of an %s (%i: up) fits from %i hundredths on, and a source, a battery or an LED from %i', (kind, up, other, wide) => {
+		for (const { part, places, wider } of PARTS) {
+			const least = wider > 6 ? wide : other, fits = (length: number) => room(kind, places, (turn) => `\\draw (Q.B) to[${part}] ${spun(turn)(0, up * length / 100)};`);
+			for (const length of [least, 250]) expect(fits(length), `${part} ${length}`).not.toContain(false);
+			// The shortest part there is fits towards the source of a njfet.
+			if (least > 84) expect(fits(least - 1), `${part} under ${least}`).toContain(false);
+		}
+	});
+
+	it.each([['npn', 128], ['nmos', 128], ['nigbt', 128], ['njfet', 138]])('a resistor to each side of the control pin of an %s fits from %i hundredths on', (kind, least) => {
+		const fits = (length: number) => room(kind, 12, (turn) => [1, -1].map((side) => `\\draw (Q.B) to[R] ${spun(turn)(0, side * length / 100)};`).join('\n'));
+		expect(fits(least)).not.toContain(false);
+		expect(fits(least - 1)).toContain(false);
+	});
+
+	it('two parts in line with a third at the point between them need 1.28 units each, with no transistor too', () => {
+		const fits = (length: number) => TURNS.map((turn) => convertCircuitikz(wrap(`\\draw (0,0) to[R] ${spun(turn)(2, 0)};\n${[1, -1].map((side) => `\\draw (0,0) to[R] ${spun(turn)(0, side * length / 100)};`).join('\n')}`)).ok);
+		expect(fits(128)).not.toContain(false);
+		expect(fits(127)).toContain(false);
+	});
+
+	it.each(Object.keys(KINDS))('the shortest part there is fits straight out from any pin of an %s, and to both sides of the last two', (kind) => {
+		for (const { part, places } of PARTS) for (const [pin, x, y] of [['B', -84, 0], ['C', 0, 84], ['C', 84, 0], ['C', -84, 0], ['E', 0, -84], ['E', 84, 0], ['E', -84, 0]] as const)
+			expect(room(kind, places, (turn) => `\\draw (Q.${pin}) to[${part}] ${spun(turn)(x / 100, y / 100)};`), `${pin} ${part} ${x} ${y}`).not.toContain(false);
+	});
+
+	it.each([['npn', 54], ['nigbt', 54], ['nmos', 40], ['njfet', 40]])('a resistor from the collector to the emitter of an %s fits from %i hundredths beside them, a source 16 further, and one that nothing joins to it 12 nearer', (kind, least) => {
+		for (const { part, places, wider } of PARTS) {
+			const wired = (x: number) => room(kind, places, (_, at) => `\\draw (Q.C) -- ${at(x, 77)} to[${part}] ${at(x, -77)} -- (Q.E);`);
+			const alone = (x: number) => room(kind, places, (_, at) => `\\draw ${at(x, 77)} to[${part}] ${at(x, -77)};`);
+			for (const [fits, x] of [[wired, least + wider], [alone, least + wider - 12]] as const) {
+				expect(fits(x), `${part} ${x}`).not.toContain(false);
+				expect(fits(x - 1), `${part} ${x - 1}`).not.toContain(true);
+			}
+		}
+	});
+
+	it('is enough at each edge of the largest sheet, though core draws it further right than its pins', () => {
+		// The last two pins of the transistor are the furthest point of the drawing, at each turn.
+		for (const kind of Object.keys(KINDS)) for (const [turn, x, y] of [[0, 1048416, 0], [90, 0, 1048416], [180, -1048416, 0], [270, 0, -1048416]] as const)
+			expect(converted(`\\draw (0,0) node[ocirc]{};\n\\node[${kind}, rotate=${turn}] at ${at(x, y)} {};`), `${kind} ${turn}`).toContain('transistor:Q1');
 	});
 });
 
@@ -161,6 +227,32 @@ describe('what a transistor draws is in the way of what passes through it (R-5.1
 		expect(found(`${NPN}\\draw ${path};`)).toEqual([`3:7-${7 + path.indexOf(')') + 1} ${interior(x, y)}`]);
 	});
 
+	describe.each(Object.entries(KINDS))('on node[%s], at each turn', (kind, { control: [far, level] }) => {
+		const ends = (turn: number, x: number, y: number) => { const [a, b] = turned(turn, x, y); return { a, b, body: `\\node[${kind}, rotate=${turn}] (Q) at (0,0) {};\n\\draw ${at(a, b)} node[ocirc]{};` }; };
+
+		it('every point of the line of its control pin and of the line between the other two is an error', () => {
+			const along = Array.from({ length: -far }, (_, i) => [far + 1 + i, level] as const), across = Array.from({ length: 153 }, (_, i) => [0, i - 76] as const);
+			for (const turn of TURNS) for (const [x, y] of [...along, ...across]) {
+				const { a, b, body } = ends(turn, x, y);
+				expect(found(body)).toEqual([`3:7-${7 + at(a, b).length} ${interior(a, b)}`]);
+			}
+		});
+
+		it('and no other point is, be it of its bar, its channel or its arms', () => {
+			for (const turn of TURNS) for (let x = -105; x <= 20; x += 5) for (let y = -90; y <= 90; y += 9) {
+				if (x === 0 && Math.abs(y) <= 77 || y === level && x >= far && x <= 0) continue;
+				expect(found(ends(turn, x, y).body).filter((one) => one.includes('lies inside')), `${turn} ${x} ${y}`).toEqual([]);
+			}
+		});
+	});
+
+	it.each([['npn', -42, 20], ['nmos', -49, 20], ['nmos', -30, 27], ['njfet', -49, 10], ['njfet', -30, 27], ['nigbt', -42, 20]])('a part that ends on the drawing of a %s off those lines, at (%i, %i), is joined to nothing, as in the TeX', (kind, x, y) => {
+		for (const turn of TURNS) {
+			const [a, b] = turned(turn, x, y), [dx, dy] = turned(turn, 0, 200);
+			expect(nets(`\\node[${kind}, rotate=${turn}] at (0,0) {};\n\\draw ${at(a, b)} to[R] ++${at(dx, dy)};`)).toEqual([...KINDS[kind]!.ports.map((port) => [`Q1.${port}`]), ['R1.in'], ['R1.out']].sort());
+		}
+	});
+
 	it('lets a path start at its point and go on from a pin', () => {
 		expect(nets('\\draw (0,0) node[npn] (Q) {} (Q.C) to[R] ++(0,2);')).toContainEqual(['Q1.collector', 'R1.in']);
 	});
@@ -180,8 +272,9 @@ describe('what is refused (R-4.3.2)', () => {
 		expect(found(`\\node[npn, anchor=${anchor}] at (0,0) {};`)).toEqual([`2:19-${19 + anchor.length} unsupported anchor=${anchor} is not supported; use ${NAMES.flat().slice(0, -1).map((name) => `anchor=${name}`).join(', ')} or anchor=source instead.`]);
 	});
 
-	it.each(['true', 'false', ''])('tr circle=%s, with what to write instead', (value) => {
-		expect(found(`\\node[npn, tr circle=${value}] at (0,0) {};`)).toEqual([`2:12-21 unsupported tr circle=${value} is not supported; use tr circle or no tr circle instead.`]);
+	it.each(['true', 'false', '{a b}', ''])('tr circle=%s, all of it, with what to write instead', (value) => {
+		const end = value === '' ? 21 : 22 + value.length;
+		expect(found(`\\node[npn, tr circle=${value}] at (0,0) {};`)).toEqual([`2:12-${end} unsupported tr circle=${value} is not supported; write tr circle for the circle, or omit it for none.`]);
 	});
 
 	it.each(['ground', 'circ', 'not port', 'and port'])('tr circle on node[%s], which has none', (shape) => {

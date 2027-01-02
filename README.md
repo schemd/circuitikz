@@ -152,6 +152,11 @@ whitespace and `%` comments are allowed). Supported statements are `\draw[option
   stay apart, and a wire that ends inside another is an error. An open circle is an external terminal. It needs
   more room than the other marks: up to 1.32 units for a part with one at an end, 1.32 for each of two parts with
   one between them, and 0.12 of wire between one and a pin of a gate. With less, the circuit is a `geometry` error.
+- **Room at a transistor:** a part fits straight out from any pin at the usual 0.84 units. To one side of the base or the gate it
+  can need up to 1.10, and a source, a battery or an LED 1.60. From the gate of an `njfet` towards its drain, they can need 1.64 and 2.14.
+  With a resistor to each side, each can need 1.28, or 1.38 on an `njfet`. A label can add to these. A part from the collector to the
+  emitter fits 0.70 units from the line between them on `npn` and `nigbt`, and 0.56 on `nmos` and `njfet`. With less, the circuit can be a
+  `geometry` error.
 - **Polarity:** batteries place their positive plate at the start of the segment by default (or at
   the end under `\begin{circuitikz}[voltage dir=RP]` / `[voltage dir=EF]`; `old`/`noold` clear the
   flag; last option wins). Voltage sources (`V`, `sV`) are positive at the start too, except under
@@ -248,7 +253,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[european resistor]` | exact | `resistor [standard=iec]` | `in` → `out` |  | kept |  |
 | `to[full diode]` | presentation | `diode` | `anode` → `cathode` |  | kept | CircuiTikZ fills the triangle; core draws it empty. |
 | `to[fuse]` | presentation | `protection [type=fuse]` | `in` → `out` |  | kept | CircuiTikZ draws the wire through the fuse; core draws an empty box with round corners. |
-| `to[isourcesin]`, `to[sI]`, `to[sinusoidal current source]` | presentation | `source [type=current-ac]` | `positive` → `negative` |  | reference | CircuiTikZ draws only the wave; core draws an arrow above it. |
+| `to[isourcesin]`, `to[sI]`, `to[sinusoidal current source]` | presentation | `source [type=current-ac]` | `positive` → `negative` |  | reference | CircuiTikZ draws only the wave; core adds a current arrow alongside it. |
 | `to[lamp]` | exact | `load [type=lamp]` | `in` → `out` |  | kept |  |
 | `to[leD]` | exact | `diode [type=led]` | `anode` → `cathode` |  | kept |  |
 | `to[ncpb]`, `to[normally closed push button]` | presentation | `switch [type=pushbutton-nc]` | `in` → `out` |  | kept | CircuiTikZ draws the button's two round contacts; core draws none. |
